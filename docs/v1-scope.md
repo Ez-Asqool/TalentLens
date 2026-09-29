@@ -20,7 +20,6 @@
 - Re-evaluate a candidate
 - View candidate details and evaluation result
 - Delete a candidate and their CV file
-- Evaluation history is preserved
 - CV files are private to their owner
 
 ### Comparison
@@ -28,6 +27,8 @@
 
 ### History
 - Evaluations are saved and linked to candidate + role
+- Each evaluation records the version of the criteria it was based on
+- Re-evaluating keeps previous evaluations; the latest is shown by default
 - User can browse past evaluations
 
 ### Product quality
