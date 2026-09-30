@@ -35,7 +35,6 @@
 - User can browse past evaluations
 
 ### Product quality
-### Product quality
 - Loading, empty, and error states on all main screens
 - Deployed with a public link
 - Public application endpoint is protected (rate limiting,
