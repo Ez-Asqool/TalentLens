@@ -14,29 +14,41 @@
 - Each role has a public application link (unguessable token)
 - Recruiter can enable/disable accepting applications, and
   regenerate the link
+- Max applications per role, set by the recruiter
+- Deleting a role permanently deletes its candidates, evaluations, and CV files
 
 ### Candidates & Evaluation
 - Candidates apply through a public form (name, email, CV as PDF,
   consent); no account required
-- Automatic evaluation against the role criteria on submission
-- Structured evaluation result (score, strengths, gaps,
-  recommendation, interview focus areas)
+- Automatic evaluation against the role criteria on submission,
+  running in the background; candidate status: processing /
+  evaluated / failed
+- Structured evaluation result (fit score, fit label, summary,
+  strengths, gaps, interview focus areas, estimated years of
+  experience)
+- Candidate list per role with pagination, filters (status, fit
+  label, score, estimated years of experience), and sorting
 - Recruiter can re-evaluate, view details, and delete a candidate
 - Candidates never see their evaluation
-- CV files are private to the recruiter who owns the role
+- CV files are private to the recruiter who owns the role;
+  download through a short-lived link
 
 ### Comparison
-- Compare 2-4 candidates of the same role side by side
+- Compare 2-4 candidates side by side in a popup, from the list of
+  candidates evaluated with the same criteria version
 
 ### History
 - Evaluations are saved and linked to candidate + role
 - Each evaluation records the version of the criteria it was based on
 - Re-evaluating keeps previous evaluations; the latest is shown by default
-- User can browse past evaluations
+- History page per role: browse the criteria versions, see the full
+  criteria of each version, and the candidates evaluated with it
+- User can browse all past evaluations of a candidate
 
 ### Product quality
 - Loading, empty, and error states on all main screens
 - Deployed with a public link
+- English only: interface, role text, CVs, and AI results (non-English CVs are rejected)
 - Public application endpoint is protected (rate limiting,
   application cap per role, spam protection)
 - CV text is treated as untrusted input (prompt injection mitigation)
@@ -50,10 +62,16 @@
 - Custom scoring weights per criterion
 - Billing, notifications, analytics dashboards
 - Mobile app
+- Languages other than English (Arabic, right-to-left layout, translation)
 - OCR for scanned CVs
-- AI-based extraction of any fields from the CV (name, email, phone, skills)
-- Comparing or diffing between versions of an evaluation
+- AI-based extraction of contact fields from the CV (name, email, phone). The evaluation does include an estimate of years of experience
+- Comparing or diffing between versions of an evaluation or of a role
+- Comparing candidates across different criteria versions
+- Free-text search in candidate lists
+- Exporting or printing comparisons
 - Manual CV upload by the recruiter
 - Candidate accounts or application status tracking
 - Custom application form questions
-- Candidate-initiated data deletion requests (handled manually by the recruiter in V1).
+- Candidate-initiated data deletion requests (handled manually by the recruiter in V1)
+- Password reset, email verification, and account deletion
+- Archiving or duplicating roles, application deadlines, AI-suggested criteria
