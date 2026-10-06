@@ -17,3 +17,8 @@ Verify:
 - `npm run dev` starts, and http://localhost:3000 returns the default page (check with curl, then stop the server).
 
 Do not commit. At the end, report: the exact commands you ran, the list of files created at the top level of frontend/, the versions of Next.js, React, and Node, and anything that surprised you.
+
+
+
+
+Initialize back-end app prompt
