@@ -41,6 +41,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-38 | One repository; backend organized by feature with `core/` and `integrations/` | Yes |
 | D-39 | SQLAlchemy ORM for ordinary access, explicit SQL for exact statements | Yes |
 | D-40 | Frontend organized by feature, thin routes, one API layer | Yes |
+| D-41 | Day 5 setup: pip with exact pins, pytest, httpx, ruff, anyio | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -376,6 +377,14 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: Everything inside `app/` next to the pages; files split by route and kept next to each page.
 - Why: The Next.js docs do not force a structure, and the feature-folder layout with a thin `app/` is the one used by well-known React architecture guides. It mirrors the backend, so one spec maps to one folder on each side, which suits one Claude Code session per spec.
 - Trade-off: More folders than a minimal app. The session check runs in the browser, so a logged-out visitor may briefly see a loading state. Some constants are repeated in `lib/constants.ts` and must be kept in line with the backend, which stays the authority. The data-fetching, styling, form, and test libraries are chosen when the frontend is set up. Details in `architecture.md`, section 10.
+
+## D-41: The backend is set up with plain pip, exact version pins, and a small set of development tools
+- Day: 5
+- Status: Decided
+- Decision: The backend uses Python 3.13, a virtual environment in `backend/.venv`, and `pyproject.toml` with exact (`==`) version pins. Development tools are `pytest`, `httpx` (to call the app in memory through an async client), and `ruff` (lint and format). Async tests use the `anyio` pytest plugin that FastAPI already installs, so `pytest-asyncio` is not added. The first endpoint is `GET /health`. The frontend is created with the Next.js generator (App Router, TypeScript, ESLint, `src/` folder, npm, no styling library). The agent files that `next dev` generates (`AGENTS.md`, `CLAUDE.md` in `frontend/`) are kept.
+- Alternatives: uv or poetry (a lock file, one more tool to learn); version ranges (`>=`) instead of exact pins; `pytest-asyncio` (the more common choice, one more package); turning off the generated agent files.
+- Why: Plain pip is the simplest thing that works on Render. Exact pins make the owner's machine and the host install the same direct dependencies, since pip has no lock file. `ruff` replaces three tools with one. The generated agent files point the coding agent at documentation that matches the installed Next.js version, which is newer than the agent's own knowledge.
+- Trade-off: Updating a package is a manual edit. Packages that come with the pinned ones are not pinned, so installs can still differ slightly; a `pip freeze` lock file can be added if that causes trouble. The default `python` on the owner's machine was 3.11, so the virtual environment must be activated before any command. `npm audit` reports dev-only issues that are not fixed by force, because the suggested fix downgrades a package. Details in `architecture.md`, section 10.
 
 ---
 
