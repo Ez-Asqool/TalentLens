@@ -29,6 +29,18 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-26 | Candidate list: pagination, filters, and sorting by AI results | No |
 | D-27 | CV downloads use short-lived links | No |
 | D-28 | English only | Maybe (scope discipline) |
+| D-29 | Database-backed queue with an in-process worker | Yes |
+| D-30 | Local token verification and ownership enforced in every query | Yes |
+| D-31 | Four tables, immutable criteria version rows, rules enforced by the database | Yes |
+| D-32 | CVs uploaded through FastAPI into a private Supabase Storage bucket | Yes |
+| D-33 | PDFs read with PyMuPDF in a separate, time-limited process | Yes |
+| D-34 | English check with lingua-py; a detector error rejects, never accepts | Yes |
+| D-35 | AI answer via Structured Outputs, validated again in the backend | Yes |
+| D-36 | GPT-5.6 Terra with low reasoning effort | Yes |
+| D-37 | Per-IP application limit counted in server memory | Yes |
+| D-38 | One repository; backend organized by feature with `core/` and `integrations/` | Yes |
+| D-39 | SQLAlchemy ORM for ordinary access, explicit SQL for exact statements | Yes |
+| D-40 | Frontend organized by feature, thin routes, one API layer | Yes |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -147,7 +159,7 @@ A running record of the key product and technical decisions for TalentLens: what
 - Decision: After the file is validated and stored, the candidate receives the confirmation right away. The AI evaluation runs in the background. The recruiter sees the candidate as `processing`, then `evaluated` or `failed`.
 - Alternatives: Respond only after the evaluation finishes (synchronous).
 - Why: The candidate never sees the evaluation, so there is no reason to make them wait 10-30 seconds. Unreadable files are rejected up front, so the candidate can fix them immediately. The status model is needed anyway for re-evaluation.
-- Trade-off: Needs a background job mechanism and status polling in the recruiter UI. The exact mechanism is decided on Day 4.
+- Trade-off: Needs a background job mechanism and status polling in the recruiter UI. The mechanism was decided on Day 4 (D-29).
 
 ## D-14: FastAPI as a separate backend layer, hosted on Render
 - Day: 3 (hosting chosen on Day 4)
@@ -269,11 +281,106 @@ A running record of the key product and technical decisions for TalentLens: what
 - Why: Multi-language support means right-to-left layout, translated text, and evaluation quality that differs by language, none of which a 30-day plan can test properly. One language keeps the evaluation consistent and the scores comparable.
 - Trade-off: Arabic-speaking candidates and recruiters cannot use the product in their language. Language detection can reject a valid English CV that is short or mixed, so the confidence threshold is a tunable constant. Role text is checked by script only, so a role written in another Latin-script language such as French is not rejected.
 
+## D-29: The `processing` status is the queue, worked by a loop inside FastAPI
+- Day: 4
+- Status: Decided
+- Decision: A candidate with status `processing` is a waiting job. A worker loop inside the FastAPI process claims the oldest one atomically, evaluates it, and stores the result only if the claim is still valid. A candidate stuck for more than the stuck window is marked failed by the application itself.
+- Alternatives: FastAPI `BackgroundTasks`; an external queue (Redis with Celery, Vercel Queues, Supabase scheduled jobs).
+- Why: Work survives restarts and deploys, the order and speed of processing are controlled, the UI and the worker share one source of truth, and there is no extra service or cost. This matters on a free host that can restart at any time.
+- Trade-off: More code than `BackgroundTasks` (a claim mechanism and a loop). Waiting time counts toward the stuck window, so a very large burst could time out its last candidates, and an unwatched queue can be cut off when the free host stops after idle time. Both are documented in `architecture.md`, section 3.
+
+## D-30: FastAPI verifies the Supabase token locally and enforces ownership in every query
+- Day: 4
+- Status: Decided
+- Decision: FastAPI checks the session token with the public signing keys of the Supabase project (signature, expiry, issuer, audience) and takes the user id from it. Every recruiter-side query is filtered by that user id, and "not found" and "owned by someone else" give the same response. RLS is enabled on all tables with no policies. If the project still uses legacy shared-secret signing, the backend asks Supabase Auth to verify each token until the project moves to the new keys.
+- Alternatives: Ask Supabase Auth about the token on every request; rely on RLS with the backend acting as the user.
+- Why: No extra network call per request, no dependency on Supabase Auth being fast, and no backend secret needed to verify tokens. The backend's privileged key bypasses RLS anyway, so ownership has to be enforced in code, in one place.
+- Trade-off: After logout, an access token that was already copied stays valid until it expires. A short access token lifetime (about 30 minutes, Proposed default) limits this, and the data is only the owner's own. The fallback closes the gap at the cost of one call per request. Details in `architecture.md`, section 4.
+
+## D-31: Four tables, criteria versions as immutable rows, rules enforced by the database
+- Day: 4
+- Status: Decided
+- Decision: The data lives in `roles`, `role_versions`, `candidates`, and `evaluations`, plus a small `file_cleanup` list for files waiting to be removed from storage (D-32). Each criteria version is its own row that is never updated. The fit label is not stored; it is computed from the score. One application per email per role, the candidate cap, valid scores, and cascade deletes are enforced by the database (unique keys, a role-row lock during submission, foreign keys, checks). The backend connects to Postgres directly, not through the REST API.
+- Alternatives: Criteria kept as JSON inside `roles`; storing the fit label on each evaluation; a stored application counter.
+- Why: Versions are central to Specs 2, 5, 6, and 7, and one row per version makes History and comparison plain queries. A derived label and a counted counter cannot drift from their source. Constraints in the database hold even if a code path forgets a check. Real transactions are needed for the queue claim and the cap check.
+- Trade-off: More tables and joins than a JSON column. Files in storage are not removed by database cascades, so the backend deletes them separately and an orphan file is possible after a failure in between. Direct database access from the free host needs checking (IPv4 versus IPv6, pooler). Details in `architecture.md`, section 5.
+
+## D-32: CVs are uploaded through FastAPI into a private Supabase Storage bucket
+- Day: 4
+- Status: Decided
+- Decision: The browser sends the application, including the PDF, directly to FastAPI. FastAPI validates it in memory and stores it in a private bucket under a generated path (`<role_id>/<uuid>.pdf`). The database keeps only the path. Downloads use signed links created by the backend after the ownership check and valid for `CV_LINK_EXPIRY_MINUTES`. A small `file_cleanup` list guarantees that files left behind by a deletion or a crash are removed later.
+- Alternatives: Browser uploads directly to Supabase Storage with a temporary link; files on the FastAPI server's disk.
+- Why: All Spec 3 checks happen in one place before anything is stored, so rejected CVs never reach storage. The free Render disk is wiped on restart, so it cannot hold the files. The browser has no write access to storage, as S1-B8 requires.
+- Trade-off: The file passes through the backend once (about 5 MB at most). Storage space on the free plan is limited and has to be watched. The cleaner runs only while the free host is awake, so a leftover file may wait, unreachable, until the next start. Details in `architecture.md`, section 6.
+
+## D-33: PDFs are checked and read with PyMuPDF in a separate, time-limited process
+- Day: 4
+- Status: Decided
+- Decision: PyMuPDF checks that the file is a real, unencrypted, readable PDF within the page limit and extracts its text. The work runs in a short-lived child process that is killed when `PDF_PROCESSING_TIMEOUT_SECONDS` passes, with a limit on how many run at once. All PDF code sits in one small module so the library can be replaced.
+- Alternatives: `pypdf`.
+- Why: Better and faster text extraction on real CVs, which directly affects evaluation quality, and clear signals for corrupted and encrypted files. A native library cannot be interrupted by a thread, so a separate process is the only reliable way to enforce the time limit on files from the public internet.
+- Trade-off: PyMuPDF is AGPL-3.0. That fits a public demo with open source, but a closed or commercial product would need the commercial license or a replacement. A process per upload costs some time and memory, bounded by the concurrency limit. Scanned CVs are rejected because V1 has no OCR. Details in `architecture.md`, section 7.
+
+## D-34: The English check uses lingua-py, built once at start-up, and never falls back to accept
+- Day: 4
+- Status: Decided
+- Decision: The CV text is checked with lingua-py running in the backend. A detector is built once at start-up with English and a fixed list of other likely CV languages. The CV passes only if the confidence for English is at least `MIN_ENGLISH_CONFIDENCE`. A detector error rejects the application with a generic message; it never lets a CV through.
+- Alternatives: `langdetect`; asking the AI to judge the language.
+- Why: Accurate on short and mixed text, deterministic, offline, and free. Asking the AI would cost a request and send the CV to an outside service before it is even accepted.
+- Trade-off: The models use memory that grows with the number of languages, so the list and the accuracy mode may need tuning on the 512 MB host. A CV in a language outside the list may be misjudged, and short or bilingual English CVs can fall under the threshold. Details in `architecture.md`, section 7.
+
+## D-35: The AI answer is requested with Structured Outputs and validated again in the backend
+- Day: 4
+- Status: Decided
+- Decision: The evaluation request uses OpenAI Structured Outputs with a strict schema containing only score, summary, strengths, gaps, interview focus areas, and estimated years. The backend then checks every limit of Spec 5 and rejects or repairs as the spec says. The fit label, criteria version, model, and prompt version are added by the system, not asked from the AI. The SDK's own retries are turned off so the attempt count is exactly `EVALUATION_MAX_ATTEMPTS`.
+- Alternatives: Ask for JSON in the prompt and validate only in the backend.
+- Why: The schema prevents missing fields, wrong types, and extra text before our code runs, so fewer attempts and less money are wasted. Backend validation remains because the strict schema mode cannot express every rule.
+- Trade-off: Ties the evaluation code to one provider's feature (the AI module is isolated so it can be replaced). Length and range limits still need backend checks. Details in `architecture.md`, section 8.
+
+## D-36: Evaluations use GPT-5.6 Terra with low reasoning effort
+- Day: 4
+- Status: Decided
+- Decision: The evaluation model is `gpt-5.6-terra` with reasoning effort `low`. Both are configuration settings. The model name is stored with each evaluation and the prompt version label changes when the model or effort changes. Token counts of every request are logged to measure the real cost.
+- Alternatives: GPT-5.6 Luna (economy tier, about ten times cheaper); GPT-5.4 Mini.
+- Why: Evaluation quality is the core of the product, and at this volume the extra cost is a few cents per candidate. The model supports Structured Outputs and both OpenAI endpoints (checked on OpenAI's model page). Low effort avoids paying for long hidden reasoning on a task that is reading one CV against a short list of criteria.
+- Trade-off: About ten times the cost of the economy tier (estimated $1 to $4 per 100 candidates, to measure). Temperature is not documented for this model, so repeatability relies on the fixed prompt and low effort. Model names and prices change, so they must be rechecked before the public link is shared. Details in `architecture.md`, section 8.
+
+## D-37: The per-IP application limit is counted in the memory of the FastAPI process
+- Day: 4
+- Status: Decided
+- Decision: The limit of `APPLICATIONS_PER_IP_PER_HOUR` is counted in memory, per IP, over a sliding hour, with a cap on the number of tracked addresses. No IP address is saved in the database or in logs. The other protections follow the order of Spec 3: honeypot, closed page, validation, then the atomic database step.
+- Alternatives: A database table of attempts with hashed IPs and times, cleaned up regularly (considered, not chosen).
+- Why: No extra table or write per attempt, and no visitor data at rest (NFR-11). The V1 backend is a single process, and the real backstops (the cap per role and the monthly AI spending cap) do not depend on the limiter.
+- Trade-off: The counters reset on restart, deploy, or sleep of the free host, so the limit is weaker on a quiet site, and it breaks if more than one process is run. If abuse appears, the limiter moves to the database without changing anything else. Details in `architecture.md`, section 9.
+
+## D-38: One repository; the backend is organized by feature with shared `core/` and `integrations/`
+- Day: 4
+- Status: Decided
+- Decision: The repository has `docs/`, `frontend/`, and `backend/`. Inside `backend/app/`, each spec has its own feature folder (`roles`, `applications`, `candidates`, `evaluations`, `history`, `compare`) with `router.py`, `schemas.py`, `service.py`, and `queries.py`. Shared code is in `core/` and everything outside our code (PDF, language, storage, AI) is in `integrations/`. Features import only from `core/`, `integrations/`, and public service functions of earlier features. Each table is written by one feature, except the queue columns of `candidates`, which `evaluations/queue.py` writes (D-29).
+- Alternatives: Organized by file type for the whole project (`routers/`, `services/`, `models/`), as in the basic FastAPI tutorial.
+- Why: It follows the domain-based structure recommended by experienced FastAPI teams, it matches the order of the specs and the one-spec-per-session workflow, and it keeps every outside library replaceable in one folder.
+- Trade-off: Small amounts of structure repeat in every feature folder. Cross-feature calls need discipline (public service functions only). Details in `architecture.md`, section 10.
+
+## D-39: The backend uses the SQLAlchemy ORM for ordinary data access and explicit SQL for exact statements
+- Day: 4
+- Status: Decided
+- Decision: The backend uses the SQLAlchemy ORM (async, `asyncpg`) for ordinary create, read, update, delete and for the filtered lists, and explicit SQL for the queue claim, the guarded evaluation writes, the conditional re-evaluate update, the stuck-candidate update, the submission transaction with the role-row lock, and the file cleanup copy. Both run in the same session and transaction. Each feature has a `models.py`. Migrations use Alembic, generated from the models and reviewed by hand, with SQL in the migration for what models cannot express (the update-blocking trigger, RLS, partial indexes). Recruiter-side reads always filter by user id and never use a lookup by id alone.
+- Alternatives: SQLAlchemy Core with hand-written SQL only (considered first, not chosen); the driver alone (psycopg 3 or asyncpg).
+- Why: The ORM keeps simple operations short and gives Alembic model classes to generate migrations from, which is also the style the project owner already knows. The statements whose exact behavior is the requirement stay readable SQL.
+- Trade-off: Two styles in one codebase, so the architecture document says which to use where. Async code cannot lazy-load, so related rows are loaded explicitly. Generated migrations must be reviewed because the generator does not know about triggers or RLS. The pooler's transaction mode needs the prepared-statement cache turned off, to verify at setup. Details in `architecture.md`, section 10.
+
+## D-40: The frontend is organized by feature, with thin routes and one API layer
+- Day: 4
+- Status: Decided
+- Decision: The Next.js app (App Router, TypeScript) keeps `app/` for thin routes only, one folder per feature in `features/`, shared UI in `components/`, and a single API layer in `lib/api/` that adds the session token, renews the session once on "not authenticated", and maps errors to the spec messages. Features never import each other; pages put them together. Recruiter pages load their data from the browser and check for a session on load, while the real protection is the backend.
+- Alternatives: Everything inside `app/` next to the pages; files split by route and kept next to each page.
+- Why: The Next.js docs do not force a structure, and the feature-folder layout with a thin `app/` is the one used by well-known React architecture guides. It mirrors the backend, so one spec maps to one folder on each side, which suits one Claude Code session per spec.
+- Trade-off: More folders than a minimal app. The session check runs in the browser, so a logged-out visitor may briefly see a loading state. Some constants are repeated in `lib/constants.ts` and must be kept in line with the backend, which stays the authority. The data-fetching, styling, form, and test libraries are chosen when the frontend is set up. Details in `architecture.md`, section 10.
+
 ---
 
 ## Open decisions
 
-- How the background evaluation runs on Render, and how stuck evaluations are detected (Day 4)
-- JWT signing system of the Supabase project, and how the backend verifies tokens (Day 5)
-- Which AI model to use for evaluation, and how to enforce structured output (Day 4)
+- Data-fetching, styling, form, and test libraries for the frontend (when the frontend is set up)
+- Signing system of the Supabase project (new asymmetric keys or legacy) and access token lifetime: check in the dashboard on Day 5; D-30 has a fallback
 - Monthly spending cap on the AI account (before the public link is shared)

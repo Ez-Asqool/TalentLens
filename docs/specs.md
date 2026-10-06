@@ -1,12 +1,12 @@
 # Feature Specs: TalentLens
 
 - **Version:** 1.0
-- **Date:** 2026-10-03
-- **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md` (next document).
+- **Date:** 2026-10-04
+- **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md`.
 
 This document describes what each V1 feature does, in enough detail to build and test it without guessing. It describes behavior, not implementation: how things are built belongs in `architecture.md`.
 
-Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (what is in or out of V1), `decisions.md` (key decisions and their reasons).
+Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (what is in or out of V1), `decisions.md` (key decisions and their reasons), `architecture.md` (how it is built).
 
 ## How to read this document
 
@@ -57,7 +57,7 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 
 | Name | Value | Used in | Notes |
 |---|---|---|---|
-| `MAX_CV_SIZE_MB` | 5 | Spec 3 | PDF only. 1 MB = 1024 × 1024 bytes |
+| `MAX_CV_SIZE_MB` | 4 | Spec 3 | PDF only. 1 MB = 1024 × 1024 bytes |
 | `MAX_CV_PAGES` | 10 | Spec 3 | |
 | `NAME_MIN_LENGTH` | 2 | Spec 3 | |
 | `NAME_MAX_LENGTH` | 100 | Spec 3 | |
@@ -143,7 +143,7 @@ All rules are enforced on the backend as well as the frontend.
 - **S1-B7** A logged-in user who opens the login or sign up page is redirected to the dashboard.
 - **S1-B8** The browser never reads or writes application data directly; all data access goes through the backend. The credentials available in the browser cannot reach any application data (database or file storage).
 - **S1-B9** The backend rejects a missing, expired, tampered, or invalid token as unauthenticated (HTTP 401), and identifies the user from a valid token.
-- **S1-B10** Logging out ends the session immediately. The session cannot be renewed afterwards.
+- **S1-B10** Logging out ends the session in this browser immediately: the user is sent to the login page and the session cannot be renewed afterwards. (A session token already issued stays valid until it expires, which is short; see `architecture.md`, section 4.)
 
 ### Acceptance criteria
 - [ ] **S1-AC1** A user can sign up with a valid email and password and reach the dashboard
@@ -961,26 +961,31 @@ Every in-scope feature of `v1-scope.md` and the requirements that cover it. If a
 | Auth | Sign up, log in, log out | S1-B1 to S1-B4, S1-B7, S1-B10 | S1-AC1 to S1-AC8, S1-AC16, S1-AC17 |
 | Auth | Each user only sees their own data | S1-B5, S1-B6, S1-B8, S1-B9, S2-B11, S4-B11, S5-B19, S6-B15, S7-B11 | S1-AC9 to S1-AC15, S2-AC19, S4-AC8, S5-AC26, S6-AC17, S7-AC13 |
 | Roles | Create, edit, view, delete a role | S2-B1 to S2-B4, S2-B10, S2-B12, S2-B13 | S2-AC1 to S2-AC3, S2-AC9, S2-AC18, S2-AC22, S2-AC24 |
-| Roles | Evaluation criteria per role | Spec 2 validation rules, S2-B2 | S2-AC2, S2-AC20, S2-AC21 |
+| Roles | Evaluation criteria per role | Spec 2 validation rules, S2-B2 | S2-AC2, S2-AC20, S2-AC21, S2-AC26 |
 | Roles | Editing criteria creates a new version; earlier versions are kept | S2-B4, S2-B5 | S2-AC4 to S2-AC8 |
 | Roles | Public application link with an unguessable token | S2-B6, S3-B3 | S2-AC11, S3-AC11 |
-| Roles | Enable or disable applications, regenerate the link | S2-B7, S2-B8 | S2-AC12, S2-AC13, S2-AC23 |
+| Roles | Enable or disable applications, regenerate the link | S2-B7, S2-B8 | S2-AC10, S2-AC12, S2-AC13, S2-AC23 |
 | Roles | Maximum applications per role | S2-B9, S3-B8 | S2-AC14 to S2-AC17, S3-AC12, S3-AC15 |
+| Roles | Limited number of roles per user | S2-B3 | S2-AC3 |
+| Roles | Saving an edit is rejected if the role changed since the form was loaded | S2-B12 | S2-AC22, S2-AC23 |
 | Roles | Deleting a role deletes its candidates, evaluations, and CV files | S2-B10, S4-E9 | S2-AC18 |
-| Candidates and evaluation | Public application form (name, email, PDF CV, consent), no account | S3-B1 to S3-B9 | S3-AC1 to S3-AC11, S3-AC20 to S3-AC25 |
+| Candidates and evaluation | Public application form (name, email, PDF CV, consent), no account | S3-B1 to S3-B9 | S3-AC1 to S3-AC11, S3-AC18, S3-AC20 to S3-AC26 |
+| Candidates and evaluation | Consent recorded with each application | S3-B8 | S3-AC20 |
+| Candidates and evaluation | A repeated application from the same email looks like a success | S3-B6 | S3-AC10, S3-AC14 |
 | Candidates and evaluation | Automatic evaluation in the background; candidate status | S3-B10, S5-B1, S5-B2, S5-B6 to S5-B10, S4-B6, S4-B7 | S5-AC1 to S5-AC8, S5-AC10, S5-AC12, S4-AC3, S4-AC4 |
-| Candidates and evaluation | Structured evaluation result | Spec 5 output table, S5-B3 to S5-B5, S5-B16 | S5-AC2 to S5-AC4, S5-AC20, S5-AC23, S5-AC28 |
+| Candidates and evaluation | An evaluation stuck in processing is marked failed after a timeout | S5-B9 | S5-AC8 |
+| Candidates and evaluation | Structured evaluation result | Spec 5 output table, S5-B3 to S5-B5, S5-B16, S5-B17 | S5-AC2 to S5-AC4, S5-AC11, S5-AC20, S5-AC21, S5-AC23, S5-AC24, S5-AC25, S5-AC27, S5-AC28 |
 | Candidates and evaluation | Candidate list with pagination, filters, and sorting | S4-B1 to S4-B3, S4-B13 to S4-B22 | S4-AC1, S4-AC2, S4-AC14 to S4-AC31 |
-| Candidates and evaluation | View details | S4-B4, S5-B16 | S4-AC5 |
+| Candidates and evaluation | View details | S4-B4, S4-B12, S5-B16 | S4-AC5, S4-AC13 |
 | Candidates and evaluation | Re-evaluate | S5-B11 to S5-B15 | S5-AC13 to S5-AC19 |
-| Candidates and evaluation | Delete a candidate | S4-B8 to S4-B10, S5-B18 | S4-AC9 to S4-AC12, S5-AC22 |
+| Candidates and evaluation | Delete a candidate | S4-B8 to S4-B10, S5-B18, S6-B16 | S4-AC9 to S4-AC12, S5-AC22, S6-AC18 |
 | Candidates and evaluation | Candidates never see their evaluation | S3-B9, S5-B1 | S3-AC2, S5-AC1 |
 | Candidates and evaluation | CV files are private; download through a short-lived link | S3-B7, S4-B5 | S3-AC16, S4-AC6, S4-AC7 |
 | Comparison | Compare 2 to 4 candidates in a popup, within one criteria version | S7-B1 to S7-B13 | S7-AC1 to S7-AC17 |
 | History | Evaluations saved and linked to candidate and role | S5-B7 | S5-AC14, S6-AC8, S6-AC9 |
 | History | Each evaluation records its criteria version | S5-B2, Spec 5 output table | S5-AC12 |
 | History | Re-evaluating keeps previous evaluations; the latest is shown by default | S5-B7, S5-B12 | S5-AC14, S5-AC15 |
-| History | History page per role: versions, full criteria, candidates of a version | S6-B1 to S6-B10, S6-B13 | S6-AC1 to S6-AC13, S6-AC16, S6-AC20, S6-AC21 |
+| History | History page per role: versions, full criteria, candidates of a version | S6-B1 to S6-B10, S6-B13, S6-B14 | S6-AC1 to S6-AC13, S6-AC16, S6-AC19, S6-AC20, S6-AC21 |
 | History | Browse all past evaluations of a candidate | S6-B11, S6-B12 | S6-AC14, S6-AC15 |
 | Product quality | Loading, empty, and error states on main screens | The UI states table of every spec, NFR-26 | The UI-state criteria of each spec (for example S2-AC9, S4-AC14, S6-AC20) |
 | Product quality | Deployed with a public link | NFR-9, NFR-16, NFR-25. The deployment itself is described in `architecture.md` | Checked by hand at release |
@@ -988,18 +993,12 @@ Every in-scope feature of `v1-scope.md` and the requirements that cover it. If a
 | Product quality | Public endpoint protected (rate limit, cap, spam protection) | S3-B1, S3-B2, S3-B8, S2-B9 | S3-AC13 to S3-AC15, S3-AC19 |
 | Product quality | CV text treated as untrusted input | Conventions, S5-B4 | S3-AC17, S5-AC9 |
 
-### Requirements without a line in `v1-scope.md`
+### Cross-cutting requirements
 
-These are specified because the features above need them. Consider adding a short line for each to `v1-scope.md`:
-
-- Consent record stored with the candidate (S3-B8, S3-AC20)
-- A repeated application from the same email looks like a success (S3-B6, D-21)
-- Maximum number of roles per user (S2-B3, `MAX_ROLES_PER_USER`)
-- Edit conflict check on the role form (S2-B12)
-- A timeout that marks stuck evaluations as failed (S5-B9)
+The non-functional requirements (NFR-1 to NFR-27) and the shared rules in Conventions apply to every feature above and have no single scope line. Every other requirement of Specs 1 to 7 traces to a scope line in the table.
 
 ---
 
 ## Next document
 
-`architecture.md` collects the implementation details the specs deliberately leave out: token verification, storage, background jobs, the stuck-evaluation timer, atomic checks, language detection, prompt and model choice, and hosting.
+See `architecture.md`. It collects the implementation details the specs deliberately leave out: token verification, storage, background jobs, the stuck-evaluation timer, atomic checks, language detection, prompt and model choice, and hosting.

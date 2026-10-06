@@ -15,14 +15,19 @@
 - Recruiter can enable/disable accepting applications, and
   regenerate the link
 - Max applications per role, set by the recruiter
+- Limited number of roles per user
+- Saving an edit is rejected if the role changed since the form was loaded
 - Deleting a role permanently deletes its candidates, evaluations, and CV files
 
 ### Candidates & Evaluation
 - Candidates apply through a public form (name, email, CV as PDF,
   consent); no account required
+- Consent is recorded with each application (time and consent text version)
+- A repeated application from the same email looks like a success and stores nothing
 - Automatic evaluation against the role criteria on submission,
   running in the background; candidate status: processing /
   evaluated / failed
+- An evaluation stuck in processing is marked failed after a timeout
 - Structured evaluation result (fit score, fit label, summary,
   strengths, gaps, interview focus areas, estimated years of
   experience)
@@ -61,6 +66,8 @@
 - Bias auditing and compliance reporting
 - Custom scoring weights per criterion
 - Billing, notifications, analytics dashboards
+- Bulk operations on candidates
+- ATS integrations
 - Mobile app
 - Languages other than English (Arabic, right-to-left layout, translation)
 - OCR for scanned CVs

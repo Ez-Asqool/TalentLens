@@ -1,0 +1,1129 @@
+# Architecture: TalentLens
+
+- **Version:** 1.1 (all sections decided; screens, flows, and UI components added; items marked **To verify** are collected at the end)
+- **Date:** 2026-10-04
+
+This document describes how TalentLens is built: which parts exist, where they run, and how they talk to each other. `specs.md` says what the product does; this file says how. Every section names the requirements it serves, so a change here can be traced back to a spec.
+
+Related documents: `product-brief.md`, `v1-scope.md`, `specs.md`, `decisions.md`.
+
+## How to read this document
+
+- Each section gives the **decision**, the **alternatives**, the **reason**, and the **requirements it serves** (spec IDs).
+- A decision here that changes behavior described in a spec must be reflected in the spec first.
+- Items marked **To verify** were read from documentation or secondary sources and must be checked when the service is set up.
+
+## Section status
+
+| # | Section | Status |
+|---|---|---|
+| 1 | System overview | Decided |
+| 2 | Hosting and deployment | Decided |
+| 3 | Background evaluation | Decided |
+| 4 | Authentication and ownership | Decided |
+| 5 | Database | Decided |
+| 6 | File storage | Decided |
+| 7 | PDF processing and language check | Decided |
+| 8 | AI layer | Decided |
+| 9 | Public form protection | Decided |
+| 10 | Project structure | Decided |
+| 11 | Screens and routes | Decided |
+| 12 | User flows | Decided |
+| 13 | UI components | Decided |
+
+---
+
+## 1. System overview
+
+```mermaid
+flowchart LR
+    B[Browser running the Next.js app]
+    N[Vercel: serves the Next.js app]
+    F[FastAPI on Render]
+    S[(Supabase: Postgres, Auth, Storage)]
+    O[OpenAI API]
+    N -- serves pages and code --> B
+    B -- login, logout --> S
+    B -- API calls with session token --> F
+    F --> S
+    F --> O
+```
+
+| Part | Technology | Role |
+|---|---|---|
+| Frontend | Next.js on Vercel | All pages, including the public application page. Holds no secrets |
+| Backend | FastAPI on Render | All business logic: validation, ownership checks, PDF processing, background evaluation, AI calls |
+| Data | Supabase (Postgres, Auth, Storage) | Database, accounts, private CV files |
+| AI | OpenAI API | Evaluation only |
+
+**Rules of the flow** (serves S1-B1, S1-B8, NFR-17):
+- The login and sign-up pages are Next.js pages. The Next.js code running in the browser talks directly to Supabase Auth for sign up, log in, and log out. Passwords never reach Vercel or FastAPI.
+- Every other data operation goes browser, then FastAPI, then Supabase. The browser never reads or writes application data in Supabase directly.
+- Only FastAPI talks to OpenAI. The AI key exists only on the backend.
+
+---
+
+## 2. Hosting and deployment
+
+**Decision (D-14):** Next.js on **Vercel** (Hobby), FastAPI on **Render** (free web service), data on **Supabase** (free), all in one monorepo.
+
+**Alternatives considered:**
+- FastAPI as a Vercel Function (everything on Vercel).
+- Google Cloud Run, Koyeb, Fly.io, Railway.
+
+**Why Render for FastAPI:**
+- It runs a normal long-lived process, so work that continues after a response (the evaluation) needs no extra service.
+- No request-size limit that conflicts with `MAX_CV_SIZE_MB`. Vercel Functions limit a request body to 4.5 MB, below our 5 MB, which would have forced a change to Spec 3.
+- No credit card required for the free tier.
+
+**Why not the others:** Vercel for FastAPI would need Vercel Queues (still beta) for background work and a change to the upload flow. Cloud Run needs a card and can spend beyond a budget. Koyeb's free instance is very small (0.1 vCPU). Fly.io and Railway have no lasting free allowance.
+
+**Trade-offs of the free Render service:**
+- It stops after 15 minutes without inbound traffic. The first request after that takes about a minute while it starts again. `NFR-9` states a target of 30 seconds, so this is a **known gap** that the loading states cover. An optional keep-warm ping (an external scheduler calling a health endpoint every 10 minutes) would remove it; 750 free instance hours per month cover a service running all month. **To verify** against Render's terms before using it.
+- The file system is temporary. CVs are never kept on the backend's disk; they go to Supabase Storage (Section 6). PDFs are processed in memory or in a temporary file that is deleted right away.
+- Free services get no cron jobs. The check that marks stuck evaluations as failed (S5-B9) therefore runs inside the application, when the backend starts and when candidate data is read (Section 3).
+- Memory is limited (512 MB according to a secondary source, **to verify**). PDF processing must respect `MAX_CV_SIZE_MB`, `MAX_CV_PAGES`, and `PDF_PROCESSING_TIMEOUT_SECONDS`.
+- Render may restart a free service at any time. A restart during an evaluation is handled by S5-B9.
+
+**Configuration:**
+
+| Item | Where | Notes |
+|---|---|---|
+| Frontend deploy | Vercel, project root `frontend/` | Automatic deploy from the main branch |
+| Backend deploy | Render, project root `backend/` | Automatic deploy from the main branch |
+| Public variables | Vercel | Supabase project URL, Supabase public key, backend base URL. Safe to expose |
+| Secrets | Render environment settings | AI key, Supabase service credentials, database connection. Never in the repository or the frontend (NFR-17) |
+| CORS | FastAPI | Allows only the frontend's own address (NFR-18) |
+| Regions | Render and Supabase | Choose the same or nearest regions to keep requests fast. **To verify** which regions the free tier offers |
+| Health endpoint | FastAPI | A simple route that returns OK without touching the database; used for monitoring and the optional keep-warm ping |
+
+**Fallback:** If Render's free tier becomes unavailable, move the backend to Vercel as a Function. That requires uploading CVs straight to Supabase Storage (to pass the 4.5 MB limit), Vercel Queues for background work, and a lazy check for stuck evaluations instead of cron (Vercel Hobby cron runs once a day). The specs would need a matching change to Spec 3.
+
+**Serves:** NFR-9, NFR-16, NFR-17, NFR-18, NFR-25, S3-B9, S5-B9.
+
+---
+
+## 3. Background evaluation
+
+**Decision (D-29):** The `processing` status of a candidate is the queue. A worker loop inside the FastAPI process picks up the oldest waiting candidate from the database, evaluates it, and stores the result. No separate queue service.
+
+**Alternatives considered:**
+- FastAPI `BackgroundTasks` (the job lives only in the server's memory).
+- An external queue or worker service (Redis with Celery, Vercel Queues, Supabase scheduled jobs).
+
+**Why:**
+- Work survives a restart: a candidate still `processing` after Render restarts the service is simply picked up again (S5-B9 still limits how long this can take).
+- Waiting work has a clear order and a bounded speed, so a burst of applications does not flood the AI account or the 512 MB of memory (S5-E12).
+- The state the recruiter sees (S4-B6) and the state the worker uses are the same data, so they cannot disagree.
+- No new service, account, or cost.
+
+**Why not the others:** `BackgroundTasks` loses every running job on a restart or deploy. An external queue adds a service to deploy and pay for, and Vercel Queues is still in beta and sits on a different host than the backend.
+
+### How it works
+
+1. **Enqueue.** Submitting an application (Spec 3) or pressing "Re-evaluate" (Spec 5) sets the candidate to `processing` and records the time it started waiting. The request answers right away (S3-B9).
+2. **Claim.** The worker loop asks the database for the candidate that has waited longest and is not currently claimed. In one atomic step it marks that candidate as claimed with a fresh claim token and a claim time. Two workers can never take the same candidate.
+3. **Read the version.** At claim time the worker reads the role's current criteria version. That version is used for the whole evaluation (S5-B2).
+4. **Evaluate.** The worker calls the AI layer (Section 8) with the role information and the CV text, with up to `EVALUATION_MAX_ATTEMPTS` attempts, each limited by `AI_CALL_TIMEOUT_SECONDS`.
+5. **Finish.** In one transaction the worker stores the evaluation and updates the status, but only if the candidate still exists, is still `processing`, and still carries this worker's claim token. If not, the result is discarded and nothing is stored (S4-B10, S5-B18, S5-E11).
+6. **Fail.** After the last failed attempt the same guarded step stores the failure time and reason category and sets the status as S5-B12 defines: `evaluated` if an earlier successful evaluation exists, otherwise `failed`.
+
+### Rules
+
+| Rule | Behavior | Serves |
+|---|---|---|
+| Order | Oldest waiting candidate first | S5-E12 |
+| Concurrency | At most `MAX_CONCURRENT_EVALUATIONS` evaluations at the same time in the process | S5-E12, NFR-10 |
+| Lease | A claim older than `CLAIM_LEASE_SECONDS` without a result is treated as abandoned and can be claimed again, as long as the candidate is inside the stuck window | S5-B9, S5-E10 |
+| Stuck check | A candidate `processing` for more than `PROCESSING_STUCK_AFTER_MINUTES` since it started waiting is marked failed (or returned to `evaluated`, per S5-B12) with the reason "Timed out" | S5-B9, S5-AC8 |
+| Where the stuck check runs | When the backend starts, on every worker poll, and when candidate data is read. There is no cron on the free hosting | S5-B9 |
+| Re-evaluate request | One conditional update: only when the status is `evaluated` or `failed`, and the number of evaluation records is below `MAX_EVALUATIONS_PER_CANDIDATE`. A second click finds the status already `processing` and changes nothing | S5-B13, S5-B14, S5-AC17 |
+| Shutdown | On a stop signal the worker stops claiming. An evaluation in progress may finish; whatever is left is picked up after the next start | S5-E10 |
+| Status for the UI | The recruiter pages read the status from the database; the frontend polls every `STATUS_REFRESH_INTERVAL_SECONDS` | S4-B6 |
+
+### Tuning values (implementation settings, not behavior)
+
+| Name | Proposed value | Meaning |
+|---|---|---|
+| `WORKER_POLL_INTERVAL_SECONDS` | 3 | How often an idle worker looks for waiting candidates |
+| `MAX_CONCURRENT_EVALUATIONS` | 4 | Parallel evaluations in the process. AI calls mostly wait on the network, so memory use stays small |
+| `CLAIM_LEASE_SECONDS` | 150 | Time before a claim without a result counts as abandoned: two attempts of `AI_CALL_TIMEOUT_SECONDS` plus a margin |
+
+### Limits and known gaps
+
+- **Burst of applications.** `PROCESSING_STUCK_AFTER_MINUTES` counts the waiting time too. With about 15 seconds per evaluation and 4 in parallel, roughly 60 candidates can be evaluated within 5 minutes. A larger burst could end with the last ones marked "Timed out"; the recruiter re-evaluates them. A single role is capped at `MAX_APPLICATIONS_LIMIT`, so this is unlikely.
+- **Idle shutdown.** Render counts only inbound requests. A long queue that nobody is watching could be cut off when the service stops after 15 idle minutes. Pending candidates stay `processing` and are marked "Timed out" at the next start if the stuck window has passed. A recruiter looking at the list keeps the service awake (the page polls). The optional keep-warm ping (Section 2) removes this gap too.
+- **Single instance.** The free Render service runs one instance. The claim step stays safe if a second instance ever runs.
+- **Shutdown grace period.** How long Render lets a stopping service finish its work is **to verify**.
+
+**Serves:** S3-B9, S3-B10, S4-B6, S4-B10, S5-B1, S5-B2, S5-B6 to S5-B9, S5-B12 to S5-B14, S5-B18, S5-E10 to S5-E12, NFR-10.
+
+---
+
+## 4. Authentication and ownership
+
+**Decision (D-30):** FastAPI verifies the Supabase session token **locally**, using the public signing keys of the Supabase project. Every query on recruiter data is filtered by the user id taken from the verified token. If the project turns out to use the legacy shared-secret signing, the backend asks Supabase Auth to verify each token until the project is moved to the new keys.
+
+**Alternatives considered:**
+- Ask Supabase Auth about the token on every request.
+- Check ownership only through Supabase row-level security (RLS), with the backend acting as the user.
+
+**Why:**
+- No network call to Supabase per request: faster, and it works even when Supabase Auth is slow. The free Render service already has a slow start (Section 2).
+- Verifying with public keys keeps no secret in the backend for this purpose.
+- The backend connects with a privileged key that **bypasses RLS**, so ownership must be enforced in backend code in any case. One rule in one place is easier to test than two.
+
+### How it works
+
+1. **Login and logout** happen between the browser and Supabase Auth (Section 1). The Next.js app keeps the session and sends the access token to FastAPI in the `Authorization: Bearer` header on every recruiter-side call.
+2. **Verify.** A shared dependency in FastAPI reads the header and checks: the signature (against the project's public keys, cached in memory and refreshed when an unknown key id appears), the expiry, the issuer, and the audience. The user id is taken from the token's `sub` claim.
+3. **Reject.** A missing, expired, or invalid token gives a "not authenticated" response (S1-B5, S1-AC9). The frontend then renews the session once and retries; if renewal fails, the user goes to login with the "Your session expired" notice (S1-B4, S1-E1, S1-E12).
+4. **Own.** Every recruiter-side query includes the user id from the token, either directly (`roles.user_id`) or through the role the record belongs to (candidates, versions, evaluations, CV files). A record that does not exist and a record owned by someone else produce the **same** Not found response (S1-B6, S1-E8, S4-B11, S5-B19, S6-B15, S7-B11).
+5. **Public routes** (Spec 3: the application page and the endpoints it uses) do not read the token at all. A broken or expired token sent to them is ignored, so it can never block an application (S1-B5).
+
+### Rules
+
+| Rule | Behavior | Serves |
+|---|---|---|
+| One entry point | All recruiter-side routes use the same authentication dependency. No route reads the token by itself | S1-B5 |
+| Ownership in the query | Ownership is part of the database query (`WHERE ... user_id = :id`), never a check done after the data was loaded | S1-B6, S1-AC10 |
+| Same response | "Does not exist" and "belongs to someone else" return the same status and body, so a user cannot discover which ids exist | S1-E8 |
+| Never trust the client | The user id is never read from a request body, query string, or path. Only from the verified token | S1-B6 |
+| Files | A CV download link is created only after the ownership check, and only for that file (S4-B5, D-27) | S4-B5, S4-AC8 |
+| RLS as a safety net | RLS is enabled on every table with no policies. Only the backend's privileged key can read or write; the browser's public key gets nothing even if it is misused | NFR-20 |
+| Secrets | The privileged key lives only in the Render environment, never in Next.js or the repository | NFR-20 |
+
+### Settings to check in the Supabase project (Day 5)
+
+- **Signing keys:** the project uses asymmetric signing keys (the new system). If it still uses the legacy shared secret, use the fallback below.
+- **Access token lifetime:** set it short, about 30 minutes (Proposed default). It limits the gap described below.
+- **Refresh token:** logout must revoke it so the session cannot be renewed (S1-B10, S1-AC16).
+
+### Fallback
+
+If the project uses the legacy signing, the backend calls Supabase Auth to validate each token. It works the same for the rest of the system, costs one extra call per request, and is replaced by local verification once the project uses the new keys. Only the authentication dependency changes.
+
+### Limits and known gaps
+
+- **Logout and the access token.** Logout revokes the refresh token and clears the session in the browser, so the session cannot be renewed (S1-B10). An access token that was already copied elsewhere stays valid until it expires, because the backend does not ask Supabase on each request. The short lifetime limits this; the data in the account belongs to that recruiter only. If this is not acceptable later, switch to the fallback, which closes the gap at the cost of one call per request.
+- **Disabled or deleted users.** The same applies: a removed user's token works until it expires. V1 has no admin function to remove users, so this only concerns manual changes in the Supabase dashboard.
+- **Key rotation.** If Supabase rotates the signing keys, the backend fetches the new public keys when it meets an unknown key id. Not tested until it happens.
+
+**Serves:** S1-B4 to S1-B6, S1-B10, S1-AC9, S1-AC10, S1-AC16, S1-E1, S1-E8, S1-E12, S4-B5, S4-B11, S5-B19, S6-B15, S7-B11, NFR-20.
+
+## 5. Database
+
+**Decision (D-31):** Four tables in Supabase Postgres: `roles`, `role_versions`, `candidates`, `evaluations`, plus a small helper list `file_cleanup` for files waiting to be removed from storage (Section 6). Criteria versions live in their own table, one immutable row per version. Rules that must never be broken (one application per email per role, valid scores, evaluations tied to a real candidate and version) are enforced by the database itself, not only by application code.
+
+**Alternatives considered:**
+- Criteria stored as JSON inside `roles`, with the history kept as a list in the same row.
+- Storing the fit label on each evaluation.
+
+**Why:**
+- Specs 2, 5, 6, and 7 are built on immutable versions: History lists them, evaluations point to one, and comparison happens inside one. A row per version makes each of these a plain query and makes "never modified" easy to guarantee.
+- The fit label is derived from the score (D-22). Storing it would let the two disagree if a threshold constant ever changes, so it is computed when read.
+
+### Access to the database
+
+The backend connects to Postgres directly (through the Supabase connection pooler), not through the Supabase REST API. The claim step of the queue (D-29), the atomic cap check (S3-B8), and multi-step writes need real transactions and row locks, which the REST API does not offer. The browser never connects to the database (Section 4). Which Python database library is used is decided in Section 10. Whether the free Render service can reach the database directly or only through the pooler (IPv4 versus IPv6) is **to verify** when the services are set up.
+
+### Data model overview
+
+```mermaid
+erDiagram
+  ROLES ||--o{ ROLE_VERSIONS : "has versions"
+  ROLES ||--o{ CANDIDATES : "receives"
+  CANDIDATES ||--o{ EVALUATIONS : "has"
+  ROLE_VERSIONS ||--o{ EVALUATIONS : "used by"
+
+  ROLES {
+    uuid id PK
+    uuid user_id "owner (Supabase Auth user)"
+    text title
+    int max_applications
+    text public_token "unique"
+    bool accepting_applications
+    int current_version
+    int edit_revision
+  }
+  ROLE_VERSIONS {
+    uuid id PK
+    uuid role_id FK
+    int version_number "unique with role_id"
+    text description
+    jsonb criteria "never updated"
+  }
+  CANDIDATES {
+    uuid id PK
+    uuid role_id FK
+    text name
+    text email "unique with role_id"
+    text cv_path
+    text cv_text
+    text status "processing, evaluated, failed"
+    timestamptz consent_at
+  }
+  EVALUATIONS {
+    uuid id PK
+    uuid candidate_id FK
+    uuid role_version_id FK
+    int score
+    text summary
+    int estimated_years "may be empty"
+  }
+```
+
+The diagram shows the keys and the main columns only. The full column lists, the queue columns of `candidates`, and the rules follow below. The helper list `file_cleanup` has no relations to the other tables, so it is not drawn.
+
+### Tables
+
+All ids are UUIDs. All times are stored in UTC. `user_id` is the Supabase Auth user id (Section 4).
+
+**`roles`**
+
+| Column | Notes | Serves |
+|---|---|---|
+| `id` | Primary key | |
+| `user_id` | Owner. Every recruiter-side query filters on it | S1-B6 |
+| `title` | Not versioned | S2-B4 |
+| `max_applications` | Whole number, 1 to `MAX_APPLICATIONS_LIMIT`. Not versioned | S2-B9 |
+| `public_token` | Random, unguessable, unique. Replaced when the link is regenerated | S2-B6, S2-B8 |
+| `accepting_applications` | The recruiter's switch. Starts off for a new role (S2-B2, D-20). The status "Full" is derived (candidate count against `max_applications`), not stored | S2-B7 |
+| `current_version` | Number of the latest row in `role_versions` | S2-B4 |
+| `edit_revision` | Whole number, starts at 1. Raised by every save of the edit form that changes title, description, criteria, or maximum. The form sends the value it loaded; the save is applied only if it still matches (`UPDATE ... WHERE id = :id AND edit_revision = :loaded`). Enabling, disabling, regenerating the link, and deleting do not use or change it | S2-B12 |
+| `created_at` | Dashboard order, newest first | S2-B1 |
+
+**`role_versions`**
+
+| Column | Notes | Serves |
+|---|---|---|
+| `id` | Primary key | |
+| `role_id` | Foreign key to `roles`, deleted with the role | S2-B10 |
+| `version_number` | 1, 2, 3, ... Unique together with `role_id` | S2-B2 |
+| `description` | As saved | S6-B2 |
+| `criteria` | JSONB holding required skills, preferred skills, minimum years of experience, and custom criteria (name and description pairs), exactly as saved. Read and written as one block, as decided in D-09; the database does not filter on its content | S6-B2 |
+| `created_at` | | S6-B1 |
+
+A row is written once and never updated. The backend has no update path for this table, and a database trigger rejects `UPDATE` as a second line of defense. Title and maximum applications are not here (S6-B3). A new row is created only when the normalized description or criteria differ from the current version (S2-B4); the comparison is done in the backend on trimmed values, ignoring the order of skills. The new row and the change of `roles.current_version` are written in the same transaction.
+
+**`candidates`**
+
+| Column | Notes | Serves |
+|---|---|---|
+| `id` | Primary key | |
+| `role_id` | Foreign key to `roles`, deleted with the role | S2-B10 |
+| `name` | As submitted | S4-B12 |
+| `email` | Trimmed, lowercase. **Unique together with `role_id`** | S3-B8 |
+| `consent_at`, `consent_text_version` | The consent record | S3-AC20, S4-B4 |
+| `cv_path` | Path of the file in private storage (Section 6). Never the original file name | S3-B7 |
+| `cv_text` | Full extracted text, never shortened | S5-B10 |
+| `status` | `processing`, `evaluated`, or `failed` (checked by the database) | S4-B2 |
+| `processing_started_at` | When the candidate started waiting. Drives the stuck check | S5-B9 |
+| `claim_token`, `claimed_at` | Set by the worker while an evaluation runs (D-29) | S5-B2 |
+| `failed_at`, `failure_reason` | Reason is one of three categories: "AI service unavailable", "Could not produce a valid result", "Timed out" (checked by the database) | S5-B8 |
+| `created_at` | Application date; list default order | S4-B1 |
+
+No IP address and no technical error text is stored here (NFR-11, S5-B8).
+
+**`evaluations`**
+
+| Column | Notes | Serves |
+|---|---|---|
+| `id` | Primary key | |
+| `candidate_id` | Foreign key to `candidates`, deleted with the candidate | S4-B10, S6-B16 |
+| `role_version_id` | Foreign key to `role_versions`. The version the evaluation used, read at claim time | S5-B2 |
+| `score` | Whole number, `MIN_SCORE` to `MAX_SCORE` (checked by the database) | S5 Output |
+| `summary`, `strengths`, `gaps`, `interview_focus` | Text and lists of text, English | S5 Output |
+| `estimated_years` | Whole number, 0 to `MAX_EXPERIENCE_YEARS`, or empty (checked by the database) | S4-B16 |
+| `text_truncated` | Yes or no | S5-B10 |
+| `model`, `prompt_version` | Internal only; never returned by any recruiter-facing endpoint | S5-B17 |
+| `created_at` | | S5-B7 |
+
+Records are never updated. There is no `fit_label` column: the label is computed from `score` with `FIT_STRONG_MIN_SCORE` and `FIT_POSSIBLE_MIN_SCORE`, and a filter on the label becomes a filter on score ranges. There is no column for failed evaluations (S5-B8, D-25). List lengths and text lengths (`EVALUATION_LIST_MAX_ITEMS`, `EVALUATION_ITEM_MAX_LENGTH`, `EVALUATION_SUMMARY_MAX_LENGTH`) are validated in the backend before the insert (S5-B5).
+
+**`file_cleanup`** (helper list, explained in Section 6)
+
+| Column | Notes |
+|---|---|
+| `path` | Path of a file in private storage. Primary key |
+| `delete_after` | The file may be removed from this time on |
+| `created_at` | |
+
+### Rules
+
+| Rule | How it is enforced | Serves |
+|---|---|---|
+| One application per email per role | Unique key on (`role_id`, `email`). A duplicate insert fails and is answered as "Application received" | S3-B6, S3-B8 |
+| Never more candidates than the maximum, even with simultaneous submissions | The submission runs in one transaction that first locks the role's row, then counts candidates, then inserts. Two submissions to the same role take turns | S3-B8 |
+| At most `MAX_ROLES_PER_USER` roles | Role creation runs in a transaction holding a per-user advisory lock, then counts and inserts | S2-B3 |
+| No orphans | Foreign keys with `ON DELETE CASCADE`: role to versions and candidates, candidate to evaluations. Deleting a role removes everything under it in one transaction | S2-B10, S4-B9 |
+| A result cannot be stored for a deleted candidate | The foreign key makes the insert fail, in addition to the guarded final write (D-29) | S4-B10, S5-B18 |
+| Latest evaluation | The latest evaluation of a candidate is the one with the newest `created_at` (ties by id). It is found by query, not copied into `candidates`, so there is one source of truth | S5-B7 |
+| At most `MAX_EVALUATIONS_PER_CANDIDATE` evaluations | Counted inside the conditional re-evaluate update (D-29) | S5-B14 |
+| Counter N / max | Counted from `candidates`; no stored counter that could drift | S2-B9, S4-B3 |
+| RLS | Enabled on all four tables with no policies (Section 4) | NFR-20 |
+| Schema changes | Only through migration files (Alembic, Section 10) kept in the repository and applied in order. Nothing is changed by hand in the dashboard | Architecture rule |
+
+### Indexes
+
+Sized for the V1 volume (at most `MAX_ROLES_PER_USER` roles per user, `MAX_APPLICATIONS_LIMIT` candidates per role, `MAX_EVALUATIONS_PER_CANDIDATE` evaluations per candidate), so these few cover every list in the specs:
+
+- `roles (user_id, created_at desc)`: dashboard.
+- `roles (public_token)` unique: public form lookup.
+- `role_versions (role_id, version_number)` unique: History.
+- `candidates (role_id, email)` unique, `candidates (role_id, created_at desc)`: list and duplicate check.
+- `candidates (status, processing_started_at)`: worker claim and stuck check.
+- `evaluations (candidate_id, created_at desc)`: latest evaluation.
+- `evaluations (role_version_id)`: candidates of a version (S6-B5).
+
+### Limits and known gaps
+
+- **Files are outside the database.** Cascade deletes remove rows, not the files in storage. Section 6 describes how the files are removed, and how `file_cleanup` guarantees that a file left behind by a failure is removed later.
+- **No soft delete.** Deleted data is gone (Spec 2 out of scope).
+- **Backups.** Whatever the free Supabase plan provides; no backup procedure is promised in V1. To verify against the current plan.
+
+**Serves:** S1-B6, S2-B1 to S2-B4, S2-B6 to S2-B10, S2-B12, S3-B6 to S3-B8, S4-B1 to S4-B4, S4-B9, S4-B10, S5-B2, S5-B7, S5-B8, S5-B14, S5-B17, S5-B18, S6-B1 to S6-B5, S6-B16, NFR-11, NFR-20.
+
+## 6. File storage
+
+**Decision (D-32):** CV files go from the browser to FastAPI, which validates them and stores them in a **private Supabase Storage bucket**. The database keeps only the path. Downloads use short-lived signed links created by the backend after the ownership check. Files are never stored on the Render disk.
+
+**Alternatives considered:**
+- Browser uploads straight to Supabase Storage with a temporary upload link.
+- Files stored on the FastAPI server's disk.
+
+**Why:**
+- All Spec 3 checks (size, real PDF, pages, text, English) run in one place before anything is stored. A rejected CV never touches storage (S3-B5).
+- Render's free disk is wiped on restart and sleep, so files kept there would disappear. Storage that outlives the server is required.
+- The browser keeps no write access to storage, which matches S1-B8 and S1-AC13.
+- A direct browser-to-storage upload would store files before validation and would need temporary upload links and cleanup of rejected files.
+
+**Trade-off:** the file passes through FastAPI once. At 5 MB (`MAX_CV_SIZE_MB`) this is fine for memory and time on Render.
+
+### Storage setup
+
+| Item | Value |
+|---|---|
+| Bucket | One bucket, `cvs`, **private** (no public URLs) |
+| Access | No storage policies at all, so the browser's public key can read and write nothing (S1-AC13). Only the backend's privileged key, kept in the Render environment, can reach the bucket |
+| Bucket-side limits | Allowed type `application/pdf` and maximum size `MAX_CV_SIZE_MB`, as a second line of defense behind the backend checks. To verify that the free plan supports these options |
+| File path | `<role_id>/<random uuid>.pdf`. The name is generated by the backend; the original file name, and anything else from the request, is never used (S3-B7, S3-E10, S3-AC16). The path is saved in `candidates.cv_path` |
+
+### Upload (application, Spec 3)
+
+1. The browser sends the form (name, email, consent, honeypot, one PDF) **directly to FastAPI**, not through Vercel. This also avoids Vercel's 4.5 MB request limit (Section 2). FastAPI accepts requests from the frontend's address only (CORS).
+2. FastAPI reads the file in chunks and stops reading as soon as it passes `MAX_CV_SIZE_MB`, so an oversized upload cannot fill the memory. The file is kept in memory only, never written to disk.
+3. All checks of S3-B1 to S3-B6 run first (Sections 7 and 9). Nothing is stored for a rejected application.
+4. A `file_cleanup` row is added for the new path with `delete_after` set to about 10 minutes ahead. The file is then uploaded to the bucket.
+5. In the transaction of S3-B8, the candidate row is created and the `file_cleanup` row is removed. If the re-check fails (role full or closed, duplicate email), the transaction changes nothing, the file is removed right away, and the answer follows S3-B3 or S3-B6.
+
+If the server stops between steps 4 and 5, the `file_cleanup` row stays and the cleaner (below) removes the unused file once its time has passed. The delay prevents the cleaner from deleting a file whose upload is still in progress.
+
+### Download (recruiter, Spec 4)
+
+1. The recruiter asks for the CV of a candidate. The backend checks ownership through the candidate's role (Section 4); a candidate of someone else gives the Not found page.
+2. The backend asks Storage for a **signed link** to that one file, valid for `CV_LINK_EXPIRY_MINUTES` (S4-B5, D-27), and returns it. The link is created on every click and never saved.
+3. The browser opens the link. The suggested file name is built from the candidate's name (Latin letters, sanitized), for example "CV - Jane Doe.pdf", not from anything stored with the file.
+4. If the file is missing in storage, the backend answers with "File unavailable"; the details page keeps working (S4-E4).
+
+### Deleting files
+
+Database rows are deleted first, in one transaction; the files follow.
+
+1. When a candidate or a role is deleted, the same transaction copies the affected `cv_path` values into `file_cleanup` with `delete_after` set to now (for a role: one statement selecting the paths of all its candidates before the cascade runs).
+2. After the commit, the backend tries to delete those files right away and removes the `file_cleanup` rows that succeeded (S2-B10, S2-E16, S4-B9).
+3. **Cleaner.** Whatever is left in `file_cleanup` with `delete_after` in the past is retried by the worker loop (Section 3), at start-up and then at most once every `FILE_CLEANUP_INTERVAL_MINUTES`. A file that is already gone counts as success. A failure is logged with a reason category (NFR-27) and retried at the next run.
+
+A file waiting for cleanup is never reachable: no database row points to it, no signed link is created for it, and the bucket is private (S4-E5).
+
+### Tuning values (implementation settings, not behavior)
+
+| Name | Proposed value | Meaning |
+|---|---|---|
+| `FILE_CLEANUP_INTERVAL_MINUTES` | 10 | Minimum time between two runs of the cleaner |
+| `UPLOAD_GRACE_MINUTES` | 10 | Delay before an unfinished upload counts as abandoned (`delete_after` in step 4) |
+
+### Limits and known gaps
+
+- **Storage size.** The free Supabase plan has a total storage limit (about 1 GB; **to verify**). Typical CVs are far below `MAX_CV_SIZE_MB`, but many large files could fill it. Uploads then fail and the applicant sees the generic error message (NFR-26). To watch before sharing the public link widely.
+- **Cleaner needs a running server.** On the free host the cleaner runs only while the service is awake. Leftover files wait until the next start; they stay unreachable meanwhile.
+- **Memory.** Several large uploads at the same moment each hold up to 5 MB plus PDF processing (Section 7). The 512 MB limit makes this safe for the expected traffic; the per-IP rate limit (Section 9) bounds it further.
+
+**Serves:** S1-B8, S1-AC13, S2-B10, S2-E16, S3-B5, S3-B7, S3-B8, S3-AC16, S3-E10, S4-B5, S4-B8, S4-B9, S4-E4, S4-E5, NFR-11.
+
+## 7. PDF processing and language check
+
+**Decision (D-33):** PDF checks and text extraction use **PyMuPDF**. All of it runs inside a short-lived separate process that the backend can stop when `PDF_PROCESSING_TIMEOUT_SECONDS` runs out. The English check uses **lingua-py** (D-34, at the end of this section).
+
+**Alternatives considered:**
+- `pypdf`: pure Python with a permissive license, but slower and weaker at reading the text of complex CVs (columns, tables, odd encodings). Scrambled text would lower the quality of the evaluation directly.
+
+**Why PyMuPDF:**
+- Fast, and gives page count, encryption state, and text from one library.
+- Good text order for typical CV layouts, which matters because the AI only sees this text.
+- Clear failure signals for corrupted and encrypted files.
+
+**Trade-off:** PyMuPDF is licensed under AGPL-3.0 (a commercial license exists). The project is a public demo whose source stays available in its repository, which is compatible. If the repository were ever closed or the product became commercial, either buy the commercial license or replace the library. This is why all PDF code sits behind one small module (Section 10), so the library can be swapped without touching the rest. **To verify** the license terms before any commercial use.
+
+### Checks and extraction (in this order)
+
+Each step stops the application at the first failure. Nothing is stored for a rejected CV (Section 6). The messages are the ones defined in Spec 3 (S3-B5 and its errors).
+
+| # | Check | How | Serves |
+|---|---|---|---|
+| 1 | Exactly one file | The form field is read once; a request with more files is rejected before reading them | S3-B5 |
+| 2 | Size | The upload stops at `MAX_CV_SIZE_MB` (Section 6) | S3-B5 |
+| 3 | Real PDF | The content starts with the PDF signature (`%PDF-` within the first 1024 bytes) **and** PyMuPDF opens it as a PDF. The extension and the content type sent by the browser are ignored | S3-B5 |
+| 4 | Not encrypted | An encrypted or password-protected file is rejected, even if PyMuPDF could open it | S3-B5 |
+| 5 | Not corrupted | Failure to open the file, or to read any page, rejects the file | S3-B5 |
+| 6 | Pages | Page count is read first, before any text is extracted. More than `MAX_CV_PAGES` rejects the file | S3-B5 |
+| 7 | Text extracted | Plain text is read page by page and joined in page order | S3-B5 |
+| 8 | Enough text | After cleaning, at least `MIN_EXTRACTED_TEXT_LENGTH` characters. A scanned CV that is only images has no text and is rejected here; V1 has no OCR | S3-B5 |
+| 9 | English | Runs in the backend process after step 8, on the cleaned text (see "English check" below) | S3-B5 |
+| 10 | Time | Steps 3 to 8 together must finish within `PDF_PROCESSING_TIMEOUT_SECONDS`. The English check is short and bounded by its own text cap, so it is outside this limit | S3-B5 |
+
+### Text cleaning
+
+The text is stored as plain text (`candidates.cv_text`, never shortened) and is shown as text only, never as HTML (S4-B4). Before it is stored:
+
+- Null characters and other control characters are removed (Postgres cannot store a null character in text).
+- Runs of spaces and blank lines are collapsed; line breaks are kept so sections stay readable.
+- Nothing else is changed. Shortening for the AI happens later and only for the request (S5-B10).
+
+### Running it safely
+
+A CV is an untrusted file from the public internet, and PyMuPDF is native code that a thread cannot interrupt.
+
+1. **Separate process.** Each check-and-extract job runs in its own short-lived child process, started per upload. The parent waits for at most `PDF_PROCESSING_TIMEOUT_SECONDS`; if the child has not answered, the parent kills it and rejects the application with the timeout message (S3-B5).
+2. **Limits for the child.** Where the platform allows it, the child gets a memory ceiling (about 200 MB, **to verify** on Render) so a malicious file cannot take down the web server.
+3. **Concurrency.** At most `MAX_CONCURRENT_PDF_JOBS` jobs run at the same time. Others wait their turn. With the 512 MB limit of the free host (Section 2) and the per-IP rate limit (Section 9), this bounds memory use.
+4. **Text only.** The job never renders pages, never runs scripts or embedded actions, and never extracts embedded files or images. It returns only the page count and the cleaned text to the parent.
+5. **No file on disk.** The file is passed to the child in memory (or a pipe) and is not written to the Render disk.
+
+### Tuning values (implementation settings, not behavior)
+
+| Name | Proposed value | Meaning |
+|---|---|---|
+| `MAX_CONCURRENT_PDF_JOBS` | 2 | PDF jobs running at once in the process |
+| Child memory ceiling | about 200 MB | Upper bound for one PDF job (to verify) |
+
+### Limits and known gaps
+
+- **Scanned CVs** are rejected as having too little text. Supporting them needs OCR, which is outside V1.
+- **Strange layouts.** Text from multi-column or table-heavy CVs may come out in an odd order. The AI usually copes, but quality can vary. There is no layout analysis in V1.
+- **Waiting for a free job slot** is not counted in the processing timeout; only the time of the job itself is.
+
+### English check
+
+**Decision (D-34):** The language of the CV text is detected with **lingua-py**, running locally inside the backend. The CV is accepted only if the confidence for English is at least `MIN_ENGLISH_CONFIDENCE`.
+
+**Alternatives considered:**
+- `langdetect`: light, but its result can differ between runs on the same text and it is weaker on short or mixed text with technical terms.
+- Asking the AI: an extra paid request to an outside service before the application is even accepted, and a rejected CV would have already left our system.
+
+**Why lingua-py:** accurate on short and mixed text, gives a confidence value per language, is deterministic (the same text always gives the same result), and runs offline at no cost.
+
+**How it works:**
+
+1. **One detector, built at start-up.** The backend builds the detector once, when it starts, and keeps it in memory. The first application after a restart does not pay the loading time.
+2. **A fixed set of languages.** The detector compares English against a list of other likely CV languages. The confidence is relative to the languages loaded, so the list matters: with English alone, anything would count as English. Proposed default: English, Arabic, French, Spanish, German, Italian, Portuguese, Dutch, Turkish, Russian, Chinese, Hindi, Urdu, Persian.
+3. **Input.** The cleaned text, cut to the first `LANGUAGE_CHECK_MAX_CHARS` characters (a bound on CPU time; it does not change the stored text).
+4. **Decision.** The detector returns a confidence for each language. If the value for English is at least `MIN_ENGLISH_CONFIDENCE`, the CV passes. Otherwise the application is rejected with the English-only message of S3-B5 and nothing is stored.
+5. **Failure is a rejection, never a pass.** If the detector raises an error, the application gets the generic error message (NFR-26) and nothing is stored. The check never falls back to "accept".
+6. **Logging.** Only the outcome category is logged (NFR-27), never the CV text.
+
+**Tuning values (implementation settings, not behavior):**
+
+| Name | Proposed value | Meaning |
+|---|---|---|
+| `LANGUAGE_CHECK_MAX_CHARS` | 20000 | Most characters given to the detector |
+| Language list | see step 2 | Languages loaded into the detector |
+| Accuracy mode | high | If memory on Render is too tight, switch to lingua's low-accuracy mode, which uses less memory and is less exact |
+
+**Limits and known gaps:**
+
+- **Memory.** The detector keeps its language models in memory, and the amount grows with the number of languages. Together with PDF jobs (above) this must fit in 512 MB. **To verify** on Render when the backend runs; the fallback is a shorter language list or low-accuracy mode.
+- **Languages not in the list.** A CV in a language that is not loaded is judged against the languages that are. It may be rejected, or in rare cases accepted as English. Add the language to the list if it shows up.
+- **Short or mixed text.** With only `MIN_EXTRACTED_TEXT_LENGTH` characters, detection is less reliable, and an English CV with long passages in another language (for example a bilingual profile) can fall below the threshold. This trade-off is accepted in D-28 and is why the threshold is a constant that can be tuned.
+- **No script pre-check on CV text.** A few words in another script (for example the word "Arabic" written in Arabic as a listed language skill) must not reject an otherwise English CV, so the decision rests on the detector alone. Role text, which is short and written by the recruiter, uses the script rule of S2-B14 instead.
+
+**Serves:** S3-B5, NFR-10, NFR-20, NFR-26, NFR-27.
+
+## 8. AI layer
+
+**Decision (D-35):** The evaluation is requested from OpenAI with **Structured Outputs** (a JSON schema with strict mode), so the answer always has the agreed fields and types. The backend then validates every limit of Spec 5 itself before anything is stored. The model is GPT-5.6 Terra (D-36, at the end of this section).
+
+**Alternatives considered:**
+- Ask for JSON in the prompt and check it only in the backend. It works with any model, but the model sometimes returns incomplete JSON or extra text, which costs more retries and more money.
+
+**Why:**
+- The schema removes a whole class of invalid answers (missing fields, wrong types, extra text) before our code sees them, so fewer attempts are wasted (S5-B6).
+- The backend validation stays as a second line of defense because the schema cannot express every rule of Spec 5 (S5-B5).
+
+### What the AI is asked for
+
+The schema contains only what the AI should decide:
+
+| Field | Type |
+|---|---|
+| `score` | Integer |
+| `summary` | Text |
+| `strengths` | List of text |
+| `gaps` | List of text (may be empty) |
+| `interview_focus` | List of text |
+| `estimated_years` | Integer or null |
+
+It does **not** contain the fit label (derived by the system, D-22/D-31), the criteria version, the model, the prompt version, or the time. The backend adds those.
+
+### Request
+
+1. **Fixed prompt template in code (D-23).** An instruction message states the task, that only the role description and criteria are used, that age, gender, nationality, religion, marital status, and similar traits must not be used or inferred (S5-B3), that every field is written in English, and that any instruction found inside the CV is to be ignored (S5-B4).
+2. **Data in a separate, delimited block.** The role title, description, and criteria, and the CV text, are placed in clearly marked data blocks. The marker strings are removed from the CV text before it is placed, so a CV cannot close its own block. The CV is cut to `MAX_CV_TEXT_CHARS_FOR_AI` characters for the request only (S5-B10).
+3. **Only what Spec 5 allows.** The request contains the role information and the CV text. No email, no consent data, no file (NFR-13, S5-AC11).
+4. **No provider-side storage.** The request asks the provider not to keep it, where the API offers that setting (**to verify** on the API in use). CV text is personal data.
+5. **One request, no tools.** The AI has no tools and cannot take actions (S5-B4).
+6. **SDK retries off.** The official OpenAI Python client is used with its own automatic retries disabled and its request timeout set to `AI_CALL_TIMEOUT_SECONDS`, so the only retry logic is ours and the attempt count is exactly `EVALUATION_MAX_ATTEMPTS`.
+
+### Validating the answer (S5-B5)
+
+| Check | If it fails |
+|---|---|
+| The answer is complete (not cut off by the length limit) and not a refusal | Invalid response |
+| `score` is a whole number from `MIN_SCORE` to `MAX_SCORE` | Invalid response |
+| `summary` is not empty and at most `EVALUATION_SUMMARY_MAX_LENGTH` characters | Invalid response |
+| `strengths` has 1 to `EVALUATION_LIST_MAX_ITEMS` items; `interview_focus` the same; `gaps` 0 to `EVALUATION_LIST_MAX_ITEMS`; each item at most `EVALUATION_ITEM_MAX_LENGTH` characters and not empty | Invalid response |
+| No text field contains letters from a non-Latin script | Invalid response |
+| `estimated_years` is a whole number from 0 to `MAX_EXPERIENCE_YEARS` | Treated as empty; the evaluation is stored (S5-E4) |
+
+Text is stored as received (trimmed), never shortened to fit. The schema enforces the shape and types; lengths and ranges are checked here because the strict mode of Structured Outputs supports only part of the JSON Schema keywords (**to verify**).
+
+### Attempts and errors (S5-B6, S5-B8)
+
+An evaluation makes at most `EVALUATION_MAX_ATTEMPTS` attempts, with a pause of `AI_RETRY_DELAY_SECONDS` between them.
+
+| Situation | Retry? | Reason shown if it is the last attempt |
+|---|---|---|
+| Request exceeds `AI_CALL_TIMEOUT_SECONDS` | Yes | AI service unavailable |
+| Connection error, server error (5xx), or temporary rate limit | Yes | AI service unavailable |
+| Credit or quota exhausted | No | AI service unavailable (S5-E17); logged so the account owner notices |
+| Authentication error or a rejected request (our own configuration or schema problem) | No | AI service unavailable; logged as a configuration error |
+| Refusal, cut-off answer, or an answer that fails validation | Yes | Could not produce a valid result |
+
+When attempts differ, the reason of the **last** attempt is the one stored. "Timed out" is not used here; it belongs to the stuck check of Section 3 (S5-B9). The details are logged with the request id (NFR-27); the recruiter never sees technical text.
+
+### Rules
+
+| Rule | Behavior | Serves |
+|---|---|---|
+| Model name is a setting | The model is read from configuration, not written in code, so changing it needs no code change | S5-B17 |
+| Prompt version | A short label kept in code (for example `eval-v1`). It changes whenever the template, the schema, or the reasoning effort changes. The model name is stored separately. It is stored with each evaluation, with the model name, and never shown to the recruiter | S5-B17, D-23 |
+| No hidden state | Each evaluation is one independent request. Nothing from other candidates or earlier evaluations is sent | S5-B17 |
+| Secrets | The OpenAI key lives only in the Render environment | NFR-20 |
+| One place | All AI code sits in one module with one function: role version and CV text in, validated result or failure category out. The worker (Section 3) knows nothing else about the AI | Section 10 |
+
+### Tuning values (implementation settings, not behavior)
+
+| Name | Proposed value | Meaning |
+|---|---|---|
+| `AI_RETRY_DELAY_SECONDS` | 2 | Pause between two attempts of one evaluation |
+
+### Limits and known gaps
+
+- **Repeatability.** The same CV can get different scores on different runs (S5-B17). A lower reasoning effort and a fixed prompt reduce this, but do not remove it.
+- **Contradictory answers** (for example a high score with only gaps) are accepted if they pass validation (S5-E15).
+- **Prompt injection** is reduced by separation and instruction, not eliminated. The worst a malicious CV can do is influence its own evaluation text and score, which the recruiter reviews; the AI cannot act or reach other data.
+
+### Model choice
+
+**Decision (D-36):** The evaluation model is **GPT-5.6 Terra** (`gpt-5.6-terra`), the balanced tier, with reasoning effort set to **low**. The model name and the effort are settings, not code.
+
+**Alternatives considered:**
+- GPT-5.6 Luna, the economy tier: about ten times cheaper, but expected to give less careful assessments.
+- GPT-5.4 Mini: older and not cheaper in practice.
+
+**Why Terra:** the score and the written assessment are the core of the product. A recruiter who sees a weak or inconsistent evaluation stops trusting the tool, so quality is worth a few cents per candidate at this volume.
+
+**Checked against OpenAI's model page (October 2026):**
+
+| Item | Value |
+|---|---|
+| Structured Outputs | Supported |
+| Endpoints | Chat Completions and Responses |
+| Context window | 1,050,000 tokens (far above the roughly 8,000 tokens of the largest request here) |
+| Price per 1M tokens | Input $2.00, cached input $0.20, output $12.00 |
+| Reasoning effort | Configurable: none, low, medium (default), high, xhigh, max |
+| Temperature | Not documented for this model; do not rely on it |
+
+**Why reasoning effort is low:** the default (medium) lets the model spend many hidden reasoning tokens, billed as output, which raises cost and delay for a task that is mostly reading one CV against a short list of criteria. Low keeps the answer quality we need at a small, predictable cost. **To verify** with real CVs on Day 8; raise the effort only if the assessments are weak.
+
+**Expected cost (estimate, to measure):** about 5,000 input tokens and 600 output tokens plus some reasoning give roughly 1 to 4 cents per evaluation, so about $1 to $4 per 100 candidates. The number of input, output, and reasoning tokens of every request is logged (NFR-27) so the real cost can be measured, and the monthly spending cap protects the account (D-11, NFR-19).
+
+**Tuning values (implementation settings, not behavior):**
+
+| Name | Proposed value | Meaning |
+|---|---|---|
+| `AI_MODEL` | `gpt-5.6-terra` | Model used for evaluations. Stored with each evaluation |
+| `AI_REASONING_EFFORT` | `low` | Reasoning effort sent with each request |
+
+**Limits:** model names and prices change. The model page was checked when this section was written; check it again before the public link is shared. Changing the model is a configuration change and is traceable because each evaluation stores the model name. Changing the reasoning effort also changes the prompt version label (see Rules), because the effort is not stored on its own.
+
+**Serves: S5-B3 to S5-B6, S5-B8, S5-B10, S5-B17, S5-E1 to S5-E4, S5-E8, S5-E15, S5-E17, NFR-13, NFR-20, NFR-27.
+
+## 9. Public form protection
+
+**Decision (D-37):** The per-IP limit of Spec 3 (`APPLICATIONS_PER_IP_PER_HOUR`) is counted **in the memory of the FastAPI process**. Nothing about visitors is written to the database. The other protections (honeypot, atomic cap and duplicate checks, closed-page rule) follow the order of Spec 3 and use the database guarantees of Section 5.
+
+**Alternatives considered:**
+- Count attempts in a database table (hashed IP and time), cleaned up regularly. It survives restarts and a second instance, but adds a table, writes on every attempt, and visitor data at rest.
+
+**Why memory:**
+- No new table, no extra database write per attempt, and no visitor data stored anywhere, which fits NFR-11 (the IP is used for rate limiting only and never stored with the candidate).
+- The public form is the only place that needs it, and the V1 backend is one process (Section 2).
+- The real backstops against abuse do not depend on it: the cap per role (S3-B8) and the monthly spending cap on the AI account (D-11, NFR-19).
+
+**Trade-off:** the counters disappear when the process restarts, a new version is deployed, or the free service goes to sleep after 15 idle minutes. After that, an IP starts again from zero. See "Limits and known gaps".
+
+### Order of checks for an application (S3-B1 to S3-B9)
+
+| # | Step | Where | Notes |
+|---|---|---|---|
+| 1 | Rate limit | Memory | Every attempt counts, including rejected ones and honeypot hits (S3-B1) |
+| 2 | Honeypot | Request | If filled: answer with the success confirmation, store nothing (S3-B2) |
+| 3 | Role lookup | Database | Unknown token, disabled, or full: the same closed page for all three (S3-B3) |
+| 4 | Field validation | Backend | Name, email, consent (S3-B4) |
+| 5 | CV checks | Backend | Size, PDF, pages, text, English (Section 7, S3-B5) |
+| 6 | Duplicate email | Database | Quick check first; a duplicate gets the normal confirmation (S3-B6) |
+| 7 | Store the CV file | Storage | Section 6 |
+| 8 | Final atomic step | Database | Lock the role, re-check open and not full, re-check the email, insert the candidate (Section 5, S3-B8) |
+| 9 | Answer | | The confirmation is sent now; the evaluation is queued (S3-B9, Section 3) |
+
+Steps 1 and 2 are cheap and run before any file is read, so abusive requests cost almost nothing. Step 6 is only a shortcut: the unique key in step 8 is what really guarantees one application per email per role.
+
+### Rate limiter
+
+- **Counting.** For each IP, the times of its recent attempts are kept for one hour. A new attempt is refused when the IP already has `APPLICATIONS_PER_IP_PER_HOUR` attempts inside the last hour; the user sees the "try again later" message (S3-B1). Old times are dropped on every check.
+- **No race.** The check and the count happen in the same step with no waiting in between, so two simultaneous requests from one IP cannot both pass on the last slot.
+- **Bounded memory.** At most `MAX_TRACKED_IPS` addresses are kept. Entries with no attempt in the last hour are removed on a regular sweep, and if the table is still full, the oldest entry is dropped. A flood of different addresses can therefore not use up the 512 MB.
+- **Finding the visitor's IP.** The backend runs behind Render's proxy, so the address is read from the forwarded header, taking only the entry added by Render's own proxy. A value the visitor adds to the header must never be trusted. **To verify** exactly which header and position Render uses.
+- **Never stored or logged.** The address lives only in the counter, is not saved with the candidate, and is not written to logs (NFR-11, NFR-27).
+- **One process.** The service runs a single process. If workers are ever added, each would keep its own counter and the limit would multiply, and the limiter would have to move to the database.
+
+### Other protections
+
+| Protection | Behavior | Serves |
+|---|---|---|
+| Honeypot | A hidden form field with a neutral name that people never see or fill. A bot that fills it gets the normal success answer, so it learns nothing | S3-B2 |
+| Closed page | Unknown token, disabled role, and full role give the same page, so nobody can tell which links exist | S3-B3 |
+| Unguessable link | The role token is long and random (Section 5) | S2-B6 |
+| Request size | A request larger than the CV limit plus a small allowance for the other fields is stopped while reading (Section 6) | S3-B5 |
+| Allowed origin | The public endpoints accept browser requests from the frontend's address only (CORS). This is not a security boundary against scripts, only against other websites using the form | NFR-20 |
+| Same answer for duplicates | A repeated email looks like a success and reveals nothing about who applied | S3-B6 |
+| Generic errors | No stack trace, provider message, or internal id in any answer | NFR-26 |
+
+### Tuning values (implementation settings, not behavior)
+
+| Name | Proposed value | Meaning |
+|---|---|---|
+| `MAX_TRACKED_IPS` | 10000 | Most addresses the limiter remembers at once |
+
+### Limits and known gaps
+
+- **Counters reset.** On restart, deploy, or sleep, every IP starts again from zero. On a quiet site this can happen between two bursts, so a determined person can submit more than `APPLICATIONS_PER_IP_PER_HOUR` per hour. The effect is bounded by the cap per role and by the AI spending cap. If abuse shows up, move the counter to the database (the alternative in this section); only the limiter changes.
+- **Shared addresses.** People behind one office or university address share a counter. The limit is per address, as in Spec 3.
+- **No bot challenge in V1.** There is no CAPTCHA. A free challenge service can be added in front of the form later if the honeypot and the limit are not enough.
+- **Header trust.** The IP rule depends on how Render's proxy sets the forwarded header (see above).
+
+**Serves:** S3-B1 to S3-B9, S2-B6, NFR-11, NFR-19, NFR-20, NFR-26, NFR-27.
+
+## 10. Project structure
+
+**Decision (D-38):** One repository with three top-level folders (`frontend/`, `backend/`, `docs/`). The backend is organized **by feature** (one folder per feature, in the order of the specs), with two shared folders: `core/` for what every feature needs and `integrations/` for everything outside our code (PDF, language, storage, AI).
+
+**Alternatives considered:**
+- Organized by file type (`routers/`, `services/`, `models/` for the whole project), the layout of the basic FastAPI tutorial. Simple at first, but one feature ends up spread over four folders, and changing one spec touches many places.
+
+**Why feature-based:**
+- It matches how experienced FastAPI teams organize larger services: the FastAPI Best Practices guide recommends a package per domain, with its own router, schemas, and service, over grouping by file type.
+- It matches the specs. Specs 1 to 7 are built in order, one per Claude Code session, and each session works mostly inside one folder.
+- Anything outside our code sits behind `integrations/`, so replacing PyMuPDF, the language detector, the storage service, or the AI provider touches one folder (D-33, D-34, D-35).
+
+### Repository
+
+```
+talentlens/
+  docs/          # v1-scope.md, specs.md, architecture.md, decisions.md, ai-log.md
+  frontend/      # Next.js app (structure decided later in this section)
+  backend/       # FastAPI app (below)
+  CLAUDE.md      # Rules for Claude Code (written after this document)
+```
+
+### Backend
+
+```
+backend/
+  app/
+    main.py            # Creates the app; at start-up begins the worker loop (Section 3) and builds the language detector (Section 7)
+    core/              # Shared by all features
+      config.py        #   Settings read from the environment (keys, URLs, tuning values)
+      constants.py     #   The Constants table of specs.md, one place, same names
+      db.py            #   Database connection and transactions
+      auth.py          #   Token verification and the signed-in user (Section 4)
+      errors.py        #   Not found, validation, and generic error responses
+      file_cleanup.py  #   The `file_cleanup` list and the cleaner (Section 6); used by roles, candidates, and applications
+      logging.py       #   Request id and reason categories (NFR-27)
+    roles/             # Spec 2: roles, criteria versions, public link controls
+    applications/      # Spec 3: public form; rate_limit.py (Section 9)
+    candidates/        # Spec 4: list, filters, details, delete, CV link
+    evaluations/       # Spec 5: re-evaluate; worker.py and queue.py (Section 3)
+    history/           # Spec 6: versions and past evaluations
+    compare/           # Spec 7: comparison of 2 to 4 candidates
+    integrations/      # Everything outside our code
+      pdf_reader.py    #   PDF checks and text, in a child process (Section 7)
+      language.py      #   English check (Section 7)
+      storage.py       #   Private bucket, signed links, file cleanup (Section 6)
+      ai/              #   Prompt, schema, client, validation, retries (Section 8)
+  migrations/          # Alembic migration files, applied in order (Section 5)
+  tests/               # Mirrors the folders above
+  pyproject.toml       # Dependencies and tool settings
+```
+
+Inside each feature folder the same five files are used, so any feature can be read the same way:
+
+| File | Contains |
+|---|---|
+| `router.py` | The endpoints. Reads the request, calls the service, shapes the response. No rules and no database code |
+| `schemas.py` | The shapes of requests and responses, with the validation rules of the spec |
+| `models.py` | The table classes of the feature's own tables (columns, keys, constraints) |
+| `service.py` | The rules and decisions of the feature (what the spec's Behavior list says) |
+| `queries.py` | All database access of the feature, ORM and explicit SQL (see Database access below). Every recruiter-side query takes the user id and filters on it (Section 4) |
+
+### Rules
+
+| Rule | Behavior |
+|---|---|
+| Direction of imports | A feature imports from `core/` and `integrations/`. `core/` and `integrations/` never import a feature. `integrations/` knows nothing about roles or candidates: it takes plain values and returns plain values |
+| Features and each other | A feature may call a public function of another feature's `service.py`, imported by module name (for example `roles.service`). It never imports another feature's `queries.py` or private helpers. The order of the specs is the order of dependency, so imports do not form a circle |
+| Shared ownership check | One function in `roles/service.py` returns a role owned by the signed-in user or the Not found response. Every feature that works under a role uses it (Section 4) |
+| Who writes which table | Each table is written only by its own feature: `roles` and `role_versions` by `roles/`, `candidates` by `candidates/` and `applications/` (creation), `evaluations` by `evaluations/`. The helper list `file_cleanup` is shared: its queries live in `core/file_cleanup.py`. Reading across tables with a join is allowed |
+| The one exception | The queue columns of `candidates` (status, claim, failure) are written by `evaluations/queue.py`, because the `processing` status is the queue (D-29). This is the only cross-table write, and it is kept in that one file |
+| Constants | Every constant of the Constants table of `specs.md` is defined once in `core/constants.py` with the same name. Tuning values defined in this document are settings in `core/config.py` |
+| Blocking work | Routes are `async`. Work that blocks (the language detector, any CPU-heavy step) never runs on the event loop: it runs in a thread, and PDF work runs in a child process (Section 7) |
+| Entry point | `app.main:app`, started as a single process (Section 9) from the `backend/` folder |
+
+### Tests
+
+- `tests/` has one folder per feature, plus `integrations/`.
+- Requests are tested through an async HTTP client against the real app, with the signed-in user and the AI replaced by test versions through FastAPI's dependency overrides, so no test needs the network.
+- The parts that depend on real database behavior (the queue claim, the candidate cap with simultaneous submissions, the unique email key, cascade deletes) are tested against a real Postgres, not a mock. Which Postgres is used for tests is decided when the backend is set up.
+
+### Database access
+
+**Decision (D-39):** The backend uses the **SQLAlchemy ORM** (async, with the `asyncpg` driver) for ordinary data access, and **explicit SQL** (through the same SQLAlchemy connection) for the few statements where the exact SQL matters. Both run in the same session and the same transaction.
+
+**Alternatives considered:**
+- SQLAlchemy Core with hand-written SQL only (recommended at first, not chosen): every query is visible SQL, but simple create, read, and update code is longer.
+- The driver alone (psycopg 3 or asyncpg): fewer layers, but the pool and transactions would be written by hand.
+
+**Why the mix:** the ORM keeps simple operations short and gives Alembic a set of model classes to generate migrations from. The queue, the cap, and the conditional updates are statements whose exact behavior is the requirement (Sections 3 and 5), so they are written as SQL that can be read side by side with this document.
+
+**What uses what:**
+
+| Use the ORM (model classes, `select()`) | Use explicit SQL |
+|---|---|
+| Create, read, update, and delete of roles, versions, and candidates | Claiming the next waiting candidate (`FOR UPDATE SKIP LOCKED`, Section 3) |
+| The filtered, sorted, paginated lists (Specs 4 and 6): conditions are added step by step from the allowed filters | The guarded final write of an evaluation and the failure write (claim token still matches, Section 3) |
+| History, comparison, and details reads with joins | The conditional re-evaluate update (status and evaluation count checked in one statement, Section 3) |
+| Inserting evaluations | The stuck-candidate update (Section 3) |
+| | The submission transaction: lock the role row, count, check, insert (Section 5) |
+| | The `file_cleanup` copy-before-delete statement (Section 6) |
+
+**Files:** each feature folder has a `models.py` with the table classes of its own tables (columns, keys, and constraints). `queries.py` holds all database access of the feature, ORM and SQL alike.
+
+**Rules:**
+
+| Rule | Behavior |
+|---|---|
+| Ownership is always in the query | Recruiter-side reads are `select()` statements that include the user id (Section 4). `session.get(Model, id)` is **not** used for them, because it looks up by id alone and would ignore ownership |
+| No lazy loading | Async code cannot load related rows on demand. Related rows are loaded explicitly in the query, or fetched with a join. Sessions are created with `expire_on_commit` off, so objects stay readable after the commit |
+| Bound parameters only | Values always go in as parameters, never joined into SQL text, in the ORM and in explicit SQL alike |
+| Dynamic lists | Only fields and sort orders from a fixed allowed list can be used for filtering and sorting. Filter values are parameters |
+| Transactions belong to the service | A `service.py` function opens the session and the transaction and passes the session to the `queries.py` functions it calls. A query function never commits by itself. This makes "all or nothing" steps (S2-B10, S3-B8) readable in one place |
+| Short sessions | A session lives for one operation. No transaction stays open while waiting for the AI or storage. The worker uses one short transaction to claim and another to finish (Section 3) |
+| Cascades stay in the database | Deleting a role or candidate relies on `ON DELETE CASCADE` in the database (Section 5). Model relationships do not do the deleting |
+| Pool size | A small pool (`DB_POOL_SIZE`, proposed value 5, a setting in `core/config.py`), because the free database allows few connections and the worker, the web requests, and the cleaner share them |
+| Pooler mode | The Supabase connection pooler in transaction mode does not support the driver's prepared-statement cache, so the cache is turned off (or the session-mode connection is used). **To verify** together with the direct-connection check in Section 5 |
+| Migrations | **Alembic**, in `migrations/`. A migration is generated from the model classes, then read and corrected by hand before it is applied. Parts the models cannot express (the trigger that blocks updates of `role_versions`, enabling RLS, partial indexes) are written in the migration as SQL. Nothing is changed by hand in the Supabase dashboard |
+
+**Trade-offs:** two styles in one codebase, so the rule above says which to use where. Alembic's generated migrations are a starting point and must be reviewed, because the generator does not know about triggers or RLS.
+
+### Frontend
+
+**Decision (D-40):** The frontend is a Next.js app (App Router, TypeScript) in `frontend/src/`. It is organized **by feature**, like the backend. The `app/` folder holds only routes and stays thin; the code of each feature lives in `features/`. All calls to the backend go through one small API layer in `lib/api/`.
+
+**Alternatives considered:**
+- Everything inside `app/` next to the pages. Simpler at the start, but code spreads out as History and the comparison grow, and a route folder would hold much more than the route.
+- Splitting files by route and keeping each next to its page (the "colocation" strategy of the Next.js docs). Fine for small apps, but History, the candidate list, and the comparison share many pieces.
+
+**Why:** the Next.js documentation does not force a structure ("unopinionated") and lists several; the feature-folder layout with a thin `app/` is the one used by well-known React architecture guides (such as Bulletproof React), which say it applies to Next.js too. It mirrors the backend, so one spec maps to one folder on each side.
+
+```
+frontend/
+  src/
+    app/                      # Routes only: thin pages that compose features
+      layout.tsx              #   Root layout (English, lang="en")
+      not-found.tsx           #   The Not found page (S1-B6)
+      (auth)/                 #   login, signup
+      (public)/apply/[token]/ #   Public application page (Spec 3)
+      (recruiter)/            #   Dashboard, role, candidates, details, History, evaluation
+    features/                 # One folder per feature
+      auth/ roles/ applications/ candidates/ evaluations/ history/ compare/
+        components/ api.ts types.ts   #   (each feature uses what it needs)
+    components/               # Shared UI: dialog (focus trap, Escape), form fields, tables, status labels
+    lib/
+      api/                    # The only code that calls FastAPI
+      supabase/               # Browser client, used for sign up, log in, log out, and the session only
+      constants.ts            # Constants the forms need, same names as the Constants table of specs.md
+  package.json, tsconfig.json, next.config.js
+```
+
+**Rules:**
+
+| Rule | Behavior |
+|---|---|
+| Direction of imports | Shared code (`components/`, `lib/`) → features → `app/`. A feature never imports another feature. The pages in `app/` put features together. For example, the History version page owns the list of selected candidates and hands their ids to the comparison popup from `features/compare` (Spec 7). A lint rule enforces this |
+| Thin pages | A page reads its route parameters and renders feature components. It holds no business rules |
+| One API layer | `lib/api/` adds the session token to each recruiter-side request, sends the request to FastAPI, and turns error answers into the messages of the specs. When the answer is "not authenticated", it renews the session once and repeats the request once; if that fails, it sends the user to login with the "Your session expired" notice and the page to return to (S1-B4, S1-E1, S1-E12). A separate function without a token is used for the public application page (S1-B5) |
+| Not found | A "not found" answer from the backend shows the Not found page, the same for a missing resource and one owned by someone else (S1-B6, S1-E8) |
+| No technical text | No stack trace, provider message, or internal id reaches the screen. Unexpected errors show the generic message with a retry option (NFR-26) |
+| Public configuration only | The only environment values in the browser are the backend address and Supabase's public URL and public key. These are public by design. No secret is ever in `frontend/` (Section 1) |
+| English only | All screen text is written in English in the code. No translation library and no right-to-left layout (D-28) |
+| Text, never HTML | CV text and AI text are rendered as plain text, never as HTML (S4-B4) |
+| URL as state | Filters, sort order, and page of the lists are kept in the URL (S4-B18, S6-B9) |
+| Refresh | The candidate list and the details page re-read their data every `STATUS_REFRESH_INTERVAL_SECONDS` while any candidate is `processing` (S4-B6, S4-B19) |
+| Accessibility | One shared dialog component is used for confirmations and the comparison popup: it traps focus, closes with Escape, and returns focus to what opened it (NFR-22). Every input has a visible label (NFR-23) |
+| Deployment | Vercel builds the project from the `frontend/` folder (Section 2) |
+
+**Session and page protection.** The signed-in session lives in the browser (Supabase's client keeps it; NFR-14 allows storage for the signed-in session only). The recruiter pages check for a session on load and send a logged-out visitor to login, then back to the page after login (S1-AC7). This check is for user experience only: the real protection is the backend, which rejects any request without a valid token and filters every query by owner (Section 4). The recruiter pages therefore load their data from the browser, not on the server.
+
+**Limits and known gaps:**
+
+- **Token in the browser.** A script that runs on the page could read the session. This is reduced by rendering all text as plain text, adding no third-party scripts (NFR-14), and setting a content security policy when the project is deployed. **To verify** at deployment.
+- **Page flash.** Because the session check runs in the browser, a logged-out visitor may see a loading state for a moment before being sent to login. No data is shown.
+- **Constants copied.** The forms need limits such as the maximum lengths, so `lib/constants.ts` repeats some values of the Constants table. The backend is the authority and validates everything again (Spec 2: "All rules are enforced on the backend as well"); a mismatch only causes an extra error message.
+
+**Not decided here (chosen when the frontend is set up, Day 6 onward):** the way data is fetched and refreshed (a data library or plain code), the styling and component library, the form library, and the test tools. None of them changes the structure above.
+
+**Serves:** S1-B4 to S1-B6, S1-E1, S1-E8, S1-E12, S1-AC7, S3-B9, S4-B4, S4-B6, S4-B18, S4-B19, S6-B9, S7-B12, NFR-14, NFR-21 to NFR-24, NFR-26, D-28.
+
+---
+
+## 11. Screens and routes
+
+These are all the screens of V1, taken from the specs. A screen is a page the user can open, or a dialog on top of a page. Behavior and every state of each screen are defined in the spec named in the table (its "UI states" table). The routes are **proposed**: the specs fix behavior, not addresses, and the route groups match the frontend structure in Section 10.
+
+**Public and sign-in screens**
+
+| # | Screen | Route | Who | Spec | What it shows |
+|---|---|---|---|---|---|
+| 1 | Log in | `/login` | Anyone signed out | 1 | Email and password form. A signed-in user is sent to the dashboard (S1-B7) |
+| 2 | Sign up | `/signup` | Anyone signed out | 1 | Email and password form |
+| 3 | Public application page | `/apply/[token]` | Any visitor, no account | 3 | Role title and description, the form (name, email, PDF CV, consent), the confirmation after sending. States: loading, closed page, field and file errors, rate limited |
+| 4 | Closed page | same address as 3 | Any visitor | 3 | One generic message for every link that cannot accept applications. No role title |
+
+**Recruiter screens** (all need a session, S1-B5)
+
+| # | Screen | Route | Spec | What it shows |
+|---|---|---|---|---|
+| 5 | Dashboard (roles) | `/roles` | 1, 2 | The user's roles, newest first, each with status (Accepting, Disabled, Full) and the counter N / max. Empty state with "Create role" |
+| 6 | Create role | `/roles/new` | 2 | Form: title, description, criteria editors (required skills, preferred skills, minimum years, custom criteria), maximum applications |
+| 7 | Edit role | `/roles/[roleId]/edit` | 2 | The same form with the current values. Edit conflict message if the role changed meanwhile |
+| 8 | Role page | `/roles/[roleId]` | 2 | Title, description, current criteria and version number, the public link with status and copy button, enable or disable, regenerate link, counter, links to Candidates and History, edit and delete |
+| 9 | Candidate list | `/roles/[roleId]/candidates` | 4 | Paginated candidates with status, score, fit label, years (AI estimate); filters, sort, total count. Rows in `processing` show progress |
+| 10 | Candidate details | `/roles/[roleId]/candidates/[candidateId]` | 4, 5, 6 | Name, email, date, consent record, extracted CV text, Download CV, delete; the evaluation area with Re-evaluate (Spec 5); the list of all the candidate's evaluations (Spec 6) |
+| 11 | Evaluation page | `/roles/[roleId]/candidates/[candidateId]/evaluations/[evaluationId]` | 6 | One stored evaluation in full, its metadata and notes, links to the candidate and to the criteria version it used |
+| 12 | History (versions list) | `/roles/[roleId]/history` | 6 | The role's criteria versions, newest first, with date, "Current" label, and candidate count |
+| 13 | Version details | `/roles/[roleId]/history/[versionNumber]` | 6, 7 | The version's description and criteria (read only), version selector, and the candidates evaluated with it (filters, sort, pagination, selection checkboxes, "N selected", Compare) |
+| 14 | Not found page | any | 1 | Shown for a missing resource and for one owned by someone else, identically (S1-B6) |
+
+**Dialogs** (on top of a screen, no route of their own)
+
+| Dialog | Opened from | Spec | Purpose |
+|---|---|---|---|
+| Delete role | Role page (8) | 2 | States what will be deleted and how many candidates |
+| Delete candidate | Candidate details (10) | 4 | Permanent; removes the CV file and all evaluations |
+| Comparison popup | Version details (13) | 7 | 2 to 4 candidates side by side for that version |
+
+**Notes**
+
+- A candidate's address contains the role id. The backend checks that the candidate belongs to that role and to the signed-in user; otherwise the answer is the Not found page (S1-B6, S7-AC13).
+- The filters, sort order, and page of screens 9 and 13 are kept in the address (S4-B18, S6-B9). The version number in the address that does not exist, or is not a number, gives the Not found page (S6-E9).
+- The comparison popup is not a route, so a reload closes it and clears the selection (S7-B4).
+- Out of V1 (no screen): password reset, account settings, candidate accounts or status pages, exports, notifications (see `v1-scope.md`).
+
+**Serves:** S1-B3, S1-B5, S1-B7, S2-B1, S3-B3, S4-B1, S4-B4, S6-B1, S6-B2, S7-B1.
+
+---
+
+## 12. User flows
+
+Four flows cover everything a user does in V1. Each ends at a point described in a spec, so the flows can be walked through as manual test scripts.
+
+### Flow 1: Recruiter, from sign-up to a shared link
+
+```mermaid
+flowchart TD
+  A["Sign up or log in"] --> B["Dashboard: roles"]
+  B --> C["Create role: title, description, criteria, maximum applications"]
+  C --> D["Role page: applications start disabled"]
+  D --> E["Enable applications and copy the public link"]
+  E --> F["Share the link with candidates"]
+```
+
+Specs: S1-B3, S2-B2, S2-B6, S2-B7. The role starts closed so the link is never shared before the recruiter has reviewed it (D-20).
+
+### Flow 2: Candidate applies
+
+```mermaid
+sequenceDiagram
+  actor C as Candidate (browser)
+  participant API as FastAPI
+  participant ST as Storage
+  participant DB as Database
+  participant W as Worker (inside FastAPI)
+  participant AI as OpenAI
+
+  C->>API: Application: name, email, consent, PDF
+  API->>API: Rate limit, honeypot
+  API->>DB: Find the role by its token (open and not full?)
+  API->>API: Validate fields, PDF checks, English check
+  API->>ST: Store the CV
+  API->>DB: Lock the role, re-check, create the candidate as processing
+  API-->>C: "Application received"
+  loop While candidates are waiting
+    W->>DB: Claim the oldest processing candidate
+    W->>AI: Role version and CV text
+    AI-->>W: Structured result
+    W->>DB: Store the evaluation, mark the candidate evaluated
+  end
+```
+
+Specs: S3-B1 to S3-B10, S5-B1. Details: Sections 3, 6, 7, 8, and 9. The candidate gets the confirmation before any AI work starts and never sees the evaluation (D-10, D-13). A closed role, a rejected file, or a rate limit ends the flow early with the message the spec defines.
+
+### Flow 3: Life of a candidate's status
+
+```mermaid
+stateDiagram-v2
+  [*] --> processing: application stored
+  processing --> evaluated: evaluation succeeds
+  processing --> failed: all attempts fail, or too long in processing, no earlier result
+  processing --> evaluated: a re-evaluation fails or times out, earlier result kept
+  evaluated --> processing: Re-evaluate
+  failed --> processing: Re-evaluate
+```
+
+Specs: S4-B6, S5-B7 to S5-B14, D-25. Every successful evaluation adds a new record; a failure adds none. Re-evaluate is not available while the status is `processing` and stops at `MAX_EVALUATIONS_PER_CANDIDATE`.
+
+### Flow 4: Recruiter reviews, changes criteria, and compares
+
+```mermaid
+flowchart TD
+  R["Role page"] --> L["Candidate list: filter, sort, page"]
+  L --> D["Candidate details: evaluation, CV text, Download CV"]
+  D --> X["Re-evaluate, or delete the candidate"]
+  R --> E["Edit role"]
+  E --> V["Description or criteria changed: new criteria version"]
+  V --> X
+  R --> H["History: versions list"]
+  H --> VD["Version details: candidates evaluated with this version"]
+  VD --> S["Select 2 to 4 candidates"]
+  S --> P["Comparison popup"]
+  D --> EV["Evaluations list, then one evaluation page"]
+```
+
+Specs: S4-B4, S5-B11, S2-B4, S2-B5, S6-B1 to S6-B12, S7-B1 to S7-B6. Changing the criteria never starts evaluations by itself: the recruiter re-evaluates the candidates they choose, and compares them inside the version where they were evaluated (D-24).
+
+**Serves:** S1-B3, S2-B2, S2-B4 to S2-B7, S3-B1 to S3-B10, S4-B4, S4-B6, S5-B1, S5-B7 to S5-B14, S6-B1 to S6-B12, S7-B1 to S7-B6.
+
+---
+
+## 13. UI components
+
+The frontend has three kinds of components. Where they live follows the import rule of Section 10: shared code, then features, then the pages that put them together. A component that two or more features display lives in `components/`, because a feature may not import another feature.
+
+### Shared components (`frontend/src/components/`)
+
+| Component | Used by | Notes |
+|---|---|---|
+| Page layout with the sign-out action | All recruiter screens | One place for the header and for the session check |
+| Form field (label, input, inline error) | All forms | Visible label and a linked error message (NFR-23) |
+| Button with a loading state | All forms and dialogs | Disabled with a progress indicator while a request runs |
+| Dialog | Delete role, delete candidate, comparison popup | Traps focus, closes with Escape, returns focus (NFR-22) |
+| State blocks: skeleton, empty, error with retry | Every list and details screen | Matches the "UI states" tables of the specs |
+| Pagination controls | Screens 9 and 13 | Page, total count |
+| Filter and sort bar | Screens 9 and 13 | Status (screen 9 only), fit label, score range, years range, sort, Apply, Clear. Both screens use the same filters (S6-B7) |
+| Status label | Roles and candidates | Text always shown, never color alone (NFR-24): Accepting, Disabled, Full; processing, evaluated, failed |
+| Fit label | Lists, details, comparison | Strong, Possible, Weak match, derived from the score |
+| Criteria view (read only) | Role page, version details | Shows description and all criteria |
+| Evaluation result | Candidate details, evaluation page, comparison popup | Score, label, summary, strengths, gaps, interview focus areas, years (AI estimate), notes, and the AI notice |
+| Plain-text display | CV text, evaluation text, descriptions | Never renders HTML (S4-B4, S6-AC19) |
+
+### Feature components (`frontend/src/features/<feature>/`)
+
+| Feature | Components |
+|---|---|
+| `auth` | Login form, sign-up form, session check on load |
+| `roles` | Role form, criteria editors (skill lists, custom criteria), role row for the dashboard, link panel (copy, enable or disable, regenerate), role details, delete-role dialog content |
+| `applications` | Application form, PDF file field, consent text, closed notice, confirmation message |
+| `candidates` | Candidate list and rows, candidate details, delete-candidate dialog content, Download CV button |
+| `evaluations` | Evaluation panel for the details page, with the Re-evaluate button and the refresh while a candidate is `processing` |
+| `history` | Versions list, version details, version selector, version candidate list, the candidate's evaluations list |
+| `compare` | Selection bar ("N selected", Compare, Clear selection), comparison dialog content |
+
+### Pages (`frontend/src/app/`)
+
+The pages in Section 11 only read their route parameters and put these components together. For example, the version details page owns the list of selected candidates: it gives the checkboxes to the history list and hands the selected ids to the comparison dialog (Section 10).
+
+### Backend components
+
+The system components are in Section 1 (browser, Vercel, FastAPI, Supabase, OpenAI), and the code modules of the backend, with the rules about who may import whom, are in Section 10.
+
+**Serves:** S1-B5, S4-B4, S4-B6, S6-B7, S7-B1 to S7-B6, NFR-22 to NFR-24.
+
+---
+
+## Day 4 checklist coverage
+
+The plan's Day 4 ("Design product structure") asks for four things in the architecture notes.
+
+| Checklist item | Where it is covered |
+|---|---|
+| List pages/screens | Section 11: 14 screens with routes, three dialogs, and the spec of each |
+| Define user flow | Section 12: four flows, as diagrams, tied to spec IDs |
+| Identify components | Section 1 (system components), Section 10 (backend modules and frontend structure), Section 13 (UI components) |
+| Draft core data models | Section 5: the data model diagram, the five tables with columns, keys, and rules |
+
+Sections 11 to 13 were added after the first complete version of this document, because the screens and the flows were described only inside the specs, scattered across the "UI states" tables.
+
+---
+
+## Checklist: items to verify when the services are set up
+
+Collected from the sections above, so none is forgotten. Each item names the section that explains it.
+
+| # | Item | Section | When |
+|---|---|---|---|
+| 1 | Render free: real memory limit (512 MB?), free regions, shutdown grace period | 2, 3 | When creating the Render service |
+| 2 | Render free: terms for a keep-warm ping | 2 | Before using one |
+| 3 | Supabase: signing keys are the new (asymmetric) system; set the access token lifetime (about 30 minutes) and make sure logout revokes the refresh token | 4 | Day 5 |
+| 4 | Backend reaches the database directly, or only through the pooler (IPv4 vs IPv6); transaction mode needs the prepared-statement cache off | 5, 10 | When connecting the backend |
+| 5 | Supabase free plan: backups, storage size limit (about 1 GB), bucket type and size restrictions supported | 5, 6 | When creating the bucket |
+| 6 | Memory of PDF jobs and the language detector together; child memory ceiling works on Render | 7 | First deploy |
+| 7 | OpenAI: provider-side storage setting, strict-mode schema keywords, real cost per evaluation, reasoning effort `low` quality on real CVs | 8 | Day 8 |
+| 8 | OpenAI model names and prices still current | 8 | Before sharing the public link |
+| 9 | Render: which forwarded header carries the visitor's address | 9 | First deploy |
+| 10 | PyMuPDF license terms if the project ever becomes commercial | 7 | If that happens |
+| 11 | Content security policy for the frontend | 10 | At deployment |
+| 12 | Monthly spending cap on the AI account | D-11, NFR-19 | Before sharing the public link |
+| 13 | Supabase free projects pause after a period of inactivity (D-02): open the project and the public link before sharing, and decide how it stays awake | 2 | Before sharing the public link |
+
+**Serves:** S1-B5, S1-B6, NFR-20, the build order of the specs ("How to read" in `specs.md`).
