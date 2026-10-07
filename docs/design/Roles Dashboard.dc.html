@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalentLens — Roles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#F3EEE5;color:#1C1B19;font-family:'Source Sans 3',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#0F5A46;text-underline-offset:3px}
+a:hover{color:#0B4636}
+:focus{outline:none}
+:focus-visible{outline:2px solid #0F5A46;outline-offset:2px}
+::selection{background:#E3F0EA}
+@keyframes tl-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition-property:opacity,color,background-color,border-color,box-shadow !important}[data-lift]:hover,[data-lift]:active{transform:none !important}}
+[data-rm="true"] *,[data-rm="true"] *::before,[data-rm="true"] *::after{animation:none !important;transition-property:opacity,color,background-color,border-color,box-shadow !important}
+[data-rm="true"] [data-lift]:hover,[data-rm="true"] [data-lift]:active{transform:none !important}
+</style>
+</helmet>
+<div data-rm="{{ rm }}" style="min-height:100vh;background:#F3EEE5;padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px">
+  <sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}">
+    <div role="toolbar" aria-label="Preview controls" style="width:100%;max-width:1280px;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#5F5A52">State</span>
+        <div style="display:inline-flex;flex-wrap:wrap;padding:3px;border-radius:8px;background:#ECE8E0;gap:2px">
+          <sc-for list="{{ viewOpts }}" as="o" hint-placeholder-count="5">
+            <button type="button" aria-pressed="{{ o.sel }}" onClick="{{ o.onClick }}" style="height:30px;padding:0 12px;border:none;border-radius:6px;background:{{ o.bg }};box-shadow:{{ o.shadow }};color:{{ o.color }};font:600 13px 'Source Sans 3',sans-serif;cursor:pointer;transition:background-color 180ms cubic-bezier(0.4,0,0.2,1),color 180ms cubic-bezier(0.4,0,0.2,1)">{{ o.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#5F5A52">Width</span>
+        <div style="display:inline-flex;flex-wrap:wrap;padding:3px;border-radius:8px;background:#ECE8E0;gap:2px">
+          <sc-for list="{{ widthOpts }}" as="o" hint-placeholder-count="4">
+            <button type="button" aria-pressed="{{ o.sel }}" onClick="{{ o.onClick }}" style="display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:none;border-radius:6px;background:{{ o.bg }};box-shadow:{{ o.shadow }};color:{{ o.color }};font:600 13px 'Source Sans 3',sans-serif;cursor:pointer;transition:background-color 180ms cubic-bezier(0.4,0,0.2,1),color 180ms cubic-bezier(0.4,0,0.2,1)">{{ o.label }}<span style="font-weight:400;color:#5F5A52;font-variant-numeric:tabular-nums">{{ o.px }}</span></button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div ref="{{ frameRef }}" data-screen-label="Roles dashboard" style="position:relative;width:{{ frameW }};max-width:100%;height:calc(100vh - 92px);min-height:640px;overflow:auto;background:#FAF7F2;border:1px solid #E4DDD0;border-radius:10px;box-shadow:0 6px 16px -4px rgba(28,27,25,0.08),0 2px 4px rgba(28,27,25,0.04)">
+
+    <header style="position:sticky;top:0;z-index:20;height:56px;background:#FAF7F2;border-bottom:1px solid #E4DDD0;display:flex;align-items:center;gap:36px;padding:0 {{ padX }}">
+      <a href="/roles" onClick="{{ goRoles }}" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;font-weight:600;letter-spacing:-0.01em;color:#1C1B19;text-decoration:none;line-height:1">TalentLens</a>
+      <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+        <nav aria-label="Primary" style="position:relative;align-self:stretch;display:flex">
+          <a href="/roles" aria-current="page" onClick="{{ goRoles }}" style="display:flex;align-items:center;padding:0 2px;font-size:14px;font-weight:600;color:#1C1B19;text-decoration:none">Roles</a>
+          <span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#0F5A46;transform-origin:left;transform:{{ navTf }};transition:transform 280ms cubic-bezier(0.16,1,0.3,1)"></span>
+        </nav>
+        <div style="flex:1"></div>
+        <div ref="{{ userRef }}" style="position:relative">
+          <button type="button" aria-haspopup="menu" aria-expanded="{{ userOpenAria }}" onClick="{{ toggleUser }}" style="display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 8px 0 4px;border:1px solid transparent;border-radius:6px;background:transparent;color:#1C1B19;font:500 14px 'Source Sans 3',sans-serif;cursor:pointer;transition:background-color 180ms cubic-bezier(0.4,0,0.2,1),border-color 180ms cubic-bezier(0.4,0,0.2,1)" style-hover="background:#F3EEE5;border-color:#E4DDD0">
+            <span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:#E3F0EA;color:#0F5A46;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">AO</span>
+            <span style="color:#5F5A52">amara.osei@northwind.studio</span>
+            <span aria-hidden="true" style="width:14px;height:14px;background:#5F5A52;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat"></span>
+          </button>
+          <div role="menu" aria-label="Account" style="position:absolute;right:0;top:44px;width:260px;background:#FFFFFF;border:1px solid #E4DDD0;border-radius:8px;box-shadow:0 6px 16px -4px rgba(28,27,25,0.08),0 2px 4px rgba(28,27,25,0.04);padding:4px;transform-origin:top right;opacity:{{ userMenu.op }};transform:{{ userMenu.tf }};pointer-events:{{ userMenu.pe }};visibility:{{ userMenu.vis }};transition:{{ userMenu.tr }}">
+            <div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid #EFEAE1;margin-bottom:4px"><span style="font-size:12px;font-weight:500;color:#5F5A52">Signed in as</span><span style="font-size:14px;font-weight:600;word-break:break-all">amara.osei@northwind.studio</span></div>
+            <button type="button" role="menuitem" onClick="{{ logOut }}" style="width:100%;display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border:none;border-radius:4px;background:transparent;font:500 14px 'Source Sans 3',sans-serif;color:#1C1B19;cursor:pointer;text-align:left" style-hover="background:#F3EEE5"><span aria-hidden="true" style="width:16px;height:16px;background:#5F5A52;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/log-out.svg) center/contain no-repeat"></span>Log out</button>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1"></div>
+        <button type="button" aria-label="Menu" aria-expanded="{{ mobOpenAria }}" aria-controls="mobile-menu" onClick="{{ toggleMob }}" style="width:44px;height:44px;margin-right:-10px;border:none;border-radius:6px;background:transparent;color:#1C1B19;display:flex;align-items:center;justify-content:center;cursor:pointer" style-hover="background:#F3EEE5"><span aria-hidden="true" style="width:20px;height:20px;background:currentColor;mask:{{ mobIcon }}"></span></button>
+        <div id="mobile-menu" style="position:absolute;top:56px;left:0;right:0;background:#FAF7F2;border-bottom:1px solid #E4DDD0;box-shadow:0 6px 16px -4px rgba(28,27,25,0.08);padding:12px 20px 20px;display:flex;flex-direction:column;gap:4px;opacity:{{ mobMenu.op }};transform:{{ mobMenu.tf }};pointer-events:{{ mobMenu.pe }};visibility:{{ mobMenu.vis }};transition:{{ mobMenu.tr }}">
+          <a href="/roles" aria-current="page" onClick="{{ goRoles }}" style="display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border-radius:6px;background:#F3EEE5;color:#1C1B19;text-decoration:none;font-size:16px;font-weight:600"><span aria-hidden="true" style="width:6px;height:6px;background:#0F5A46;transform:rotate(45deg)"></span>Roles</a>
+          <div style="height:1px;background:#E4DDD0;margin:12px 0"></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:0 12px 8px"><span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:#E3F0EA;color:#0F5A46;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">AO</span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:12px;color:#5F5A52">Signed in as</span><span style="font-size:14px;font-weight:600;word-break:break-all">amara.osei@northwind.studio</span></span></div>
+          <button type="button" onClick="{{ logOut }}" style="display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border:none;border-radius:6px;background:transparent;font:500 16px 'Source Sans 3',sans-serif;color:#1C1B19;cursor:pointer;text-align:left" style-hover="background:#F3EEE5"><span aria-hidden="true" style="width:18px;height:18px;background:#5F5A52;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/log-out.svg) center/contain no-repeat"></span>Log out</button>
+        </div>
+      </sc-if>
+    </header>
+
+    <main style="max-width:1120px;margin:0 auto;padding:{{ mainPad }}">
+      <div style="display:flex;flex-direction:{{ headDir }};align-items:{{ headAlign }};justify-content:space-between;gap:20px 32px;padding-bottom:32px">
+        <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+          <h1 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:{{ h1Size }};line-height:1.12;font-weight:600;letter-spacing:-0.01em">Roles</h1>
+          <sc-if value="{{ hasUsage }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span aria-hidden="true" style="display:flex;gap:3px"><sc-for list="{{ usageTicks }}" as="tk" hint-placeholder-count="5"><span style="width:14px;height:4px;border-radius:2px;background:{{ tk.bg }}"></span></sc-for></span>
+              <span style="font-size:15px;color:#5F5A52;font-variant-numeric:tabular-nums">{{ usageLabel }}</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:relative;overflow:hidden;width:150px;height:14px;margin:5px 0;border-radius:3px;background:#ECE8E0"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s cubic-bezier(0.4,0,0.2,1) infinite"></span></div></sc-if>
+        </div>
+        <sc-if value="{{ showHeadCta }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;align-items:{{ ctaAlign }};gap:10px;width:{{ ctaW }}">
+            <sc-if value="{{ canCreate }}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{ createRole }}" data-lift="" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;height:{{ btnH }};width:{{ ctaW }};padding:0 18px;border-radius:6px;border:1px solid #0F5A46;background:#0F5A46;color:#FFFFFF;font:600 15px/1 'Source Sans 3',sans-serif;cursor:pointer;transition:background-color 180ms cubic-bezier(0.4,0,0.2,1),border-color 180ms cubic-bezier(0.4,0,0.2,1),transform 90ms cubic-bezier(0.4,0,0.2,1)" style-hover="background:#0B4636;border-color:#0B4636" style-active="transform:scale(0.98)"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/plus.svg) center/contain no-repeat"></span>Create role</button>
+            </sc-if>
+            <sc-if value="{{ atMax }}" hint-placeholder-val="{{ false }}">
+              <button type="button" aria-disabled="true" aria-describedby="max-help" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;height:{{ btnH }};width:{{ ctaW }};padding:0 18px;border-radius:6px;border:1px solid #ECE8E0;background:#ECE8E0;color:#8A8378;font:600 15px/1 'Source Sans 3',sans-serif;cursor:not-allowed"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/plus.svg) center/contain no-repeat"></span>Create role</button>
+              <span id="max-help" style="display:flex;gap:8px;max-width:320px;font-size:13px;line-height:19px;color:#5F5A52;text-align:left"><span aria-hidden="true" style="width:14px;height:14px;flex:none;margin-top:2px;background:#7A5C1E;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/info.svg) center/contain no-repeat"></span>You’re using all 5 roles. Disable or delete a role to make room for a new one.</span>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ showColHead }}" hint-placeholder-val="{{ true }}">
+        <div aria-hidden="true" style="display:grid;grid-template-columns:{{ gridCols }};gap:{{ gridGap }};padding:0 25px 10px;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#5F5A52">
+          <span>Role · newest first</span><span>Status</span><span>Applications</span><span></span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isPopulated }}" hint-placeholder-val="{{ true }}">
+        <ul aria-label="Roles" style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+            <li style="opacity:{{ r.op }};transform:{{ r.tf }};transition:{{ r.tr }}">
+              <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+                <a href="{{ r.href }}" onClick="{{ r.open }}" data-lift="" aria-label="{{ r.aria }}" style="display:grid;grid-template-columns:{{ gridCols }};gap:{{ gridGap }};align-items:center;padding:20px 24px;background:#FFFFFF;border:1px solid #E4DDD0;border-radius:8px;color:#1C1B19;text-decoration:none;box-shadow:0 1px 2px rgba(28,27,25,0.04),0 1px 1px rgba(28,27,25,0.03);transition:transform 180ms cubic-bezier(0.16,1,0.3,1),box-shadow 180ms cubic-bezier(0.16,1,0.3,1),border-color 180ms cubic-bezier(0.4,0,0.2,1)" style-hover="transform:translateY(-2px);box-shadow:0 6px 16px -4px rgba(28,27,25,0.08),0 2px 4px rgba(28,27,25,0.04);border-color:#D6CEBF;color:#1C1B19">
+                  <span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:16px;font-weight:600;line-height:22px">{{ r.title }}</span><span style="font-size:13px;color:#5F5A52;font-variant-numeric:tabular-nums">Created {{ r.dateLabel }}</span></span>
+                  <span style="opacity:{{ r.labOp }};transition:{{ r.labTr }}">
+                    <sc-if value="{{ r.accepting }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:4px;border:1px solid #E4DDD0;background:#FFFFFF;font-size:13px;font-weight:500;color:#1C1B19"><span aria-hidden="true" style="width:14px;height:14px;background:#0F5A46;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/door-open.svg) center/contain no-repeat"></span>Accepting</span></sc-if>
+                    <sc-if value="{{ r.disabled }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:4px;border:1px solid #E4DDD0;background:#F3EEE5;font-size:13px;font-weight:500;color:#5F5A52"><span aria-hidden="true" style="width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-pause.svg) center/contain no-repeat"></span>Disabled</span></sc-if>
+                    <sc-if value="{{ r.full }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:4px;border:1px solid #E9DCB9;background:#F4EBD6;font-size:13px;font-weight:600;color:#7A5C1E"><span aria-hidden="true" style="width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/users.svg) center/contain no-repeat"></span>Full</span></sc-if>
+                  </span>
+                  <span style="display:flex;flex-direction:column;gap:8px">
+                    <span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{ r.count }} <span style="font-weight:400;color:#5F5A52">/ {{ r.max }}</span></span><span style="font-size:12px;font-weight:600;color:#7A5C1E">{{ r.note }}</span></span>
+                    <span aria-hidden="true" style="display:block;height:4px;border-radius:2px;background:#ECE8E0;overflow:hidden"><span style="display:block;height:100%;background:{{ r.barColor }};transform-origin:left;transform:{{ r.barTf }};transition:{{ r.barTr }}"></span></span>
+                  </span>
+                  <span aria-hidden="true" style="width:16px;height:16px;justify-self:end;background:#5F5A52;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-right.svg) center/contain no-repeat"></span>
+                </a>
+              </sc-if>
+              <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+                <a href="{{ r.href }}" onClick="{{ r.open }}" data-lift="" aria-label="{{ r.aria }}" style="display:flex;flex-direction:column;gap:14px;padding:16px 18px;background:#FFFFFF;border:1px solid #E4DDD0;border-radius:8px;color:#1C1B19;text-decoration:none;box-shadow:0 1px 2px rgba(28,27,25,0.04),0 1px 1px rgba(28,27,25,0.03);transition:transform 180ms cubic-bezier(0.16,1,0.3,1),box-shadow 180ms cubic-bezier(0.16,1,0.3,1)" style-hover="transform:translateY(-2px);box-shadow:0 6px 16px -4px rgba(28,27,25,0.08),0 2px 4px rgba(28,27,25,0.04);color:#1C1B19">
+                  <span style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><span style="font-size:16px;font-weight:600;line-height:22px">{{ r.title }}</span><span aria-hidden="true" style="width:16px;height:16px;flex:none;margin-top:3px;background:#5F5A52;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-right.svg) center/contain no-repeat"></span></span>
+                  <span style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                    <span style="opacity:{{ r.labOp }};transition:{{ r.labTr }}">
+                      <sc-if value="{{ r.accepting }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:4px;border:1px solid #E4DDD0;background:#FFFFFF;font-size:13px;font-weight:500;color:#1C1B19"><span aria-hidden="true" style="width:14px;height:14px;background:#0F5A46;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/door-open.svg) center/contain no-repeat"></span>Accepting</span></sc-if>
+                      <sc-if value="{{ r.disabled }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:4px;border:1px solid #E4DDD0;background:#F3EEE5;font-size:13px;font-weight:500;color:#5F5A52"><span aria-hidden="true" style="width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-pause.svg) center/contain no-repeat"></span>Disabled</span></sc-if>
+                      <sc-if value="{{ r.full }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:4px;border:1px solid #E9DCB9;background:#F4EBD6;font-size:13px;font-weight:600;color:#7A5C1E"><span aria-hidden="true" style="width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/users.svg) center/contain no-repeat"></span>Full</span></sc-if>
+                    </span>
+                    <span style="font-size:13px;color:#5F5A52;font-variant-numeric:tabular-nums">{{ r.dateLabel }}</span>
+                  </span>
+                  <span style="display:flex;flex-direction:column;gap:8px">
+                    <span style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{ r.count }} <span style="font-weight:400;color:#5F5A52">/ {{ r.max }} applications</span></span><span style="font-size:12px;font-weight:600;color:#7A5C1E">{{ r.note }}</span></span>
+                    <span aria-hidden="true" style="display:block;height:4px;border-radius:2px;background:#ECE8E0;overflow:hidden"><span style="display:block;height:100%;background:{{ r.barColor }};transform-origin:left;transform:{{ r.barTf }};transition:{{ r.barTr }}"></span></span>
+                  </span>
+                </a>
+              </sc-if>
+            </li>
+          </sc-for>
+        </ul>
+      </sc-if>
+
+      <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+        <div aria-busy="true" aria-label="Loading roles" style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ skeletons }}" as="s" hint-placeholder-count="4">
+            <div style="display:grid;grid-template-columns:{{ skelCols }};gap:{{ skelGap }};align-items:center;padding:22px 24px;background:#FFFFFF;border:1px solid #E4DDD0;border-radius:8px">
+              <div style="display:flex;flex-direction:column;gap:8px"><div style="position:relative;overflow:hidden;height:14px;width:{{ s.w }};border-radius:3px;background:#ECE8E0"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s cubic-bezier(0.4,0,0.2,1) infinite"></span></div><div style="position:relative;overflow:hidden;height:10px;width:110px;border-radius:3px;background:#ECE8E0"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s cubic-bezier(0.4,0,0.2,1) infinite"></span></div></div>
+              <div style="position:relative;overflow:hidden;height:24px;width:96px;border-radius:4px;background:#ECE8E0"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s cubic-bezier(0.4,0,0.2,1) infinite"></span></div>
+              <div style="display:flex;flex-direction:column;gap:10px"><div style="position:relative;overflow:hidden;height:12px;width:60px;border-radius:3px;background:#ECE8E0"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s cubic-bezier(0.4,0,0.2,1) infinite"></span></div><div style="position:relative;overflow:hidden;height:4px;border-radius:2px;background:#ECE8E0"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s cubic-bezier(0.4,0,0.2,1) infinite"></span></div></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:{{ blockPad }};background:#FFFFFF;border:1px solid #E4DDD0;border-radius:8px;opacity:{{ blockOp }};transform:{{ blockTf }};transition:{{ blockTr }}">
+          <span style="width:48px;height:48px;border-radius:8px;background:#F3EEE5;color:#0F5A46;display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="width:22px;height:22px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/briefcase.svg) center/contain no-repeat"></span></span>
+          <span style="width:28px;height:1px;background:#A8843A;margin:4px 0"></span>
+          <h2 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;line-height:36px;font-weight:600">Create your first role</h2>
+          <p style="margin:0;max-width:44ch;font-size:15px;line-height:24px;color:#5F5A52;text-wrap:pretty">A role holds your criteria and a public application link. Everyone who applies is evaluated against the same criteria.</p>
+          <button type="button" onClick="{{ createRole }}" data-lift="" style="margin-top:8px;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:{{ btnH }};width:{{ ctaW }};padding:0 18px;border-radius:6px;border:1px solid #0F5A46;background:#0F5A46;color:#FFFFFF;font:600 15px/1 'Source Sans 3',sans-serif;cursor:pointer;transition:background-color 180ms cubic-bezier(0.4,0,0.2,1),transform 90ms cubic-bezier(0.4,0,0.2,1)" style-hover="background:#0B4636;border-color:#0B4636" style-active="transform:scale(0.98)"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/plus.svg) center/contain no-repeat"></span>Create role</button>
+          <span style="font-size:13px;color:#5F5A52">You can have up to 5 roles.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:{{ blockPad }};background:#FFFFFF;border:1px solid #E4DDD0;border-radius:8px;opacity:{{ blockOp }};transform:{{ blockTf }};transition:{{ blockTr }}">
+          <span style="width:48px;height:48px;border-radius:8px;background:#F7E6E2;color:#A63A2B;display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="width:22px;height:22px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat"></span></span>
+          <h2 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;line-height:34px;font-weight:600">Roles couldn’t be loaded</h2>
+          <p style="margin:0;max-width:42ch;font-size:15px;line-height:24px;color:#5F5A52;text-wrap:pretty">The connection was interrupted before your roles arrived. Nothing has been lost.</p>
+          <button type="button" onClick="{{ retry }}" data-lift="" style="margin-top:8px;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:{{ btnH }};width:{{ ctaW }};padding:0 18px;border-radius:6px;border:1px solid #D6CEBF;background:#FFFFFF;color:#1C1B19;font:600 15px/1 'Source Sans 3',sans-serif;cursor:pointer;transition:background-color 180ms cubic-bezier(0.4,0,0.2,1),border-color 180ms cubic-bezier(0.4,0,0.2,1),transform 90ms cubic-bezier(0.4,0,0.2,1)" style-hover="background:#F3EEE5;border-color:#C9C0B0" style-active="transform:scale(0.98)"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Try again</button>
+        </div>
+      </sc-if>
+    </main>
+
+    <div aria-live="polite" style="position:sticky;bottom:20px;z-index:30;display:flex;justify-content:flex-end;padding:0 20px;pointer-events:none;height:0;overflow:visible">
+      <div role="status" style="position:absolute;bottom:0;right:20px;width:340px;max-width:calc(100% - 40px);display:flex;gap:12px;padding:14px 16px;background:#FFFFFF;border:1px solid #E4DDD0;border-radius:8px;box-shadow:0 20px 48px -12px rgba(28,27,25,0.18),0 4px 12px rgba(28,27,25,0.06);opacity:{{ toast.op }};transform:{{ toast.tf }};transition:{{ toast.tr }}">
+        <span style="width:22px;height:22px;flex:none;border-radius:50%;background:#F3EEE5;color:#1C1B19;display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="width:13px;height:13px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/info.svg) center/contain no-repeat"></span></span>
+        <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;font-weight:600">{{ toast.title }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5F5A52;word-break:break-all">{{ toast.body }}</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;simulateReducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;showPreviewBar&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Preview&quot;}}">
+class Component extends DCLogic {
+  state = { view: 'populated', width: 'Desktop', mode: 'desktop', shown: false, navShown: false, userOpen: false, mobOpen: false, sysRM: false, toast: null, toastShown: false };
+  frameRef = React.createRef(); userRef = React.createRef();
+  baseRoles = [
+    { id: 'senior-backend-engineer', title: 'Senior Backend Engineer', status: 'accepting', count: 38, max: 50, created: '2026-10-02' },
+    { id: 'product-designer', title: 'Product Designer', status: 'accepting', count: 47, max: 50, created: '2026-09-24' },
+    { id: 'data-analyst', title: 'Data Analyst', status: 'full', count: 50, max: 50, created: '2026-09-12' },
+    { id: 'customer-success-lead', title: 'Customer Success Lead', status: 'disabled', count: 12, max: 40, created: '2026-08-28' }
+  ];
+  extraRole = { id: 'engineering-manager-platform', title: 'Engineering Manager, Platform', status: 'accepting', count: 6, max: 30, created: '2026-10-06' };
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.onMQ = () => this.setState({ sysRM: this.mq.matches });
+    this.onMQ(); this.mq.addEventListener('change', this.onMQ);
+    this.ro = new ResizeObserver(() => this.measure());
+    if (this.frameRef.current) this.ro.observe(this.frameRef.current);
+    this.measure();
+    this.onDoc = (e) => { if (this.state.userOpen && this.userRef.current && !this.userRef.current.contains(e.target)) this.setState({ userOpen: false }); };
+    this.onKey = (e) => { if (e.key === 'Escape' && (this.state.userOpen || this.state.mobOpen)) this.setState({ userOpen: false, mobOpen: false }); };
+    document.addEventListener('mousedown', this.onDoc);
+    document.addEventListener('keydown', this.onKey);
+    this.replay();
+  }
+  componentWillUnmount() {
+    this.mq.removeEventListener('change', this.onMQ); this.ro && this.ro.disconnect();
+    document.removeEventListener('mousedown', this.onDoc); document.removeEventListener('keydown', this.onKey);
+    clearTimeout(this.retryT); clearTimeout(this.toastT);
+  }
+  get rm() { return !!this.props.simulateReducedMotion || this.state.sysRM; }
+  raf2(fn) { requestAnimationFrame(() => requestAnimationFrame(fn)); }
+  measure() {
+    const el = this.frameRef.current; if (!el) return;
+    const w = el.clientWidth, mode = w >= 960 ? 'desktop' : (w >= 600 ? 'tablet' : 'mobile');
+    if (mode !== this.state.mode) this.setState({ mode, mobOpen: false, userOpen: false }, () => this.replay());
+  }
+  replay() {
+    this.setState({ shown: false, navShown: false });
+    this.raf2(() => this.setState({ shown: true, navShown: true }));
+  }
+  setView(v) {
+    clearTimeout(this.retryT);
+    this.setState({ view: v }, () => this.replay());
+  }
+  showToast(title, body) {
+    clearTimeout(this.toastT);
+    this.setState({ toast: { title, body }, toastShown: false }, () => this.raf2(() => this.setState({ toastShown: true })));
+    this.toastT = setTimeout(() => this.setState({ toastShown: false }), 3200);
+  }
+  fmt(iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  seg(sel) { return { bg: sel ? '#FFFFFF' : 'transparent', shadow: sel ? '0 1px 2px rgba(28,27,25,0.08)' : 'none', color: sel ? '#1C1B19' : '#5F5A52', sel: sel ? 'true' : 'false' }; }
+  menu(open) {
+    return { op: open ? 1 : 0, tf: open ? 'translateY(0) scale(1)' : 'translateY(-4px) scale(0.98)', pe: open ? 'auto' : 'none', vis: open ? 'visible' : 'hidden',
+      tr: open ? 'opacity 200ms cubic-bezier(0.16,1,0.3,1), transform 200ms cubic-bezier(0.16,1,0.3,1), visibility 0s'
+               : 'opacity 140ms cubic-bezier(0.4,0,0.2,1), transform 140ms cubic-bezier(0.4,0,0.2,1), visibility 0s linear 140ms' };
+  }
+  renderVals() {
+    const S = this.state, mode = S.mode, isMobile = mode === 'mobile', isDesktop = mode === 'desktop';
+    const view = S.view, MAX = 5;
+    const roles = view === 'max' ? [this.extraRole, ...this.baseRoles] : this.baseRoles;
+    const sorted = roles.slice().sort((a, b) => b.created.localeCompare(a.created));
+    const s = S.shown;
+    const rows = sorted.map((r, i) => {
+      const d = Math.min(i, 8) * 35, pct = r.count / r.max;
+      const nearly = r.status === 'accepting' && pct >= 0.9;
+      const left = r.max - r.count;
+      const statusWord = { accepting: 'Accepting', disabled: 'Disabled', full: 'Full' }[r.status];
+      return { ...r, href: '/roles/' + r.id, dateLabel: this.fmt(r.created),
+        accepting: r.status === 'accepting', disabled: r.status === 'disabled', full: r.status === 'full',
+        note: nearly ? `${left} left` : '',
+        barColor: r.status === 'disabled' ? '#958C7D' : (r.status === 'full' || nearly ? '#A8843A' : '#0F5A46'),
+        aria: `${r.title}. ${statusWord}. ${r.count} of ${r.max} applications${nearly ? `, ${left} left` : ''}. Created ${this.fmt(r.created)}.`,
+        op: s ? 1 : 0, tf: s ? 'translateY(0)' : 'translateY(8px)',
+        tr: s ? `opacity 280ms cubic-bezier(0.16,1,0.3,1) ${d}ms, transform 280ms cubic-bezier(0.16,1,0.3,1) ${d}ms` : 'none',
+        labOp: s ? 1 : 0, labTr: s ? `opacity 280ms cubic-bezier(0.16,1,0.3,1) ${d + 100}ms` : 'none',
+        barTf: s ? `scaleX(${pct})` : 'scaleX(0)', barTr: s ? `transform 600ms cubic-bezier(0.16,1,0.3,1) ${d + 140}ms` : 'none',
+        open: (e) => { e.preventDefault(); this.showToast(`Open ${r.title}`, '/roles/' + r.id); } };
+    });
+    const used = view === 'empty' ? 0 : roles.length;
+    const hasUsage = view === 'populated' || view === 'max' || view === 'empty';
+    const viewDef = [['populated', 'Populated'], ['loading', 'Loading'], ['empty', 'Empty'], ['error', 'Error'], ['max', 'Max reached']];
+    const widthDef = [['Desktop', '1280'], ['Tablet', '834'], ['Mobile', '390'], ['Fit', '']];
+    const frameW = { Desktop: '1280px', Tablet: '834px', Mobile: '390px', Fit: '100%' }[S.width];
+    const cols = isDesktop ? 'minmax(0,1fr) 150px 220px 16px' : 'minmax(0,1fr) 124px 150px 16px';
+    const gap = isDesktop ? '32px' : '20px';
+    const blockShown = s;
+    return {
+      rm: this.rm ? 'true' : 'false', showBar: this.props.showPreviewBar !== false,
+      frameRef: this.frameRef, userRef: this.userRef, frameW,
+      viewOpts: viewDef.map(([k, label]) => ({ label, ...this.seg(view === k), onClick: () => this.setView(k) })),
+      widthOpts: widthDef.map(([k, px]) => ({ label: k, px, ...this.seg(S.width === k), onClick: () => this.setState({ width: k }) })),
+      isMobile, notMobile: !isMobile,
+      padX: isMobile ? '20px' : (isDesktop ? '40px' : '32px'),
+      mainPad: isMobile ? '28px 20px 64px' : (isDesktop ? '56px 40px 96px' : '44px 32px 80px'),
+      headDir: isMobile ? 'column' : 'row', headAlign: isMobile ? 'stretch' : 'flex-end',
+      h1Size: isMobile ? '34px' : '40px', btnH: isMobile ? '48px' : '40px',
+      ctaW: isMobile ? '100%' : 'auto', ctaAlign: isMobile ? 'stretch' : 'flex-end',
+      navTf: S.navShown ? 'scaleX(1)' : 'scaleX(0)',
+      userOpenAria: S.userOpen ? 'true' : 'false', userMenu: this.menu(S.userOpen),
+      toggleUser: () => this.setState(st => ({ userOpen: !st.userOpen })),
+      mobOpenAria: S.mobOpen ? 'true' : 'false', mobMenu: this.menu(S.mobOpen),
+      mobIcon: `url(https://unpkg.com/lucide-static@0.460.0/icons/${S.mobOpen ? 'x' : 'menu'}.svg) center/contain no-repeat`,
+      toggleMob: () => this.setState(st => ({ mobOpen: !st.mobOpen })),
+      goRoles: (e) => { e.preventDefault(); this.setState({ mobOpen: false }); },
+      logOut: () => { this.setState({ userOpen: false, mobOpen: false }); this.showToast('Signed out', '/login'); },
+      hasUsage, usageLabel: `${used} of ${MAX} roles`,
+      usageTicks: Array.from({ length: MAX }, (_, i) => ({ bg: i < used ? (view === 'max' ? '#A8843A' : '#0F5A46') : '#E4DDD0' })),
+      isPopulated: view === 'populated' || view === 'max', isLoading: view === 'loading', isEmpty: view === 'empty', isError: view === 'error',
+      showHeadCta: view !== 'empty' && view !== 'error', canCreate: view !== 'max', atMax: view === 'max',
+      showColHead: !isMobile && (view === 'populated' || view === 'max' || view === 'loading'),
+      gridCols: cols, gridGap: gap, skelCols: isMobile ? 'minmax(0,1fr)' : cols.replace(/ 16px$/, ''), skelGap: isMobile ? '14px' : gap,
+      rows, skeletons: [{ w: '46%' }, { w: '34%' }, { w: '40%' }, { w: '28%' }],
+      blockPad: isMobile ? '40px 20px' : '64px 32px',
+      blockOp: blockShown ? 1 : 0, blockTf: blockShown ? 'translateY(0)' : 'translateY(8px)',
+      blockTr: blockShown ? 'opacity 280ms cubic-bezier(0.16,1,0.3,1), transform 280ms cubic-bezier(0.16,1,0.3,1)' : 'none',
+      createRole: () => this.showToast('Create role', '/roles/new'),
+      retry: () => { this.setView('loading'); this.retryT = setTimeout(() => this.setView('populated'), 1400); },
+      toast: { title: S.toast ? S.toast.title : '', body: S.toast ? S.toast.body : '',
+        op: S.toastShown ? 1 : 0, tf: S.toastShown ? 'translateY(0)' : 'translateY(8px)',
+        tr: S.toastShown ? 'opacity 280ms cubic-bezier(0.16,1,0.3,1), transform 280ms cubic-bezier(0.16,1,0.3,1)' : 'opacity 200ms cubic-bezier(0.4,0,0.2,1), transform 200ms cubic-bezier(0.4,0,0.2,1)' }
+    };
+  }
+}
+</script>
+</body>
+</html>

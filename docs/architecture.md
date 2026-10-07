@@ -1,7 +1,7 @@
 # Architecture: TalentLens
 
-- **Version:** 1.2 (all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
-- **Date:** 2026-10-06
+- **Version:** 1.3 (dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
+- **Date:** 2026-10-07
 
 This document describes how TalentLens is built: which parts exist, where they run, and how they talk to each other. `specs.md` says what the product does; this file says how. Every section names the requirements it serves, so a change here can be traced back to a spec.
 
@@ -948,7 +948,7 @@ These are all the screens of V1, taken from the specs. A screen is a page the us
 
 | # | Screen | Route | Spec | What it shows |
 |---|---|---|---|---|
-| 5 | Dashboard (roles) | `/roles` | 1, 2 | The user's roles, newest first, each with status (Accepting, Disabled, Full) and the counter N / max. Empty state with "Create role" |
+| 5 | Dashboard (roles) | `/roles` | 1, 2 | The user's roles, newest first, each with created date, status (Accepting, Disabled, Full), and the counter N / max ("N left" when nearly full). Empty state with "Create role"; "Create role" is disabled with an explanation at the roles maximum |
 | 6 | Create role | `/roles/new` | 2 | Form: title, description, criteria editors (required skills, preferred skills, minimum years, custom criteria), maximum applications |
 | 7 | Edit role | `/roles/[roleId]/edit` | 2 | The same form with the current values. Edit conflict message if the role changed meanwhile |
 | 8 | Role page | `/roles/[roleId]` | 2 | Title, description, current criteria and version number, the public link with status and copy button, enable or disable, regenerate link, counter, links to Candidates and History, edit and delete |

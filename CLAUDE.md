@@ -107,7 +107,9 @@ backend/     FastAPI
 - Feature code in `features/<feature>/`. Components used by two or more features go in `components/`.
 - All API calls go through `lib/api` (it attaches the token and retries once on a 401). Do not call `fetch` to the backend from components.
 - Screens, routes, and their states are in `architecture.md` sections 11 to 13 and in each spec's "UI states" table. Build every state, not only the normal one: loading, empty, error, and the edge cases.
-- Follow the design files in `docs/design/` when they exist. Do not invent a new visual style per screen.
+- Follow the design in `docs/design/` (the design system page and the screen designs). Do not invent a new visual style per screen.
+- Use only the tokens in `docs/design/tokens/` (colors, spacing, radius, elevation, motion, fonts). Never hard-code a color, font, or duration. If a design shows a value that is not a token, report it and ask; do not copy it.
+- Motion: animate only `transform` and `opacity`, use the motion tokens, and respect `prefers-reduced-motion`.
 
 ---
 

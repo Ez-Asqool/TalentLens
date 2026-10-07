@@ -42,6 +42,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-39 | SQLAlchemy ORM for ordinary access, explicit SQL for exact statements | Yes |
 | D-40 | Frontend organized by feature, thin routes, one API layer | Yes |
 | D-41 | Day 5 setup: pip with exact pins, pytest, httpx, ruff, anyio | No |
+| D-42 | Visual direction: Ivory & Emerald, serif headings, calm motion | Yes |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -385,6 +386,14 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: uv or poetry (a lock file, one more tool to learn); version ranges (`>=`) instead of exact pins; `pytest-asyncio` (the more common choice, one more package); turning off the generated agent files.
 - Why: Plain pip is the simplest thing that works on Render. Exact pins make the owner's machine and the host install the same direct dependencies, since pip has no lock file. `ruff` replaces three tools with one. The generated agent files point the coding agent at documentation that matches the installed Next.js version, which is newer than the agent's own knowledge.
 - Trade-off: Updating a package is a manual edit. Packages that come with the pinned ones are not pinned, so installs can still differ slightly; a `pip freeze` lock file can be added if that causes trouble. The default `python` on the owner's machine was 3.11, so the virtual environment must be activated before any command. `npm audit` reports dev-only issues that are not fixed by force, because the suggested fix downgrades a package. Details in `architecture.md`, section 10.
+
+## D-42: The visual direction is "Ivory & Emerald": editorial, calm, and a quiet luxury character
+- Day: 6
+- Status: Decided
+- Decision: The interface uses a warm ivory canvas, deep ink text, one deep emerald accent, and brass kept for hairlines and small details only. Headings use the serif Cormorant Garamond (at 23px and larger), body and interface text use Source Sans 3. Light theme only in V1. Fit labels carry an icon and a word: Strong match (emerald tint), Possible match (brass tint), Weak match (neutral stone, never red). Red is kept for errors. Motion is calm and explains state: ease-out entrances, 90 to 280ms durations, only `transform` and `opacity` are animated, and reduced motion is respected. The top bar layout is used for the app shell. The tokens are in `docs/design/tokens/` and the design system page is the visual reference.
+- Alternatives: Dark refined theme; a modern boutique look with white space and one color; oxblood or indigo as the accent; Fraunces for headings; a sidebar shell.
+- Why: Recruiters read CVs and tables for hours, so the interface has to be calm and readable first. The ivory and emerald pair is distinct from the blue of most HR tools and gives a premium feel without decoration. A neutral "Weak match" avoids judging a candidate harshly, and red stays free for real errors. The score is shown as a bar, because a filling ring cannot be animated with `transform` and `opacity` alone. Research on 2026 interface trends and motion guidance points the same way: low density, clear hierarchy, and restrained, state-explaining motion.
+- Trade-off: Light theme only. Brass and ivory need care for contrast (brass is for decoration, `brass-text` for text, and a darker control border was added for inputs). Cormorant Garamond is a fine display face, so it is not used for small text. The design preview loads icons from a CDN; the real app needs an icon library, which is still to be decided. A few border shades in the first screen are written as raw values, and must become tokens when the screen is built.
 
 ---
 

@@ -1,7 +1,7 @@
 # Feature Specs: TalentLens
 
-- **Version:** 1.0
-- **Date:** 2026-10-04
+- **Version:** 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
+- **Date:** 2026-10-07
 - **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md`.
 
 This document describes what each V1 feature does, in enough detail to build and test it without guessing. It describes behavior, not implementation: how things are built belongs in `architecture.md`.
@@ -57,7 +57,7 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 
 | Name | Value | Used in | Notes |
 |---|---|---|---|
-| `MAX_CV_SIZE_MB` | 4 | Spec 3 | PDF only. 1 MB = 1024 × 1024 bytes |
+| `MAX_CV_SIZE_MB` | 5 | Spec 3 | PDF only. 1 MB = 1024 × 1024 bytes |
 | `MAX_CV_PAGES` | 10 | Spec 3 | |
 | `NAME_MIN_LENGTH` | 2 | Spec 3 | |
 | `NAME_MAX_LENGTH` | 100 | Spec 3 | |
@@ -66,6 +66,7 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 | `DEFAULT_MAX_APPLICATIONS` | 50 | Spec 2 | Proposed default. Suggested when a role is created; must not exceed `MAX_APPLICATIONS_LIMIT` |
 | `MAX_APPLICATIONS_LIMIT` | 100 | Specs 2, 3, 4 | Proposed default. Hard limit enforced by the backend |
 | `MAX_ROLES_PER_USER` | 5 | Spec 2 | Proposed default |
+| `ROLE_NEARLY_FULL_REMAINING` | 5 | Spec 2 | Proposed default. When an Accepting role has this many applications or fewer left, the dashboard shows "N left" |
 | `ROLE_TITLE_MIN_LENGTH` | 2 | Spec 2 | Proposed default |
 | `ROLE_TITLE_MAX_LENGTH` | 250 | Spec 2 | Proposed default |
 | `ROLE_DESCRIPTION_MIN_LENGTH` | 20 | Spec 2 | Proposed default |
@@ -233,7 +234,7 @@ All rules are enforced on the backend as well as the frontend.
 All rules are enforced on the backend as well as the frontend.
 
 ### Behavior
-- **S2-B1** The dashboard lists the user's roles, newest first. Each row shows the title, the role status (Accepting, Disabled, or Full), and the application counter (N / max). With no roles, an empty state invites the user to create the first one.
+- **S2-B1** The dashboard lists the user's roles, newest first. Each row shows the title, the date the role was created, the role status (Accepting, Disabled, or Full), and the application counter (N / max). An Accepting role with `ROLE_NEARLY_FULL_REMAINING` applications or fewer left also shows "N left". With no roles, an empty state invites the user to create the first one.
 - **S2-B2** Creating a role requires a title, a description, and valid criteria. Because criteria are mandatory, every role always has valid criteria. The new role starts as criteria version 1, with a public link generated and applications **disabled** (the recruiter enables them explicitly).
 - **S2-B3** A user can have at most `MAX_ROLES_PER_USER` roles. Creating one more is blocked with a clear message.
 - **S2-B4** Editing a role:
@@ -279,6 +280,7 @@ All rules are enforced on the backend as well as the frontend.
 - [ ] **S2-AC24** The role form states that the description is public
 - [ ] **S2-AC25** A title, description, skill, or custom criterion containing Arabic letters (or any non-Latin script) is rejected with the English-only message, and nothing is saved
 - [ ] **S2-AC26** Text such as "C# / .NET (5+ years)" is accepted
+- [ ] **S2-AC27** A dashboard row shows the creation date; an Accepting role with `ROLE_NEARLY_FULL_REMAINING` or fewer applications left shows "N left", and a Disabled, Full, or roomier role does not
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -313,6 +315,7 @@ All rules are enforced on the backend as well as the frontend.
 | Dashboard loading | Skeleton rows |
 | Dashboard empty | Message and a "Create role" button |
 | Dashboard error | Error message with retry |
+| Dashboard, maximum roles reached | "Create role" is disabled, with a short explanation instead of an error (S2-B3) |
 | Role form | Fields with inline errors; the criteria editors show their limits |
 | Saving | Disabled button and progress indicator |
 | Role page | Details, criteria version, link and role status, counter, edit and delete actions, links to Candidates and History |
@@ -960,7 +963,7 @@ Every in-scope feature of `v1-scope.md` and the requirements that cover it. If a
 |---|---|---|---|
 | Auth | Sign up, log in, log out | S1-B1 to S1-B4, S1-B7, S1-B10 | S1-AC1 to S1-AC8, S1-AC16, S1-AC17 |
 | Auth | Each user only sees their own data | S1-B5, S1-B6, S1-B8, S1-B9, S2-B11, S4-B11, S5-B19, S6-B15, S7-B11 | S1-AC9 to S1-AC15, S2-AC19, S4-AC8, S5-AC26, S6-AC17, S7-AC13 |
-| Roles | Create, edit, view, delete a role | S2-B1 to S2-B4, S2-B10, S2-B12, S2-B13 | S2-AC1 to S2-AC3, S2-AC9, S2-AC18, S2-AC22, S2-AC24 |
+| Roles | Create, edit, view, delete a role | S2-B1 to S2-B4, S2-B10, S2-B12, S2-B13 | S2-AC1 to S2-AC3, S2-AC9, S2-AC18, S2-AC22, S2-AC24, S2-AC27 |
 | Roles | Evaluation criteria per role | Spec 2 validation rules, S2-B2 | S2-AC2, S2-AC20, S2-AC21, S2-AC26 |
 | Roles | Editing criteria creates a new version; earlier versions are kept | S2-B4, S2-B5 | S2-AC4 to S2-AC8 |
 | Roles | Public application link with an unguessable token | S2-B6, S3-B3 | S2-AC11, S3-AC11 |
