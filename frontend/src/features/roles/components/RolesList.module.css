@@ -1,0 +1,51 @@
+.columnHeader {
+  display: grid;
+  grid-template-columns: var(--roles-columns);
+  column-gap: var(--roles-column-gap);
+  /* The transparent side borders match the row borders, so the titles line up with the cells. */
+  padding: 0 var(--tl-space-3) var(--tl-space-1);
+  border-inline: 1px solid transparent;
+  color: var(--tl-text-secondary);
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+  font-weight: var(--tl-overline-weight);
+  letter-spacing: var(--tl-overline-track);
+  text-transform: uppercase;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  padding: 0;
+  list-style: none;
+}
+
+.skeletonRow {
+  display: grid;
+  grid-template-columns: var(--roles-columns);
+  column-gap: var(--roles-column-gap);
+  align-items: center;
+  padding: var(--tl-space-3);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+}
+
+.skeletonStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+@media (max-width: 599px) {
+  .columnHeader {
+    display: none;
+  }
+
+  .skeletonRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tl-space-2);
+    padding: var(--tl-space-2);
+  }
+}

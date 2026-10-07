@@ -107,3 +107,40 @@ COMPONENTS to design, each with all states (default, hover, focus, active, disab
 - Toast
 
 DELIVERABLE: a design system page showing color tokens, typography scale, spacing, radius, elevation, motion tokens (with small live demos), and every component with its states. Light theme only. Also give the tokens in a form I can copy into code (CSS custom properties). Keep everything in English.
+
+
+
+roles design bage prompt and layout:
+
+
+
+
+
+
+
+# scaffold the frontend structure, the app shell, and the Roles dashboard screen as a static screen with mock data:
+
+
+Task (Day 6, frontend only): scaffold the frontend structure, the app shell, and the Roles dashboard screen as a static screen with mock data. No backend, no API calls, no auth.
+
+First read CLAUDE.md, then v1-scope.md, specs.md, decisions.md, and architecture.md (especially section 10 frontend structure, section 11 screen 5, section 13 components, D-40, D-42). Then read the design in docs/design/: open "Roles Dashboard.dc.html" and "TalentLens Design System.dc.html" and the tokens in docs/design/tokens/. The spec for this screen is Spec 2 (S2-B1, S2-AC9, S2-AC27, the "UI states" table, and S2-B3 for the maximum roles message). Then restate in 6 to 10 lines what you will build and which decisions you need from me, and wait for my "yes" before changing anything.
+
+What to build:
+1. Base folders from architecture.md section 10 inside frontend/src/: app/ with route groups (auth), (public), (recruiter); features/; components/; lib/api, lib/supabase, lib/constants.ts. Create only the folders and files this task needs. Empty folders are not needed; do not create placeholder files for features we are not building yet. Tell me what you left out.
+2. Tokens: bring the design tokens into the app (one place, for example src/styles/tokens). Fonts: Cormorant Garamond (headings, 23px and up) and Source Sans 3 (body). Use Next.js's built-in font support if it fits; tell me how you did it. Do not hard-code any color, font, or duration. If the design shows a value that is not a token (I found raw values such as #C9C0B0, #D6CEBF, #E9DCB9, #EFEAE1 and an IBM Plex Mono toast font), do not copy it: map it to the nearest token or list it for me to decide.
+3. App shell in (recruiter)/layout: the top bar from the design (wordmark, "Roles" with the sliding underline, the user's email on the right with a menu containing "Log out", sticky, mobile menu button). For now the email is mock data and "Log out" does nothing yet, marked clearly with a comment that names the spec ID of logout.
+4. The Roles dashboard at /roles, using the components of the design: page header, roles list rows (title, created date, status label with icon and word, counter N / max with the slim bar, "N left" per ROLE_NEARLY_FULL_REMAINING), the "N of MAX_ROLES_PER_USER roles" meter, the "Create role" button (disabled with an explanation at the maximum). Shared pieces used by more than one feature go in components/; the roles-specific ones in features/roles/. Constants come from lib/constants.ts with the same names as the specs Constants table.
+5. All five states: populated, loading (skeleton), empty, error (with "Try again"), maximum reached. Data comes from a clearly marked mock module that stands in for the API. For viewing the states during development only, a temporary query parameter (for example ?state=empty) is allowed; mark it as dev-only and temporary so it is removed when the real API is connected.
+6. Motion exactly as D-42 and the design: only transform and opacity, the motion tokens, the staggered row entrance (capped), hover lift, skeleton shimmer, sliding nav indicator, and prefers-reduced-motion support.
+7. Accessibility: keyboard navigation, visible focus ring, labels, semantic landmarks, the status never carried by color alone.
+
+Constraints:
+- Styling: use the CSS approach that needs no new library (for example CSS Modules with the tokens as CSS custom properties). The styling library is an open decision, so do not install one.
+- Icons: the design uses Lucide. That is a new dependency. Propose lucide-react with one line of reason and the alternative, and wait for my answer before installing it.
+- Do not add any other package. No test library yet (open decision); rely on type-check, lint, build, and manual checks.
+- Do not build login, sign-up, route protection, or any real data fetching. Do not change the docs.
+- English only. Follow section 5 "Code quality" of CLAUDE.md.
+
+Verify: npm run lint and npm run build pass; npm run dev serves /roles; walk through all five states and the three widths (desktop 1280, tablet 834, mobile 390), the keyboard focus order, and reduced motion. If you cannot look at the page, say exactly what you could not check so I can check it myself.
+
+Do not commit. Report: the files created, which spec IDs are covered (S2-B1, S2-AC9, S2-AC27, and the UI states), what you did not cover, the non-token values you found, the decisions I need to make, and anything that differs from the design.

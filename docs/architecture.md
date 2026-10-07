@@ -1,6 +1,6 @@
 # Architecture: TalentLens
 
-- **Version:** 1.3 (dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
+- **Version:** 1.4 (styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
 - **Date:** 2026-10-07
 
 This document describes how TalentLens is built: which parts exist, where they run, and how they talk to each other. `specs.md` says what the product does; this file says how. Every section names the requirements it serves, so a change here can be traced back to a spec.
@@ -826,7 +826,7 @@ What the two apps were initialized with, so the structure above has a concrete s
 | Backend packages | Plain `pip` with a virtual environment in `backend/.venv`, and `pyproject.toml` with exact version pins (the app is deployed and pip has no lock file, so exact pins keep the machine and Render in line) |
 | Backend development tools | `pytest`, `httpx` (calls the app in memory), `ruff` (linter and formatter). Async tests use the `anyio` pytest plugin that comes with FastAPI, so there is no `pytest-asyncio` |
 | Backend start-up | `app/main.py` creates the app with one endpoint, `GET /health`. In production the server must listen on all addresses and on the port the host gives it (see the checklist) |
-| Frontend | Next.js (App Router) with TypeScript and ESLint, `src/` folder as in the tree above, npm, no styling library yet. The version used is recorded in `frontend/package.json` |
+| Frontend | Next.js (App Router) with TypeScript and ESLint, `src/` folder as in the tree above, npm. Styling: CSS Modules with the design tokens, fonts through `next/font`, icons from `lucide-react` (D-43). The version used is recorded in `frontend/package.json` |
 | Generated agent files | `next dev` writes `frontend/AGENTS.md` and `frontend/CLAUDE.md`. They tell coding agents to read the Next.js documentation shipped in `node_modules` before writing code. They are kept in the repository |
 | Environment files | One `.env.example` per app, committed; the real `.env` files are ignored by git. Secret keys exist only in the backend |
 
@@ -925,7 +925,7 @@ frontend/
 - **Page flash.** Because the session check runs in the browser, a logged-out visitor may see a loading state for a moment before being sent to login. No data is shown.
 - **Constants copied.** The forms need limits such as the maximum lengths, so `lib/constants.ts` repeats some values of the Constants table. The backend is the authority and validates everything again (Spec 2: "All rules are enforced on the backend as well"); a mismatch only causes an extra error message.
 
-**Not decided here (chosen when the frontend is set up, Day 6 onward):** the way data is fetched and refreshed (a data library or plain code), the styling and component library, the form library, and the test tools. None of them changes the structure above.
+**Not decided here (chosen when the frontend is set up, Day 6 onward):** the way data is fetched and refreshed (a data library or plain code), the form library, and the test tools. None of them changes the structure above.
 
 **Serves:** S1-B4 to S1-B6, S1-E1, S1-E8, S1-E12, S1-AC7, S3-B9, S4-B4, S4-B6, S4-B18, S4-B19, S6-B9, S7-B12, NFR-14, NFR-21 to NFR-24, NFR-26, D-28.
 

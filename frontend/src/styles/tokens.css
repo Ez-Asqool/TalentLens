@@ -1,0 +1,146 @@
+/* TalentLens — "Ivory & Emerald" design tokens v1.0
+   Fonts: Cormorant Garamond (headings ≥ 20px), Source Sans 3 (UI/body), IBM Plex Mono (extracted text, code)
+
+   Copied from docs/design/tokens/talentlens-tokens.css (the source of truth, D-42). Two changes only:
+   - The serif and sans families point at the next/font variables set in app/layout.tsx, because
+     next/font self-hosts the fonts under generated family names.
+   - The z-index tokens were added to the app copy (owner decision, Day 6). */
+
+:root {
+  /* ── Color: base ─────────────────────────────── */
+  --tl-canvas: #FAF7F2;
+  --tl-surface: #FFFFFF;
+  --tl-surface-alt: #F3EEE5;
+  --tl-surface-hover: #F7F3EC;
+  --tl-border: #E4DDD0;           /* dividers, card outlines */
+  --tl-border-control: #958C7D;   /* input/checkbox outlines — 3.3:1 on white (WCAG 1.4.11) */
+  --tl-ink: #1C1B19;              /* 16.0:1 on canvas */
+  --tl-ink-muted: #5F5A52;        /* 6.4:1 on canvas, 5.9:1 on surface-alt */
+  --tl-ink-disabled: #8A8378;     /* disabled text only (exempt from AA) */
+  --tl-stone-tint: #ECE8E0;
+
+  --tl-accent: #0F5A46;           /* 8.2:1 white text on accent */
+  --tl-accent-hover: #0B4636;
+  --tl-accent-tint: #E3F0EA;      /* accent text on tint: 7.0:1 */
+
+  --tl-brass: #A8843A;            /* decoration only — rules, marks. Never text. */
+  --tl-brass-text: #7A5C1E;       /* 5.2:1 on brass-tint */
+  --tl-brass-tint: #F4EBD6;
+
+  --tl-error: #A63A2B;            /* errors only. 6.4:1 on white */
+  --tl-error-hover: #8E3124;
+  --tl-error-tint: #F7E6E2;       /* error text on tint: 5.3:1 */
+
+  --tl-scrim: rgba(28, 27, 25, 0.32);
+
+  /* ── Color: semantic ─────────────────────────── */
+  --tl-bg-app: var(--tl-canvas);
+  --tl-bg-card: var(--tl-surface);
+  --tl-bg-subtle: var(--tl-surface-alt);
+  --tl-text: var(--tl-ink);
+  --tl-text-secondary: var(--tl-ink-muted);
+  --tl-text-link: var(--tl-accent);
+  --tl-text-on-accent: #FFFFFF;
+
+  --tl-fit-strong-bg: var(--tl-accent-tint);
+  --tl-fit-strong-fg: var(--tl-accent);
+  --tl-fit-possible-bg: var(--tl-brass-tint);
+  --tl-fit-possible-fg: var(--tl-brass-text);
+  --tl-fit-weak-bg: var(--tl-stone-tint);
+  --tl-fit-weak-fg: #3F3B35;
+
+  --tl-status-failed-bg: var(--tl-error-tint);
+  --tl-status-failed-fg: var(--tl-error);
+
+  /* Focus: 2px emerald outline, 2px offset. Inputs: emerald border + 3px tint halo */
+  --tl-focus-outline: 2px solid var(--tl-accent);
+  --tl-focus-offset: 2px;
+  --tl-focus-halo: 0 0 0 3px var(--tl-accent-tint);
+
+  /* ── Typography ──────────────────────────────── */
+  --tl-font-serif: var(--font-cormorant-garamond), Georgia, 'Times New Roman', serif;
+  --tl-font-sans: var(--font-source-sans-3), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tl-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --tl-numeric: tabular-nums lining-nums;
+
+  /* size / line-height / weight / tracking */
+  --tl-display-size: 56px;  --tl-display-lh: 60px;  --tl-display-weight: 600; --tl-display-track: -0.015em;
+  --tl-h1-size: 40px;       --tl-h1-lh: 46px;       --tl-h1-weight: 600;      --tl-h1-track: -0.01em;
+  --tl-h2-size: 30px;       --tl-h2-lh: 36px;       --tl-h2-weight: 600;      --tl-h2-track: -0.005em;
+  --tl-h3-size: 23px;       --tl-h3-lh: 30px;       --tl-h3-weight: 600;      --tl-h3-track: 0;
+  --tl-h4-size: 17px;       --tl-h4-lh: 24px;       --tl-h4-weight: 600;      --tl-h4-track: 0;      /* sans */
+  --tl-body-lg-size: 17px;  --tl-body-lg-lh: 28px;
+  --tl-body-size: 15px;     --tl-body-lh: 24px;     --tl-body-weight: 400;
+  --tl-small-size: 13px;    --tl-small-lh: 20px;
+  --tl-caption-size: 12px;  --tl-caption-lh: 16px;  --tl-caption-weight: 500; --tl-caption-track: 0.01em;
+  --tl-overline-size: 11px; --tl-overline-lh: 16px; --tl-overline-weight: 600; --tl-overline-track: 0.12em;
+  --tl-mono-size: 13.5px;   --tl-mono-lh: 24px;
+
+  /* ── Spacing (8px base) ──────────────────────── */
+  --tl-space-0: 0;
+  --tl-space-0_5: 4px;
+  --tl-space-1: 8px;
+  --tl-space-1_5: 12px;
+  --tl-space-2: 16px;
+  --tl-space-3: 24px;
+  --tl-space-4: 32px;
+  --tl-space-5: 40px;
+  --tl-space-6: 48px;
+  --tl-space-8: 64px;
+  --tl-space-10: 80px;
+  --tl-space-12: 96px;
+
+  /* ── Layout ──────────────────────────────────── */
+  --tl-width-prose: 680px;
+  --tl-width-form: 560px;
+  --tl-width-content: 1200px;
+  --tl-width-wide: 1440px;
+  --tl-sidebar: 216px;
+  --tl-topbar: 56px;
+  --tl-grid-cols: 12;  --tl-grid-gutter: 24px; --tl-grid-margin: 40px;   /* ≥ 1280 */
+  /* 960–1279: 12 cols / 24 gutter / 32 margin · 600–959: 8 / 16 / 24 · < 600: 4 / 16 / 20 */
+  --tl-bp-sm: 600px; --tl-bp-md: 960px; --tl-bp-lg: 1280px;
+
+  /* ── Radius ──────────────────────────────────── */
+  --tl-radius-xs: 4px;    /* checkbox, status label */
+  --tl-radius-sm: 6px;    /* buttons, inputs, chips */
+  --tl-radius-md: 8px;    /* cards, panels */
+  --tl-radius-lg: 10px;   /* dialogs, app frames */
+  --tl-radius-pill: 999px;/* fit labels only */
+
+  /* ── Elevation ───────────────────────────────── */
+  --tl-shadow-1: 0 1px 2px rgba(28, 27, 25, 0.04), 0 1px 1px rgba(28, 27, 25, 0.03);              /* resting card */
+  --tl-shadow-2: 0 6px 16px -4px rgba(28, 27, 25, 0.08), 0 2px 4px rgba(28, 27, 25, 0.04);        /* hover lift, dropdown */
+  --tl-shadow-3: 0 20px 48px -12px rgba(28, 27, 25, 0.18), 0 4px 12px rgba(28, 27, 25, 0.06);     /* dialog, toast */
+
+  /* ── Motion ──────────────────────────────────── */
+  --tl-dur-press: 90ms;
+  --tl-dur-micro: 180ms;
+  --tl-dur-dropdown: 200ms;
+  --tl-dur-dialog: 280ms;
+  --tl-dur-exit: 200ms;
+  --tl-dur-success: 600ms;
+  --tl-dur-shimmer: 1400ms;
+  --tl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* entrances, movement */
+  --tl-ease-snappy: cubic-bezier(0.4, 0, 0.2, 1);     /* hover, press, exits */
+  --tl-ease-success: cubic-bezier(0.34, 1.2, 0.64, 1);/* success check only — ~2% overshoot */
+  --tl-stagger: 35ms;  --tl-stagger-cap: 8;           /* items after the 8th share the 8th delay */
+  --tl-rise: 8px;      /* dialog / toast enter distance */
+  --tl-lift: -2px;     /* card hover */
+  --tl-press-scale: 0.98;
+
+  /* ── Z-index ─────────────────────────────────── */
+  --tl-z-sticky: 10;
+  --tl-z-dropdown: 100;
+  --tl-z-overlay: 200;
+  --tl-z-dialog: 210;
+  --tl-z-toast: 300;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --tl-rise: 0px; --tl-lift: 0px; --tl-press-scale: 1; --tl-stagger: 0ms; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition-property: opacity, color, background-color, border-color, box-shadow !important;
+  }
+}

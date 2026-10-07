@@ -1,0 +1,27 @@
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--tl-space-1_5);
+}
+
+.help {
+  display: flex;
+  gap: var(--tl-space-1);
+  max-width: 320px;
+  color: var(--tl-text-secondary);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+}
+
+.helpIcon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--tl-brass-text);
+}
+
+@media (max-width: 599px) {
+  .action {
+    align-items: stretch;
+  }
+}

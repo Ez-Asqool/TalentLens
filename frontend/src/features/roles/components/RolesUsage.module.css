@@ -1,0 +1,30 @@
+.usage {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+}
+
+.ticks {
+  display: flex;
+  gap: var(--tl-space-0_5);
+}
+
+.tick {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--tl-border);
+}
+
+.tickUsed {
+  background: var(--tl-accent);
+}
+
+.tickFull {
+  background: var(--tl-brass);
+}
+
+.label {
+  color: var(--tl-text-secondary);
+  font-variant-numeric: var(--tl-numeric);
+}

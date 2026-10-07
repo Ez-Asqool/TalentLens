@@ -43,6 +43,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-40 | Frontend organized by feature, thin routes, one API layer | Yes |
 | D-41 | Day 5 setup: pip with exact pins, pytest, httpx, ruff, anyio | No |
 | D-42 | Visual direction: Ivory & Emerald, serif headings, calm motion | Yes |
+| D-43 | Frontend styling: CSS Modules with design tokens, next/font, lucide-react | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -393,12 +394,20 @@ A running record of the key product and technical decisions for TalentLens: what
 - Decision: The interface uses a warm ivory canvas, deep ink text, one deep emerald accent, and brass kept for hairlines and small details only. Headings use the serif Cormorant Garamond (at 23px and larger), body and interface text use Source Sans 3. Light theme only in V1. Fit labels carry an icon and a word: Strong match (emerald tint), Possible match (brass tint), Weak match (neutral stone, never red). Red is kept for errors. Motion is calm and explains state: ease-out entrances, 90 to 280ms durations, only `transform` and `opacity` are animated, and reduced motion is respected. The top bar layout is used for the app shell. The tokens are in `docs/design/tokens/` and the design system page is the visual reference.
 - Alternatives: Dark refined theme; a modern boutique look with white space and one color; oxblood or indigo as the accent; Fraunces for headings; a sidebar shell.
 - Why: Recruiters read CVs and tables for hours, so the interface has to be calm and readable first. The ivory and emerald pair is distinct from the blue of most HR tools and gives a premium feel without decoration. A neutral "Weak match" avoids judging a candidate harshly, and red stays free for real errors. The score is shown as a bar, because a filling ring cannot be animated with `transform` and `opacity` alone. Research on 2026 interface trends and motion guidance points the same way: low density, clear hierarchy, and restrained, state-explaining motion.
-- Trade-off: Light theme only. Brass and ivory need care for contrast (brass is for decoration, `brass-text` for text, and a darker control border was added for inputs). Cormorant Garamond is a fine display face, so it is not used for small text. The design preview loads icons from a CDN; the real app needs an icon library, which is still to be decided. A few border shades in the first screen are written as raw values, and must become tokens when the screen is built.
+- Trade-off: Light theme only. Brass and ivory need care for contrast (brass is for decoration, `brass-text` for text, and a darker control border was added for inputs). Cormorant Garamond is a fine display face, so it is not used for small text. The design preview loads icons from a CDN; the real app uses `lucide-react` (D-43). A few border shades in the first screen are written as raw values, and must become tokens when the screen is built.
+
+## D-43: The frontend is styled with CSS Modules and design tokens, loads fonts with next/font, and uses lucide-react for icons
+- Day: 6
+- Status: Decided
+- Decision: Styles are written as CSS Modules, using the design tokens as CSS custom properties (`src/styles/tokens.css`, a copy of `docs/design/tokens/talentlens-tokens.css` plus the z-index tokens, and `src/styles/motion.css` for the shared motion classes). No CSS framework and no component library. Fonts (Cormorant Garamond and Source Sans 3) are loaded with `next/font/google`: they are downloaded at build time and served by the app, so the browser makes no request to Google. Icons come from `lucide-react`, pinned to an exact version, the same icon set as the design. The first screen built with it is the Roles dashboard (Spec 2), with mock data.
+- Alternatives: Tailwind CSS; a component library such as shadcn/ui; copying the needed SVG icons into one local component (no new package, but updated by hand).
+- Why: CSS Modules need no new dependency and work with the tokens directly, so the design values stay in one place. A utility framework or component library would bring its own defaults, which then have to be fought to keep the design. `lucide-react` matches the design exactly, and only the icons that are used end up in the bundle. Loading fonts at build time keeps the visitor's browser away from third-party servers.
+- Trade-off: The token file in the app is a copy of the design token file, so a change in the design must be copied by hand. CSS Modules have no ready-made component set, so shared components are written by the project. `lucide-react` is a new dependency; its `npm audit` findings must be checked against the development-only ones noted in D-41.
 
 ---
 
 ## Open decisions
 
-- Data-fetching, styling, form, and test libraries for the frontend (when the frontend is set up)
+- Data-fetching, form, and test libraries for the frontend (when the first feature needs them). Styling and icons are decided in D-43
 - Signing system of the Supabase project (new asymmetric keys or legacy) and access token lifetime: check in the dashboard on Day 5; D-30 has a fallback
 - Monthly spending cap on the AI account (before the public link is shared)

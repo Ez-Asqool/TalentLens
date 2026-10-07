@@ -1,0 +1,109 @@
+/* Motion recipes (D-42): only transform and opacity animate, and all timing comes from the
+   motion tokens. Reduced motion is handled once, in tokens.css: it stops every animation and
+   zeroes the rise, lift, press, and stagger tokens.
+
+   These are global classes (not CSS Modules) so every component shares one set of keyframes. */
+
+@keyframes tl-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes tl-rise {
+  from { opacity: 0; transform: translateY(var(--tl-rise)); }
+}
+
+@keyframes tl-fade-in {
+  from { opacity: 0; }
+}
+
+/* Grows from nothing to the element's own transform, so a component sets the final scaleX. */
+@keyframes tl-grow-x {
+  from { transform: scaleX(0); }
+}
+
+/* Staggered entrance. Set style="--i: <index>" on the item; items after the cap share its delay.
+   --tl-enter-step delays a part of the item by extra stagger steps (the row label and bar). */
+.tl-enter,
+.tl-fade-in,
+.tl-grow-x {
+  animation-delay: calc(
+    (min(var(--i, 0), var(--tl-stagger-cap)) + var(--tl-enter-step, 0)) * var(--tl-stagger)
+  );
+  animation-fill-mode: both;
+}
+
+.tl-enter {
+  animation-name: tl-rise;
+  animation-duration: var(--tl-dur-dialog);
+  animation-timing-function: var(--tl-ease-out);
+}
+
+.tl-fade-in {
+  animation-name: tl-fade-in;
+  animation-duration: var(--tl-dur-dialog);
+  animation-timing-function: var(--tl-ease-out);
+}
+
+.tl-grow-x {
+  transform-origin: left;
+  animation-name: tl-grow-x;
+  animation-duration: var(--tl-dur-success);
+  animation-timing-function: var(--tl-ease-out);
+}
+
+/* Hover lift: the surface moves (transform) and its larger shadow fades in on a pseudo-element
+   (opacity), so box-shadow itself never animates. */
+.tl-lift {
+  position: relative;
+  transition: transform var(--tl-dur-micro) var(--tl-ease-out);
+}
+
+.tl-lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--tl-shadow-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--tl-dur-micro) var(--tl-ease-out);
+}
+
+.tl-lift:hover {
+  transform: translateY(var(--tl-lift));
+}
+
+.tl-lift:hover::after {
+  opacity: 1;
+}
+
+.tl-press {
+  transition: transform var(--tl-dur-press) var(--tl-ease-snappy);
+}
+
+.tl-press:active {
+  transform: scale(var(--tl-press-scale));
+}
+
+/* Skeleton shimmer: a light band slides across the placeholder. */
+.tl-skeleton {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  background: var(--tl-stone-tint);
+  border-radius: var(--tl-radius-xs);
+}
+
+.tl-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--tl-surface) 60%, transparent),
+    transparent
+  );
+  animation: tl-shimmer var(--tl-dur-shimmer) var(--tl-ease-snappy) infinite;
+}

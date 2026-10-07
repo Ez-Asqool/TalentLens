@@ -1,0 +1,313 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--tl-z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-4);
+  height: var(--tl-topbar);
+  padding: 0 var(--tl-space-5);
+  background: var(--tl-bg-app);
+  border-bottom: 1px solid var(--tl-border);
+}
+
+.wordmark,
+.wordmark:hover {
+  color: var(--tl-text);
+}
+
+.wordmark {
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-h3-size);
+  font-weight: var(--tl-h3-weight);
+  letter-spacing: var(--tl-h3-track);
+  line-height: 1;
+  text-decoration: none;
+}
+
+/* ── Primary navigation (tablet and desktop) ── */
+
+.nav {
+  position: relative;
+  display: flex;
+  align-self: stretch;
+}
+
+.navLink,
+.navLink:hover {
+  color: var(--tl-text);
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--tl-space-0_5);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The underline of the current section draws in from the left (D-42 sliding indicator). */
+.navIndicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--tl-accent);
+  animation-duration: var(--tl-dur-dialog);
+}
+
+/* ── Account menu (tablet and desktop) ── */
+
+.account {
+  position: relative;
+  margin-left: auto;
+}
+
+.accountButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  height: 36px;
+  padding: 0 var(--tl-space-1) 0 var(--tl-space-0_5);
+  border: 1px solid transparent;
+  border-radius: var(--tl-radius-sm);
+  background: transparent;
+  color: var(--tl-text);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.accountButton:hover {
+  background: var(--tl-surface-alt);
+  border-color: var(--tl-border);
+}
+
+.accountEmail {
+  color: var(--tl-text-secondary);
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+  font-size: var(--tl-caption-size);
+  font-weight: 700;
+}
+
+.mutedIcon {
+  flex: none;
+  color: var(--tl-text-secondary);
+}
+
+/* Menus fade and settle in on open and leave faster on close. Visibility keeps a closed menu
+   out of the tab order; it switches only after the exit fade has finished. */
+.accountMenu,
+.mobileMenu {
+  z-index: var(--tl-z-dropdown);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(calc(-1 * var(--tl-space-0_5))) scale(var(--tl-press-scale));
+  transition:
+    opacity var(--tl-dur-exit) var(--tl-ease-snappy),
+    transform var(--tl-dur-exit) var(--tl-ease-snappy),
+    visibility 0s linear var(--tl-dur-exit);
+}
+
+.accountMenu[data-open="true"],
+.mobileMenu[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity var(--tl-dur-dropdown) var(--tl-ease-out),
+    transform var(--tl-dur-dropdown) var(--tl-ease-out),
+    visibility 0s;
+}
+
+.accountMenu {
+  position: absolute;
+  top: calc(100% + var(--tl-space-1));
+  right: 0;
+  width: 260px;
+  padding: var(--tl-space-0_5);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  box-shadow: var(--tl-shadow-2);
+  transform-origin: top right;
+}
+
+.signedIn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.accountMenu .signedIn {
+  padding: var(--tl-space-1) var(--tl-space-1_5) var(--tl-space-1_5);
+  margin-bottom: var(--tl-space-0_5);
+  border-bottom: 1px solid var(--tl-border);
+}
+
+.signedInLabel {
+  color: var(--tl-text-secondary);
+  font-size: var(--tl-caption-size);
+  line-height: var(--tl-caption-lh);
+  font-weight: var(--tl-caption-weight);
+}
+
+.signedInEmail {
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  width: 100%;
+  height: 36px;
+  padding: 0 var(--tl-space-1_5);
+  border: none;
+  border-radius: var(--tl-radius-xs);
+  background: transparent;
+  color: var(--tl-text);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem:hover {
+  background: var(--tl-surface-alt);
+}
+
+/* ── Mobile menu ── */
+
+.mobile {
+  display: none;
+  margin-left: auto;
+}
+
+.mobileButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  /* Lines the icon up with the page gutter. */
+  margin-right: calc(-1 * var(--tl-space-1_5));
+  border: none;
+  border-radius: var(--tl-radius-sm);
+  background: transparent;
+  color: var(--tl-text);
+  cursor: pointer;
+}
+
+.mobileButton:hover {
+  background: var(--tl-surface-alt);
+}
+
+.mobileMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_5);
+  padding: var(--tl-space-1_5) var(--tl-space-2) var(--tl-space-3);
+  background: var(--tl-bg-app);
+  border-bottom: 1px solid var(--tl-border);
+  box-shadow: var(--tl-shadow-2);
+  transform-origin: top;
+}
+
+.mobileLink,
+.mobileLink:hover {
+  color: var(--tl-text);
+}
+
+.mobileLink {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  height: 48px;
+  padding: 0 var(--tl-space-1_5);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface-alt);
+  font-size: var(--tl-body-lg-size);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mobileLinkMark {
+  width: 6px;
+  height: 6px;
+  background: var(--tl-accent);
+  transform: rotate(45deg);
+}
+
+.divider {
+  height: 1px;
+  margin: var(--tl-space-1_5) 0;
+  background: var(--tl-border);
+}
+
+.mobileUser {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  padding: 0 var(--tl-space-1_5) var(--tl-space-1);
+}
+
+.mobileLogOut {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  height: 48px;
+  padding: 0 var(--tl-space-1_5);
+  border: none;
+  border-radius: var(--tl-radius-sm);
+  background: transparent;
+  color: var(--tl-text);
+  font-size: var(--tl-body-lg-size);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mobileLogOut:hover {
+  background: var(--tl-surface-alt);
+}
+
+/* ── Widths ── */
+
+@media (max-width: 959px) {
+  .bar {
+    padding: 0 var(--tl-space-4);
+  }
+}
+
+@media (max-width: 599px) {
+  .bar {
+    padding: 0 var(--tl-space-2);
+  }
+
+  .nav,
+  .account {
+    display: none;
+  }
+
+  .mobile {
+    display: block;
+  }
+}

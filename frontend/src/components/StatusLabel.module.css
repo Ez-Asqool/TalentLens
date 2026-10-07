@@ -1,0 +1,36 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  height: 26px;
+  padding: 0 var(--tl-space-1);
+  border: 1px solid transparent;
+  border-radius: var(--tl-radius-xs);
+  font-size: var(--tl-small-size);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.default {
+  background: var(--tl-surface);
+  border-color: var(--tl-border);
+  color: var(--tl-text);
+}
+
+.default .icon {
+  color: var(--tl-accent);
+}
+
+.muted {
+  background: var(--tl-surface-alt);
+  border-color: var(--tl-border);
+  color: var(--tl-text-secondary);
+}
+
+/* No border: the tint, icon, and word are enough (owner decision, Day 6). */
+.brass {
+  background: var(--tl-brass-tint);
+  color: var(--tl-brass-text);
+  font-weight: 600;
+}

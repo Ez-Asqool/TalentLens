@@ -79,6 +79,9 @@ The owner reviews every change. Write code that is easy to review: small functio
 - The AI response is validated against the Spec 5 schema before it is saved. Never trust the model output.
 - SDK retries are off. Retries follow the attempts and errors table in `architecture.md` section 8.
 
+**Working environment**
+- Stop only the processes you started (by process id). Never kill processes by name (for example `taskkill /IM node.exe`), because that stops unrelated programs on the machine.
+
 **Language**
 - Everything in the repository is **English**: code, comments, commit messages, docs, UI text, error messages. The product accepts English CVs only.
 
@@ -157,7 +160,7 @@ npm run build
 - **Spec is silent or ambiguous:** pick the simplest reading, say which one you picked, and continue. If the choice is expensive to undo (schema, public API shape, a new constant), stop and ask first.
 - **Documents contradict each other, or code would need to break a document:** stop. Report the contradiction with the IDs and file names. Do not "fix" it silently in code. The owner decides, and the document is updated first.
 - **A "To verify" item in `architecture.md` comes up** (for example the Render memory limit or the Supabase signing keys): say so, check it when the service is available, and report what you found. Do not assume.
-- **A needed library is not in the decisions:** propose it with one line of reason and the alternative. Do not add it without a yes. Data fetching, styling, forms, and test libraries for the frontend are still open decisions.
+- **A needed library is not in the decisions:** propose it with one line of reason and the alternative. Do not add it without a yes. Data fetching, form, and test libraries for the frontend are still open decisions. Styling (CSS Modules with the design tokens) and icons (`lucide-react`) are decided in D-43.
 - **Never invent facts** about pricing, limits, or library behavior. Look it up or say you do not know.
 
 When a decision changes, update `docs/decisions.md` (new entry, never rewrite history) and the affected spec or architecture section in the same change.

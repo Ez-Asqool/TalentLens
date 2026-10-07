@@ -1,0 +1,146 @@
+/* Columns come from --roles-columns and --roles-column-gap, set once on the dashboard so the
+   column header, the rows, and the skeleton rows line up. */
+.row {
+  display: grid;
+  grid-template-columns: var(--roles-columns);
+  grid-template-areas:
+    "title status counter chevron"
+    "created status counter chevron";
+  column-gap: var(--roles-column-gap);
+  row-gap: var(--tl-space-0_5);
+  align-items: center;
+  padding: var(--tl-space-3);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  box-shadow: var(--tl-shadow-1);
+  text-decoration: none;
+}
+
+.row,
+.row:hover {
+  color: var(--tl-text);
+}
+
+.title {
+  grid-area: title;
+  align-self: end;
+  min-width: 0;
+  font-size: var(--tl-h4-size);
+  line-height: var(--tl-h4-lh);
+  font-weight: var(--tl-h4-weight);
+  overflow-wrap: anywhere;
+}
+
+.created {
+  grid-area: created;
+  align-self: start;
+  color: var(--tl-text-secondary);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.status {
+  grid-area: status;
+}
+
+.counter {
+  grid-area: counter;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.counterLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--tl-space-1);
+}
+
+.count {
+  font-weight: 600;
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.max {
+  font-weight: 400;
+  color: var(--tl-text-secondary);
+}
+
+.mobileOnly {
+  display: none;
+}
+
+.left {
+  color: var(--tl-brass-text);
+  font-size: var(--tl-caption-size);
+  line-height: var(--tl-caption-lh);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.track {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--tl-stone-tint);
+}
+
+/* The bar is scaled, not resized, so its growth animates with transform only. */
+.fill {
+  display: block;
+  height: 100%;
+  transform: scaleX(var(--fill-ratio));
+  transform-origin: left;
+}
+
+.fillAccent {
+  background: var(--tl-accent);
+}
+
+.fillBrass {
+  background: var(--tl-brass);
+}
+
+.fillMuted {
+  background: var(--tl-border-control);
+}
+
+.chevron {
+  grid-area: chevron;
+  justify-self: end;
+  color: var(--tl-text-secondary);
+}
+
+@media (max-width: 599px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title chevron"
+      "status created"
+      "counter counter";
+    gap: var(--tl-space-2) var(--tl-space-1_5);
+    padding: var(--tl-space-2);
+  }
+
+  .title,
+  .chevron {
+    align-self: start;
+  }
+
+  .created {
+    align-self: center;
+    justify-self: end;
+  }
+
+  .createdPrefix {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: inline;
+  }
+}

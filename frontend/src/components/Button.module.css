@@ -1,0 +1,62 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tl-space-1);
+  height: 40px;
+  padding: 0 var(--tl-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--tl-radius-sm);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-body-size);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Colors change at once on hover: D-42 animates only transform and opacity. */
+.primary,
+.primary:hover {
+  color: var(--tl-text-on-accent);
+}
+
+.primary {
+  background: var(--tl-accent);
+  border-color: var(--tl-accent);
+}
+
+.primary:hover {
+  background: var(--tl-accent-hover);
+  border-color: var(--tl-accent-hover);
+}
+
+.secondary,
+.secondary:hover {
+  color: var(--tl-text);
+}
+
+.secondary {
+  background: var(--tl-surface);
+  border-color: var(--tl-border);
+}
+
+.secondary:hover {
+  background: var(--tl-surface-alt);
+  border-color: var(--tl-border-control);
+}
+
+.unavailable {
+  background: var(--tl-stone-tint);
+  border-color: var(--tl-stone-tint);
+  color: var(--tl-ink-disabled);
+  cursor: not-allowed;
+}
+
+/* Mobile: full-width buttons with the 48px touch target. */
+@media (max-width: 599px) {
+  .button {
+    width: 100%;
+    height: 48px;
+  }
+}
