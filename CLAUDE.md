@@ -21,7 +21,7 @@ The documents in `docs/` are the source of truth. Code follows them, not the oth
 | `docs/architecture.md` | How it is built: hosting, auth, tables, storage, queue, PDF, AI, structure, screens, flows, components |
 | `docs/ai-log.md` | Log of AI-assisted work (the human maintains it) |
 
-**At the start of a task, read all four of `v1-scope.md`, `specs.md`, `decisions.md`, and `architecture.md`, then work from the spec named in the task.** Do not skim. If they disagree with each other, stop and report it (see section 6).
+**At the start of a task, read all four of `v1-scope.md`, `specs.md`, `decisions.md`, and `architecture.md`, then work from the spec named in the task.** Do not skim. If they disagree with each other, stop and report it (see section 7).
 
 IDs are stable. Refer to them in code comments, commit messages, and tests: `S3-B4` (behavior), `S3-AC7` (acceptance criterion), `S3-E2` (edge case), `NFR-9`, `D-35`.
 
@@ -37,7 +37,7 @@ One spec per session. Work in small, scoped steps.
 4. **Test against the spec.** For every acceptance criterion and edge case of the spec, there should be a test or a clear manual check. Cover three kinds of input: normal, weak, and edge-case.
 5. **Run it.** Run the tests, the linters, and the app. Never report "done" for code you did not run.
 6. **Report briefly:** what changed, which IDs are covered, what is not covered, what you assumed. Do not recap the steps.
-7. **Commit** after each working step. Small commits with a clear message that names the spec or ID. Do not commit unless asked.
+7. **Commit only when asked.** When asked, make small commits with a clear message that names the spec or ID.
 
 Do not mark something as done if a test fails, the work is partial, or you hit an unresolved error.
 
@@ -111,9 +111,24 @@ backend/     FastAPI
 
 ---
 
-## 5. Commands
+## 5. Code quality
 
-Fill these in as the project is initialized (Day 5 and 6). Keep this list current.
+- Keep functions small and single-purpose. If a function needs a comment to explain what it does, split it or rename it.
+- Names say what a thing is or does. No abbreviations, and no vague names such as `data`, `temp`, `helper`, `utils`.
+- Comments explain why, not what. Reference spec IDs where behavior comes from a spec.
+- Type everything: Python type hints on all function signatures; no `any` in TypeScript.
+- Handle errors with the shapes in `core/errors.py` (backend) and `lib/api` (frontend). Never swallow an exception silently, and never return a raw exception message to the client.
+- No dead code, no commented-out code, no TODO without a spec or decision ID.
+- Do not refactor or reformat code unrelated to the task. If you see a problem elsewhere, tell me; do not fix it silently.
+- Prefer the simplest solution that meets the spec. No new abstraction until the same code appears a third time.
+- Every new behavior has a test. A bug fix starts with a test that fails.
+- Before adding a dependency, check whether the standard library or an existing dependency already does the job.
+
+---
+
+## 6. Commands
+
+Keep this list current when a command changes.
 
 ```bash
 # Backend (from backend/). Python 3.13 (requires-python in pyproject.toml)
@@ -135,7 +150,7 @@ npm run build
 
 ---
 
-## 6. When something is unclear or wrong
+## 7. When something is unclear or wrong
 
 - **Spec is silent or ambiguous:** pick the simplest reading, say which one you picked, and continue. If the choice is expensive to undo (schema, public API shape, a new constant), stop and ask first.
 - **Documents contradict each other, or code would need to break a document:** stop. Report the contradiction with the IDs and file names. Do not "fix" it silently in code. The owner decides, and the document is updated first.
@@ -147,7 +162,7 @@ When a decision changes, update `docs/decisions.md` (new entry, never rewrite hi
 
 ---
 
-## 7. Definition of done for a task
+## 8. Definition of done for a task
 
 - The behaviors and acceptance criteria of the spec are met, and each has a test or a manual check.
 - Edge cases of the spec are handled.
