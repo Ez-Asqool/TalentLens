@@ -56,13 +56,15 @@ This project follows a spec-first workflow, built with Claude Code under written
 | [`docs/architecture.md`](docs/architecture.md) | How the system is built |
 | [`docs/decisions.md`](docs/decisions.md) | Technical decisions and alternatives |
 | [`docs/ai-log.md`](docs/ai-log.md) | How AI was used, and what was corrected by hand |
+| [`docs/design/`](docs/design/) | Design system, screen designs, and design tokens |
+| [`docs/case-study.md`](docs/case-study.md) | Case study (written at the end of the build) |
 
 ## Repository structure
 
 ```
 talentlens/
-  docs/        product brief, scope, specs, architecture, decisions
-  frontend/    Next.js app (src/app, src/features, src/components, src/lib)
+  docs/        product brief, scope, specs, architecture, decisions, design
+  frontend/    Next.js app (src/app, src/features, src/components, src/lib, src/styles)
   backend/     FastAPI app (app/ with feature folders, core/, integrations/)
   CLAUDE.md    rules for working with Claude Code
 ```

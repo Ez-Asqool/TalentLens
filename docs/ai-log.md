@@ -1,3 +1,137 @@
+# AI Log: TalentLens
+
+How AI was used to build this project, and where human judgment changed the result. This file is the evidence for the case study (Day 27) and for the claim "disciplined AI-assisted engineering". It is written by the owner, during the work, not reconstructed later.
+
+## How to use this file
+
+1. After every AI session, add **one entry** to the log (template below). Five to eight lines. Write it the same day.
+2. Every time you **correct, reject, or fix** something the AI produced, add a row to the **Corrections** table. These rows are the most valuable part of the log.
+3. Keep the full text of prompts in the **Prompt archive** at the end, and refer to them from the entries. Do not paste long prompts into entries.
+4. Never write secrets (API keys, connection strings) or candidate data in this file.
+
+**Tools used:** Claude (chat) for specs, architecture, and review; Claude Code for building; Claude Design for the design system and screens.
+
+---
+
+## Entry template
+
+```markdown
+### Day N: short title (YYYY-MM-DD)
+- **Tool:** Claude chat / Claude Code / Claude Design
+- **Goal:** what I wanted, in one line (spec or decision IDs if any)
+- **Prompt:** name of the prompt in the archive (or "conversation")
+- **AI produced:** what came out, in one line
+- **I checked:** how I verified it (tests, build, screenshots, reading the diff, comparing with the spec)
+- **I changed or rejected:** what I corrected, and why (also add rows to the Corrections table)
+- **Result:** commit hash or file name
+- **Lesson:** what I would do differently next time (optional)
+```
+
+---
+
+## Log
+
+> Entries for Days 3 to 6 are first drafts from the work history. Check them against your own memory and correct anything that does not match what happened.
+
+### Day 1: product brief
+- _To fill in (what AI helped with, what I decided myself)._
+
+### Day 2: V1 scope
+- _To fill in._
+
+### Day 3: feature specs (2026-10-04)
+- **Tool:** Claude chat
+- **Goal:** Seven specs with stable IDs for behaviors, acceptance criteria, edge cases, and non-functional requirements (`specs.md`)
+- **AI produced:** Draft specs, a constants table, a traceability table
+- **I checked:** Read each spec against `v1-scope.md`; asked for a review of all four documents together
+- **I changed or rejected:** Added scope items that the specs required (role limit, edit conflicts, consent, repeated applications, stuck evaluations); fixed IDs and wording so every behavior and criterion is traceable
+- **Result:** `docs/specs.md`, `docs/v1-scope.md`
+- **Lesson:** A cross-document review catches contradictions that one document alone never shows
+
+### Day 4: architecture (2026-10-04 to 10-06)
+- **Tool:** Claude chat
+- **Goal:** Decide the architecture one decision at a time (D-29 to D-40), then check the Day 4 checklist
+- **AI produced:** Options with trade-offs for hosting, auth, tables, storage, queue, PDF, language check, AI layer, rate limit, structure
+- **I checked:** Asked "why" and for alternatives before each choice; asked for a plain explanation when I did not know a technique (SQLAlchemy Core); asked for official sources for the AI model
+- **I changed or rejected:** Chose the in-memory limiter against the AI's recommendation (D-37, weaknesses documented); chose ORM plus explicit SQL because I know the ORM (D-39); asked why CVs are not stored on the server (D-32)
+- **Result:** `docs/architecture.md`, `docs/decisions.md` (D-29 to D-40)
+- **Lesson:** The Day 4 checklist found a real gap: screens and user flows were missing. They became sections 11 to 13
+
+### Day 5: repository and setup (2026-10-06)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** Repository, initialized apps, env structure, README skeleton
+- **Prompt:** "Initialize front end APP", "Initialize back-end app" (archive)
+- **AI produced:** A Next.js app, a FastAPI app with `/health` and one test, `.env.example` files, `.gitignore`, `CLAUDE.md`, a README draft
+- **I checked:** Read Claude Code's plan before saying yes; `lint`, `build`, `pytest`, and `ruff` passed; checked `git status` before committing
+- **I changed or rejected:** My prompt said "no `src/` folder" but the architecture says `frontend/src/`; Claude Code followed the document and told me. It also removed a generated `.gitignore` that would have hidden `.env.example`
+- **Result:** commits "chore: initialize frontend and backend apps"
+- **Lesson:** Make Claude Code restate the plan and wait for "yes". It caught my own mistake before any file was created
+
+### Day 6: design system and Roles dashboard (2026-10-07)
+- **Tool:** Claude chat, Claude Design, Claude Code
+- **Goal:** A design direction, a design system, the app shell, and the Roles dashboard with mock data (S2-B1, S2-AC9, S2-AC27)
+- **Prompt:** "Design system prompt", "Roles dashboard design", "Scaffold frontend" (archive)
+- **AI produced:** Design system page and tokens, the Roles screen design, then the scaffold and the screen in code
+- **I checked:** Compared the design files with the tokens (found four raw colors and an extra font); read Claude Code's plan and its six open questions; lint, type-check, and build; reviewed the folder tree against section 10
+- **I changed or rejected:** Chose emerald and brass over burgundy (red reads as a warning); kept "Weak match" neutral, not red; no border on the "Full" label; the design's "Disable or delete a role" text was wrong (only deleting frees a slot); spec wins over design for "N left"; shimmer duration became a token
+- **Result:** commit "feat(frontend): scaffold app shell and roles dashboard with mock data"
+- **Lesson:** A design page and its code drift apart quickly. Tokens in one place, and a rule against raw values, keep them together
+
+---
+
+## Corrections
+
+Things the AI got wrong, or where I overruled it. One row each. Category: `spec mismatch`, `wrong fact`, `over-engineering`, `security`, `process`, `design`, `my own mistake`.
+
+| Day | Tool | What went wrong | Category | How it was found | Fix |
+|---|---|---|---|---|---|
+| 4 | Chat | A wrong requirement ID was cited as the reason for a migrations rule | spec mismatch | Review of all documents | Replaced with "Architecture rule" |
+| 4 | Chat | The architecture used columns where decision D-09 said JSONB | spec mismatch | Cross-document review | Aligned the architecture with D-09 |
+| 4 | Chat | A helper table (`file_cleanup`) had no owner in the structure | spec mismatch | I asked to explain a change | Owner added: `core/file_cleanup.py` |
+| 4 | Chat | First model price figures came from a third-party article (official page was down) | wrong fact | The assistant disclosed it; I asked for verification | Checked the official model page |
+| 4 | Chat | Day 4 checklist: no screens list and no user flows | spec mismatch | I asked for the checklist review | Added sections 11 to 13 |
+| 5 | Chat (my prompt) | Prompt said "no `src/` folder" but the architecture says `src/` | my own mistake | Claude Code compared with the document | Followed the document |
+| 5 | Claude Code | A generated `frontend/.gitignore` would hide `.env.example` | process | Claude Code noticed | Not copied; root `.gitignore` used |
+| 5 | Me | Ran `git add .` from `docs/`, so only one file was committed | my own mistake | Checked GitHub | Re-ran from the repository root |
+| 6 | Chat | `CLAUDE.md` said "commit after each step" and "do not commit unless asked" | spec mismatch | Re-read before sending | Kept only "commit only when asked" |
+| 6 | Claude Design | Claimed "no new colors or fonts", but four raw colors and one font were used | design | I searched the file | Mapped to tokens, font dropped |
+| 6 | Claude Design | "Maximum reached" text told the user to disable a role; disabling does not free a slot | spec mismatch | Claude Code compared with S2-B3 | New text: delete a role |
+| 6 | Claude Design | "90% full" rule instead of the spec's remaining-count rule | spec mismatch | Claude Code compared with the spec | Added `ROLE_NEARLY_FULL_REMAINING` and S2-AC27 |
+| 6 | Claude Code | Stopped the dev server with `taskkill /IM node.exe`, which kills every Node process | process | Its own report | New rule in `CLAUDE.md` |
+| 6 | Claude Code | Date month names depended on the browser language ("Sept") | spec mismatch | Its report, then I checked NFR-2 | Fixed month list |
+
+---
+
+## Prompt patterns that worked
+
+- **Restate and wait.** "Restate the task in a few lines and wait for my yes before changing anything." It surfaces wrong assumptions before any file is changed.
+- **Stop on contradiction.** "If documents disagree, stop and report it." Claude Code stopped twice on real contradictions (token files, `src/` folder).
+- **Report what is not covered.** Every task ends with: covered IDs, uncovered IDs, assumptions, and what could not be checked.
+- **One spec per session.** Small, scoped tasks, and no new libraries without a yes.
+- **Check what the AI claims.** "No new colors" and "all checks done" were not fully true. Searching the files took two minutes.
+
+## Rejected or postponed AI suggestions
+
+| Day | Suggestion | Decision | Why |
+|---|---|---|---|
+| 4 | Database-backed rate limiter | Rejected (in-memory kept, D-37) | Simpler for V1; weaknesses documented |
+| 4 | SQLAlchemy Core only | Rejected (ORM plus explicit SQL, D-39) | Easier for me to maintain |
+| 6 | Burgundy accent | Rejected | Reads as a warning |
+| 6 | Dark theme | Postponed | Doubles design and test work |
+
+## Open questions and follow-ups
+
+- Frontend libraries still open: data fetching, forms, tests (D-40, D-43)
+- Items to verify when the services are set up: `architecture.md`, last section
+- Case study (Day 27): use the Corrections table as its "human corrections" section
+
+---
+
+## Prompt archive
+
+Full text of the prompts, kept as written. Entries above refer to them by name.
+
+````text
 initialize front end APP prompt:
 
 Task: initialize the frontend app only. Nothing else.
@@ -144,3 +278,4 @@ Constraints:
 Verify: npm run lint and npm run build pass; npm run dev serves /roles; walk through all five states and the three widths (desktop 1280, tablet 834, mobile 390), the keyboard focus order, and reduced motion. If you cannot look at the page, say exactly what you could not check so I can check it myself.
 
 Do not commit. Report: the files created, which spec IDs are covered (S2-B1, S2-AC9, S2-AC27, and the UI states), what you did not cover, the non-token values you found, the decisions I need to make, and anything that differs from the design.
+````

@@ -6,7 +6,7 @@
 
 **Live demo:** TODO link
 **Repository:** TODO link
-**Stack:** Next.js, Supabase, OpenAI, Vercel (add or remove: FastAPI, see D-14)
+**Stack:** Next.js (Vercel), FastAPI (Render, D-14), Supabase, OpenAI
 **Timeline:** 30 days, solo
 
 ---
@@ -50,7 +50,7 @@ TODO diagram
 
 ## 5. Key technical decisions
 
-> TODO: Pick 4-6 from `decisions.md`. Use the same structure each time. Keep each under ~150 words. Candidates marked "Yes" in the log: D-07, D-08, D-09, D-11, D-12, and D-14 if adopted.
+> TODO: Pick 4-6 from `decisions.md`. Use the same structure each time. Keep each under ~150 words. Choose from the decisions marked "Yes" in the "Case study candidates" table of `decisions.md`.
 
 ### 5.1 TODO decision title (D-XX)
 - **Options considered:** TODO

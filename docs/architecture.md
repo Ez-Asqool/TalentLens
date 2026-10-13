@@ -1,6 +1,6 @@
 # Architecture: TalentLens
 
-- **Version:** 1.4 (styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
+- **Version:** 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
 - **Date:** 2026-10-07
 
 This document describes how TalentLens is built: which parts exist, where they run, and how they talk to each other. `specs.md` says what the product does; this file says how. Every section names the requirements it serves, so a change here can be traced back to a spec.
@@ -751,10 +751,12 @@ Steps 1 and 2 are cheap and run before any file is read, so abusive requests cos
 
 ```
 talentlens/
-  docs/          # v1-scope.md, specs.md, architecture.md, decisions.md, ai-log.md
-  frontend/      # Next.js app (structure decided later in this section)
+  docs/          # product-brief.md, v1-scope.md, specs.md, architecture.md, decisions.md, ai-log.md, case-study.md
+    design/      #   Design system page, screen designs, and tokens/ (D-42)
+  frontend/      # Next.js app (below)
   backend/       # FastAPI app (below)
-  CLAUDE.md      # Rules for Claude Code (written after this document)
+  CLAUDE.md      # Rules for Claude Code
+  README.md      # Project overview and how to run it
 ```
 
 ### Backend
@@ -884,7 +886,9 @@ What the two apps were initialized with, so the structure above has a concrete s
 frontend/
   src/
     app/                      # Routes only: thin pages that compose features
-      layout.tsx              #   Root layout (English, lang="en")
+      layout.tsx              #   Root layout (English, lang="en"), fonts through next/font (D-43)
+      page.tsx                #   Redirects to the roles dashboard (S1-B3)
+      globals.css             #   Base element styles, values from the tokens
       not-found.tsx           #   The Not found page (S1-B6)
       (auth)/                 #   login, signup
       (public)/apply/[token]/ #   Public application page (Spec 3)
@@ -897,6 +901,8 @@ frontend/
       api/                    # The only code that calls FastAPI
       supabase/               # Browser client, used for sign up, log in, log out, and the session only
       constants.ts            # Constants the forms need, same names as the Constants table of specs.md
+      dates.ts                # Date display in the viewer's time zone (NFR-2)
+    styles/                   # Design tokens (tokens.css, a copy of docs/design/tokens) and shared motion classes (motion.css), D-43
   package.json, tsconfig.json, next.config.ts
 ```
 
@@ -904,7 +910,7 @@ frontend/
 
 | Rule | Behavior |
 |---|---|
-| Direction of imports | Shared code (`components/`, `lib/`) → features → `app/`. A feature never imports another feature. The pages in `app/` put features together. For example, the History version page owns the list of selected candidates and hands their ids to the comparison popup from `features/compare` (Spec 7). A lint rule enforces this |
+| Direction of imports | Shared code (`components/`, `lib/`) → features → `app/`. A feature never imports another feature. The pages in `app/` put features together. For example, the History version page owns the list of selected candidates and hands their ids to the comparison popup from `features/compare` (Spec 7). A lint rule that enforces this is added when the second feature lands |
 | Thin pages | A page reads its route parameters and renders feature components. It holds no business rules |
 | One API layer | `lib/api/` adds the session token to each recruiter-side request, sends the request to FastAPI, and turns error answers into the messages of the specs. When the answer is "not authenticated", it renews the session once and repeats the request once; if that fails, it sends the user to login with the "Your session expired" notice and the page to return to (S1-B4, S1-E1, S1-E12). A separate function without a token is used for the public application page (S1-B5) |
 | Not found | A "not found" answer from the backend shows the Not found page, the same for a missing resource and one owned by someone else (S1-B6, S1-E8) |

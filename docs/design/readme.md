@@ -11,10 +11,10 @@ Source: the written brief only. No codebase, Figma file or logo was provided.
 - `SKILL.md` — lets agents use this system
 
 ## Content fundamentals
-- Use sentence case everywhere. Write buttons as verbs ("Upload CVs", "Re-run evaluation"), never "Submit" or "OK".
+- Use sentence case everywhere. Write buttons as verbs ("Create role", "Re-run evaluation"), never "Submit" or "OK".
 - Speak to the recruiter as "you", and use "we" sparingly. Keep it plain and factual. Don't hype the AI: say "evaluation", not "magic" or "insights".
 - Don't use emoji or exclamation marks. Use a curly apostrophe (’) and an ellipsis character (…) for in-progress labels ("Uploading…").
-- Errors say what happened and how to fix it: "“portfolio.docx” isn’t a PDF. Upload a PDF up to 10 MB."
+- Errors say what happened and how to fix it: "“portfolio.docx” isn’t a PDF. Upload a PDF up to 5 MB."
 - Destructive copy names exactly what will be lost.
 
 ## Visual foundations

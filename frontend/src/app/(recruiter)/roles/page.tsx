@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Roles · TalentLens",
 };
 
-// DEV-ONLY, TEMPORARY: /roles?state=populated|loading|empty|error|max previews the dashboard
+// DEV-ONLY, TEMPORARY (Spec 2): /roles?state=populated|loading|empty|error|max previews the dashboard
 // states during development. Remove it with features/roles/mockRoles.ts when the API is connected.
 function readMockScenario(stateParam: string | string[] | undefined): MockScenario {
   if (process.env.NODE_ENV !== "development") return "populated";
