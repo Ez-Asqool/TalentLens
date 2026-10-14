@@ -11,12 +11,17 @@ requires-python = "==3.13.*"
 dependencies = [
     "fastapi==0.142.2",
     "uvicorn[standard]==0.54.0",
+    "pydantic-settings==2.16.0",
+    # Token verification with the project's public keys (D-30, D-44).
+    "PyJWT[crypto]==2.15.1",
+    "cryptography==50.0.2",
+    # Async JWKS fetch (D-44); also the in-memory test client.
+    "httpx==0.28.1",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest==9.1.1",
-    "httpx==0.28.1",
     "ruff==0.16.10",
 ]
 
