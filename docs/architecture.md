@@ -1,7 +1,8 @@
 # Architecture: TalentLens
 
-- **Version:** 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
-- **Date:** 2026-10-07
+- **Version:** 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated)
+- **Previous:** 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
+- **Date:** 2026-10-14
 
 This document describes how TalentLens is built: which parts exist, where they run, and how they talk to each other. `specs.md` says what the product does; this file says how. Every section names the requirements it serves, so a change here can be traced back to a spec.
 
@@ -162,7 +163,7 @@ flowchart LR
 
 ## 4. Authentication and ownership
 
-**Decision (D-30):** FastAPI verifies the Supabase session token **locally**, using the public signing keys of the Supabase project. Every query on recruiter data is filtered by the user id taken from the verified token. If the project turns out to use the legacy shared-secret signing, the backend asks Supabase Auth to verify each token until the project is moved to the new keys.
+**Decision (D-30, D-44):** FastAPI verifies the Supabase session token **locally**, using the public signing keys of the Supabase project. Every query on recruiter data is filtered by the user id taken from the verified token. The project signs with an asymmetric ES256 key (checked on Day 8), so the legacy shared-secret fallback of D-30 is not built (D-44).
 
 **Alternatives considered:**
 - Ask Supabase Auth about the token on every request.
@@ -176,8 +177,8 @@ flowchart LR
 ### How it works
 
 1. **Login and logout** happen between the browser and Supabase Auth (Section 1). The Next.js app keeps the session and sends the access token to FastAPI in the `Authorization: Bearer` header on every recruiter-side call.
-2. **Verify.** A shared dependency in FastAPI reads the header and checks: the signature (against the project's public keys, cached in memory and refreshed when an unknown key id appears), the expiry, the issuer, and the audience. The user id is taken from the token's `sub` claim.
-3. **Reject.** A missing, expired, or invalid token gives a "not authenticated" response (S1-B5, S1-AC9). The frontend then renews the session once and retries; if renewal fails, the user goes to login with the "Your session expired" notice (S1-B4, S1-E1, S1-E12).
+2. **Verify.** A shared dependency in FastAPI (`core/auth.py`) reads the header and checks: the algorithm is ES256 (nothing else is accepted, including HS256 and `none`), the signature (against the project's public keys, see "Public keys" below), the expiry, the issuer (`<SUPABASE_URL>/auth/v1`), and the audience (`authenticated`), with no clock leeway. The user id is taken from the token's `sub` claim, which must be a UUID.
+3. **Reject.** A missing, expired, or invalid token gives a "not authenticated" response: HTTP 401 with `WWW-Authenticate: Bearer` and the error body below (S1-B5, S1-AC9). The reason is logged as a category only; the token is never logged. The frontend then renews the session once and retries; if renewal fails, the user goes to login with the "Your session expired" notice (S1-B4, S1-E1, S1-E12).
 4. **Own.** Every recruiter-side query includes the user id from the token, either directly (`roles.user_id`) or through the role the record belongs to (candidates, versions, evaluations, CV files). A record that does not exist and a record owned by someone else produce the **same** Not found response (S1-B6, S1-E8, S4-B11, S5-B19, S6-B15, S7-B11).
 5. **Public routes** (Spec 3: the application page and the endpoints it uses) do not read the token at all. A broken or expired token sent to them is ignored, so it can never block an application (S1-B5).
 
@@ -193,21 +194,50 @@ flowchart LR
 | RLS as a safety net | RLS is enabled on every table with no policies. Only the backend's privileged key can read or write; the browser's public key gets nothing even if it is misused | NFR-20 |
 | Secrets | The privileged key lives only in the Render environment, never in Next.js or the repository | NFR-20 |
 
-### Settings to check in the Supabase project (Day 5)
+### Public keys (JWKS, D-44)
 
-- **Signing keys:** the project uses asymmetric signing keys (the new system). If it still uses the legacy shared secret, use the fallback below.
-- **Access token lifetime:** set it short, about 30 minutes (Proposed default). It limits the gap described below.
-- **Refresh token:** logout must revoke it so the session cannot be renewed (S1-B10, S1-AC16).
+The keys come from `<SUPABASE_URL>/auth/v1/.well-known/jwks.json`. Only ES256 keys with a key id are kept.
 
-### Fallback
+| Rule | Behavior |
+|---|---|
+| Cache | Kept in memory and refreshed when older than `JWKS_CACHE_TTL_SECONDS`. Supabase caches the endpoint for 10 minutes and advises not to cache longer, so a revoked key stops being trusted |
+| Unknown key id | One refresh, then the token is rejected if the key id is still unknown (key rotation). Supabase publishes a new key as a standby key before it signs with it |
+| Refresh interval | At most one refresh attempt per `JWKS_REFRESH_MIN_INTERVAL_SECONDS`, counted from the last attempt, the first fetch included. Tokens with made-up key ids therefore cannot flood Supabase |
+| Failed refresh, keys cached | The cached keys stay in use, a warning is logged (no secrets, no URL), and the next refresh window tries again |
+| No key ever cached | The request gets 503 `service_unavailable`, not 401: a 401 would make the frontend end the session for an outage that is not the user's (S1-E1) |
+| Never per request | Supabase Auth is never called to check a token |
 
-If the project uses the legacy signing, the backend calls Supabase Auth to validate each token. It works the same for the rest of the system, costs one extra call per request, and is replaced by local verification once the project uses the new keys. Only the authentication dependency changes.
+**Tuning values (implementation settings in `core/config.py`, not behavior):**
+
+| Name | Value | Meaning |
+|---|---|---|
+| `JWKS_CACHE_TTL_SECONDS` | 600 | How long the fetched keys are used before a refresh |
+| `JWKS_REFRESH_MIN_INTERVAL_SECONDS` | 30 | Shortest time between two refresh attempts |
+| `JWKS_FETCH_TIMEOUT_SECONDS` | 5 | Time limit of one JWKS request |
+
+### Error body
+
+Every error response of the API has the same body (D-44):
+
+```json
+{"error": {"code": "not_authenticated", "message": "Not authenticated."}}
+```
+
+The `code` is stable; the frontend (`lib/api`) maps it to the messages of the specs. The `message` is generic English text with no internal details (NFR-26). Codes used so far: `not_authenticated` (401), `service_unavailable` (503), `internal_error` (500). Later specs add their own codes to `core/errors.py`.
+
+### Settings to check in the Supabase project
+
+- **Signing keys:** verified on Day 8. The project uses one asymmetric ES256 key (ECC P-256); the legacy HS256 secret is a previous key only and is not accepted (D-44).
+- **Access token lifetime:** set it short, about 30 minutes (Proposed default). It limits the gap described below. Supabase's default is 1 hour, and its docs advise against values under 5 minutes.
+- **Refresh token:** logout must revoke it so the session cannot be renewed (S1-B10, S1-AC16). The frontend signs out with scope `local` (this browser only, S1-B10).
+- **Minimum password length:** `PASSWORD_MIN_LENGTH`. Supabase's default is 6, so without this setting the rule of Spec 1 is enforced by the frontend only (S1-AC4).
+- **Email confirmation:** off, so a new account can be used immediately (S1-B2).
 
 ### Limits and known gaps
 
-- **Logout and the access token.** Logout revokes the refresh token and clears the session in the browser, so the session cannot be renewed (S1-B10). An access token that was already copied elsewhere stays valid until it expires, because the backend does not ask Supabase on each request. The short lifetime limits this; the data in the account belongs to that recruiter only. If this is not acceptable later, switch to the fallback, which closes the gap at the cost of one call per request.
+- **Logout and the access token.** Logout revokes the refresh token and clears the session in the browser, so the session cannot be renewed (S1-B10). An access token that was already copied elsewhere stays valid until it expires, because the backend does not ask Supabase on each request. The short lifetime limits this; the data in the account belongs to that recruiter only. If this is not acceptable later, the authentication dependency can also check with Supabase per request, which closes the gap at the cost of one call per request (a new decision).
 - **Disabled or deleted users.** The same applies: a removed user's token works until it expires. V1 has no admin function to remove users, so this only concerns manual changes in the Supabase dashboard.
-- **Key rotation.** If Supabase rotates the signing keys, the backend fetches the new public keys when it meets an unknown key id. Not tested until it happens.
+- **Key rotation.** If Supabase rotates the signing keys, the backend fetches the new public keys when it meets an unknown key id (see "Public keys"). Covered by automated tests with generated keys; not yet seen with the real project.
 
 **Serves:** S1-B4 to S1-B6, S1-B10, S1-AC9, S1-AC10, S1-AC16, S1-E1, S1-E8, S1-E12, S4-B5, S4-B11, S5-B19, S6-B15, S7-B11, NFR-20.
 
@@ -770,7 +800,7 @@ backend/
       constants.py     #   The Constants table of specs.md, one place, same names
       db.py            #   Database connection and transactions
       auth.py          #   Token verification and the signed-in user (Section 4)
-      errors.py        #   Not found, validation, and generic error responses
+      errors.py        #   Error responses, all with the body {"error": {"code", "message"}} (Section 4, D-44)
       file_cleanup.py  #   The `file_cleanup` list and the cleaner (Section 6); used by roles, candidates, and applications
       logging.py       #   Request id and reason categories (NFR-27)
     roles/             # Spec 2: roles, criteria versions, public link controls
@@ -1134,7 +1164,7 @@ Collected from the sections above, so none is forgotten. Each item names the sec
 |---|---|---|---|
 | 1 | Render free: real memory limit (512 MB?), free regions, shutdown grace period | 2, 3 | When creating the Render service |
 | 2 | Render free: terms for a keep-warm ping | 2 | Before using one |
-| 3 | Supabase: signing keys are the new (asymmetric) system; set the access token lifetime (about 30 minutes) and make sure logout revokes the refresh token | 4 | Day 5 |
+| 3 | Supabase: signing keys are the new (asymmetric) system; set the access token lifetime (about 30 minutes) and make sure logout revokes the refresh token. **Signing keys verified (Day 8):** ES256, one key, JWKS at `/auth/v1/.well-known/jwks.json`, `Cache-Control: max-age=600` (D-44). **Still open:** the owner has set the token lifetime and the minimum password length in the dashboard; both need a final check by the owner. Refresh-token revocation on logout is checked with S1-AC16 in Spec 1, Stage B | 4 | Day 5; final check before Spec 1 is done |
 | 4 | Backend reaches the database directly, or only through the pooler (IPv4 vs IPv6); transaction mode needs the prepared-statement cache off | 5, 10 | When connecting the backend |
 | 5 | Supabase free plan: backups, storage size limit (about 1 GB), bucket type and size restrictions supported | 5, 6 | When creating the bucket |
 | 6 | Memory of PDF jobs and the language detector together; child memory ceiling works on Render | 7 | First deploy |
