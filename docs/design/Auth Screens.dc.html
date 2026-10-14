@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<title>TalentLens — Log in &amp; Sign up</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:var(--tl-surface-alt);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+</style>
+</helmet>
+<section id="1" style="padding:var(--tl-space-12);display:flex;flex-direction:column;gap:var(--tl-space-8)">
+  <header style="display:flex;align-items:flex-end;justify-content:space-between;gap:var(--tl-space-3);flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+      <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Ivory &amp; Emerald · Auth</span>
+      <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Log in &amp; Sign up</h1>
+      <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)">Rows are states. Columns: Log in desktop, Log in mobile, Sign up desktop, Sign up mobile.</p>
+    </div>
+    <button type="button" onClick="{{ replayAll }}" style="display:inline-flex;align-items:center;gap:var(--tl-space-1);height:var(--tl-space-5);padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer" style-hover="background:var(--tl-canvas)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/rotate-ccw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/rotate-ccw.svg) center/contain no-repeat"></span>Replay entrance</button>
+  </header>
+
+  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="10">
+    <div id="{{ row.anchor }}" style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+      <div style="display:flex;align-items:baseline;gap:var(--tl-space-1_5);border-bottom:1px solid var(--tl-border);padding-bottom:var(--tl-space-1_5)">
+        <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);color:var(--tl-brass-text)">{{ row.num }}</span>
+        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ row.title }}</h2>
+      </div>
+      <div style="display:flex;gap:var(--tl-space-6);align-items:flex-start">
+        <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+            <span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted)">{{ c.caption }}</span>
+            <sc-if value="{{ c.applies }}" hint-placeholder-val="{{ true }}">
+              <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-border);border-radius:var(--tl-radius-lg);overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+                <dc-import name="Auth Screen" mode="{{ c.mode }}" state="{{ c.state }}" device="{{ c.device }}" replay="{{ replay }}" hint-size="100%,100%" style="width:100%;height:100%"></dc-import>
+              </div>
+            </sc-if>
+            <sc-if value="{{ c.na }}" hint-placeholder-val="{{ false }}">
+              <div style="width:{{ c.w }};height:{{ c.h }};border:1px dashed var(--tl-border-control);border-radius:var(--tl-radius-lg);display:flex;align-items:center;justify-content:center;font-size:var(--tl-small-size);color:var(--tl-ink-muted)">Log in only</div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+
+  <div id="copy" style="max-width:var(--tl-width-content);display:flex;flex-direction:column;gap:var(--tl-space-3);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);padding:var(--tl-space-5)">
+    <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">Copy</h2>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:var(--tl-space-1_5) var(--tl-space-4)">
+      <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Element</span>
+      <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Log in</span>
+      <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Sign up</span>
+      <sc-for list="{{ copy }}" as="k" hint-placeholder-count="12">
+        <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border)">{{ k.el }}</span>
+        <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border)">{{ k.login }}</span>
+        <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border)">{{ k.signup }}</span>
+      </sc-for>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { replay: 0 };
+  renderVals() {
+    const states = [
+      ['default', 'Default'], ['filled', 'Filled, ready to submit'], ['loading', 'Loading'],
+      ['fieldErrors', 'Field errors'], ['authError', 'Auth error'], ['rateLimited', 'Rate limited'],
+      ['sessionExpired', 'Session expired'], ['unexpected', 'Unexpected error'],
+      ['focusEmail', 'Keyboard focus · email field'], ['focusButton', 'Keyboard focus · button']
+    ];
+    const nums = ['01', '02', '03', '04', '05', '06', '07', '08', '09a', '09b'];
+    const cols = [['login', 'desktop', 'Log in · Desktop 1280'], ['login', 'mobile', 'Log in · Mobile 390'], ['signup', 'desktop', 'Sign up · Desktop 1280'], ['signup', 'mobile', 'Sign up · Mobile 390']];
+    const rows = states.map(([state, title], i) => ({
+      anchor: 'state-' + nums[i], num: nums[i], title,
+      cells: cols.map(([mode, device, caption]) => {
+        const applies = !(state === 'sessionExpired' && mode === 'signup');
+        return { mode, device, state, caption, applies, na: !applies, label: `${nums[i]} ${caption}`,
+          w: device === 'desktop' ? 'var(--tl-bp-lg)' : '390px', h: device === 'desktop' ? '800px' : '844px' };
+      })
+    }));
+    const copy = [
+      { el: 'Wordmark', login: 'TalentLens', signup: 'TalentLens' },
+      { el: 'Heading', login: 'Welcome back', signup: 'Create your account' },
+      { el: 'Subtitle', login: 'Log in to your TalentLens workspace.', signup: 'Start evaluating candidates against clear criteria.' },
+      { el: 'Field labels', login: 'Email · Password', signup: 'Email · Password' },
+      { el: 'Password helper', login: '—', signup: 'At least 8 characters' },
+      { el: 'Primary button', login: 'Log in', signup: 'Sign up' },
+      { el: 'Switch link', login: 'Don’t have an account? Sign up', signup: 'Already have an account? Log in' },
+      { el: 'Email error', login: 'Enter a valid email address.', signup: 'Enter a valid email address.' },
+      { el: 'Password error', login: 'Enter your password.', signup: 'Password must be at least 8 characters.' },
+      { el: 'Auth error', login: 'Invalid email or password', signup: 'An account with this email already exists. Log in instead. (“Log in” is a link)' },
+      { el: 'Rate limited', login: 'Too many attempts. Try again later.', signup: 'Too many attempts. Try again later.' },
+      { el: 'Session notice', login: 'Your session expired. Log in to continue.', signup: '—' },
+      { el: 'Unexpected error', login: 'Something went wrong. Please try again. · Button: Try again', signup: 'Something went wrong. Please try again. · Button: Try again' },
+      { el: 'Spinner label (screen readers)', login: 'Logging in', signup: 'Signing up' }
+    ];
+    return { rows, copy, replay: this.state.replay, replayAll: () => this.setState(s => ({ replay: s.replay + 1 })) };
+  }
+}
+</script>
+</body>
+</html>

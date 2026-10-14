@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+:focus{outline:none}
+:focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
+@keyframes tl-spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="width:100%;height:100%;min-height:100%;background:var(--tl-canvas);display:flex;flex-direction:column;align-items:center;justify-content:{{ justify }};padding:{{ rootPad }};overflow:auto">
+  <div style="width:100%;max-width:var(--tl-width-form);display:flex;flex-direction:column;align-items:stretch;gap:var(--tl-space-5);opacity:{{ colOp }};transform:{{ colTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out), transform var(--tl-dur-dialog) var(--tl-ease-out)">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:var(--tl-space-1_5)">
+      <span style="font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight);color:var(--tl-ink)">TalentLens</span>
+      <span aria-hidden="true" style="display:block;width:var(--tl-space-4);height:1px;background:var(--tl-brass)"></span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:var(--tl-space-4);background:{{ cardBg }};border:{{ cardBorder }};border-radius:var(--tl-radius-md);box-shadow:{{ cardShadow }};padding:{{ cardPad }}">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-1);text-align:center">
+        <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight);letter-spacing:var(--tl-h2-track);color:var(--tl-ink)">{{ heading }}</h1>
+        <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)">{{ subtitle }}</p>
+      </div>
+
+      <sc-if value="{{ hasBanner }}" hint-placeholder-val="{{ false }}">
+        <div role="{{ bannerRole }}" style="display:flex;gap:var(--tl-space-1_5);align-items:flex-start;padding:var(--tl-space-1_5) var(--tl-space-2);border-radius:var(--tl-radius-sm);background:{{ bannerBg }};border:1px solid {{ bannerBorder }};color:{{ bannerColor }};opacity:{{ msgOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out) var(--tl-dur-dialog)">
+          <span style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:{{ bannerIconColor }};mask:{{ bannerIcon }};-webkit-mask:{{ bannerIcon }}"></span></span>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--tl-space-1_5)">
+            <sc-if value="{{ bannerPlain }}" hint-placeholder-val="{{ true }}"><span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-caption-weight)">{{ bannerText }}</span></sc-if>
+            <sc-if value="{{ bannerExists }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-caption-weight)">An account with this email already exists. <a href="/login" onClick="{{ noNav }}" style="color:var(--tl-error);font-weight:var(--tl-h4-weight);text-decoration:underline">Log in</a> instead.</span></sc-if>
+            <sc-if value="{{ bannerRetry }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ noNav }}" style="display:inline-flex;align-items:center;gap:var(--tl-space-1);height:var(--tl-space-4);padding:0 var(--tl-space-1_5);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer" style-hover="background:var(--tl-surface-alt)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Try again</button></sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <form noValidate="{{ true }}" aria-busy="{{ busyAria }}" onSubmit="{{ noNav }}" style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+        <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+          <label for="{{ emailId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:{{ labelColor }}">Email</label>
+          <input id="{{ emailId }}" type="email" autoComplete="email" value="{{ email }}" onChange="{{ onEmail }}" readOnly="{{ busy }}" aria-invalid="{{ emailInvalid }}" aria-describedby="{{ emailDesc }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ emailBorder }};border-radius:var(--tl-radius-sm);background:{{ fieldBg }};box-shadow:{{ emailHalo }};color:{{ fieldColor }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+          <sc-if value="{{ emailHasErr }}" hint-placeholder-val="{{ false }}">
+            <span id="{{ emailMsgId }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error);opacity:{{ msgOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out) var(--tl-dur-dialog)"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ emailErr }}</span>
+          </sc-if>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+          <label for="{{ pwId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:{{ labelColor }}">Password</label>
+          <input id="{{ pwId }}" type="password" autoComplete="{{ pwAuto }}" value="{{ pw }}" onChange="{{ onPw }}" readOnly="{{ busy }}" aria-invalid="{{ pwInvalid }}" aria-describedby="{{ pwDesc }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ pwBorder }};border-radius:var(--tl-radius-sm);background:{{ fieldBg }};color:{{ fieldColor }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+          <sc-if value="{{ pwHelp }}" hint-placeholder-val="{{ false }}">
+            <span id="{{ pwHelpId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">At least 8 characters</span>
+          </sc-if>
+          <sc-if value="{{ pwHasErr }}" hint-placeholder-val="{{ false }}">
+            <span id="{{ pwMsgId }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error);opacity:{{ msgOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out) var(--tl-dur-dialog)"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ pwErr }}</span>
+          </sc-if>
+        </div>
+        <div style="padding-top:var(--tl-space-1)">
+          <sc-if value="{{ notBusy }}" hint-placeholder-val="{{ true }}">
+            <button type="submit" style="width:100%;height:{{ ctrlH }};display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:pointer;outline:{{ btnOutline }};outline-offset:var(--tl-focus-offset)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)">{{ cta }}</button>
+          </sc-if>
+          <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}">
+            <button type="submit" disabled="{{ true }}" aria-disabled="true" style="width:100%;height:{{ ctrlH }};display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:not-allowed"><span role="progressbar" aria-label="{{ busyLabel }}" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span>{{ cta }}</button>
+          </sc-if>
+        </div>
+      </form>
+    </div>
+
+    <p style="margin:0;text-align:center;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)">{{ switchLead }} <a href="{{ switchHref }}" onClick="{{ noNav }}" style="font-weight:var(--tl-h4-weight);text-decoration:underline">{{ switchCta }}</a></p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800},&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;login&quot;,&quot;signup&quot;],&quot;default&quot;:&quot;login&quot;,&quot;tsType&quot;:&quot;'login' | 'signup'&quot;},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;default&quot;,&quot;filled&quot;,&quot;loading&quot;,&quot;fieldErrors&quot;,&quot;authError&quot;,&quot;rateLimited&quot;,&quot;sessionExpired&quot;,&quot;unexpected&quot;,&quot;focusEmail&quot;,&quot;focusButton&quot;],&quot;default&quot;:&quot;default&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;'desktop' | 'mobile'&quot;},&quot;replay&quot;:{&quot;editor&quot;:null,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  state = { shown: false, email: null, pw: null };
+  componentDidMount() { this.play(); }
+  componentDidUpdate(prev) {
+    if (prev.replay !== this.props.replay) this.play();
+    if (prev.state !== this.props.state || prev.mode !== this.props.mode) this.setState({ email: null, pw: null });
+  }
+  play() {
+    this.setState({ shown: false });
+    requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ shown: true })));
+  }
+  renderVals() {
+    const mode = this.props.mode === 'signup' ? 'signup' : 'login';
+    const st = this.props.state || 'default';
+    const mobile = this.props.device === 'mobile';
+    const login = mode === 'login';
+    const filled = 'amara.osei@northwind.studio', pwFilled = 'quiet-ledger-42';
+    const presets = {
+      default: ['', ''], filled: [filled, pwFilled], loading: [filled, pwFilled],
+      fieldErrors: ['amara.osei@northwind', login ? '' : 'short1'],
+      authError: [filled, pwFilled], rateLimited: [filled, pwFilled], sessionExpired: [filled, ''],
+      unexpected: [filled, pwFilled], focusEmail: ['amara.osei@north', ''], focusButton: [filled, pwFilled]
+    };
+    const p = presets[st] || presets.default;
+    const email = this.state.email ?? p[0], pw = this.state.pw ?? p[1];
+    const busy = st === 'loading';
+    const fe = st === 'fieldErrors';
+    const emailErr = fe ? 'Enter a valid email address.' : '';
+    const pwErr = fe ? (login ? 'Enter your password.' : 'Password must be at least 8 characters.') : '';
+    const uid = `${mode}-${st}-${mobile ? 'm' : 'd'}`;
+    const icon = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
+    let banner = null;
+    if (st === 'authError') banner = login ? { kind: 'error', icon: 'circle-alert', text: 'Invalid email or password' } : { kind: 'error', icon: 'circle-alert', exists: true };
+    if (st === 'rateLimited') banner = { kind: 'error', icon: 'clock', text: 'Too many attempts. Try again later.' };
+    if (st === 'sessionExpired' && login) banner = { kind: 'notice', icon: 'info', text: 'Your session expired. Log in to continue.' };
+    if (st === 'unexpected') banner = { kind: 'error', icon: 'triangle-alert', text: 'Something went wrong. Please try again.', retry: true };
+    const isErr = banner && banner.kind === 'error';
+    const pwHelp = !login && !pwErr;
+    return {
+      justify: mobile ? 'flex-start' : 'center',
+      rootPad: mobile ? 'var(--tl-space-8) var(--tl-space-3) var(--tl-space-6)' : 'var(--tl-space-8) var(--tl-space-5)',
+      colOp: this.state.shown ? 1 : 0, colTf: this.state.shown ? 'translateY(0)' : 'translateY(var(--tl-rise))',
+      msgOp: this.state.shown ? 1 : 0,
+      cardBg: mobile ? 'transparent' : 'var(--tl-surface)', cardBorder: mobile ? 'none' : '1px solid var(--tl-border)',
+      cardShadow: mobile ? 'none' : 'var(--tl-shadow-1)', cardPad: mobile ? '0' : 'var(--tl-space-6)',
+      heading: login ? 'Welcome back' : 'Create your account',
+      subtitle: login ? 'Log in to your TalentLens workspace.' : 'Start evaluating candidates against clear criteria.',
+      cta: login ? 'Log in' : 'Sign up', busyLabel: login ? 'Logging in' : 'Signing up',
+      switchLead: login ? 'Don’t have an account?' : 'Already have an account?',
+      switchCta: login ? 'Sign up' : 'Log in', switchHref: login ? '/signup' : '/login',
+      hasBanner: !!banner, bannerRole: isErr ? 'alert' : 'status',
+      bannerBg: isErr ? 'var(--tl-error-tint)' : 'var(--tl-surface-alt)',
+      bannerBorder: isErr ? 'var(--tl-error-tint)' : 'var(--tl-border)',
+      bannerColor: isErr ? 'var(--tl-error)' : 'var(--tl-ink)',
+      bannerIconColor: isErr ? 'var(--tl-error)' : 'var(--tl-ink-muted)',
+      bannerIcon: banner ? icon(banner.icon) : 'none',
+      bannerPlain: !!banner && !banner.exists, bannerExists: !!(banner && banner.exists), bannerRetry: !!(banner && banner.retry),
+      bannerText: banner && banner.text ? banner.text : '',
+      emailId: uid + '-email', pwId: uid + '-pw', emailMsgId: uid + '-email-msg', pwMsgId: uid + '-pw-msg', pwHelpId: uid + '-pw-help',
+      email, pw, pwAuto: login ? 'current-password' : 'new-password',
+      onEmail: (e) => this.setState({ email: e.target.value }), onPw: (e) => this.setState({ pw: e.target.value }),
+      busy, notBusy: !busy, busyAria: busy ? 'true' : 'false',
+      labelColor: busy ? 'var(--tl-ink-muted)' : 'var(--tl-ink)',
+      fieldBg: busy ? 'var(--tl-surface-alt)' : 'var(--tl-surface)', fieldColor: busy ? 'var(--tl-ink-disabled)' : 'var(--tl-ink)',
+      ctrlH: mobile ? 'var(--tl-space-6)' : 'var(--tl-space-5)', ctrlFs: mobile ? 'var(--tl-body-lg-size)' : 'var(--tl-body-size)',
+      emailHasErr: !!emailErr, emailErr, emailInvalid: emailErr ? 'true' : 'false',
+      emailDesc: emailErr ? uid + '-email-msg' : undefined,
+      emailBorder: emailErr ? 'var(--tl-error)' : (st === 'focusEmail' ? 'var(--tl-accent)' : (busy ? 'var(--tl-border)' : 'var(--tl-border-control)')),
+      emailHalo: st === 'focusEmail' ? 'var(--tl-focus-halo)' : 'none',
+      pwHasErr: !!pwErr, pwErr, pwInvalid: pwErr ? 'true' : 'false', pwHelp,
+      pwDesc: pwErr ? uid + '-pw-msg' : (pwHelp ? uid + '-pw-help' : undefined),
+      pwBorder: pwErr ? 'var(--tl-error)' : (busy ? 'var(--tl-border)' : 'var(--tl-border-control)'),
+      btnOutline: st === 'focusButton' ? 'var(--tl-focus-outline)' : 'none',
+      noNav: (e) => e.preventDefault()
+    };
+  }
+}
+</script>
+</body>
+</html>
