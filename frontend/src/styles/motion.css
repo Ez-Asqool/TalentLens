@@ -17,6 +17,10 @@
   from { opacity: 0; }
 }
 
+@keyframes tl-spin {
+  to { transform: rotate(360deg); }
+}
+
 /* Grows from nothing to the element's own transform, so a component sets the final scaleX. */
 @keyframes tl-grow-x {
   from { transform: scaleX(0); }
@@ -80,6 +84,12 @@
 
 .tl-press {
   transition: transform var(--tl-dur-press) var(--tl-ease-snappy);
+}
+
+/* Loading spinner. A constant speed reads as "still working"; with reduced motion the icon
+   stays still (tokens.css), and the label next to it still says what is happening. */
+.tl-spin {
+  animation: tl-spin var(--tl-dur-spin) linear infinite;
 }
 
 .tl-press:active {

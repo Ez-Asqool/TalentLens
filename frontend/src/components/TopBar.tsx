@@ -10,6 +10,8 @@ type OpenMenu = "account" | "mobile" | null;
 
 type TopBarProps = {
   email: string;
+  // Ends the session in this browser; the page then goes to login (S1-B10).
+  onLogOut: () => void;
 };
 
 // "amara.osei@example.com" becomes "AO".
@@ -19,12 +21,7 @@ function initialsFromEmail(email: string): string {
   return initials.toUpperCase();
 }
 
-function logOut(closeMenu: () => void) {
-  closeMenu();
-  // Not wired yet: Spec 1, S1-B10 (log out through Supabase Auth, then go to /login).
-}
-
-export function TopBar({ email }: TopBarProps) {
+export function TopBar({ email, onLogOut }: TopBarProps) {
   const pathname = usePathname();
   const isRolesSection = pathname.startsWith("/roles");
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
@@ -59,6 +56,10 @@ export function TopBar({ email }: TopBarProps) {
   }, [openMenu]);
 
   const closeMenu = () => setOpenMenu(null);
+  const logOut = () => {
+    closeMenu();
+    onLogOut();
+  };
   const toggleMenu = (menu: Exclude<OpenMenu, null>) =>
     setOpenMenu((current) => (current === menu ? null : menu));
 
@@ -104,7 +105,7 @@ export function TopBar({ email }: TopBarProps) {
             <span className={styles.signedInLabel}>Signed in as</span>
             <span className={styles.signedInEmail}>{email}</span>
           </p>
-          <button type="button" onClick={() => logOut(closeMenu)} className={styles.menuItem}>
+          <button type="button" onClick={logOut} className={styles.menuItem}>
             <LogOut aria-hidden="true" size={16} className={styles.mutedIcon} />
             Log out
           </button>
@@ -145,7 +146,7 @@ export function TopBar({ email }: TopBarProps) {
               <span className={styles.signedInEmail}>{email}</span>
             </span>
           </p>
-          <button type="button" onClick={() => logOut(closeMenu)} className={styles.mobileLogOut}>
+          <button type="button" onClick={logOut} className={styles.mobileLogOut}>
             <LogOut aria-hidden="true" size={18} className={styles.mutedIcon} />
             Log out
           </button>

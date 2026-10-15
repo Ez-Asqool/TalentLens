@@ -1,0 +1,62 @@
+.banner {
+  display: flex;
+  gap: var(--tl-space-1_5);
+  align-items: flex-start;
+  padding: var(--tl-space-1_5) var(--tl-space-2);
+  border: 1px solid;
+  border-radius: var(--tl-radius-sm);
+}
+
+/* Error text on the error tint: 5.33:1 (WCAG AA). */
+.error {
+  background: var(--tl-error-tint);
+  border-color: var(--tl-error-tint);
+  color: var(--tl-error);
+}
+
+.notice {
+  background: var(--tl-surface-alt);
+  border-color: var(--tl-border);
+  color: var(--tl-text);
+}
+
+.notice .icon {
+  color: var(--tl-text-secondary);
+}
+
+/* Keeps the icon centered on the first line of text. */
+.iconBox {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--tl-body-lh);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tl-space-1_5);
+  min-width: 0;
+}
+
+.text {
+  font-weight: var(--tl-caption-weight);
+}
+
+/* A link inside an error banner keeps the error color; the underline marks it as a link,
+   because its color matches the text around it (WCAG 1.4.1). */
+.error a,
+.error a:hover {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.error a {
+  color: var(--tl-error);
+}
+
+.error a:hover {
+  color: var(--tl-error-hover);
+}

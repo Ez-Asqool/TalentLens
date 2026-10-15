@@ -1,0 +1,79 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.label {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: 600;
+  color: var(--tl-text);
+}
+
+.input {
+  width: 100%;
+  height: var(--tl-control-h);
+  padding: 0 var(--tl-space-1_5);
+  border: 1px solid var(--tl-border-control);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-body-size);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--tl-error);
+}
+
+/* Inputs show focus with an emerald border and a tint halo instead of the outline (D-42). */
+.input:focus,
+.input:focus-visible {
+  outline: none;
+  border-color: var(--tl-accent);
+  box-shadow: var(--tl-focus-halo);
+}
+
+/* Sending: the value stays visible but reads as unavailable. */
+.input:read-only {
+  border-color: var(--tl-border);
+  background: var(--tl-surface-alt);
+  color: var(--tl-ink-disabled);
+}
+
+.field:has(.input:read-only) .label {
+  color: var(--tl-text-secondary);
+}
+
+.helper,
+.error {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+}
+
+.helper {
+  color: var(--tl-text-secondary);
+}
+
+.error {
+  display: flex;
+  gap: var(--tl-space-1);
+  color: var(--tl-error);
+}
+
+/* Keeps the icon centered on the first line of a message that wraps. */
+.errorIconBox {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--tl-small-lh);
+}
+
+/* Mobile: the 48px touch target, and a size that keeps phones from zooming in. */
+@media (max-width: 599px) {
+  .input {
+    height: var(--tl-control-h-lg);
+    font-size: var(--tl-body-lg-size);
+  }
+}

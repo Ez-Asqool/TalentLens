@@ -92,6 +92,8 @@
   --tl-width-wide: 1440px;
   --tl-sidebar: 216px;
   --tl-topbar: 56px;
+  --tl-control-h: 40px;     /* buttons and inputs */
+  --tl-control-h-lg: 48px;  /* buttons and inputs on small screens: touch target */
   --tl-grid-cols: 12;  --tl-grid-gutter: 24px; --tl-grid-margin: 40px;   /* ≥ 1280 */
   /* 960–1279: 12 cols / 24 gutter / 32 margin · 600–959: 8 / 16 / 24 · < 600: 4 / 16 / 20 */
   --tl-bp-sm: 600px; --tl-bp-md: 960px; --tl-bp-lg: 1280px;
@@ -116,6 +118,7 @@
   --tl-dur-exit: 200ms;
   --tl-dur-success: 600ms;
   --tl-dur-shimmer: 1400ms;
+  --tl-dur-spin: 900ms;     /* one turn of a loading spinner */
   --tl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* entrances, movement */
   --tl-ease-snappy: cubic-bezier(0.4, 0, 0.2, 1);     /* hover, press, exits */
   --tl-ease-success: cubic-bezier(0.34, 1.2, 0.64, 1);/* success check only — ~2% overshoot */

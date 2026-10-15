@@ -41,3 +41,4 @@ None was provided. The wordmark is set in plain Cormorant Garamond 600 type. Ple
 ## Intentional additions
 - `--tl-border-control` (#958C7D): added so input and checkbox borders meet WCAG 1.4.11.
 - `--tl-ink-disabled` and `--tl-error-hover`: needed for the disabled and destructive hover states.
+- `--tl-control-h` (40px) and `--tl-control-h-lg` (48px, the touch target below 600px): button and input heights. `--tl-dur-spin` (900ms): one turn of a loading spinner. Added by the owner with the Log in and Sign up screens (D-45).

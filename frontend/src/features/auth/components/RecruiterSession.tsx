@@ -1,0 +1,47 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
+import { TopBar } from "@/components/TopBar";
+import { endSession, takeSessionEndReason } from "@/lib/supabase/session";
+import { LOGIN_PATH, currentPathWithQuery, loginPathFor } from "../redirects";
+import { useAuthSession } from "../useAuthSession";
+
+// Where a signed-out visitor of a recruiter page goes.
+function signedOutDestination(wasSignedIn: boolean): string {
+  const returnPath = currentPathWithQuery();
+  // Opened while logged out: log in, then come back here (S1-AC7).
+  if (!wasSignedIn) return loginPathFor(returnPath);
+  // Logged out with the button: the plain login page (S1-B10).
+  if (takeSessionEndReason() === "logout") return LOGIN_PATH;
+  // The session ended without the button here: it could not be renewed (S1-E1), or the user
+  // logged out in another tab (S1-E10). Either way this tab's session is gone.
+  return loginPathFor(returnPath, { expired: true });
+}
+
+// The session check of every recruiter page, with the top bar. It is for the user's
+// experience only: the backend rejects every request without a valid token (S1-B5).
+export function RecruiterSession({ children }: { children: ReactNode }) {
+  const session = useAuthSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (session.status === "signedOut") router.replace(signedOutDestination(session.wasSignedIn));
+  }, [session, router]);
+
+  if (session.status !== "signedIn") {
+    // No recruiter content is shown before the session is known (architecture section 10).
+    return (
+      <p role="status" className="visually-hidden">
+        Loading…
+      </p>
+    );
+  }
+
+  return (
+    <>
+      <TopBar email={session.email} onLogOut={() => endSession("logout")} />
+      <main>{children}</main>
+    </>
+  );
+}

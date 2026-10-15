@@ -153,6 +153,7 @@ ruff format --check .
 npm install                            # dependencies (exact versions in package-lock.json)
 npm run dev                            # http://localhost:3000
 npm run lint
+npm test                               # Vitest, runs once (D-45)
 npm run build
 ```
 
