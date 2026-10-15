@@ -19,6 +19,7 @@ from conftest import (
 )
 from httpx import AsyncClient
 
+from app.core import auth as auth_module
 from app.core.config import get_settings
 
 pytestmark = pytest.mark.anyio
@@ -184,6 +185,27 @@ async def test_token_missing_a_required_claim_is_rejected(
     client: AsyncClient, make_token: TokenFactory, claim: str
 ) -> None:
     response = await client.get("/me", headers=bearer(make_token(**{claim: None})))
+
+    assert_not_authenticated(response.status_code, response.json(), response.headers)
+
+
+@pytest.mark.parametrize("subject", [123, ["11111111-1111-4111-8111-111111111111"], {}])
+async def test_subject_that_is_not_a_string_is_rejected(
+    client: AsyncClient, make_token: TokenFactory, subject: object
+) -> None:
+    response = await client.get("/me", headers=bearer(make_token(sub=subject)))
+
+    assert_not_authenticated(response.status_code, response.json(), response.headers)
+
+
+async def test_non_string_subject_past_pyjwt_is_still_rejected(
+    client: AsyncClient, make_token: TokenFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # PyJWT already rejects a non-string `sub`; this covers our own check behind it,
+    # where UUID(123) raises AttributeError.
+    monkeypatch.setattr(auth_module.jwt, "decode", lambda *args, **kwargs: {"sub": 123})
+
+    response = await client.get("/me", headers=bearer(make_token()))
 
     assert_not_authenticated(response.status_code, response.json(), response.headers)
 
@@ -390,6 +412,30 @@ async def test_failed_refresh_is_retried_in_the_next_window(
 
     assert response.status_code == 200
     assert key_source.calls == 3
+
+
+@pytest.mark.parametrize(
+    "unusable_keys",
+    [[], [{"kty": "oct", "kid": "legacy", "k": "c2VjcmV0"}], [{"kty": "EC"}]],
+)
+async def test_refresh_without_usable_keys_keeps_the_cached_keys(
+    client: AsyncClient,
+    make_token: TokenFactory,
+    key_source: FakeKeySource,
+    clock: FakeClock,
+    caplog: pytest.LogCaptureFixture,
+    unusable_keys: list[dict[str, str]],
+) -> None:
+    await client.get("/me", headers=bearer(make_token()))
+    key_source.keys = unusable_keys
+    clock.advance(get_settings().jwks_cache_ttl_seconds)
+
+    with caplog.at_level(logging.WARNING, logger="app.core.auth"):
+        response = await client.get("/me", headers=bearer(make_token()))
+
+    assert response.status_code == 200
+    assert key_source.calls == 2
+    assert any("no usable keys" in record.getMessage() for record in caplog.records)
 
 
 async def test_no_cached_keys_and_failed_fetch_returns_503(

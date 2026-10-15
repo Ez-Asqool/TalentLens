@@ -139,7 +139,16 @@ class JwksCache:
                     len(self._keys),
                 )
                 return
-            self._keys = usable_signing_keys(jwks_keys)
+            fetched_keys = usable_signing_keys(jwks_keys)
+            if not fetched_keys and self._keys:
+                # Treated like a failed refresh: an empty or broken JWKS must not lock
+                # every signed-in user out while the keys we have still verify.
+                logger.warning(
+                    "JWKS refresh returned no usable keys; keeping %d cached key(s)",
+                    len(self._keys),
+                )
+                return
+            self._keys = fetched_keys
             self._fetched_at = self._clock()
 
 
@@ -192,7 +201,8 @@ async def verify_access_token(
 
     try:
         user_id = UUID(claims["sub"])
-    except (TypeError, ValueError):
+    except (AttributeError, TypeError, ValueError):
+        # UUID() raises AttributeError for a non-string subject such as a number.
         reject("subject is not a user id")
     return CurrentUser(user_id=user_id)
 

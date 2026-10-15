@@ -1,7 +1,7 @@
 # Architecture: TalentLens
 
-- **Version:** 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated)
-- **Previous:** 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
+- **Version:** 1.7 (Section 10: form and test tools decided, D-45)
+- **Previous:** 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated); 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
 - **Date:** 2026-10-14
 
 This document describes how TalentLens is built: which parts exist, where they run, and how they talk to each other. `specs.md` says what the product does; this file says how. Every section names the requirements it serves, so a change here can be traced back to a spec.
@@ -203,7 +203,7 @@ The keys come from `<SUPABASE_URL>/auth/v1/.well-known/jwks.json`. Only ES256 ke
 | Cache | Kept in memory and refreshed when older than `JWKS_CACHE_TTL_SECONDS`. Supabase caches the endpoint for 10 minutes and advises not to cache longer, so a revoked key stops being trusted |
 | Unknown key id | One refresh, then the token is rejected if the key id is still unknown (key rotation). Supabase publishes a new key as a standby key before it signs with it |
 | Refresh interval | At most one refresh attempt per `JWKS_REFRESH_MIN_INTERVAL_SECONDS`, counted from the last attempt, the first fetch included. Tokens with made-up key ids therefore cannot flood Supabase |
-| Failed refresh, keys cached | The cached keys stay in use, a warning is logged (no secrets, no URL), and the next refresh window tries again |
+| Failed refresh, keys cached | Also when the refresh succeeds but returns no usable ES256 key. The cached keys stay in use, a warning is logged (no secrets, no URL), and the next refresh window tries again |
 | No key ever cached | The request gets 503 `service_unavailable`, not 401: a 401 would make the frontend end the session for an outage that is not the user's (S1-E1) |
 | Never per request | Supabase Auth is never called to check a token |
 
@@ -961,7 +961,7 @@ frontend/
 - **Page flash.** Because the session check runs in the browser, a logged-out visitor may see a loading state for a moment before being sent to login. No data is shown.
 - **Constants copied.** The forms need limits such as the maximum lengths, so `lib/constants.ts` repeats some values of the Constants table. The backend is the authority and validates everything again (Spec 2: "All rules are enforced on the backend as well"); a mismatch only causes an extra error message.
 
-**Not decided here (chosen when the frontend is set up, Day 6 onward):** the way data is fetched and refreshed (a data library or plain code), the form library, and the test tools. None of them changes the structure above.
+**Not decided here (chosen when the frontend is set up, Day 6 onward):** the way data is fetched and refreshed (a data library or plain code). It does not change the structure above. Forms use plain React state, and tests use Vitest, React Testing Library, and jsdom (D-45).
 
 **Serves:** S1-B4 to S1-B6, S1-E1, S1-E8, S1-E12, S1-AC7, S3-B9, S4-B4, S4-B6, S4-B18, S4-B19, S6-B9, S7-B12, NFR-14, NFR-21 to NFR-24, NFR-26, D-28.
 
