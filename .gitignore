@@ -45,3 +45,7 @@ coverage/
 *.log
 tmp/
 .vercel/
+
+# ---- Design tool output ----
+# Preview image the design tool writes next to the exported design files.
+docs/design/.thumbnail
