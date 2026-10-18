@@ -31,7 +31,7 @@ How AI was used to build this project, and where human judgment changed the resu
 
 ## Log
 
-> Entries for Days 3 to 6 are first drafts from the work history. Check them against your own memory and correct anything that does not match what happened.
+> Entries for Days 3 to 8 are first drafts from the work history. Check them against your own memory and correct anything that does not match what happened.
 
 ### Day 1: product brief
 - _To fill in (what AI helped with, what I decided myself)._
@@ -77,6 +77,46 @@ How AI was used to build this project, and where human judgment changed the resu
 - **Result:** commit "feat(frontend): scaffold app shell and roles dashboard with mock data"
 - **Lesson:** A design page and its code drift apart quickly. Tokens in one place, and a rule against raw values, keep them together
 
+### Day 7: clean foundation (2026-10-13)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** Remove junk, fix unclear names, make the structure match section 10, commit a clean baseline
+- **Prompt:** "Day 7 audit" (audit only, no edits, then restate the plan and wait for "yes")
+- **AI produced:** An audit in seven tables (junk files, tracked files that should be ignored, unclear names, structure differences, `.gitignore`, temporary code, stale docs), then the fixes after my answers to A to G
+- **I checked:** Read the audit before approving; answered each open decision myself; after the changes: `lint`, `build`, `pytest`, `ruff check`, `ruff format --check`, and `git status` from the repository root
+- **I changed or rejected:** No lint rule for feature imports yet (one feature only, so it would be dead config); kept the default favicon and the design file names; fixed the two wrong examples in `docs/design/readme.md`; `.gitattributes` with `eol=lf`
+- **Result:** commit "chore: clean baseline" (`8a07f12`)
+- **Lesson:** An audit that changes nothing, followed by a decision list, is faster than fixing as you go. The audit found a bug in my own `.gitignore` (see Corrections)
+
+### Day 8: Supabase setup (2026-10-14)
+- **Tool:** Claude chat
+- **Goal:** Create the Supabase project and configure it for Spec 1 (S1-B1, S1-B2, D-30, D-44)
+- **Prompt:** conversation
+- **AI produced:** Step-by-step setup: project, Auth settings, signing keys, token lifetime, API keys, database connection, `.env` files
+- **I checked:** A screenshot at every step. In the dashboard: email confirmation off, minimum password length 8, one ES256 signing key, access token lifetime 1800 s. The `.env` files by variable names only
+- **I changed or rejected:** Kept the Sydney region instead of re-creating the project (Render will be matched to it, to verify); the Session pooler for `DATABASE_URL` because the direct connection is IPv6 only; secret keys only in `backend/.env`
+- **Result:** settings recorded in `architecture.md` section 4 and D-44
+- **Lesson:** A guess on the checklist ("legacy or new signing keys?") became a fact in two minutes once the dashboard was open
+
+### Day 8: Spec 1, authentication (2026-10-14 to 10-18)
+- **Tool:** Claude chat, Claude Design, Claude Code
+- **Goal:** Spec 1 (Auth). Backend token verification first (Stage A). The Login and Sign up screens designed before they were built (Stage B). Manual checks against the real Supabase project
+- **Prompt:** "Spec 1 prompt" in two stages and the follow-up prompts (see the archive and the open questions)
+- **AI produced:** Stage A: `core/auth.py` (ES256 tokens verified locally with a cached JWKS), `core/config.py`, one error body shape, `GET /me`, CORS, D-44. Design: both screens with every state at desktop and mobile. Stage B: the two screens, the session guard, `lib/api`, `lib/supabase`, 83 frontend tests
+- **I checked:** Read Claude Code's plan and answered its nine questions before it wrote anything; read `auth.py`, `config.py`, `redirects.ts`, `client.ts`, `session.ts`, `api.ts` and the doc diffs myself; checked the design screenshots against the spec; then ran the checks against the real project: sign up, duplicate email, reload, protected pages, redirect after login, password minimum, a real token against `/me`, CORS, logout then refresh, and the network tab (the password goes only to Supabase)
+- **I changed or rejected:** Stale-keys rule (keep the cached keys when a refresh fails; 503 only if no key was ever cached); `/signup` and not `/sign-up`; `supabase-js` only, no form library, Vitest 4 (D-45); added the control height and spinner duration tokens, and answered the other non-token values one by one; the message "Enter your password." is an assumption the spec does not define; the design keeps the password after an unexpected error but S1-E7 clears it, so the spec won
+- **Result:** commits `99bf693` (design), `e6f1127`, `e87a785`, `fe291b8`, `a66ef98`, `668ca7c`, `ed98152`, `2c237e5`, `0d51259`. Backend 55 tests, frontend 83 tests, lint and build clean
+- **Lesson:** Tests that fake the clock and Supabase cannot find clock problems. One check with a real token found the `iat` bug (see Corrections)
+
+### Day 8: password rules on Sign up (2026-10-18)
+- **Tool:** Claude chat, Claude Design, Claude Code
+- **Goal:** Stronger Sign up passwords, after "12345678" was accepted (D-46, S1-B11 to S1-B15, S1-AC18 to S1-AC25, S1-E14 to S1-E20)
+- **Prompt:** "Day 8: password rules" prompts and answers (see the archive)
+- **AI produced:** Spec 1 versions 1.2 and 1.3 and D-46; a live checklist design that is hidden until the first character; the checklist component, the form changes and 90 new frontend tests (83 to 173); 44 throwaway checks against the real project
+- **I checked:** The Supabase dashboard setting; the design screenshots against the spec; `git grep` in the design files for the hidden screen-reader description and the wording; read `passwordRules.ts`, `validation.ts` and `authErrors.ts` myself; `git status` before every commit; then by hand in the browser (S1-AC19) and a login with the old weak-password account (S1-AC21)
+- **I changed or rejected:** The form sends no request when a rule is unmet and Supabase stays the second line of defence; the Sign up button stays enabled; the checklist stays hidden until the user types; the design's wording wins over the spec ("number", the short field error); after `weak_password` the password is cleared (S1-E20 corrected); `validation_failed` stays on the email field; both password errors disappear as soon as the password is fixed (S1-B15, my addition: "Password is too long." too); the screen-reader announcement in the design was added to the spec (S1-B14); the symbol checks use an existing account's email, so no user is created (see Corrections)
+- **Result:** commits `74ed7a9` (design), `c1df89c` (docs), `4e73ba6` (code), `e11039d` (docs). Frontend 173 tests, lint, type check and build clean. 44 checks, all as expected, no 429
+- **Lesson:** A rule can be proved on the real server without creating any data: Supabase checks the password before it looks up the email, so an existing account's email is enough, once two control calls prove the order
+
 ---
 
 ## Corrections
@@ -99,6 +139,24 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 6 | Claude Design | "90% full" rule instead of the spec's remaining-count rule | spec mismatch | Claude Code compared with the spec | Added `ROLE_NEARLY_FULL_REMAINING` and S2-AC27 |
 | 6 | Claude Code | Stopped the dev server with `taskkill /IM node.exe`, which kills every Node process | process | Its own report | New rule in `CLAUDE.md` |
 | 6 | Claude Code | Date month names depended on the browser language ("Sept") | spec mismatch | Its report, then I checked NFR-2 | Fixed month list |
+| 7 | Chat | The `.gitignore` I wrote used `/coverage` and `/build`, which match only the repository root, so `frontend/coverage/` and `frontend/build/` were not ignored | wrong fact | Claude Code audit, checked with `git check-ignore` | Changed to `coverage/` and `build/`; added `dist/` and `.eslintcache` |
+| 7 | Claude Code | Mock user email `amara.osei@northwind.studio` looked like a real person's address | security | Claude Code audit | Replaced with `recruiter@example.com` (reserved domain) |
+| 7 | Claude Code | The mock email comment cited S1-B4, which is about the session persisting, not about showing an email | spec mismatch | Claude Code audit | Comment now says the email display comes from the dashboard design |
+| 7 | Claude Design | `docs/design/readme.md` examples said "Upload CVs" (recruiters do not upload, D-07) and "10 MB" (the limit is 5 MB) | spec mismatch | Claude Code audit | Changed to "Create role" and "5 MB" |
+| 7 | Chat | `architecture.md` section 10 lagged behind the code (`styles/`, the full docs list, "written later" notes) | spec mismatch | Claude Code audit | Updated section 10 (version 1.5) |
+| 7 | Chat | `case-study.md` still said "D-14 if adopted" although D-14 is decided | process | Claude Code audit | Fixed lines 9 and 53 |
+| 8 | Chat | My Spec 1 prompt used `/sign-up` but `architecture.md` section 11 says `/signup` | spec mismatch | I re-checked the routes against section 11 | Prompt corrected to `/signup` |
+| 8 | Chat | The Stage A prompt told Claude Code to read the Login design in `docs/design/`, which did not exist yet | process | Re-read before sending | Sentence removed for Stage A; the screens were designed first, then built in Stage B |
+| 8 | Claude Design | The Login and Sign up design centered the card with `justify-content: center` plus `overflow: auto`, which cuts off the top on short screens; it also used raw values and a sample email that looks like a real person's | design | My review of the design file | Safe centering; each missing token added or rejected (D-45); sample replaced by `recruiter@example.com` |
+| 8 | Claude Design | Re-downloading the design zip overwrote two Day 7 fixes: `readme.md` came back with "Upload CVs" and "10 MB", and `--tl-dur-shimmer` was missing from the tokens file while `motion.css` still uses it. Two stale files (old tokens without the `--tl-` prefix, `fonts.css`) came with it | process | `git diff` before committing | Both files restored with `git restore`; the stale files and an empty `Canvas.dc.html` were not committed; Claude Design asked to fix its own copy |
+| 8 | Claude Code | The `?next=` check accepted a path with a tab after the first slash. Browsers drop the tab, so it becomes `//evil.example` and the user would be sent to another site (open redirect). Its tests covered only the common cases | security | I read `redirects.ts` myself | Control characters and whitespace are rejected and the parsed origin is checked, with tests (`fe291b8`) |
+| 8 | Chat | I approved "clock leeway 0" for all token time checks. It applied to `iat` too, so a token used right after sign-in was rejected as "issued in the future": my PC's clock was about 4 s behind Supabase. All tests passed because they use one local clock | my own mistake | A real token checked against `/me` gave 401 straight after sign-up and 200 after 6 s | `iat` is no longer checked; `exp`, `iss`, `aud`, `sub` stay strict; a test with `iat` 60 s in the future; D-44 and architecture 1.8 (`2c237e5`, `0d51259`) |
+| 8 | Chat | My Spec 1 had only a minimum length for passwords, so "12345678" was accepted. My earlier Check A tested only the length, so it could not show the gap | my own mistake | I typed an 8-digit password by hand and Sign up accepted it | D-46 and Spec 1 v1.2 and v1.3: length plus four character classes, enforced by Supabase Auth and by the form (`4e73ba6`) |
+| 8 | Chat | The first S1-E17 example (36 "é" and nothing else is 72 bytes, accepted) fails the character rules before the length limit matters | spec mismatch | My review of `specs.md` | Example changed to "Aa1!" plus 34 "é" (72 bytes, accepted) and plus 35 "é" (74 bytes, rejected) |
+| 8 | Chat | The spec's field error was a long sentence and said "digit"; the design said "Password must meet all the requirements below." and "number" | spec mismatch | I compared the design screenshots and files with the spec before committing | The design wording wins; the long sentence stays only as the hidden description for screen readers |
+| 8 | Chat | I told Claude Code to write in S1-E20 that the checklist shows every line as met, but the same spec clears the password after `weak_password` (S1-E7), so every line is not met | my own mistake | Claude Code stopped and asked which behavior to build | The password is cleared and the checklist shows every line not met; S1-E20 corrected |
+| 8 | Chat | I wrote that `validation_failed` goes to the unexpected-error state, but Stage B maps it to the email field, because Supabase also uses that code for a badly formatted email | wrong fact | Claude Code asked | Email mapping kept; the code is never mapped to "Password is too long." |
+| 8 | Claude Code | Its check plan split the 32 symbols over three throwaway users, which cannot prove each symbol, and it planned to read my dashboard's rate limit, which it cannot see | process | My review of its plan | The checks use the email of an existing account, so no user is created (44 requests, one every 15 s, stop on 429), after two control calls prove the order of Supabase's checks |
 
 ---
 
@@ -109,6 +167,11 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - **Report what is not covered.** Every task ends with: covered IDs, uncovered IDs, assumptions, and what could not be checked.
 - **One spec per session.** Small, scoped tasks, and no new libraries without a yes.
 - **Check what the AI claims.** "No new colors" and "all checks done" were not fully true. Searching the files took two minutes.
+- **Real-environment checks with throwaway scripts.** "Create one throwaway user, print only status codes and true or false, never a key or token, delete the script." It found the clock bug that 55 automated tests could not.
+- **Read the security code yourself.** Reading one short file (`redirects.ts`) found an open redirect that a passing test suite did not.
+- **Prove a rule on the real server without creating data.** "Use an existing account's email. Supabase checks the password before it looks up the email, so a valid password answers `user_already_exists` and an invalid one `weak_password`. Run two control calls first." 44 calls, one symbol at a time, no users.
+- **Compare the design with the spec before committing it.** `git grep` showed that the design and the spec disagreed on wording ("number" and "digit", the field error) and showed that the hidden screen-reader description exists.
+- **Check the real library, not only raw HTTP.** The 44 checks used raw requests, so one more throwaway call through the installed `supabase-js` proved that `weak_password` reaches the form's error mapping.
 
 ## Rejected or postponed AI suggestions
 
@@ -118,11 +181,30 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 4 | SQLAlchemy Core only | Rejected (ORM plus explicit SQL, D-39) | Easier for me to maintain |
 | 6 | Burgundy accent | Rejected | Reads as a warning |
 | 6 | Dark theme | Postponed | Doubles design and test work |
+| 7 | Lint rule that blocks imports between features | Postponed until the second feature exists | One feature only; a rule with nothing to check is dead config |
+| 7 | Rename design files that have spaces in their names | Rejected | They are the design tool's export names, and other files refer to them |
+| 7 | Replace the default favicon | Postponed | No logo yet; a brand decision, not cleanup |
+| 8 | Move the Supabase project to a closer region | Rejected for now | Free plan and the project already exists; the Render region will be chosen to match, latency to verify |
+| 8 | `@supabase/ssr` and a form library | Rejected (D-45) | The session lives in the browser (D-40) and each form has two fields |
+| 8 | Vitest 5 | Postponed | It needs `@types/node` 22 and the project pins 20; Vitest 4 works with both |
+| 8 | A setting for clock leeway on token checks | Rejected | Not checking `iat` is simpler; `exp` stays strict with no leeway |
+| 8 | Turn the Supabase Data API off completely | Postponed | Optional hardening; new tables are not exposed and RLS is on |
+| 8 | Disable the Sign up button until the password is valid | Rejected | The user would not learn why, and a screen reader user would get no message. The button stays enabled; the form shows the checklist and the error after a failed submit (S1-B11) |
+| 8 | A common-password list, and Supabase's leaked-password check | Rejected for V1 (D-46) | A list is one more thing to maintain in the browser and Supabase cannot enforce it; the leaked-password check needs the Pro plan |
+| 8 | Three throwaway users to test the 32 symbols | Rejected | An existing account's email proves each symbol and creates no user |
 
 ## Open questions and follow-ups
 
-- Frontend libraries still open: data fetching, forms, tests (D-40, D-43)
-- Items to verify when the services are set up: `architecture.md`, last section
+- Frontend libraries still open: data fetching only (forms and tests are decided in D-45)
+- Items to verify when the services are set up: `architecture.md`, last section (among them the Render region next to Supabase in Sydney, and the `DATABASE_URL` connection test in Spec 2)
+- Fill in Days 1 and 2
+- Add to the prompt archive the verbatim Spec 1 prompt and my nine answers to Claude Code's Stage A plan (the later prompts are archived below)
+- Plan slip: Spec 1 and the Supabase setup took 2026-10-14 to 2026-10-18, and Specs 2 to 5 have not started. Decide what to cut or move so the 30-day plan still ends with a deployed product
+- Uvicorn's access log prints client IPs, which D-37 forbids: handle it in Spec 3 (for example `--no-access-log`)
+- Not done yet: turning the Supabase Data API off completely, and a review of the Auth rate-limit settings
+- Tick the Spec 1 acceptance criteria in `specs.md` (all boxes are still `[ ]`) now that the checks passed
+- Check the Sign up checklist with a screen reader (the automated tests cover the logic only)
+- Delete the test accounts in the Supabase dashboard when they are no longer needed
 - Case study (Day 27): use the Corrections table as its "human corrections" section
 
 ---
@@ -278,4 +360,218 @@ Constraints:
 Verify: npm run lint and npm run build pass; npm run dev serves /roles; walk through all five states and the three widths (desktop 1280, tablet 834, mobile 390), the keyboard focus order, and reduced motion. If you cannot look at the page, say exactly what you could not check so I can check it myself.
 
 Do not commit. Report: the files created, which spec IDs are covered (S2-B1, S2-AC9, S2-AC27, and the UI states), what you did not cover, the non-token values you found, the decisions I need to make, and anything that differs from the design.
+
+
+Day 8: Spec 1 Stage B "continue" message:
+
+Continue with Stage B (frontend). Stage A is accepted. My answers and decisions:
+
+1. Open questions
+   - Test library: approved. Vitest + React Testing Library + jsdom, devDependencies with exact pins. Use them for form validation, error mapping and the redirect logic.
+   - @supabase/supabase-js only (not @supabase/ssr). No form library. Exact pins.
+   - Routes are /login and /signup. signOut uses { scope: 'local' }.
+   - I will add NEXT_PUBLIC_API_URL to frontend/.env.local myself. You add only the name (no value) to frontend/.env.example.
+   - Apply EMAIL_MAX_LENGTH as a client-side limit on the email field (I have not verified that Supabase enforces 254).
+
+2. Token decisions (my answers to the design's list of non-token values)
+   - A literal 1px is allowed for borders and hairlines.
+   - Add these tokens in BOTH docs/design/tokens/talentlens-tokens.css and src/styles/tokens.css: --tl-dur-spin: 900ms, --tl-control-h: 40px, --tl-control-h-lg: 48px. Before adding the control heights, check whether the existing Button and field components already define heights; reuse them if they do, and tell me.
+   - For label and button font weight, use what the existing Button component already uses (no new token). Reuse the existing Button (primary and secondary) instead of restyling it.
+   - Verify that every other var(--tl-*) the design uses exists in the token files (for example --tl-width-form, --tl-rise, --tl-focus-halo, --tl-focus-outline, --tl-focus-offset, --tl-border-control, --tl-ink-disabled, --tl-text-on-accent, --tl-body-lg-size, --tl-bp-lg, --tl-dur-dialog, --tl-dur-micro). List any that is missing and ask me; do not invent values.
+
+3. Motion: the spinner rotation uses transform and is allowed, but under prefers-reduced-motion it must stop and still show a loading state (a static icon with the "Logging in" / "Signing up" label for screen readers). "Enter your password." is a field error for an empty password on Log in that the spec does not define: keep it and list it as an assumption.
+
+4. Layout: do not copy the design's justify-content:center together with overflow:auto (it clips the top on short screens). Use safe vertical centering.
+
+5. Icons: lucide-react (circle-alert, triangle-alert, clock, info, refresh-cw, loader-circle). Do not use the unpkg CDN from the design files.
+
+6. Copy: use the copy table in "Auth Screens.dc.html". Do not copy the example email amara.osei@northwind.studio; use recruiter@example.com wherever an example is needed.
+
+7. Accessibility: compute the WCAG AA contrast numbers for error text on the error tint, the "Log in" link inside the error banner, and the helper text, and report them to me before changing any color. Use role="status" for the notice and role="alert" for errors, aria-describedby for field errors, and move focus to the first invalid field after a failed submit.
+
+8. S1-AC17: reuse the Roles dashboard empty state. Keep the Roles mock for Spec 2.
+
+9. Rules: do not commit. Do not print, log or copy values from backend/.env or frontend/.env.local. When done, stop and report: files changed, tests, lint, build, covered and uncovered S1 IDs, assumptions, the doc diff separate from the code diff, and the exact steps for the checks I run myself (S1-AC1, S1-AC5, S1-AC16).
+
+
+
+
+Day 8: follow-up after Stage B (redirect hardening and JWKS):
+
+Context: Spec 1 Stage A is committed; Stage B (frontend) is done but not committed. Two small follow-ups before I commit. Do not commit.
+
+1. Frontend, open redirect hardening in features/auth/redirects.ts (safeNextPath). A value such as "/\t/evil.example" (decoded from ?next=/%09/evil.example) passes the current checks, but browsers remove tabs and newlines when they parse a URL, so it becomes "//evil.example" and Next.js would navigate to another site. Reject any next that contains control characters (U+0000 to U+001F, U+007F) or whitespace. As a second check, parse it with new URL(next, "http://localhost") and accept it only if the origin stays "http://localhost", and return pathname + search + hash from the parsed URL instead of the raw string. Add tests for: /%09/evil.example, /%0a/evil.example, /%0d/evil.example, "/ /evil", //evil, /\evil, https://evil, javascript:alert(1), a normal /roles?state=populated (must pass), and /login and /signup (must go to the dashboard).
+
+2. Backend, two small changes in core/auth.py, with tests:
+   - In JwksCache._refresh_if_allowed: if a refresh succeeds but returns no usable ES256 keys while keys are already cached, keep the cached keys and log a warning (names only, no values), like a failed refresh. Keep the 503 only for "no key was ever cached".
+   - In verify_access_token: also catch AttributeError when reading the sub claim, so a non-string sub gives the same 401.
+   Update D-44 and architecture section 4 by one line only if the described behavior changes.
+
+Run all tests, lint and build for both apps, and report.
+
+
+
+
+Day 8: Spec 1 checks against the real project (throwaway scripts):
+
+Run three Spec 1 checks against my real Supabase project and my running local backend (http://localhost:8000, already running in my terminal). Do not start another backend.
+
+Rules:
+- Use only frontend/.env.local (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, NEXT_PUBLIC_API_URL). Do not read or open backend/.env. Do not use any secret key or DATABASE_URL.
+- Write the check as a throwaway script in the OS temp folder, outside the repo, and delete it when done. Do not change or add any file in the repo. Do not commit.
+- The script reads the values from the env file by itself. Never print, log, echo or copy any key, token, refresh token, password or URL value, not in the terminal, not in your reply. Print only status codes, error codes, and true/false results.
+- Create at most one throwaway user, with the email <owner>+s1check@gmail.com and a random password generated inside the script (never printed). I will delete it in the dashboard afterwards. Do not use my existing users.
+
+Check A (password minimum on Supabase, S1-AC4): sign up with a 7-character password using a different email, <owner>+short@gmail.com. Expect HTTP 422 with error code weak_password and no user created. Report the status and error code. If it returns 200, tell me immediately so I can delete that user.
+
+Check B (real token against my backend, S1-AC15, S1-B9, NFR-18):
+1. Create the throwaway user through the Supabase signup endpoint and keep its session in memory.
+2. GET /me with that access token. Expect 200 and a body of exactly {"user_id": "<uuid>"}. Compare the user_id with the "sub" claim of the access token (decode the payload yourself) and report only true or false.
+3. GET /me without a token. Expect 401 with the body {"error": {"code": "not_authenticated", ...}} and a WWW-Authenticate: Bearer header. Report status, code, and whether the header is present.
+4. GET /me with the access token changed in its last character. Expect 401.
+5. CORS: send a preflight (OPTIONS /me with Access-Control-Request-Method: GET and Access-Control-Request-Headers: authorization) with Origin: http://localhost:3000, and again with Origin: http://evil.example. Report whether Access-Control-Allow-Origin equals the origin, for each case (expected: yes for localhost:3000, no header for the evil origin).
+
+Check C (logout and refresh token, S1-AC16, S1-B10): sign in again as the throwaway user, keep the refresh token in memory, call POST /auth/v1/logout?scope=local with its access token (this is what signOut({ scope: "local" }) does), then try to use the refresh token to get a new session. Expect HTTP 400 (for example refresh_token_not_found). Report the status and error code. A 200 means the check failed.
+
+At the end, delete the script and report a table: check, expected, actual, pass or fail. Also list the exact emails of the users you created. Confirm that you printed no secret value.
+
+
+
+
+Day 8: fix for the iat clock problem:
+
+Decision: use your recommended option. Stop checking iat in the backend (PyJWT verify_iat False). Keep exp, iss, aud and sub strict, with no leeway. Do not add a leeway setting.
+
+Order:
+1. Before changing code, prove the cause. Create one more throwaway user with the email <owner>+s1check2@gmail.com (random password, never printed), wait 6 seconds, then GET /me with its access token. Expect 200 and a user_id equal to the sub. If it is still 401, change nothing: call verify_access_token from a script with the real JWKS and print only the exception class name, then report.
+2. If the cause is confirmed, make the change in core/auth.py. Add a test that a token whose iat is 60 seconds in the future is accepted. The existing tests (expired token and the others) must stay green.
+3. Update D-44 and architecture section 4: exp is checked with no leeway, and iat is not checked because the clocks of Supabase and the backend can differ by a few seconds. Add to the trade-off that a token issued "in the future" is accepted, which is not a security risk because exp still limits its life. Bump the architecture version.
+4. Re-run Check B2 against the real project, with the same fresh user, immediately after sign up (no waiting). Expect 200 and a matching user_id.
+Same rules as before: use only frontend/.env.local, print no secret value, delete the temporary scripts, do not commit. Report a short table and list the users you created.
+
+
+
+
+Day 8: commit and push after the iat fix:
+
+Good. Now:
+1. Stop the backend you started (PID 17740) by PID only, and do not touch any other process.
+2. Commit in two commits, without docs/ai-log.md:
+   a. the code fix: backend/app/core/auth.py and backend/tests/core/test_auth.py, message "fix(auth): do not check iat, clocks can differ by seconds".
+   b. the docs: docs/decisions.md and docs/architecture.md (version 1.8), message "docs: D-44 iat is not checked".
+3. Run the full backend and frontend test, lint and build checks, confirm the working tree is clean except for docs/ai-log.md, then push main to origin and report the commit hashes.
+
+
+
+Day 8: password rules, answers to Claude Code's documents plan:
+
+Confirmed, with these changes. Update the documents only. Do not commit.
+
+1. "Password is too long." on submit, not while typing: confirmed.
+2. After a weak_password answer the form clears the password: confirmed.
+3. Symbol line wording: use the design's wording, "One symbol (for example ! @ # $)", not "such as ! ? @ #". Update the spec text (S1-B12 and the UI states row) to match.
+
+4. No request when the password is invalid. Make it explicit:
+   a. S1-B11: on Sign up, if any password rule is unmet, the form does not call Supabase at all (no network request). It shows the field error, shows the checklist in the error tone, and moves focus to the password field. The Sign up button stays enabled (it is never disabled because of the password rules). Supabase's own check stays as the second line of defence for direct calls.
+   b. S1-AC18: add "and no request is sent to Supabase" to the expectation.
+   c. In the frontend plan, add the test: with a mocked Supabase client, submitting each invalid password (one missing type per case, 7 characters, 73 bytes) must leave signUp uncalled.
+
+5. Change the throwaway plan for the positive checks. Splitting the 32 symbols across 3 users proves nothing about each symbol. Instead, test with the email of an EXISTING account and create no user: Supabase validates the password before it looks up the email, so a valid password should answer user_already_exists and an invalid one should answer weak_password (or validation_failed), and no user is created. First verify that order with two control calls: a known weak password (expect weak_password, not user_already_exists) and a known valid password (expect user_already_exists). If the order holds, test all 32 symbols one by one (each as the only symbol in an otherwise valid password), the negative cases, and the 72 and 73 byte cases the same way. If it does not hold, fall back to at most 3 users in total. Use the email of my existing test account: test1@gmail.com. Pace the requests and stop on a 429 (Supabase limits sign-up requests per IP), and say in the plan how many requests you will send.
+
+Update the docs where these change them (the plan and, if mentioned, checklist item 3). Report only what you changed.
+
+
+
+
+Day 8: password rules, review fixes to the documents:
+
+Review of the three documents: approved, with these fixes. Documents only. Do not commit.
+
+1. S1-E17: the example is wrong (36 "é" alone fails the lowercase, uppercase, digit and symbol rules before the limit matters). Use: "Aa1!" followed by 34 "é" is 72 bytes and is accepted; "Aa1!" followed by 35 "é" is 74 bytes and is rejected with "Password is too long." Check the same example anywhere else it appears (specs.md, architecture.md, D-46).
+
+2. Field error wording: the design uses "Password must meet all the requirements below." Use this as the field error text in S1-B11, S1-AC18, S1-AC23, S1-E20 and the UI states table (replace the long sentence). Keep the long sentence "At least 8 characters, with a lowercase letter, an uppercase letter, a digit, and a symbol." only as the hidden description in S1-B13. In S1-E20 add one line: the checklist shows every line as met while the error says "below"; accepted because this case only happens when the Supabase settings and the constants differ.
+
+3. Build the number 8 from PASSWORD_MIN_LENGTH everywhere it is written as text (the hidden description in S1-B13, the checklist line in the UI states row). Say once in S1-B12 that every text with the number is built from the constant.
+
+4. Rate limit in the throwaway plan: you cannot read the Auth rate limits page of my dashboard, so do not plan around a value you cannot see. Use a fixed pace instead: one request every 15 seconds (44 requests, about 11 minutes), stop on the first 429, and report how many requests were sent. Update the plan in architecture.md checklist item 3 and the frontend plan accordingly.
+
+5. Report only what you changed.
+
+
+
+
+Day 8: password rules, wording alignment (the design wins):
+
+Small wording alignment, documents only. Do not commit.
+
+The design files now exist and use these user-facing texts. Make specs.md match them exactly (the design wins):
+1. Checklist line: "One number (0-9)" instead of "One digit (0-9)" (S1-B12 and the UI states row).
+2. Hidden description in S1-B13: "Password must have at least `PASSWORD_MIN_LENGTH` characters, a lowercase letter, an uppercase letter, a number and a symbol." (instead of the current sentence). It is built from the constant, as agreed.
+3. Keep "digit" only as the name of the character set in the rules and constants (the set is still 0123456789). User-facing texts say "number".
+4. Check architecture.md and D-46 for user-facing texts that say "digit" and align them the same way. Do not change set names.
+Report only what you changed.
+
+
+
+
+Day 8: password rules, frontend implementation:
+
+Implement the Sign up password rules in the frontend (Spec 1 v1.2, D-46). Documents are committed: read docs/specs.md (Spec 1: S1-B11 to S1-B13, S1-AC4, S1-AC18 to S1-AC23, S1-E14 to S1-E20, the constants and the character sets), docs/decisions.md (D-46), docs/architecture.md (section 4 and checklist item 3), and the design files docs/design/Auth Screen.dc.html and docs/design/Auth Screens.dc.html (visual reference for the checklist, its states and its texts). If a document contradicts another, or the design contradicts the spec, stop and tell me. The plan you gave earlier is approved with the details below. Do not commit.
+
+1. Constants (frontend/src/lib/constants.ts): add PASSWORD_MAX_LENGTH = 72 and PASSWORD_REQUIRED_CHARACTER_SETS as four exact strings copied from the spec. Unit test: the symbol string has exactly 32 unique characters and equals the ASCII punctuation characters (char codes 33-47, 58-64, 91-96, 123-126).
+
+2. Validation, Sign up only: the minimum counts characters (code points, not UTF-16 units); the maximum counts UTF-8 bytes with TextEncoder; each set passes if the password contains at least one of its characters (no regular expressions, no Unicode classes); the password is never trimmed. Log in keeps only the "required" check and shows no rules.
+
+3. Submit behavior (S1-B11, S1-AC18, S1-AC22): if any rule is unmet, do NOT call Supabase at all. Show the field error "Password must meet all the requirements below.", show the checklist in the error tone, and move focus to the password field. A password over 72 bytes shows "Password is too long." and also sends nothing. The Sign up button stays enabled (it is only disabled while a request runs).
+
+4. Supabase errors: weak_password on Sign up shows the same field error, clears the password and keeps the email (S1-AC23, S1-E20). validation_failed is NOT mapped to "Password is too long." (it falls into the unexpected-error state). A weak-password notice in a login response is ignored (S1-E19).
+
+5. Checklist component in features/auth/, following the design: five lines with texts built from the constants (the minimum length number comes from PASSWORD_MIN_LENGTH, never a literal), an icon plus visually hidden "met" or "not met" text on each line (never color alone), hidden until the first character is typed, hidden again when the field is emptied, shown after a failed submit even if the field is empty (S1-B12, S1-B13). The Sign up password field always has the visually hidden description from S1-B13 linked with aria-describedby; the checklist is linked only while visible; Log in has neither. Update on every change, including paste and autofill (S1-E18). Use existing tokens and lucide-react only. If the design needs a token that does not exist, list it and ask; do not invent values. Respect prefers-reduced-motion.
+
+6. Tests (Vitest + Testing Library, no network): S1-AC18 (one missing set per case, 7 characters), S1-AC19, S1-AC22, S1-AC23, S1-E14 to S1-E18 and S1-E20. With a mocked Supabase client, every invalid password must leave signUp uncalled; also check that the button stays enabled and that focus lands on the password field. Include "Aa1!" + 34 "é" (72 bytes, accepted) and "Aa1!" + 35 "é" (74 bytes, rejected).
+
+7. Throwaway checks against my real Supabase project, exactly as written in architecture.md checklist item 3: use only frontend/.env.local, never open backend/.env, no secret key, no DATABASE_URL. The script lives in the OS temp folder, outside the repo, and is deleted afterwards. Print only status codes, error codes and true/false, never a key, token or URL. Use the existing account test1@gmail.com (no user is created, and its password must not be changed). Run the 2 control calls first and stop if either fails. Then the 32 symbols, the 8 negative cases and the 72/73-byte cases: 44 requests in total, one every 15 seconds, stop on the first 429. If the order of Supabase's checks does not hold, do not create users: stop and tell me, so I can approve the 3-user fallback. If a symbol is rejected or a negative case is accepted, tell me which one, since it means the dashboard setting was not saved or the symbol set differs.
+
+8. Rules: do not read, print or copy values from backend/.env or frontend/.env.local. Do not touch docs/ai-log.md or docs/design. Do not kill processes by name (PID only). If you change a document, report it separately from the code.
+
+When done, stop and report: files changed (code and docs separately), tests, lint, build, covered and uncovered S1 IDs, assumptions, the table of throwaway checks (expected / actual / pass or fail), and the exact steps for the checks I do myself (S1-AC19 visually, S1-AC21 with test1@gmail.com).
+
+
+
+
+Day 8: password rules, my answers to Claude Code's questions during the implementation:
+
+S1-E20 (the checklist after weak_password), typed as "Other":
+Option 1 confirmed: clear the password, keep the email, show the checklist in the error tone with every line "not met", together with the field error. The contradiction came from my earlier instruction. Correct S1-E20 in specs.md now: remove the sentence about the checklist showing every line as met and the "below" remark, and write instead: "The S1-B11 message is shown as the field error; the form keeps the email and clears the password, as in S1-E7. The checklist is shown in the error tone with every line not met, because the field is empty (S1-B13). This case only happens when the Supabase settings and the constants differ." Check that S1-AC23 and the UI states row do not repeat the old sentence. Report this document change separately from the code, and continue with the implementation.
+
+validation_failed on Sign up: "Keep email mapping" (chosen from the list).
+
+The screen-reader announcement that is in the design but not in the spec, typed as "Other":
+Build it, as in the design copy table. Because behavior must be in the spec first, add it to specs.md yourself (do not only propose it), with the next free IDs and no renumbering: S1-B14 for the announcement (a polite live region on Sign up only; it speaks when the password field loses focus and on submit, never on every keystroke; the texts come from the design copy table, and the total number of requirements in "{n} of 5" is computed from the rules, not written as a literal), and S1-AC24 for the check. Update the traceability row for Spec 1 and the version line. Do not touch other IDs. Report this document change separately from the code.
+
+When the field error disappears, typed as "Other":
+Follow the design: after a failed submit, the checklist stays in the error tone and updates live, and the field error "Password must meet all the requirements below." disappears as soon as all rules are met. One addition: "Password is too long." must also disappear as soon as the password is within PASSWORD_MAX_LENGTH bytes, so a stale error is never shown while the password is valid. Add this to specs.md yourself with the next free IDs (a behavior line and an acceptance criterion; no renumbering), update the traceability row and the version line, and report the document change separately from the code.
+
+
+
+
+Day 8: password rules, record the check results:
+
+Record the check results in the documents. Documents only. Do not commit.
+1. architecture.md: in checklist item 3, mark the symbol set check and the 72/73-byte check as done on 2026-10-18 with the real results (44 requests, no 429, all as expected, controls confirmed that Supabase checks the password before the email). Remove the "To verify" mark from the symbol set in section 4 and say it was verified against the project. Bump the version.
+2. specs.md and D-46: if either still says the symbol set or the limit is "to be verified", update it the same way. Do not change rules or IDs.
+Report only what you changed.
+
+
+
+
+Day 8: password rules, check the real supabase-js error:
+
+One more small step, then stop. Do not commit.
+
+1. authErrors.ts: also map an AuthApiError whose code is "weak_password" to { kind: "weakPassword" } (in addition to isAuthWeakPasswordError), so the mapping does not depend on which error class the library throws. Add a unit test for it.
+
+2. One throwaway check with the real installed @supabase/supabase-js (not raw HTTP), against my real project: call signUp with the existing account test1@gmail.com and the weak password "12345678" (no user is created, the account is not changed), pass the error through authFailureFrom, and print only the error class name, the error code, the status and the resulting kind. Expected kind: weakPassword. Same rules as before: only frontend/.env.local, no backend/.env, nothing secret printed, the script lives in the OS temp folder, outside the repo, and is deleted afterwards. If the kind is not weakPassword, fix the mapping and repeat once.
+
+3. Run npm test, lint, tsc and build again. Report only: what changed, the check result, the test counts.
 ````
