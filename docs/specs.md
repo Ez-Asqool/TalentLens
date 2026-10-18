@@ -1,7 +1,8 @@
 # Feature Specs: TalentLens
 
-- **Version:** 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
-- **Date:** 2026-10-07
+- **Version:** 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46)
+- **Previous:** 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
+- **Date:** 2026-10-18
 - **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md`.
 
 This document describes what each V1 feature does, in enough detail to build and test it without guessing. It describes behavior, not implementation: how things are built belongs in `architecture.md`.
@@ -62,7 +63,9 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 | `NAME_MIN_LENGTH` | 2 | Spec 3 | |
 | `NAME_MAX_LENGTH` | 100 | Spec 3 | |
 | `EMAIL_MAX_LENGTH` | 254 | Specs 1, 3 | |
-| `PASSWORD_MIN_LENGTH` | 8 | Spec 1 | |
+| `PASSWORD_MIN_LENGTH` | 8 | Spec 1 | Counted in characters. Sign up only (D-46) |
+| `PASSWORD_MAX_LENGTH` | 72 | Spec 1 | Counted in UTF-8 bytes, not characters ("é" is 2 bytes). Supabase Auth's limit (bcrypt). Sign up only (D-46) |
+| `PASSWORD_REQUIRED_CHARACTER_SETS` | 4 sets, listed below the table | Spec 1 | A password needs at least one character from each set. Sign up only (D-46) |
 | `DEFAULT_MAX_APPLICATIONS` | 50 | Spec 2 | Proposed default. Suggested when a role is created; must not exceed `MAX_APPLICATIONS_LIMIT` |
 | `MAX_APPLICATIONS_LIMIT` | 100 | Specs 2, 3, 4 | Proposed default. Hard limit enforced by the backend |
 | `MAX_ROLES_PER_USER` | 5 | Spec 2 | Proposed default |
@@ -99,6 +102,19 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 | `MIN_COMPARE_CANDIDATES` | 2 | Specs 7 | Fewest candidates in one comparison |
 | `MAX_COMPARE_CANDIDATES` | 4 | Specs 7 | Most candidates in one comparison |
 
+**`PASSWORD_REQUIRED_CHARACTER_SETS`** (D-46). The sets are the ones Supabase Auth checks for its "Lowercase, uppercase letters, digits and symbols" option. The symbols are the 32 characters listed in the Supabase docs (<https://supabase.com/docs/guides/auth/password-security>), which are the ASCII punctuation characters. A space is not a symbol. The sets are given in code blocks so that every character is exact.
+
+| Set | Characters |
+|---|---|
+| Lowercase | `abcdefghijklmnopqrstuvwxyz` |
+| Uppercase | `ABCDEFGHIJKLMNOPQRSTUVWXYZ` |
+| Digit | `0123456789` |
+| Symbol | see the code block below |
+
+```text
+!@#$%^&*()_+-=[]{};'\:"|<>?,./`~
+```
+
 ### Conventions
 
 - Every recruiter-side resource is owned by exactly one user. A user can never read, change, or delete another user's data, even by guessing ids.
@@ -130,9 +146,10 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 | Field | Rule |
 |---|---|
 | Email | Required, valid format, at most `EMAIL_MAX_LENGTH`, stored lowercase and trimmed |
-| Password | Required, at least `PASSWORD_MIN_LENGTH` characters |
+| Password (Sign up) | Required; at least `PASSWORD_MIN_LENGTH` characters; at most `PASSWORD_MAX_LENGTH` bytes in UTF-8; at least one character from each set of `PASSWORD_REQUIRED_CHARACTER_SETS` (lowercase a-z, uppercase A-Z, digit, symbol). Other characters are allowed and count toward the length only (S1-E14, S1-E15) |
+| Password (Log in) | Required. No other rule is checked or shown (S1-B11) |
 
-All rules are enforced on the backend as well as the frontend.
+All rules are enforced on the backend as well as the frontend. For the password, the backend is Supabase Auth, through the project's password settings (S1-B11, `architecture.md` section 4).
 
 ### Behavior
 - **S1-B1** Sign up, log in, and log out are handled by Supabase Auth, with email and password only (no social login in V1). The application's backend never receives passwords.
@@ -145,12 +162,15 @@ All rules are enforced on the backend as well as the frontend.
 - **S1-B8** The browser never reads or writes application data directly; all data access goes through the backend. The credentials available in the browser cannot reach any application data (database or file storage).
 - **S1-B9** The backend rejects a missing, expired, tampered, or invalid token as unauthenticated (HTTP 401), and identifies the user from a valid token.
 - **S1-B10** Logging out ends the session in this browser immediately: the user is sent to the login page and the session cannot be renewed afterwards. (A session token already issued stays valid until it expires, which is short; see `architecture.md`, section 4.)
+- **S1-B11** The password rules of Sign up (validation rules above) are enforced in two places: by Supabase Auth, so that a direct API call cannot bypass them, and by the Sign up form. On Sign up, if any password rule is unmet, the form does not call Supabase at all (no network request): it shows the field error, shows the checklist (S1-B12) in the error tone, and moves focus to the password field. The Sign up button stays enabled; it is never disabled because of the password rules, only while a request runs (S1-E6). Supabase's own check stays as the second line of defence for direct calls. A password that breaks a rule shows the field error "Password must meet all the requirements below." Supabase's error code `weak_password` shows the same message. A password longer than `PASSWORD_MAX_LENGTH` bytes shows its own field error, "Password is too long." Log in checks only that a password was entered: it does not check or show these rules, an existing account whose password no longer meets them keeps working, and a weak-password notice in a successful login response is ignored (D-46).
+- **S1-B12** Under the password field, the Sign up form shows a checklist with one line per rule: "At least `PASSWORD_MIN_LENGTH` characters", "One lowercase letter (a-z)", "One uppercase letter (A-Z)", "One number (0-9)", and "One symbol (for example ! @ # $)". Each line shows whether its rule is met and updates on every change to the field. The state is shown by an icon and by text for screen readers, never by color alone (NFR-24). `PASSWORD_MAX_LENGTH` is not a checklist line; it has only its field error (S1-B11). Every text that shows the minimum length (this checklist line, the hidden description of S1-B13, and the UI states table) builds the number from `PASSWORD_MIN_LENGTH`; it is never written as a literal.
+- **S1-B13** When the checklist is visible: it is hidden until the first character is typed in the password field, and hidden again when the field is emptied. After a failed submit (a broken rule or an empty field) it is shown together with the field error, even if the field is empty. Whether the checklist is visible or not, the password field always has a visually hidden description of the rules, linked to the field for screen readers (WCAG 3.3.2, NFR-23): "Password must have at least `PASSWORD_MIN_LENGTH` characters, a lowercase letter, an uppercase letter, a number and a symbol."
 
 ### Acceptance criteria
 - [ ] **S1-AC1** A user can sign up with a valid email and password and reach the dashboard
 - [ ] **S1-AC2** A user can log in, reload the page, and still be logged in
 - [ ] **S1-AC3** A user can log out; afterwards protected pages redirect to login
-- [ ] **S1-AC4** A password shorter than `PASSWORD_MIN_LENGTH` is rejected with a clear message
+- [ ] **S1-AC4** A password shorter than `PASSWORD_MIN_LENGTH` is rejected with a clear message. On Sign up it is rejected by the form and, when the form is bypassed, by Supabase Auth (S1-AC20)
 - [ ] **S1-AC5** Signing up with an email that already has an account shows a clear message pointing to log in
 - [ ] **S1-AC6** A wrong email and a wrong password both show the same generic message ("Invalid email or password")
 - [ ] **S1-AC7** Opening a protected page while logged out redirects to login, then returns to that page after login
@@ -164,6 +184,12 @@ All rules are enforced on the backend as well as the frontend.
 - [ ] **S1-AC15** A request with a valid token resolves to the correct user
 - [ ] **S1-AC16** After logout, the session cannot be renewed
 - [ ] **S1-AC17** After sign up or log in, the dashboard shows an empty state
+- [ ] **S1-AC18** On Sign up, a password that has the minimum length but lacks a lowercase letter, an uppercase letter, a digit, or a symbol (one case each) is rejected with the field error "Password must meet all the requirements below.", and no request is sent to Supabase
+- [ ] **S1-AC19** The checklist follows S1-B12 and S1-B13: each line changes as the user types, the checklist is hidden on an empty field and shown after a failed submit, and the field has the hidden rules description
+- [ ] **S1-AC20** A direct call to Supabase Auth sign up, bypassing the form, with a password that breaks one of the character rules or is shorter than `PASSWORD_MIN_LENGTH`, returns `weak_password` and creates no user. A password longer than `PASSWORD_MAX_LENGTH` bytes returns `validation_failed` and creates no user
+- [ ] **S1-AC21** (Manual check, on the owner's existing test account) An account whose password does not meet the rules of S1-B11 still logs in, and Log in shows no checklist and no rules message. Checked by hand, because a user with such a password can no longer be created
+- [ ] **S1-AC22** On Sign up, a password longer than `PASSWORD_MAX_LENGTH` bytes is rejected with "Password is too long." and no request is sent to Supabase. Log in does not check this limit
+- [ ] **S1-AC23** A `weak_password` error from Supabase Auth on Sign up shows the password field error "Password must meet all the requirements below."
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -181,12 +207,20 @@ All rules are enforced on the backend as well as the frontend.
 | S1-E11 | Sign ups flood (bot) | Limited by Supabase Auth's built-in rate limits |
 | S1-E12 | The user's session token expires between two requests | The session is renewed automatically and the request is retried once; the user notices nothing |
 | S1-E13 | A token copied before logout is used afterwards | Still accepted until it expires (a few minutes). Logout itself is immediate for the user. Accepted trade-off in V1 |
+| S1-E14 | Sign up password with letters outside a-z and A-Z (for example "é" or Arabic letters) | Allowed. They count toward the length only, never toward the lowercase, uppercase, or symbol rule. D-28 covers text content, not passwords (D-46) |
+| S1-E15 | Sign up password with a space, including at the start or end | Allowed and counted toward the length. A space is not a symbol. The password is never trimmed |
+| S1-E16 | Sign up password whose only candidate for the symbol rule is outside the symbol set (for example "€", "£", or "×") | The symbol rule is not met; the form and Supabase Auth both reject it |
+| S1-E17 | Sign up password near the maximum, with multi-byte characters | The limit counts UTF-8 bytes: 72 bytes are accepted, 73 are rejected with "Password is too long." For example, "Aa1!" followed by 34 "é" is 72 bytes and is accepted; "Aa1!" followed by 35 "é" is 74 bytes and is rejected with "Password is too long." |
+| S1-E18 | Password pasted or filled in by a password manager on Sign up | The checklist and the rules check the whole value at once, as for typed text |
+| S1-E19 | A login response from Supabase Auth carries a weak-password notice | Ignored; the login succeeds as usual (S1-B11) |
+| S1-E20 | Sign up fails with `weak_password` while the form's own check passed (for example if the Supabase settings and the constants differ) | The field error "Password must meet all the requirements below." is shown; the form keeps the email and clears the password, as in S1-E7. The checklist then shows every line as met while the error says "below"; accepted, because this case only happens when the Supabase settings and the constants differ |
 
 ### UI states
 | State | What the user sees |
 |---|---|
 | Loading | Disabled button and progress indicator while the request is running |
 | Field error | Inline message next to the field |
+| Password checklist (Sign up only) | Under the password field, one line per rule with its met or not met state: "At least `PASSWORD_MIN_LENGTH` characters", "One lowercase letter (a-z)", "One uppercase letter (A-Z)", "One number (0-9)", "One symbol (for example ! @ # $)" (S1-B12). In the error tone after a failed submit, with the field error "Password must meet all the requirements below." (S1-B11). Visibility as in S1-B13 |
 | Auth error | A single message above the form (wrong credentials, existing email) |
 | Session expired | Login page with an "expired" notice |
 | Rate limited | "Too many attempts. Try again later." |
@@ -199,6 +233,7 @@ All rules are enforced on the backend as well as the frontend.
 - Email change and email verification
 - Account deletion
 - Multi-factor authentication
+- A common-password list and the Supabase leaked-password check (D-46)
 
 ---
 
@@ -961,7 +996,7 @@ Every in-scope feature of `v1-scope.md` and the requirements that cover it. If a
 
 | Scope section | Feature | Covered by (behavior) | Checked by (acceptance criteria) |
 |---|---|---|---|
-| Auth | Sign up, log in, log out | S1-B1 to S1-B4, S1-B7, S1-B10 | S1-AC1 to S1-AC8, S1-AC16, S1-AC17 |
+| Auth | Sign up, log in, log out | S1-B1 to S1-B4, S1-B7, S1-B10 to S1-B13 | S1-AC1 to S1-AC8, S1-AC16 to S1-AC23 |
 | Auth | Each user only sees their own data | S1-B5, S1-B6, S1-B8, S1-B9, S2-B11, S4-B11, S5-B19, S6-B15, S7-B11 | S1-AC9 to S1-AC15, S2-AC19, S4-AC8, S5-AC26, S6-AC17, S7-AC13 |
 | Roles | Create, edit, view, delete a role | S2-B1 to S2-B4, S2-B10, S2-B12, S2-B13 | S2-AC1 to S2-AC3, S2-AC9, S2-AC18, S2-AC22, S2-AC24, S2-AC27 |
 | Roles | Evaluation criteria per role | Spec 2 validation rules, S2-B2 | S2-AC2, S2-AC20, S2-AC21, S2-AC26 |

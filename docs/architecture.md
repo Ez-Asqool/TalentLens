@@ -1,7 +1,7 @@
 # Architecture: TalentLens
 
-- **Version:** 1.8 (Section 4: `iat` is not checked, clocks can differ, D-44)
-- **Previous:** 1.7 (Section 10: form and test tools decided, D-45); 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated); 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
+- **Version:** 1.9 (Section 4: password requirements in the Supabase project, D-46; checklist item 3 updated)
+- **Previous:** 1.8 (Section 4: `iat` is not checked, clocks can differ, D-44); 1.7 (Section 10: form and test tools decided, D-45); 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated); 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
 - **Date:** 2026-10-18
 
 This document describes how TalentLens is built: which parts exist, where they run, and how they talk to each other. `specs.md` says what the product does; this file says how. Every section names the requirements it serves, so a change here can be traced back to a spec.
@@ -230,7 +230,13 @@ The `code` is stable; the frontend (`lib/api`) maps it to the messages of the sp
 - **Signing keys:** verified on Day 8. The project uses one asymmetric ES256 key (ECC P-256); the legacy HS256 secret is a previous key only and is not accepted (D-44).
 - **Access token lifetime:** set it short, about 30 minutes (Proposed default). It limits the gap described below. Supabase's default is 1 hour, and its docs advise against values under 5 minutes.
 - **Refresh token:** logout must revoke it so the session cannot be renewed (S1-B10, S1-AC16). The frontend signs out with scope `local` (this browser only, S1-B10).
-- **Minimum password length:** `PASSWORD_MIN_LENGTH`. Supabase's default is 6, so without this setting the rule of Spec 1 is enforced by the frontend only (S1-AC4).
+- **Password requirements (D-46):** they enforce the Sign up rules of Spec 1 (S1-B11), so a direct call to Supabase Auth cannot bypass them (S1-AC4, S1-AC20).
+  - *Minimum password length:* `PASSWORD_MIN_LENGTH`. Supabase's default is 6, so without this setting the minimum is enforced by the frontend only.
+  - *Required characters:* "Lowercase, uppercase letters, digits and symbols" (set by the owner, Day 8). Supabase then requires one character from each set of `PASSWORD_REQUIRED_CHARACTER_SETS`; the symbols are the 32 characters listed in its docs (<https://supabase.com/docs/guides/auth/password-security>). The dashboard label does not appear on that page, so the symbol set is **to verify** against the project with throwaway calls (checklist item 3).
+  - *Maximum:* Supabase rejects a password over 72 bytes (the bcrypt limit) with `validation_failed`, not `weak_password`. This is `PASSWORD_MAX_LENGTH`. It is not a dashboard setting.
+  - *When they apply:* only when a password is set: at sign up here (password change is out of V1). Existing accounts log in unchanged; a successful login may carry a weak-password notice, which the frontend ignores (S1-E19).
+  - *Leaked-password check:* off. It requires the Pro plan.
+  - *Errors:* a broken rule gives HTTP 422 with code `weak_password`, which the frontend maps to the field error "Password must meet all the requirements below." (S1-B11).
 - **Email confirmation:** off, so a new account can be used immediately (S1-B2).
 
 ### Limits and known gaps
@@ -239,7 +245,7 @@ The `code` is stable; the frontend (`lib/api`) maps it to the messages of the sp
 - **Disabled or deleted users.** The same applies: a removed user's token works until it expires. V1 has no admin function to remove users, so this only concerns manual changes in the Supabase dashboard.
 - **Key rotation.** If Supabase rotates the signing keys, the backend fetches the new public keys when it meets an unknown key id (see "Public keys"). Covered by automated tests with generated keys; not yet seen with the real project.
 
-**Serves:** S1-B4 to S1-B6, S1-B10, S1-AC9, S1-AC10, S1-AC16, S1-E1, S1-E8, S1-E12, S4-B5, S4-B11, S5-B19, S6-B15, S7-B11, NFR-20.
+**Serves:** S1-B4 to S1-B6, S1-B10, S1-B11, S1-AC4, S1-AC9, S1-AC10, S1-AC16, S1-E1, S1-E8, S1-E12, S4-B5, S4-B11, S5-B19, S6-B15, S7-B11, NFR-20.
 
 ## 5. Database
 
@@ -1164,7 +1170,7 @@ Collected from the sections above, so none is forgotten. Each item names the sec
 |---|---|---|---|
 | 1 | Render free: real memory limit (512 MB?), free regions, shutdown grace period | 2, 3 | When creating the Render service |
 | 2 | Render free: terms for a keep-warm ping | 2 | Before using one |
-| 3 | Supabase: signing keys are the new (asymmetric) system; set the access token lifetime (about 30 minutes) and make sure logout revokes the refresh token. **Signing keys verified (Day 8):** ES256, one key, JWKS at `/auth/v1/.well-known/jwks.json`, `Cache-Control: max-age=600` (D-44). **Still open:** the owner has set the token lifetime and the minimum password length in the dashboard; both need a final check by the owner. Refresh-token revocation on logout is checked with S1-AC16 in Spec 1, Stage B | 4 | Day 5; final check before Spec 1 is done |
+| 3 | Supabase: signing keys are the new (asymmetric) system; set the access token lifetime (about 30 minutes) and make sure logout revokes the refresh token. **Signing keys verified (Day 8):** ES256, one key, JWKS at `/auth/v1/.well-known/jwks.json`, `Cache-Control: max-age=600` (D-44). **Still open:** the owner has set the token lifetime and the minimum password length in the dashboard; both need a final check by the owner. Refresh-token revocation on logout is checked with S1-AC16 in Spec 1, Stage B. **Password requirements (D-46):** the owner set "Lowercase, uppercase letters, digits and symbols" on Day 8. Still to check with throwaway calls (S1-AC20): the project's symbol set matches the documented 32 characters, one symbol at a time, and a 73-byte password gives `validation_failed`. The calls sign up with the email of the owner's existing test account, so no user is created: if Supabase checks the password before it looks up the email, a valid password answers `user_already_exists` and an invalid one `weak_password` or `validation_failed`. Two control calls verify that order first; if it does not hold, at most 3 throwaway users are created instead. The calls use a fixed pace of one request every 15 seconds (44 requests, about 11 minutes), because the project's rate limit value is not known to the script. They stop on the first 429, and the report says how many requests were sent. S1-AC21 (an old weak password still logs in) is checked by hand on the owner's existing test account | 4 | Day 5; final check before Spec 1 is done |
 | 4 | Backend reaches the database directly, or only through the pooler (IPv4 vs IPv6); transaction mode needs the prepared-statement cache off | 5, 10 | When connecting the backend |
 | 5 | Supabase free plan: backups, storage size limit (about 1 GB), bucket type and size restrictions supported | 5, 6 | When creating the bucket |
 | 6 | Memory of PDF jobs and the language detector together; child memory ceiling works on Render | 7 | First deploy |
