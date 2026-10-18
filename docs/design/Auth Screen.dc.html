@@ -43,7 +43,8 @@ a:hover{color:var(--tl-accent-hover)}
         </div>
       </sc-if>
 
-      <form noValidate="{{ true }}" aria-busy="{{ busyAria }}" onSubmit="{{ noNav }}" style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+      <form noValidate="{{ true }}" aria-busy="{{ busyAria }}" onSubmit="{{ onSubmit }}" style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+        <span aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ announce }}</span>
         <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
           <label for="{{ emailId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:{{ labelColor }}">Email</label>
           <input id="{{ emailId }}" type="email" autoComplete="email" value="{{ email }}" onChange="{{ onEmail }}" readOnly="{{ busy }}" aria-invalid="{{ emailInvalid }}" aria-describedby="{{ emailDesc }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ emailBorder }};border-radius:var(--tl-radius-sm);background:{{ fieldBg }};box-shadow:{{ emailHalo }};color:{{ fieldColor }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
@@ -53,12 +54,28 @@ a:hover{color:var(--tl-accent-hover)}
         </div>
         <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
           <label for="{{ pwId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:{{ labelColor }}">Password</label>
-          <input id="{{ pwId }}" type="password" autoComplete="{{ pwAuto }}" value="{{ pw }}" onChange="{{ onPw }}" readOnly="{{ busy }}" aria-invalid="{{ pwInvalid }}" aria-describedby="{{ pwDesc }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ pwBorder }};border-radius:var(--tl-radius-sm);background:{{ fieldBg }};color:{{ fieldColor }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
-          <sc-if value="{{ pwHelp }}" hint-placeholder-val="{{ false }}">
-            <span id="{{ pwHelpId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">At least 8 characters</span>
-          </sc-if>
+          <input id="{{ pwId }}" type="password" autoComplete="{{ pwAuto }}" value="{{ pw }}" onChange="{{ onPw }}" onBlur="{{ onPwBlur }}" readOnly="{{ busy }}" aria-invalid="{{ pwInvalid }}" aria-describedby="{{ pwDesc }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ pwBorder }};border-radius:var(--tl-radius-sm);background:{{ fieldBg }};color:{{ fieldColor }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
           <sc-if value="{{ pwHasErr }}" hint-placeholder-val="{{ false }}">
             <span id="{{ pwMsgId }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error);opacity:{{ msgOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out) var(--tl-dur-dialog)"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ pwErr }}</span>
+          </sc-if>
+          <sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+            <span id="{{ pwSrId }}" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Password must have at least 8 characters, a lowercase letter, an uppercase letter, a number and a symbol.</span>
+          </sc-if>
+          <sc-if value="{{ showRules }}" hint-placeholder-val="{{ false }}">
+            <ul id="{{ rulesId }}" aria-label="Password requirements" style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:{{ rulesCols }};gap:var(--tl-space-0_5) var(--tl-space-2);opacity:{{ rulesOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out)">
+              <sc-for list="{{ rules }}" as="r" hint-placeholder-count="5">
+                <li style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:{{ r.color }};transition:color var(--tl-dur-micro) var(--tl-ease-snappy)">
+                  <span aria-hidden="true" style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center">
+                    <span style="position:relative;display:block;width:var(--tl-space-2);height:var(--tl-space-2)">
+                      <span style="position:absolute;inset:0;background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle.svg) center/contain no-repeat;opacity:{{ r.neutralOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-snappy)"></span>
+                      <span style="position:absolute;inset:0;background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat;opacity:{{ r.metOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out)"></span>
+                      <span style="position:absolute;inset:0;background:var(--tl-error);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-x.svg) center/contain no-repeat;opacity:{{ r.failOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out)"></span>
+                    </span>
+                  </span>
+                  <span>{{ r.text }}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ r.sr }}</span></span>
+                </li>
+              </sc-for>
+            </ul>
           </sc-if>
         </div>
         <div style="padding-top:var(--tl-space-1)">
@@ -76,13 +93,23 @@ a:hover{color:var(--tl-accent-hover)}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800},&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;login&quot;,&quot;signup&quot;],&quot;default&quot;:&quot;login&quot;,&quot;tsType&quot;:&quot;'login' | 'signup'&quot;},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;default&quot;,&quot;filled&quot;,&quot;loading&quot;,&quot;fieldErrors&quot;,&quot;authError&quot;,&quot;rateLimited&quot;,&quot;sessionExpired&quot;,&quot;unexpected&quot;,&quot;focusEmail&quot;,&quot;focusButton&quot;],&quot;default&quot;:&quot;default&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;'desktop' | 'mobile'&quot;},&quot;replay&quot;:{&quot;editor&quot;:null,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800},&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;login&quot;,&quot;signup&quot;],&quot;default&quot;:&quot;login&quot;,&quot;tsType&quot;:&quot;'login' | 'signup'&quot;},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;default&quot;,&quot;filled&quot;,&quot;loading&quot;,&quot;fieldErrors&quot;,&quot;authError&quot;,&quot;rateLimited&quot;,&quot;sessionExpired&quot;,&quot;unexpected&quot;,&quot;focusEmail&quot;,&quot;focusButton&quot;,&quot;pwEmpty&quot;,&quot;pwFirstKey&quot;,&quot;pwPartial&quot;,&quot;pwAllMet&quot;,&quot;pwFailed&quot;,&quot;pwFailedEmpty&quot;],&quot;default&quot;:&quot;default&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;'desktop' | 'mobile'&quot;},&quot;replay&quot;:{&quot;editor&quot;:null,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;}}">
 class Component extends DCLogic {
-  state = { shown: false, email: null, pw: null };
-  componentDidMount() { this.play(); }
+  state = { shown: false, email: null, pw: null, submitted: null, announce: '', rulesIn: false };
+  rulesWasOn = false;
+  say(text) {
+    this.setState({ announce: '' });
+    requestAnimationFrame(() => this.setState({ announce: text }));
+  }
+  componentDidMount() { this.play(); this.syncRules(this.rulesOn); }
+  syncRules(on) {
+    if (on && !this.rulesWasOn) { this.rulesWasOn = true; this.setState({ rulesIn: false }); requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ rulesIn: true }))); }
+    else if (!on && this.rulesWasOn) { this.rulesWasOn = false; this.setState({ rulesIn: false }); }
+  }
   componentDidUpdate(prev) {
+    this.syncRules(this.rulesOn);
     if (prev.replay !== this.props.replay) this.play();
-    if (prev.state !== this.props.state || prev.mode !== this.props.mode) this.setState({ email: null, pw: null });
+    if (prev.state !== this.props.state || prev.mode !== this.props.mode) this.setState({ email: null, pw: null, submitted: null, announce: '' });
   }
   play() {
     this.setState({ shown: false });
@@ -93,19 +120,41 @@ class Component extends DCLogic {
     const st = this.props.state || 'default';
     const mobile = this.props.device === 'mobile';
     const login = mode === 'login';
-    const filled = 'amara.osei@northwind.studio', pwFilled = 'quiet-ledger-42';
+    const filled = 'recruiter@example.com', pwFilled = login ? 'quiet-ledger-42' : 'Quiet-Ledger42';
     const presets = {
       default: ['', ''], filled: [filled, pwFilled], loading: [filled, pwFilled],
-      fieldErrors: ['amara.osei@northwind', login ? '' : 'short1'],
+      fieldErrors: ['recruiter@example', login ? '' : 'short1'],
       authError: [filled, pwFilled], rateLimited: [filled, pwFilled], sessionExpired: [filled, ''],
-      unexpected: [filled, pwFilled], focusEmail: ['amara.osei@north', ''], focusButton: [filled, pwFilled]
+      unexpected: [filled, pwFilled], focusEmail: ['recruiter@exam', ''], focusButton: [filled, pwFilled],
+      pwEmpty: [filled, ''], pwFirstKey: [filled, 'l'], pwPartial: [filled, 'ledger42'], pwAllMet: [filled, 'Quiet-Ledger42'], pwFailed: [filled, 'ledger4'], pwFailedEmpty: [filled, '']
     };
     const p = presets[st] || presets.default;
     const email = this.state.email ?? p[0], pw = this.state.pw ?? p[1];
     const busy = st === 'loading';
     const fe = st === 'fieldErrors';
     const emailErr = fe ? 'Enter a valid email address.' : '';
-    const pwErr = fe ? (login ? 'Enter your password.' : 'Password must be at least 8 characters.') : '';
+    const rulesDef = [
+      ['At least 8 characters', 'at least 8 characters', v => v.length >= 8],
+      ['One lowercase letter (a-z)', 'one lowercase letter', v => /[a-z]/.test(v)],
+      ['One uppercase letter (A-Z)', 'one uppercase letter', v => /[A-Z]/.test(v)],
+      ['One number (0-9)', 'one number', v => /[0-9]/.test(v)],
+      ['One symbol (for example ! @ # $)', 'one symbol', v => /[^A-Za-z0-9]/.test(v)]
+    ];
+    const rules = login ? [] : rulesDef.map(([label, short, test]) => ({ label, short, met: test(pw) }));
+    const allMet = rules.every(r => r.met);
+    const submitted = !login && (this.state.submitted ?? (fe || st === 'pwFailed' || st === 'pwFailedEmpty'));
+    const pwErr = login ? (fe ? 'Enter your password.' : '') : (submitted && !allMet ? 'Password must meet all the requirements below.' : '');
+    const summary = () => {
+      const missing = rules.filter(r => !r.met).map(r => r.short);
+      if (!missing.length) return 'All password requirements met.';
+      return `${rules.length - missing.length} of ${rules.length} password requirements met. Still needed: ${missing.join(', ')}.`;
+    };
+    const ruleVals = rules.map(r => {
+      const fail = submitted && !r.met;
+      return { text: r.label, sr: r.met ? ', met' : ', not met',
+        color: fail ? 'var(--tl-error)' : (r.met ? 'var(--tl-ink)' : 'var(--tl-ink-muted)'),
+        neutralOp: !r.met && !fail ? 1 : 0, metOp: r.met ? 1 : 0, failOp: fail ? 1 : 0 };
+    });
     const uid = `${mode}-${st}-${mobile ? 'm' : 'd'}`;
     const icon = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
     let banner = null;
@@ -114,7 +163,8 @@ class Component extends DCLogic {
     if (st === 'sessionExpired' && login) banner = { kind: 'notice', icon: 'info', text: 'Your session expired. Log in to continue.' };
     if (st === 'unexpected') banner = { kind: 'error', icon: 'triangle-alert', text: 'Something went wrong. Please try again.', retry: true };
     const isErr = banner && banner.kind === 'error';
-    const pwHelp = !login && !pwErr;
+    const showRules = !login && (pw.length > 0 || (submitted && !allMet));
+    this.rulesOn = showRules;
     return {
       justify: mobile ? 'flex-start' : 'center',
       rootPad: mobile ? 'var(--tl-space-8) var(--tl-space-3) var(--tl-space-6)' : 'var(--tl-space-8) var(--tl-space-5)',
@@ -146,8 +196,14 @@ class Component extends DCLogic {
       emailDesc: emailErr ? uid + '-email-msg' : undefined,
       emailBorder: emailErr ? 'var(--tl-error)' : (st === 'focusEmail' ? 'var(--tl-accent)' : (busy ? 'var(--tl-border)' : 'var(--tl-border-control)')),
       emailHalo: st === 'focusEmail' ? 'var(--tl-focus-halo)' : 'none',
-      pwHasErr: !!pwErr, pwErr, pwInvalid: pwErr ? 'true' : 'false', pwHelp,
-      pwDesc: pwErr ? uid + '-pw-msg' : (pwHelp ? uid + '-pw-help' : undefined),
+      pwHasErr: !!pwErr, pwErr, pwInvalid: pwErr ? 'true' : 'false',
+      pwDesc: [pwErr ? uid + '-pw-msg' : '', login ? '' : uid + '-pw-sr', showRules ? uid + '-rules' : ''].filter(Boolean).join(' ') || undefined,
+      isSignup: !login, pwSrId: uid + '-pw-sr',
+      showRules, rules: ruleVals, rulesId: uid + '-rules', rulesOp: this.state.rulesIn ? 1 : 0,
+      rulesCols: mobile ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))',
+      announce: this.state.announce,
+      onPwBlur: () => { if (!login) this.say(summary()); },
+      onSubmit: (e) => { e.preventDefault(); if (!login) { this.setState({ submitted: true }); this.say(summary()); } },
       pwBorder: pwErr ? 'var(--tl-error)' : (busy ? 'var(--tl-border)' : 'var(--tl-border-control)'),
       btnOutline: st === 'focusButton' ? 'var(--tl-focus-outline)' : 'none',
       noNav: (e) => e.preventDefault()

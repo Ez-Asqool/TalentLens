@@ -18,6 +18,31 @@ a{color:var(--tl-accent)}
 a:hover{color:var(--tl-accent-hover)}
 </style>
 </helmet>
+<section id="2" style="padding:var(--tl-space-12) var(--tl-space-12) 0;display:flex;flex-direction:column;gap:var(--tl-space-6)">
+  <header style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+    <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Sign up only · Addition</span>
+    <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Live password requirements</h1>
+    <p style="margin:0;max-width:var(--tl-width-prose);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)">Hidden until the first keystroke, then fades in (opacity only; content below moves once). Hidden again if the field is cleared. Neutral while typing; error tone only after a failed submit, which also reveals the list when the field is empty. The field always carries a visually hidden description. Every frame is interactive: type, clear, tab away, or submit.</p>
+  </header>
+  <sc-for list="{{ pwRows }}" as="row" hint-placeholder-count="2">
+    <div style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+      <div style="display:flex;align-items:baseline;gap:var(--tl-space-1_5);border-bottom:1px solid var(--tl-border);padding-bottom:var(--tl-space-1_5)">
+        <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);color:var(--tl-brass-text)">{{ row.num }}</span>
+        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ row.title }}</h2>
+      </div>
+      <div style="display:flex;gap:var(--tl-space-6);align-items:flex-start">
+        <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="6">
+          <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+            <span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted)">{{ c.caption }}</span>
+            <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-border);border-radius:var(--tl-radius-lg);overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+              <dc-import name="Auth Screen" mode="signup" state="{{ c.state }}" device="{{ c.device }}" replay="{{ replay }}" hint-size="100%,100%" style="width:100%;height:100%"></dc-import>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
 <section id="1" style="padding:var(--tl-space-12);display:flex;flex-direction:column;gap:var(--tl-space-8)">
   <header style="display:flex;align-items:flex-end;justify-content:space-between;gap:var(--tl-space-3);flex-wrap:wrap">
     <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
@@ -92,18 +117,25 @@ class Component extends DCLogic {
       { el: 'Heading', login: 'Welcome back', signup: 'Create your account' },
       { el: 'Subtitle', login: 'Log in to your TalentLens workspace.', signup: 'Start evaluating candidates against clear criteria.' },
       { el: 'Field labels', login: 'Email · Password', signup: 'Email · Password' },
-      { el: 'Password helper', login: '—', signup: 'At least 8 characters' },
+      { el: 'Password requirements', login: '— (not shown, not enforced)', signup: 'At least 8 characters · One lowercase letter (a-z) · One uppercase letter (A-Z) · One number (0-9) · One symbol (for example ! @ # $)' },
+      { el: 'Password hidden description (always)', login: '—', signup: 'Password must have at least 8 characters, a lowercase letter, an uppercase letter, a number and a symbol.' },
+      { el: 'Requirement, hidden suffix', login: '—', signup: ', met · , not met' },
+      { el: 'Requirements summary (live, polite)', login: '—', signup: 'All password requirements met. · {n} of 5 password requirements met. Still needed: {list}.' },
       { el: 'Primary button', login: 'Log in', signup: 'Sign up' },
       { el: 'Switch link', login: 'Don’t have an account? Sign up', signup: 'Already have an account? Log in' },
       { el: 'Email error', login: 'Enter a valid email address.', signup: 'Enter a valid email address.' },
-      { el: 'Password error', login: 'Enter your password.', signup: 'Password must be at least 8 characters.' },
+      { el: 'Password error', login: 'Enter your password.', signup: 'Password must meet all the requirements below.' },
       { el: 'Auth error', login: 'Invalid email or password', signup: 'An account with this email already exists. Log in instead. (“Log in” is a link)' },
       { el: 'Rate limited', login: 'Too many attempts. Try again later.', signup: 'Too many attempts. Try again later.' },
       { el: 'Session notice', login: 'Your session expired. Log in to continue.', signup: '—' },
       { el: 'Unexpected error', login: 'Something went wrong. Please try again. · Button: Try again', signup: 'Something went wrong. Please try again. · Button: Try again' },
       { el: 'Spinner label (screen readers)', login: 'Logging in', signup: 'Signing up' }
     ];
-    return { rows, copy, replay: this.state.replay, replayAll: () => this.setState(s => ({ replay: s.replay + 1 })) };
+    const pwStates = [['pwEmpty', 'Empty · no list'], ['pwFirstKey', 'First keystroke · 1 of 5'], ['pwPartial', 'Partly met · 3 of 5'], ['pwAllMet', 'All met'], ['pwFailed', 'Failed submit · with text'], ['pwFailedEmpty', 'Failed submit · empty field']];
+    const pwRows = [['desktop', 'P1', 'Desktop 1280 · two columns', 'var(--tl-bp-lg)', '800px'], ['mobile', 'P2', 'Mobile 390 · one column', '390px', '844px']].map(([device, num, title, w, h]) => ({
+      num, title, cells: pwStates.map(([state, caption]) => ({ state, device, caption, w, h, label: `${num} ${caption}` }))
+    }));
+    return { rows, copy, pwRows, replay: this.state.replay, replayAll: () => this.setState(s => ({ replay: s.replay + 1 })) };
   }
 }
 </script>
