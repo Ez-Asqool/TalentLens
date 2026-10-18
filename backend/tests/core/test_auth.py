@@ -125,6 +125,19 @@ async def test_expired_token_is_rejected(
     assert_not_authenticated(response.status_code, response.json(), response.headers)
 
 
+async def test_token_issued_in_the_future_is_accepted(
+    client: AsyncClient, make_token: TokenFactory, user_id: str
+) -> None:
+    # Supabase's clock can be seconds ahead of ours, so a fresh token's iat can lie in
+    # our future; iat is not checked, exp still is (D-44).
+    future = make_token(iat=int(time.time()) + 60)
+
+    response = await client.get("/me", headers=bearer(future))
+
+    assert response.status_code == 200
+    assert response.json() == {"user_id": user_id}
+
+
 async def test_tampered_payload_is_rejected(
     client: AsyncClient, make_token: TokenFactory
 ) -> None:

@@ -192,7 +192,9 @@ async def verify_access_token(
             algorithms=[SIGNING_ALGORITHM],
             audience=AUTHENTICATED_AUDIENCE,
             issuer=issuer,
-            options={"require": REQUIRED_CLAIMS},
+            # iat is not checked: Supabase's clock can be seconds ahead of ours, which would
+            # reject fresh tokens. exp still limits a token's life, with no leeway (D-44).
+            options={"require": REQUIRED_CLAIMS, "verify_iat": False},
         )
     except jwt.ExpiredSignatureError:
         reject("expired token")
