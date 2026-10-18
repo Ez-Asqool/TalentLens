@@ -1,7 +1,7 @@
 # Feature Specs: TalentLens
 
-- **Version:** 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected)
-- **Previous:** 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
+- **Version:** 1.4 (Spec 1 acceptance criteria checked)
+- **Previous:** 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
 - **Date:** 2026-10-18
 - **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md`.
 
@@ -169,31 +169,31 @@ All rules are enforced on the backend as well as the frontend. For the password,
 - **S1-B15** After a failed submit, the password field error follows the password as it changes, so a stale error is never shown while the password is valid: "Password must meet all the requirements below." is shown while any rule is unmet and disappears as soon as every rule is met, and the checklist stays in the error tone. "Password is too long." disappears as soon as the password is within `PASSWORD_MAX_LENGTH` bytes; it appears only on submit, never while typing (S1-B11). Before the first failed submit, no password field error is shown while typing.
 
 ### Acceptance criteria
-- [ ] **S1-AC1** A user can sign up with a valid email and password and reach the dashboard
-- [ ] **S1-AC2** A user can log in, reload the page, and still be logged in
-- [ ] **S1-AC3** A user can log out; afterwards protected pages redirect to login
-- [ ] **S1-AC4** A password shorter than `PASSWORD_MIN_LENGTH` is rejected with a clear message. On Sign up it is rejected by the form and, when the form is bypassed, by Supabase Auth (S1-AC20)
-- [ ] **S1-AC5** Signing up with an email that already has an account shows a clear message pointing to log in
-- [ ] **S1-AC6** A wrong email and a wrong password both show the same generic message ("Invalid email or password")
-- [ ] **S1-AC7** Opening a protected page while logged out redirects to login, then returns to that page after login
-- [ ] **S1-AC8** A logged-in user who opens the login or sign up page is redirected to the dashboard
-- [ ] **S1-AC9** A recruiter-side endpoint called without a valid session is rejected
-- [ ] **S1-AC10** User B requesting a role, candidate, or file that belongs to user A gets the not found page
-- [ ] **S1-AC11** The public application page works without logging in
-- [ ] **S1-AC12** After a sign up and a login, no application log, stored record, or API response contains the password
-- [ ] **S1-AC13** A direct request to the database or file storage using only the credentials available in the browser returns no data
-- [ ] **S1-AC14** A request with an expired, tampered, or missing token is rejected with HTTP 401
-- [ ] **S1-AC15** A request with a valid token resolves to the correct user
-- [ ] **S1-AC16** After logout, the session cannot be renewed
-- [ ] **S1-AC17** After sign up or log in, the dashboard shows an empty state
-- [ ] **S1-AC18** On Sign up, a password that has the minimum length but lacks a lowercase letter, an uppercase letter, a digit, or a symbol (one case each) is rejected with the field error "Password must meet all the requirements below.", and no request is sent to Supabase
-- [ ] **S1-AC19** The checklist follows S1-B12 and S1-B13: each line changes as the user types, the checklist is hidden on an empty field and shown after a failed submit, and the field has the hidden rules description
-- [ ] **S1-AC20** A direct call to Supabase Auth sign up, bypassing the form, with a password that breaks one of the character rules or is shorter than `PASSWORD_MIN_LENGTH`, returns `weak_password` and creates no user. A password longer than `PASSWORD_MAX_LENGTH` bytes returns `validation_failed` and creates no user
-- [ ] **S1-AC21** (Manual check, on the owner's existing test account) An account whose password does not meet the rules of S1-B11 still logs in, and Log in shows no checklist and no rules message. Checked by hand, because a user with such a password can no longer be created
-- [ ] **S1-AC22** On Sign up, a password longer than `PASSWORD_MAX_LENGTH` bytes is rejected with "Password is too long." and no request is sent to Supabase. Log in does not check this limit
-- [ ] **S1-AC23** A `weak_password` error from Supabase Auth on Sign up shows the password field error "Password must meet all the requirements below."
-- [ ] **S1-AC24** On Sign up, leaving the password field and submitting each announce the S1-B14 summary in a polite live region, with the right count, total, and list of unmet rules; typing announces nothing; Log in announces nothing
-- [ ] **S1-AC25** After a failed submit, "Password must meet all the requirements below." disappears as soon as every rule is met, and "Password is too long." disappears as soon as the password is within `PASSWORD_MAX_LENGTH` bytes (S1-B15)
+- [x] **S1-AC1** A user can sign up with a valid email and password and reach the dashboard
+- [x] **S1-AC2** A user can log in, reload the page, and still be logged in
+- [x] **S1-AC3** A user can log out; afterwards protected pages redirect to login
+- [x] **S1-AC4** A password shorter than `PASSWORD_MIN_LENGTH` is rejected with a clear message. On Sign up it is rejected by the form and, when the form is bypassed, by Supabase Auth (S1-AC20)
+- [x] **S1-AC5** Signing up with an email that already has an account shows a clear message pointing to log in
+- [x] **S1-AC6** A wrong email and a wrong password both show the same generic message ("Invalid email or password")
+- [x] **S1-AC7** Opening a protected page while logged out redirects to login, then returns to that page after login
+- [x] **S1-AC8** A logged-in user who opens the login or sign up page is redirected to the dashboard
+- [x] **S1-AC9** A recruiter-side endpoint called without a valid session is rejected
+- [ ] **S1-AC10** User B requesting a role, candidate, or file that belongs to user A gets the not found page (not yet provable: needs roles, Spec 2)
+- [ ] **S1-AC11** The public application page works without logging in (not yet provable: needs the public application page, Spec 3)
+- [x] **S1-AC12** After a sign up and a login, no application log, stored record, or API response contains the password
+- [ ] **S1-AC13** A direct request to the database or file storage using only the credentials available in the browser returns no data (not yet provable: needs the tables, Spec 2)
+- [x] **S1-AC14** A request with an expired, tampered, or missing token is rejected with HTTP 401
+- [x] **S1-AC15** A request with a valid token resolves to the correct user
+- [x] **S1-AC16** After logout, the session cannot be renewed
+- [x] **S1-AC17** After sign up or log in, the dashboard shows an empty state
+- [x] **S1-AC18** On Sign up, a password that has the minimum length but lacks a lowercase letter, an uppercase letter, a digit, or a symbol (one case each) is rejected with the field error "Password must meet all the requirements below.", and no request is sent to Supabase
+- [x] **S1-AC19** The checklist follows S1-B12 and S1-B13: each line changes as the user types, the checklist is hidden on an empty field and shown after a failed submit, and the field has the hidden rules description
+- [x] **S1-AC20** A direct call to Supabase Auth sign up, bypassing the form, with a password that breaks one of the character rules or is shorter than `PASSWORD_MIN_LENGTH`, returns `weak_password` and creates no user. A password longer than `PASSWORD_MAX_LENGTH` bytes returns `validation_failed` and creates no user
+- [x] **S1-AC21** (Manual check, on the owner's existing test account) An account whose password does not meet the rules of S1-B11 still logs in, and Log in shows no checklist and no rules message. Checked by hand, because a user with such a password can no longer be created (manual, checked 2026-10-18)
+- [x] **S1-AC22** On Sign up, a password longer than `PASSWORD_MAX_LENGTH` bytes is rejected with "Password is too long." and no request is sent to Supabase. Log in does not check this limit
+- [x] **S1-AC23** A `weak_password` error from Supabase Auth on Sign up shows the password field error "Password must meet all the requirements below."
+- [x] **S1-AC24** On Sign up, leaving the password field and submitting each announce the S1-B14 summary in a polite live region, with the right count, total, and list of unmet rules; typing announces nothing; Log in announces nothing
+- [x] **S1-AC25** After a failed submit, "Password must meet all the requirements below." disappears as soon as every rule is met, and "Password is too long." disappears as soon as the password is within `PASSWORD_MAX_LENGTH` bytes (S1-B15)
 
 ### Edge cases
 | ID | Case | Expected behavior |
