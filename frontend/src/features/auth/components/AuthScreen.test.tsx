@@ -1,4 +1,8 @@
-import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
+import {
+  AuthApiError,
+  AuthRetryableFetchError,
+  AuthWeakPasswordError,
+} from "@supabase/supabase-js";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeSession, installFakeSupabase, type FakeSupabase } from "@/test/fakeSupabase";
@@ -24,6 +28,35 @@ function emailInput() {
 
 function passwordInput() {
   return screen.getByLabelText("Password") as HTMLInputElement;
+}
+
+const VALID_PASSWORD = "Quiet-Ledger42";
+const REQUIREMENTS = "Password must meet all the requirements below.";
+const TOO_LONG = "Password is too long.";
+const DESCRIPTION =
+  "Password must have at least 8 characters, a lowercase letter, an uppercase letter, a number and a symbol.";
+
+function signUpButton() {
+  return screen.getByRole("button", { name: "Sign up" }) as HTMLButtonElement;
+}
+
+function typePassword(password: string) {
+  fireEvent.change(passwordInput(), { target: { value: password } });
+}
+
+// The texts the password field is described by, in order (error, description, checklist).
+function passwordDescriptions(): string[] {
+  const ids = (passwordInput().getAttribute("aria-describedby") ?? "").split(" ");
+  return ids.map((id) => document.getElementById(id)?.textContent ?? "");
+}
+
+function ruleStates(): string[] {
+  const list = screen.getByRole("list", { name: "Password requirements" });
+  return Array.from(list.querySelectorAll("li"), (line) => line.getAttribute("data-state") ?? "");
+}
+
+function liveSummary() {
+  return document.querySelector('[aria-live="polite"]');
 }
 
 function fillAndSubmit(email: string, password: string, buttonName: string) {
@@ -188,27 +221,37 @@ describe("Log in", () => {
 });
 
 describe("Sign up", () => {
-  it("shows the design copy, the password helper, and links to log in", () => {
+  it("shows the design copy and links to log in", () => {
     render(<AuthScreen mode="signup" />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Create your account" })).toBeDefined();
-    const helperId = passwordInput().getAttribute("aria-describedby") ?? "";
-    expect(document.getElementById(helperId)?.textContent).toBe("At least 8 characters");
     expect(screen.getByRole("link", { name: "Log in" }).getAttribute("href")).toBe("/login");
   });
 
   it("rejects a short password with a clear message and focuses it (S1-AC4)", () => {
     render(<AuthScreen mode="signup" />);
 
-    fillAndSubmit("recruiter@example.com", "short1", "Sign up");
+    fillAndSubmit("recruiter@example.com", "Ab1!def", "Sign up");
 
-    const password = passwordInput();
-    const messageId = password.getAttribute("aria-describedby") ?? "";
-    expect(document.getElementById(messageId)?.textContent).toBe(
-      "Password must be at least 8 characters.",
-    );
-    expect(document.activeElement).toBe(password);
+    expect(passwordDescriptions()[0]).toBe(REQUIREMENTS);
+    expect(document.activeElement).toBe(passwordInput());
     expect(supabase.auth.signUp).not.toHaveBeenCalled();
+  });
+
+  it("lands on the dashboard after signing up (S1-B3, S1-AC1)", async () => {
+    supabase.auth.signUp.mockImplementationOnce(async () => {
+      supabase.changeSession(fakeSession(), "SIGNED_IN");
+      return { data: { session: fakeSession(), user: { id: "u-1" } }, error: null };
+    });
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", VALID_PASSWORD, "Sign up");
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/roles"));
+    expect(supabase.auth.signUp).toHaveBeenCalledWith({
+      email: "recruiter@example.com",
+      password: VALID_PASSWORD,
+    });
   });
 
   it("points to log in when the email already has an account (S1-AC5, S1-E3)", async () => {
@@ -218,7 +261,7 @@ describe("Sign up", () => {
     });
     render(<AuthScreen mode="signup" />);
 
-    fillAndSubmit("recruiter@example.com", "long-enough", "Sign up");
+    fillAndSubmit("recruiter@example.com", VALID_PASSWORD, "Sign up");
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("An account with this email already exists. Log in instead.");
@@ -232,22 +275,281 @@ describe("Sign up", () => {
     });
     render(<AuthScreen mode="signup" />);
 
-    fillAndSubmit("recruiter@example.com", "long-enough", "Sign up");
+    fillAndSubmit("recruiter@example.com", VALID_PASSWORD, "Sign up");
 
     expect((await screen.findByRole("alert")).textContent).toContain(
       "Something went wrong. Please try again.",
     );
   });
+});
 
-  it("lands on the dashboard after signing up (S1-B3, S1-AC1)", async () => {
-    supabase.auth.signUp.mockImplementationOnce(async () => {
-      supabase.changeSession(fakeSession(), "SIGNED_IN");
-      return { data: { session: fakeSession(), user: { id: "u-1" } }, error: null };
+describe("Sign up password rules: no request while invalid (S1-B11, S1-AC18, S1-AC22)", () => {
+  it.each([
+    ["no lowercase letter", "AB1!CDEF"],
+    ["no uppercase letter", "ab1!cdef"],
+    ["no number", "Ab!cdefg"],
+    ["no symbol", "Ab1cdefg"],
+    ["7 characters", "Ab1!def"],
+    ["the password that started this change", "12345678"],
+    ["an empty field", ""],
+  ])("%s: field error, checklist in the error tone, focus, no request", (_, password) => {
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", password, "Sign up");
+
+    expect(passwordDescriptions()[0]).toBe(REQUIREMENTS);
+    expect(passwordInput().getAttribute("aria-invalid")).toBe("true");
+    expect(ruleStates().some((state) => state === "failed")).toBe(true);
+    expect(ruleStates().every((state) => state !== "pending")).toBe(true);
+    expect(document.activeElement).toBe(passwordInput());
+    expect(signUpButton().disabled).toBe(false);
+    expect(supabase.auth.signUp).not.toHaveBeenCalled();
+  });
+
+  it('rejects "Aa1!" + 35 "é" (74 bytes) with its own message and sends nothing', () => {
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", "Aa1!" + "é".repeat(35), "Sign up");
+
+    expect(passwordDescriptions()[0]).toBe(TOO_LONG);
+    expect(document.activeElement).toBe(passwordInput());
+    expect(signUpButton().disabled).toBe(false);
+    expect(supabase.auth.signUp).not.toHaveBeenCalled();
+  });
+
+  it('sends "Aa1!" + 34 "é" (72 bytes) unchanged (S1-E17)', async () => {
+    supabase.auth.signUp.mockResolvedValueOnce({ data: { session: {}, user: {} }, error: null });
+    render(<AuthScreen mode="signup" />);
+    const atLimit = "Aa1!" + "é".repeat(34);
+
+    fillAndSubmit("recruiter@example.com", atLimit, "Sign up");
+
+    await waitFor(() =>
+      expect(supabase.auth.signUp).toHaveBeenCalledWith({
+        email: "recruiter@example.com",
+        password: atLimit,
+      }),
+    );
+  });
+
+  it("sends a password with spaces, untrimmed (S1-E15)", async () => {
+    supabase.auth.signUp.mockResolvedValueOnce({ data: { session: {}, user: {} }, error: null });
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", " Ab1!de ", "Sign up");
+
+    await waitFor(() =>
+      expect(supabase.auth.signUp).toHaveBeenCalledWith({
+        email: "recruiter@example.com",
+        password: " Ab1!de ",
+      }),
+    );
+  });
+
+  it.each([
+    ["é as the only lowercase letter (S1-E14)", "ABC1!éèê"],
+    ["a space as the only symbol (S1-E15)", "Abcdef1 "],
+    ["€ as the only symbol (S1-E16)", "Abcdef1€"],
+  ])("does not send %s", (_, password) => {
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", password, "Sign up");
+
+    expect(passwordDescriptions()[0]).toBe(REQUIREMENTS);
+    expect(supabase.auth.signUp).not.toHaveBeenCalled();
+  });
+});
+
+describe("Sign up password checklist (S1-B12, S1-B13, S1-AC19)", () => {
+  it("is hidden on an empty field, but the hidden description is always linked", () => {
+    render(<AuthScreen mode="signup" />);
+
+    expect(screen.queryByRole("list", { name: "Password requirements" })).toBeNull();
+    expect(passwordDescriptions()).toEqual([DESCRIPTION]);
+  });
+
+  it("appears on the first character, with one line per rule and its state", () => {
+    render(<AuthScreen mode="signup" />);
+
+    typePassword("a");
+
+    const list = screen.getByRole("list", { name: "Password requirements" });
+    expect(Array.from(list.querySelectorAll("li"), (line) => line.textContent)).toEqual([
+      "At least 8 characters, not met",
+      "One lowercase letter (a-z), met",
+      "One uppercase letter (A-Z), not met",
+      "One number (0-9), not met",
+      "One symbol (for example ! @ # $), not met",
+    ]);
+    expect(ruleStates()).toEqual(["pending", "met", "pending", "pending", "pending"]);
+    expect(passwordDescriptions()).toEqual([DESCRIPTION, list.textContent]);
+  });
+
+  it("updates on every change and hides again when the field is emptied", () => {
+    render(<AuthScreen mode="signup" />);
+
+    typePassword("ab1");
+    expect(ruleStates()).toEqual(["pending", "met", "pending", "met", "pending"]);
+    typePassword(VALID_PASSWORD);
+    expect(ruleStates()).toEqual(["met", "met", "met", "met", "met"]);
+    typePassword("");
+
+    expect(screen.queryByRole("list", { name: "Password requirements" })).toBeNull();
+    expect(passwordDescriptions()).toEqual([DESCRIPTION]);
+  });
+
+  it("checks a pasted or autofilled value at once (S1-E18)", () => {
+    render(<AuthScreen mode="signup" />);
+
+    // A paste or a password manager sets the whole value in one change event.
+    typePassword(VALID_PASSWORD);
+
+    expect(ruleStates()).toEqual(["met", "met", "met", "met", "met"]);
+  });
+
+  it("is shown after a failed submit even with an empty field", () => {
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", "", "Sign up");
+
+    expect(screen.getByRole("list", { name: "Password requirements" })).toBeDefined();
+    expect(ruleStates()).toEqual(["failed", "failed", "failed", "failed", "failed"]);
+  });
+});
+
+describe("Sign up password errors follow the password after a failed submit (S1-B15, S1-AC25)", () => {
+  it("drops the requirements error once every rule is met, and keeps the error tone", () => {
+    render(<AuthScreen mode="signup" />);
+    fillAndSubmit("recruiter@example.com", "Ab1def", "Sign up");
+
+    typePassword("Ab1defg");
+    expect(passwordDescriptions()[0]).toBe(REQUIREMENTS);
+    expect(ruleStates()).toEqual(["failed", "met", "met", "met", "failed"]);
+
+    typePassword("Ab1!defg");
+    expect(passwordInput().getAttribute("aria-invalid")).toBeNull();
+    expect(passwordDescriptions()[0]).toBe(DESCRIPTION);
+  });
+
+  it("drops the too-long error once the password fits, and does not bring it back while typing", () => {
+    render(<AuthScreen mode="signup" />);
+    fillAndSubmit("recruiter@example.com", "Aa1!" + "é".repeat(35), "Sign up");
+
+    typePassword("Aa1!" + "é".repeat(34));
+    expect(passwordInput().getAttribute("aria-invalid")).toBeNull();
+
+    typePassword("Aa1!" + "é".repeat(36));
+    expect(passwordInput().getAttribute("aria-invalid")).toBeNull();
+  });
+
+  it("shows no password error while typing before the first submit", () => {
+    render(<AuthScreen mode="signup" />);
+
+    typePassword("ab");
+
+    expect(passwordInput().getAttribute("aria-invalid")).toBeNull();
+    expect(ruleStates()).toEqual(["pending", "met", "pending", "pending", "pending"]);
+  });
+});
+
+describe("Sign up when Supabase refuses the password (S1-AC23, S1-E20)", () => {
+  it("shows the field error, keeps the email, clears the password, shows every rule failed", async () => {
+    supabase.auth.signUp.mockResolvedValueOnce({
+      data: { session: null, user: null },
+      error: new AuthWeakPasswordError("Password is known to be weak", 422, ["characters"]),
     });
     render(<AuthScreen mode="signup" />);
 
-    fillAndSubmit("recruiter@example.com", "long-enough", "Sign up");
+    fillAndSubmit("recruiter@example.com", VALID_PASSWORD, "Sign up");
+
+    await waitFor(() => expect(passwordDescriptions()[0]).toBe(REQUIREMENTS));
+    expect(emailInput().value).toBe("recruiter@example.com");
+    expect(passwordInput().value).toBe("");
+    expect(ruleStates()).toEqual(["failed", "failed", "failed", "failed", "failed"]);
+    expect(document.activeElement).toBe(passwordInput());
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("Sign up live summary for screen readers (S1-B14, S1-AC24)", () => {
+  it("speaks when the field loses focus, with the count, total, and what is missing", async () => {
+    render(<AuthScreen mode="signup" />);
+
+    typePassword("ab1");
+    expect(liveSummary()?.textContent).toBe("");
+    fireEvent.blur(passwordInput());
+
+    await waitFor(() =>
+      expect(liveSummary()?.textContent).toBe(
+        "2 of 5 password requirements met. Still needed: at least 8 characters, one uppercase letter, one symbol.",
+      ),
+    );
+  });
+
+  it("speaks on submit, also when every rule is met", async () => {
+    supabase.auth.signUp.mockReturnValueOnce(new Promise(() => {}));
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", VALID_PASSWORD, "Sign up");
+
+    await waitFor(() =>
+      expect(liveSummary()?.textContent).toBe("All password requirements met."),
+    );
+  });
+
+  it("does not speak while typing", async () => {
+    render(<AuthScreen mode="signup" />);
+
+    typePassword("a");
+    typePassword("ab");
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    expect(liveSummary()?.textContent).toBe("");
+  });
+});
+
+describe("Log in shows and checks no password rule (S1-B11, S1-E19)", () => {
+  it("has no checklist, no hidden description, and no live summary", () => {
+    render(<AuthScreen mode="login" />);
+
+    typePassword("a");
+    fireEvent.blur(passwordInput());
+
+    expect(screen.queryByRole("list", { name: "Password requirements" })).toBeNull();
+    expect(passwordInput().getAttribute("aria-describedby")).toBeNull();
+    expect(liveSummary()).toBeNull();
+  });
+
+  it("sends a password that breaks the Sign up rules", async () => {
+    supabase.auth.signInWithPassword.mockResolvedValueOnce({ data: { session: {} }, error: null });
+    render(<AuthScreen mode="login" />);
+
+    fillAndSubmit("recruiter@example.com", "12345678", "Log in");
+
+    await waitFor(() =>
+      expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({
+        email: "recruiter@example.com",
+        password: "12345678",
+      }),
+    );
+  });
+
+  it("ignores a weak-password notice in a successful login response", async () => {
+    supabase.auth.signInWithPassword.mockImplementationOnce(async () => {
+      supabase.changeSession(fakeSession(), "SIGNED_IN");
+      return {
+        data: {
+          session: fakeSession(),
+          weakPassword: { reasons: ["characters"], message: "Weak" },
+        },
+        error: null,
+      };
+    });
+    render(<AuthScreen mode="login" />);
+
+    fillAndSubmit("recruiter@example.com", "12345678", "Log in");
 
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/roles"));
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

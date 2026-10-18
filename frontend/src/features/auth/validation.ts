@@ -1,5 +1,6 @@
-import { EMAIL_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/constants";
+import { EMAIL_MAX_LENGTH } from "@/lib/constants";
 import { FIELD_MESSAGES, type AuthMode } from "./copy";
+import { isPasswordTooLong, meetsAllPasswordRules } from "./passwordRules";
 
 // Spec 1 validation rules. Supabase Auth checks them again; these exist for the user (Conventions).
 
@@ -23,12 +24,28 @@ export function emailError(normalizedEmail: string): string | undefined {
   return undefined;
 }
 
-// Passwords are never trimmed: spaces are part of the password.
+// Passwords are never trimmed: spaces are part of the password (S1-E15). Log in checks only that
+// one was entered, so existing accounts keep working (S1-B11).
 export function passwordError(mode: AuthMode, password: string): string | undefined {
   if (mode === "login") {
     return password.length === 0 ? FIELD_MESSAGES.missingPassword : undefined;
   }
-  return password.length < PASSWORD_MIN_LENGTH ? FIELD_MESSAGES.shortPassword : undefined;
+  if (!meetsAllPasswordRules(password)) return FIELD_MESSAGES.passwordRequirements;
+  if (isPasswordTooLong(password)) return FIELD_MESSAGES.passwordTooLong;
+  return undefined;
+}
+
+// After a failed submit on Sign up the error follows the password, so a stale error is never
+// shown while the password is valid. "Too long" only goes away; it appears on submit (S1-B15).
+export function followingPasswordError(
+  password: string,
+  shownError: string | undefined,
+): string | undefined {
+  if (!meetsAllPasswordRules(password)) return FIELD_MESSAGES.passwordRequirements;
+  if (shownError === FIELD_MESSAGES.passwordTooLong && isPasswordTooLong(password)) {
+    return shownError;
+  }
+  return undefined;
 }
 
 export function validateCredentials(

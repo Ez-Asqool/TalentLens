@@ -46,17 +46,9 @@
   color: var(--tl-text-secondary);
 }
 
-.helper,
 .error {
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
-}
-
-.helper {
-  color: var(--tl-text-secondary);
-}
-
-.error {
   display: flex;
   gap: var(--tl-space-1);
   color: var(--tl-error);

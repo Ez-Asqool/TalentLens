@@ -8,13 +8,28 @@ import { FormField } from "@/components/FormField";
 import { EMAIL_MAX_LENGTH } from "@/lib/constants";
 import { submitCredentials } from "../api";
 import { authFailureFrom, type AuthFailure } from "../authErrors";
-import { BANNER_MESSAGES, FIELD_MESSAGES, SCREEN_COPY, type AuthMode } from "../copy";
+import {
+  BANNER_MESSAGES,
+  FIELD_MESSAGES,
+  PASSWORD_RULES_COPY,
+  SCREEN_COPY,
+  passwordRulesSummary,
+  type AuthMode,
+} from "../copy";
+import { checkPasswordRules } from "../passwordRules";
 import { LOGIN_PATH } from "../redirects";
-import { normalizeEmail, validateCredentials, type FieldErrors } from "../validation";
+import { usePoliteAnnouncement } from "../usePoliteAnnouncement";
+import {
+  followingPasswordError,
+  normalizeEmail,
+  validateCredentials,
+  type FieldErrors,
+} from "../validation";
 import { AuthBanner } from "./AuthBanner";
+import { PasswordChecklist } from "./PasswordChecklist";
 import styles from "./AuthForm.module.css";
 
-type BannerFailure = Exclude<AuthFailure, { kind: "field" }>;
+type BannerFailure = Exclude<AuthFailure, { kind: "field" } | { kind: "weakPassword" }>;
 
 type AuthFormProps = {
   mode: AuthMode;
@@ -25,14 +40,39 @@ type AuthFormProps = {
 // reports the new session (AuthScreen), so a second request cannot start (S1-E6).
 export function AuthForm({ mode, showExpiredNotice }: AuthFormProps) {
   const copy = SCREEN_COPY[mode];
+  const isSignup = mode === "signup";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  // Sign up only: a submit failed on the password, by our check or by Supabase's (S1-B13).
+  // From then on the password error follows the value (S1-B15).
+  const [hasFailedPasswordSubmit, setHasFailedPasswordSubmit] = useState(false);
   const [failure, setFailure] = useState<BannerFailure | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+  const [rulesAnnouncement, announce] = usePoliteAnnouncement();
   const isSubmittingRef = useRef(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+
+  const passwordId = `${mode}-password`;
+  const descriptionId = `${passwordId}-description`;
+  const checklistId = `${passwordId}-rules`;
+  const ruleResults = checkPasswordRules(password);
+  const showsChecklist = isSignup && (password !== "" || hasFailedPasswordSubmit);
+
+  function changePassword(nextPassword: string) {
+    setPassword(nextPassword);
+    if (!hasFailedPasswordSubmit) return;
+    setFieldErrors((errors) => ({
+      ...errors,
+      password: followingPasswordError(nextPassword, errors.password),
+    }));
+  }
+
+  // Sign up only, on blur and on submit, never on every keystroke (S1-B14).
+  function announceRules() {
+    if (isSignup) announce(passwordRulesSummary(checkPasswordRules(password)));
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,7 +83,10 @@ export function AuthForm({ mode, showExpiredNotice }: AuthFormProps) {
     const errors = validateCredentials(mode, normalizedEmail, password);
     setFieldErrors(errors);
     setFailure(null);
+    announceRules();
+    // Nothing is sent to Supabase while a field is invalid (S1-B11, S1-AC18, S1-AC22).
     if (errors.email || errors.password) {
+      if (isSignup && errors.password) setHasFailedPasswordSubmit(true);
       (errors.email ? emailRef : passwordRef).current?.focus();
       return;
     }
@@ -59,6 +102,15 @@ export function AuthForm({ mode, showExpiredNotice }: AuthFormProps) {
   }
 
   function showFailure(result: AuthFailure) {
+    // Supabase refused a password our check passed: the settings and the constants differ.
+    // Keep the email, clear the password, and show the checklist in the error tone (S1-E20).
+    if (result.kind === "weakPassword") {
+      setPassword("");
+      setHasFailedPasswordSubmit(true);
+      setFieldErrors({ password: FIELD_MESSAGES.passwordRequirements });
+      passwordRef.current?.focus();
+      return;
+    }
     if (result.kind === "field") {
       setFieldErrors({ [result.field]: result.message });
       (result.field === "email" ? emailRef : passwordRef).current?.focus();
@@ -96,18 +148,34 @@ export function AuthForm({ mode, showExpiredNotice }: AuthFormProps) {
           inputRef={emailRef}
         />
         <FormField
-          id={`${mode}-password`}
+          id={passwordId}
           label="Password"
           type="password"
           value={password}
-          onChange={setPassword}
-          autoComplete={mode === "login" ? "current-password" : "new-password"}
+          onChange={changePassword}
+          onBlur={announceRules}
+          autoComplete={isSignup ? "new-password" : "current-password"}
           error={fieldErrors.password}
-          helper={mode === "signup" ? FIELD_MESSAGES.passwordHelper : undefined}
+          descriptionIds={signupDescriptionIds(isSignup, descriptionId, showsChecklist, checklistId)}
           isReadOnly={isBusy}
           inputRef={passwordRef}
-        />
+        >
+          {/* Always there on Sign up, so the rules are known before typing (S1-B13, WCAG 3.3.2). */}
+          {isSignup && (
+            <span id={descriptionId} className="visually-hidden">
+              {PASSWORD_RULES_COPY.description}
+            </span>
+          )}
+          {showsChecklist && (
+            <PasswordChecklist
+              id={checklistId}
+              results={ruleResults}
+              showsFailures={hasFailedPasswordSubmit}
+            />
+          )}
+        </FormField>
         <div className={styles.submit}>
+          {/* Never disabled by the password rules, only while a request runs (S1-B11, S1-E6). */}
           <Button variant="primary" type="submit" isBusy={isBusy} isFullWidth>
             {copy.submitLabel}
           </Button>
@@ -116,9 +184,25 @@ export function AuthForm({ mode, showExpiredNotice }: AuthFormProps) {
         <p role="status" className="visually-hidden">
           {isBusy ? copy.busyLabel : ""}
         </p>
+        {isSignup && (
+          <p aria-live="polite" className="visually-hidden">
+            {rulesAnnouncement}
+          </p>
+        )}
       </form>
     </>
   );
+}
+
+// The hidden description always, the checklist only while it is visible; Log in has neither.
+function signupDescriptionIds(
+  isSignup: boolean,
+  descriptionId: string,
+  showsChecklist: boolean,
+  checklistId: string,
+): string[] {
+  if (!isSignup) return [];
+  return showsChecklist ? [descriptionId, checklistId] : [descriptionId];
 }
 
 type FailureOrNoticeBannerProps = {

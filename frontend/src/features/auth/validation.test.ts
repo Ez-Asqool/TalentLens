@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { EMAIL_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/constants";
-import { emailError, normalizeEmail, passwordError, validateCredentials } from "./validation";
+import { EMAIL_MAX_LENGTH } from "@/lib/constants";
+import {
+  emailError,
+  followingPasswordError,
+  normalizeEmail,
+  passwordError,
+  validateCredentials,
+} from "./validation";
+
+const REQUIREMENTS = "Password must meet all the requirements below.";
+const TOO_LONG = "Password is too long.";
+const VALID = "Quiet-Ledger42";
+const TOO_LONG_BUT_VALID = "Aa1!" + "é".repeat(35);
 
 describe("normalizeEmail (S1-E2)", () => {
   it("trims and lowercases, so both spellings are the same email", () => {
@@ -36,18 +47,48 @@ describe("passwordError", () => {
     expect(passwordError("login", "x")).toBeUndefined();
   });
 
-  it("rejects a sign up password shorter than PASSWORD_MIN_LENGTH (S1-AC4)", () => {
-    const short = "x".repeat(PASSWORD_MIN_LENGTH - 1);
-    expect(passwordError("signup", short)).toBe("Password must be at least 8 characters.");
-    expect(passwordError("signup", "")).toBe("Password must be at least 8 characters.");
+  it("checks no rule on Log in, so existing accounts keep working (S1-B11)", () => {
+    expect(passwordError("login", "12345678")).toBeUndefined();
+    expect(passwordError("login", TOO_LONG_BUT_VALID)).toBeUndefined();
   });
 
-  it("accepts a sign up password of exactly PASSWORD_MIN_LENGTH", () => {
-    expect(passwordError("signup", "x".repeat(PASSWORD_MIN_LENGTH))).toBeUndefined();
+  it("rejects a short or rule-breaking sign up password (S1-AC4, S1-AC18)", () => {
+    expect(passwordError("signup", "")).toBe(REQUIREMENTS);
+    expect(passwordError("signup", "Ab1!def")).toBe(REQUIREMENTS);
+    expect(passwordError("signup", "12345678")).toBe(REQUIREMENTS);
   });
 
-  it("does not trim: spaces count as characters", () => {
-    expect(passwordError("signup", " ".repeat(PASSWORD_MIN_LENGTH))).toBeUndefined();
+  it("accepts a sign up password of exactly PASSWORD_MIN_LENGTH that meets every rule", () => {
+    expect(passwordError("signup", "Ab1!defg")).toBeUndefined();
+  });
+
+  it("rejects a sign up password over PASSWORD_MAX_LENGTH bytes (S1-AC22)", () => {
+    expect(passwordError("signup", TOO_LONG_BUT_VALID)).toBe(TOO_LONG);
+  });
+
+  it("reports the rules before the length limit when both fail", () => {
+    expect(passwordError("signup", "a".repeat(80))).toBe(REQUIREMENTS);
+  });
+
+  it("does not trim: spaces count as characters (S1-E15)", () => {
+    expect(passwordError("signup", " Ab1!de ")).toBeUndefined();
+  });
+});
+
+describe("followingPasswordError (S1-B15)", () => {
+  it("keeps the requirements error while a rule is unmet and drops it once all are met", () => {
+    expect(followingPasswordError("Ab1", REQUIREMENTS)).toBe(REQUIREMENTS);
+    expect(followingPasswordError(VALID, REQUIREMENTS)).toBeUndefined();
+  });
+
+  it("brings the requirements error back when a rule becomes unmet again", () => {
+    expect(followingPasswordError("Ab1", undefined)).toBe(REQUIREMENTS);
+  });
+
+  it("drops the too-long error once the password fits, and never adds it while typing", () => {
+    expect(followingPasswordError(TOO_LONG_BUT_VALID, TOO_LONG)).toBe(TOO_LONG);
+    expect(followingPasswordError("Aa1!" + "é".repeat(34), TOO_LONG)).toBeUndefined();
+    expect(followingPasswordError(TOO_LONG_BUT_VALID, undefined)).toBeUndefined();
   });
 });
 
@@ -55,7 +96,7 @@ describe("validateCredentials", () => {
   it("returns both field errors at once", () => {
     expect(validateCredentials("signup", "bad", "short")).toEqual({
       email: "Enter a valid email address.",
-      password: "Password must be at least 8 characters.",
+      password: REQUIREMENTS,
     });
   });
 

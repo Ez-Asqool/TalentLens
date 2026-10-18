@@ -1,5 +1,5 @@
 import { CircleAlert } from "lucide-react";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import styles from "./FormField.module.css";
 
 type FormFieldProps = {
@@ -8,10 +8,14 @@ type FormFieldProps = {
   type: "email" | "password" | "text";
   value: string;
   onChange: (value: string) => void;
+  onBlur?: () => void;
   autoComplete: string;
   error?: string;
-  // Shown under the field while there is no error (the error replaces it, as in the design).
-  helper?: string;
+  // Ids of other elements that describe the field, read after the error (for example a hidden
+  // description, or a list rendered as children).
+  descriptionIds?: string[];
+  // Shown under the error, for example the password checklist.
+  children?: ReactNode;
   maxLength?: number;
   // While the form is sending: the value stays visible but cannot change.
   isReadOnly?: boolean;
@@ -25,17 +29,18 @@ export function FormField({
   type,
   value,
   onChange,
+  onBlur,
   autoComplete,
   error,
-  helper,
+  descriptionIds = [],
+  children,
   maxLength,
   isReadOnly = false,
   inputRef,
 }: FormFieldProps) {
   const errorId = `${id}-error`;
-  const helperId = `${id}-helper`;
-  const showHelper = Boolean(helper) && !error;
-  const describedBy = error ? errorId : showHelper ? helperId : undefined;
+  const describedByIds = error ? [errorId, ...descriptionIds] : descriptionIds;
+  const describedBy = describedByIds.length > 0 ? describedByIds.join(" ") : undefined;
 
   return (
     <div className={styles.field}>
@@ -49,6 +54,7 @@ export function FormField({
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onBlur={onBlur}
         autoComplete={autoComplete}
         maxLength={maxLength}
         readOnly={isReadOnly}
@@ -56,11 +62,6 @@ export function FormField({
         aria-describedby={describedBy}
         className={styles.input}
       />
-      {showHelper && (
-        <p id={helperId} className={styles.helper}>
-          {helper}
-        </p>
-      )}
       {error && (
         <p id={errorId} className={`tl-fade-in ${styles.error}`}>
           <span className={styles.errorIconBox}>
@@ -69,6 +70,7 @@ export function FormField({
           {error}
         </p>
       )}
+      {children}
     </div>
   );
 }

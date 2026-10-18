@@ -36,23 +36,27 @@ describe("authFailureFrom", () => {
     });
   });
 
-  it("maps a weak password to the password field", () => {
-    const error = new AuthWeakPasswordError("Weak", 422, ["length"]);
-    expect(authFailureFrom(error)).toEqual({
-      kind: "field",
-      field: "password",
-      message: "Password must be at least 8 characters.",
-    });
+  it("maps Supabase's weak_password to the weak password failure (S1-AC23)", () => {
+    const error = new AuthWeakPasswordError("Weak", 422, ["characters"]);
+    expect(authFailureFrom(error)).toEqual({ kind: "weakPassword" });
   });
 
-  it("maps an invalid email answer to the email field", () => {
-    const error = new AuthApiError("Invalid", 400, "email_address_invalid");
-    expect(authFailureFrom(error)).toEqual({
-      kind: "field",
-      field: "email",
-      message: "Enter a valid email address.",
-    });
+  it("maps a plain API error with the weak_password code to the same failure", () => {
+    const error = new AuthApiError("Password is known to be weak", 422, "weak_password");
+    expect(authFailureFrom(error)).toEqual({ kind: "weakPassword" });
   });
+
+  it.each(["email_address_invalid", "validation_failed"])(
+    "maps %s to the email field, never to the password",
+    (code) => {
+      const error = new AuthApiError("Invalid", 400, code);
+      expect(authFailureFrom(error)).toEqual({
+        kind: "field",
+        field: "email",
+        message: "Enter a valid email address.",
+      });
+    },
+  );
 
   it("maps anything else to unexpected, never to provider text (NFR-26)", () => {
     expect(authFailureFrom(new AuthApiError("Database error", 500, "unexpected_failure"))).toEqual(
