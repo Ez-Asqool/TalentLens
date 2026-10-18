@@ -1,8 +1,8 @@
 # Architecture: TalentLens
 
-- **Version:** 1.7 (Section 10: form and test tools decided, D-45)
-- **Previous:** 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated); 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
-- **Date:** 2026-10-14
+- **Version:** 1.8 (Section 4: `iat` is not checked, clocks can differ, D-44)
+- **Previous:** 1.7 (Section 10: form and test tools decided, D-45); 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated); 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
+- **Date:** 2026-10-18
 
 This document describes how TalentLens is built: which parts exist, where they run, and how they talk to each other. `specs.md` says what the product does; this file says how. Every section names the requirements it serves, so a change here can be traced back to a spec.
 
@@ -177,7 +177,7 @@ flowchart LR
 ### How it works
 
 1. **Login and logout** happen between the browser and Supabase Auth (Section 1). The Next.js app keeps the session and sends the access token to FastAPI in the `Authorization: Bearer` header on every recruiter-side call.
-2. **Verify.** A shared dependency in FastAPI (`core/auth.py`) reads the header and checks: the algorithm is ES256 (nothing else is accepted, including HS256 and `none`), the signature (against the project's public keys, see "Public keys" below), the expiry, the issuer (`<SUPABASE_URL>/auth/v1`), and the audience (`authenticated`), with no clock leeway. The user id is taken from the token's `sub` claim, which must be a UUID.
+2. **Verify.** A shared dependency in FastAPI (`core/auth.py`) reads the header and checks: the algorithm is ES256 (nothing else is accepted, including HS256 and `none`), the signature (against the project's public keys, see "Public keys" below), the expiry, the issuer (`<SUPABASE_URL>/auth/v1`), and the audience (`authenticated`), with no clock leeway. The issued-at time (`iat`) is not checked, because the clocks of Supabase and the backend can differ by a few seconds and a fresh token would be rejected as issued in the future; `exp` still limits a token's life (D-44). The user id is taken from the token's `sub` claim, which must be a UUID.
 3. **Reject.** A missing, expired, or invalid token gives a "not authenticated" response: HTTP 401 with `WWW-Authenticate: Bearer` and the error body below (S1-B5, S1-AC9). The reason is logged as a category only; the token is never logged. The frontend then renews the session once and retries; if renewal fails, the user goes to login with the "Your session expired" notice (S1-B4, S1-E1, S1-E12).
 4. **Own.** Every recruiter-side query includes the user id from the token, either directly (`roles.user_id`) or through the role the record belongs to (candidates, versions, evaluations, CV files). A record that does not exist and a record owned by someone else produce the **same** Not found response (S1-B6, S1-E8, S4-B11, S5-B19, S6-B15, S7-B11).
 5. **Public routes** (Spec 3: the application page and the endpoints it uses) do not read the token at all. A broken or expired token sent to them is ignored, so it can never block an application (S1-B5).
