@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>TalentLens — Role</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent);text-underline-offset:3px}
+a:hover{color:var(--tl-accent-hover)}
+:focus{outline:none}
+:focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
+@keyframes tl-spin{to{transform:rotate(360deg)}}
+@keyframes tl-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative;width:100%;height:{{ rootH }};background:var(--tl-canvas);overflow:hidden">
+<div style="height:{{ rootH }};overflow:{{ scrollOv }}">
+  <header style="position:sticky;top:0;z-index:20;height:var(--tl-topbar);background:var(--tl-canvas);border-bottom:1px solid var(--tl-border);display:flex;align-items:center;gap:var(--tl-space-4);padding:0 {{ padX }}">
+    <a href="/roles" onClick="{{ noNav }}" style="font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);font-weight:var(--tl-h3-weight);line-height:var(--tl-h3-lh);color:var(--tl-ink);text-decoration:none">TalentLens</a>
+    <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+      <nav aria-label="Primary" style="position:relative;align-self:stretch;display:flex">
+        <a href="/roles" onClick="{{ noNav }}" style="display:flex;align-items:center;font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);color:var(--tl-ink);text-decoration:none">Roles</a>
+        <span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--tl-accent)"></span>
+      </nav>
+      <div style="flex:1"></div>
+      <button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account: recruiter@example.com" style="display:inline-flex;align-items:center;gap:var(--tl-space-1);height:var(--tl-space-5);padding:0 var(--tl-space-1);border:1px solid transparent;border-radius:var(--tl-radius-sm);background:transparent;color:var(--tl-ink-muted);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);cursor:pointer" style-hover="background:var(--tl-surface-alt);border-color:var(--tl-border)">
+        <span aria-hidden="true" style="width:var(--tl-space-4);height:var(--tl-space-4);border-radius:50%;background:var(--tl-accent-tint);color:var(--tl-accent);display:flex;align-items:center;justify-content:center;font-size:var(--tl-caption-size);font-weight:700">R</span>
+        <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><span>recruiter@example.com</span></sc-if>
+        <span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat"></span>
+      </button>
+    </sc-if>
+    <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1"></div>
+      <button type="button" aria-label="Menu" aria-expanded="false" style="width:var(--tl-space-6);height:var(--tl-space-6);margin-right:calc(-1 * var(--tl-space-1_5));border:none;border-radius:var(--tl-radius-sm);background:transparent;color:var(--tl-ink);display:flex;align-items:center;justify-content:center;cursor:pointer" style-hover="background:var(--tl-surface-alt)"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/menu.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/menu.svg) center/contain no-repeat"></span></button>
+    </sc-if>
+  </header>
+
+  <main style="max-width:calc(var(--tl-width-content) + 2 * var(--tl-space-5));margin:0 auto;padding:{{ mainPad }}">
+    <span aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ announce }}</span>
+
+    <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+      <div aria-busy="true" aria-label="Loading role" style="display:flex;flex-direction:column;gap:var(--tl-space-4)">
+        <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
+          <sc-for list="{{ skelHead }}" as="s" hint-placeholder-count="3"><div style="position:relative;overflow:hidden;width:{{ s.w }};max-width:100%;height:{{ s.h }};border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></div></sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:{{ gridCols }};gap:var(--tl-grid-gutter);align-items:start">
+          <sc-for list="{{ skelCards }}" as="k" hint-placeholder-count="2">
+            <div style="grid-column:{{ k.col }};display:flex;flex-direction:column;gap:var(--tl-space-1_5);padding:var(--tl-space-4);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md)">
+              <sc-for list="{{ k.lines }}" as="l" hint-placeholder-count="4"><div style="position:relative;overflow:hidden;width:{{ l.w }};height:{{ l.h }};border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></div></sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--tl-space-1_5);padding:{{ blockPad }};background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);opacity:{{ enterOp }};transform:{{ enterTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+        <span style="width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-md);background:var(--tl-error-tint);color:var(--tl-error);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat"></span></span>
+        <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">This role couldn’t be loaded</h1>
+        <p style="margin:0;max-width:42ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">The connection was interrupted before the role arrived. Nothing has been lost.</p>
+        <button type="button" onClick="{{ retry }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};width:{{ blockBtnW }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Try again</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isNotFound }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--tl-space-1_5);padding:{{ blockPad }};opacity:{{ enterOp }};transform:{{ enterTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+        <span style="width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-md);background:var(--tl-surface-alt);color:var(--tl-ink-muted);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/search-x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/search-x.svg) center/contain no-repeat"></span></span>
+        <span aria-hidden="true" style="display:block;width:var(--tl-space-4);height:1px;background:var(--tl-brass);margin:var(--tl-space-0_5) 0"></span>
+        <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight)">Role not found</h1>
+        <p style="margin:0;max-width:42ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">This role doesn’t exist, or you don’t have access to it.</p>
+        <a href="/roles" onClick="{{ backToRoles }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};width:{{ blockBtnW }};padding:0 var(--tl-space-3);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);text-decoration:none;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);color:var(--tl-text-on-accent)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-left.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-left.svg) center/contain no-repeat"></span>Back to roles</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isRole }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-4);opacity:{{ enterOp }};transform:{{ enterTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+        <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
+          <a href="/roles" onClick="{{ backToRoles }}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:var(--tl-space-0_5);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);text-decoration:none" style-hover="color:var(--tl-ink)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-left.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-left.svg) center/contain no-repeat"></span>Roles</a>
+          <div style="display:flex;flex-direction:{{ headDir }};align-items:{{ headAlign }};justify-content:space-between;gap:var(--tl-space-2) var(--tl-space-4)">
+            <div style="display:flex;flex-direction:column;gap:var(--tl-space-1);min-width:0">
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-1) var(--tl-space-2)">
+                <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:{{ h1Size }};line-height:{{ h1Lh }};font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Senior Backend Engineer</h1>
+                <sc-if value="{{ st.accepting }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:var(--tl-space-0_5);height:var(--tl-space-3);padding:0 var(--tl-space-1);border-radius:var(--tl-radius-xs);border:1px solid var(--tl-border);background:var(--tl-surface);font-size:var(--tl-small-size);font-weight:var(--tl-caption-weight);color:var(--tl-ink)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/door-open.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/door-open.svg) center/contain no-repeat"></span>Accepting</span></sc-if>
+                <sc-if value="{{ st.disabled }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:var(--tl-space-0_5);height:var(--tl-space-3);padding:0 var(--tl-space-1);border-radius:var(--tl-radius-xs);border:1px solid var(--tl-border);background:var(--tl-surface-alt);font-size:var(--tl-small-size);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-pause.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-pause.svg) center/contain no-repeat"></span>Disabled</span></sc-if>
+                <sc-if value="{{ st.full }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:var(--tl-space-0_5);height:var(--tl-space-3);padding:0 var(--tl-space-1);border-radius:var(--tl-radius-xs);border:1px solid var(--tl-brass-tint);background:var(--tl-brass-tint);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);color:var(--tl-brass-text)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/users.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/users.svg) center/contain no-repeat"></span>Full</span></sc-if>
+              </div>
+              <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">Created 2 Oct 2026</span>
+            </div>
+            <div style="display:flex;gap:var(--tl-space-1);flex:none;width:{{ actW }}">
+              <a href="/roles/senior-backend-engineer/edit" onClick="{{ goEdit }}" style="flex:{{ actFlex }};display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);text-decoration:none;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt);color:var(--tl-ink)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/pencil.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/pencil.svg) center/contain no-repeat"></span>Edit</a>
+              <button type="button" onClick="{{ openDelete }}" style="flex:{{ actFlex }};display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/trash-2.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/trash-2.svg) center/contain no-repeat"></span>Delete</button>
+            </div>
+          </div>
+          <nav aria-label="Role sections" style="display:flex;flex-wrap:wrap;gap:var(--tl-space-1);padding-top:var(--tl-space-0_5)">
+            <a href="/roles/senior-backend-engineer/candidates" onClick="{{ goCandidates }}" style="display:inline-flex;align-items:center;gap:var(--tl-space-1);height:var(--tl-space-5);padding:0 var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:var(--tl-surface-alt);color:var(--tl-ink);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);text-decoration:none" style-hover="background:var(--tl-stone-tint);color:var(--tl-ink)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/users.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/users.svg) center/contain no-repeat"></span>Candidates<span style="font-weight:400;color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">{{ r.count }}</span><span aria-hidden="true" style="display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat"></span></a>
+            <a href="/roles/senior-backend-engineer/history" onClick="{{ goHistory }}" style="display:inline-flex;align-items:center;gap:var(--tl-space-1);height:var(--tl-space-5);padding:0 var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:var(--tl-surface-alt);color:var(--tl-ink);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);text-decoration:none" style-hover="background:var(--tl-stone-tint);color:var(--tl-ink)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/history.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/history.svg) center/contain no-repeat"></span>History<span style="font-weight:400;color:var(--tl-ink-muted)">2 versions</span><span aria-hidden="true" style="display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat"></span></a>
+          </nav>
+        </div>
+
+        <div style="display:grid;grid-template-columns:{{ gridCols }};gap:var(--tl-grid-gutter);align-items:start">
+          <aside aria-labelledby="{{ ids.link }}" style="grid-column:{{ asideCol }};grid-row:1;display:flex;flex-direction:column;gap:var(--tl-space-3);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-1);padding:{{ cardPad }}">
+            <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--tl-space-2)">
+                <h2 id="{{ ids.link }}" style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">Public link</h2>
+                <sc-if value="{{ st.accepting }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:var(--tl-space-0_5);height:var(--tl-space-3);padding:0 var(--tl-space-1);border-radius:var(--tl-radius-xs);border:1px solid var(--tl-border);background:var(--tl-surface);font-size:var(--tl-small-size);font-weight:var(--tl-caption-weight);color:var(--tl-ink)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/door-open.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/door-open.svg) center/contain no-repeat"></span>Accepting</span></sc-if>
+                <sc-if value="{{ st.disabled }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:var(--tl-space-0_5);height:var(--tl-space-3);padding:0 var(--tl-space-1);border-radius:var(--tl-radius-xs);border:1px solid var(--tl-border);background:var(--tl-surface-alt);font-size:var(--tl-small-size);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-pause.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-pause.svg) center/contain no-repeat"></span>Disabled</span></sc-if>
+                <sc-if value="{{ st.full }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:var(--tl-space-0_5);height:var(--tl-space-3);padding:0 var(--tl-space-1);border-radius:var(--tl-radius-xs);border:1px solid var(--tl-brass-tint);background:var(--tl-brass-tint);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);color:var(--tl-brass-text)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/users.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/users.svg) center/contain no-repeat"></span>Full</span></sc-if>
+              </div>
+              <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ statusText }}</p>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+              <span id="{{ ids.url }}" style="display:block;padding:var(--tl-space-1) var(--tl-space-1_5);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface-alt);font-family:var(--tl-font-mono);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink);word-break:break-all;opacity:{{ urlOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out)">{{ r.link }}</span>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--tl-space-1)">
+                <button type="button" onClick="{{ copy }}" aria-describedby="{{ ids.url }}" style="flex:{{ actFlex }};display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)" style-active="transform:scale(var(--tl-press-scale))">
+                  <span style="position:relative;display:block;width:var(--tl-space-2);height:var(--tl-space-2)">
+                    <span aria-hidden="true" style="position:absolute;inset:0;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/copy.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/copy.svg) center/contain no-repeat;opacity:{{ copyIconOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out)"></span>
+                    <span aria-hidden="true" style="position:absolute;inset:0;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;opacity:{{ checkIconOp }};transform:{{ checkTf }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out),transform var(--tl-dur-success) var(--tl-ease-success)"></span>
+                  </span>{{ copyLabel }}</button>
+                <button type="button" onClick="{{ openRegen }}" style="flex:{{ actFlex }};display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Regenerate link</button>
+              </div>
+            </div>
+
+            <div style="height:1px;background:var(--tl-border)"></div>
+
+            <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+              <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Applications</span>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:var(--tl-space-1)">
+                <span aria-label="{{ countAria }}" style="font-size:var(--tl-h4-size);line-height:var(--tl-h4-lh);font-weight:var(--tl-h4-weight);font-variant-numeric:var(--tl-numeric)">{{ r.count }} <span style="font-weight:400;color:var(--tl-ink-muted)">/ {{ r.max }}</span></span>
+                <span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);font-weight:var(--tl-h4-weight);color:{{ noteColor }}">{{ countNote }}</span>
+              </div>
+              <span aria-hidden="true" style="display:block;height:var(--tl-space-0_5);border-radius:2px;background:var(--tl-stone-tint);overflow:hidden"><span style="display:block;height:100%;background:{{ barColor }};transform-origin:left;transform:{{ barTf }};transition:transform var(--tl-dur-success) var(--tl-ease-out) var(--tl-dur-micro)"></span></span>
+            </div>
+
+            <div style="height:1px;background:var(--tl-border)"></div>
+
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--tl-space-2)">
+              <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
+                <span id="{{ ids.swLabel }}" style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight)">Accept applications</span>
+                <span id="{{ ids.swDesc }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ switchDesc }}</span>
+              </div>
+              <button type="button" role="switch" aria-checked="{{ swAria }}" aria-labelledby="{{ ids.swLabel }}" aria-describedby="{{ ids.swDesc }}" onClick="{{ toggle }}" style="flex:none;position:relative;width:var(--tl-space-5);height:var(--tl-space-3);margin-top:0;padding:0;border:1px solid {{ swBorder }};border-radius:var(--tl-radius-sm);background:{{ swBg }};cursor:pointer">
+                <span aria-hidden="true" style="position:absolute;top:var(--tl-space-0_5);left:var(--tl-space-0_5);width:calc(var(--tl-space-2) - 2px);height:calc(var(--tl-space-2) - 2px);margin:0;border-radius:var(--tl-radius-xs);background:{{ swThumb }};transform:{{ swTf }};transition:transform var(--tl-dur-micro) var(--tl-ease-out)"></span>
+              </button>
+            </div>
+          </aside>
+
+          <div style="grid-column:{{ mainCol }};grid-row:{{ mainRow }};display:flex;flex-direction:column;gap:var(--tl-grid-gutter)">
+            <section aria-labelledby="{{ ids.desc }}" style="display:flex;flex-direction:column;gap:var(--tl-space-1_5);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-1);padding:{{ cardPad }}">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--tl-space-0_5) var(--tl-space-2)">
+                <h2 id="{{ ids.desc }}" style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">Description</h2>
+                <span style="display:flex;align-items:center;gap:var(--tl-space-0_5);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/globe.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/globe.svg) center/contain no-repeat"></span>Shown on the application page</span>
+              </div>
+              <p style="margin:0;max-width:var(--tl-width-prose);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);white-space:pre-line;text-wrap:pretty">{{ r.desc }}</p>
+            </section>
+
+            <section aria-labelledby="{{ ids.crit }}" style="display:flex;flex-direction:column;gap:var(--tl-space-3);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-1);padding:{{ cardPad }}">
+              <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--tl-space-0_5) var(--tl-space-2)">
+                  <h2 id="{{ ids.crit }}" style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">Criteria</h2>
+                  <span style="display:inline-flex;align-items:center;height:var(--tl-space-3);padding:0 var(--tl-space-1);border-radius:var(--tl-radius-xs);background:var(--tl-surface-alt);border:1px solid var(--tl-border);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);font-variant-numeric:var(--tl-numeric)">Version 2</span>
+                </div>
+                <span style="display:flex;align-items:center;gap:var(--tl-space-0_5);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/eye-off.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/eye-off.svg) center/contain no-repeat"></span>Never shown to candidates</span>
+              </div>
+              <dl style="margin:0;display:grid;grid-template-columns:{{ dlCols }};gap:var(--tl-space-1) var(--tl-space-3)">
+                <dt style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);padding-top:var(--tl-space-0_5)">Required skills</dt>
+                <dd style="margin:0 0 var(--tl-space-1_5);display:flex;flex-wrap:wrap;gap:var(--tl-space-0_5)"><sc-for list="{{ r.req }}" as="s" hint-placeholder-count="5"><span style="display:inline-flex;align-items:center;min-height:var(--tl-space-4);padding:0 var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:var(--tl-surface-alt);border:1px solid var(--tl-border);font-size:var(--tl-small-size);font-weight:var(--tl-caption-weight)">{{ s }}</span></sc-for></dd>
+                <dt style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);padding-top:var(--tl-space-0_5)">Preferred skills</dt>
+                <dd style="margin:0 0 var(--tl-space-1_5);display:flex;flex-wrap:wrap;gap:var(--tl-space-0_5)"><sc-for list="{{ r.pref }}" as="s" hint-placeholder-count="3"><span style="display:inline-flex;align-items:center;min-height:var(--tl-space-4);padding:0 var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:var(--tl-surface);border:1px solid var(--tl-border);font-size:var(--tl-small-size);font-weight:var(--tl-caption-weight)">{{ s }}</span></sc-for></dd>
+                <dt style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)">Minimum experience</dt>
+                <dd style="margin:0 0 var(--tl-space-1_5);font-size:var(--tl-body-size);line-height:var(--tl-small-lh);font-variant-numeric:var(--tl-numeric)">5 years</dd>
+                <dt style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)">Custom criteria</dt>
+                <dd style="margin:0">
+                  <ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
+                    <sc-for list="{{ r.crit }}" as="c" hint-placeholder-count="2">
+                      <li style="display:flex;flex-direction:column;gap:var(--tl-space-0_5);padding-left:var(--tl-space-1_5);border-left:1px solid var(--tl-brass)"><span style="font-size:var(--tl-body-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)">{{ c.name }}</span><span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ c.desc }}</span></li>
+                    </sc-for>
+                  </ol>
+                </dd>
+              </dl>
+            </section>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+</div>
+
+<sc-if value="{{ dlgOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:var(--tl-space-3) {{ dlgPadX }}">
+    <div onClick="{{ closeDlg }}" style="position:absolute;inset:0;background:var(--tl-scrim);opacity:{{ dlg.scrimOp }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out)"></div>
+    <div ref="{{ dialogRef }}" role="{{ dlgRole }}" aria-modal="true" aria-labelledby="{{ ids.dlgTitle }}" aria-describedby="{{ ids.dlgDesc }}" onKeyDown="{{ onDlgKey }}" style="position:relative;width:100%;max-width:480px;max-height:100%;overflow:auto;background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-lg);box-shadow:var(--tl-shadow-3);padding:{{ dlgPad }};display:flex;flex-direction:column;gap:var(--tl-space-1_5);opacity:{{ dlg.op }};transform:{{ dlg.tf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+      <button type="button" aria-label="Close" onClick="{{ closeDlg }}" disabled="{{ dlgBusy }}" style="position:absolute;top:var(--tl-space-1_5);right:var(--tl-space-1_5);width:var(--tl-space-4);height:var(--tl-space-4);border:none;border-radius:var(--tl-radius-sm);background:transparent;color:var(--tl-ink-muted);display:flex;align-items:center;justify-content:center;cursor:pointer" style-hover="background:var(--tl-surface-alt);color:var(--tl-ink)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat"></span></button>
+
+      <sc-if value="{{ isDelete }}" hint-placeholder-val="{{ false }}">
+        <h2 id="{{ ids.dlgTitle }}" style="margin:0;padding-right:var(--tl-space-4);font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight);text-wrap:pretty">Delete “Senior Backend Engineer”?</h2>
+        <div id="{{ ids.dlgDesc }}" style="display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
+          <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink);text-wrap:pretty">{{ delLead }}</p>
+          <div style="display:flex;flex-direction:column;gap:var(--tl-space-1);padding:var(--tl-space-1_5) var(--tl-space-2);border-radius:var(--tl-radius-sm);background:var(--tl-surface-alt)">
+            <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Deleted permanently</span>
+            <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
+              <sc-for list="{{ delItems }}" as="it" hint-placeholder-count="5">
+                <li style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh)"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/minus.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/minus.svg) center/contain no-repeat"></span></span>{{ it }}</li>
+              </sc-for>
+            </ul>
+          </div>
+          <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">This can’t be undone.</p>
+        </div>
+        <div style="display:flex;flex-direction:{{ dlgBtnDir }};justify-content:flex-end;gap:var(--tl-space-1);padding-top:var(--tl-space-1_5)">
+          <button type="button" data-autofocus="" onClick="{{ closeDlg }}" disabled="{{ dlgBusy }}" style="height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))">Cancel</button>
+          <button type="button" onClick="{{ confirmDelete }}" disabled="{{ dlgBusy }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-error);border-radius:var(--tl-radius-sm);background:var(--tl-error);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-error-hover);border-color:var(--tl-error-hover)" style-active="transform:scale(var(--tl-press-scale))"><sc-if value="{{ dlgBusy }}" hint-placeholder-val="{{ false }}"><span role="progressbar" aria-label="Deleting role" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span></sc-if>{{ delCta }}</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isRegen }}" hint-placeholder-val="{{ false }}">
+        <h2 id="{{ ids.dlgTitle }}" style="margin:0;padding-right:var(--tl-space-4);font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">Regenerate the public link?</h2>
+        <div id="{{ ids.dlgDesc }}" style="display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
+          <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)">A new link replaces the current one.</p>
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
+            <li style="display:flex;gap:var(--tl-space-1_5);font-size:var(--tl-body-size);line-height:var(--tl-body-lh)"><span style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-brass-text);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/link-2-off.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/link-2-off.svg) center/contain no-repeat"></span></span><span>The current link stops working immediately. Anyone who opens it sees the closed page.</span></li>
+            <li style="display:flex;gap:var(--tl-space-1_5);font-size:var(--tl-body-size);line-height:var(--tl-body-lh)"><span style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-check.svg) center/contain no-repeat"></span></span><span>Applications already submitted are not affected.</span></li>
+            <li style="display:flex;gap:var(--tl-space-1_5);font-size:var(--tl-body-size);line-height:var(--tl-body-lh)"><span style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/toggle-right.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/toggle-right.svg) center/contain no-repeat"></span></span><span>{{ regenState }}</span></li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:{{ dlgBtnDir }};justify-content:flex-end;gap:var(--tl-space-1);padding-top:var(--tl-space-1_5)">
+          <button type="button" data-autofocus="" onClick="{{ closeDlg }}" disabled="{{ dlgBusy }}" style="height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))">Cancel</button>
+          <button type="button" onClick="{{ confirmRegen }}" disabled="{{ dlgBusy }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)" style-active="transform:scale(var(--tl-press-scale))"><sc-if value="{{ dlgBusy }}" hint-placeholder-val="{{ false }}"><span role="progressbar" aria-label="Regenerating link" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span></sc-if>{{ regenCta }}</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+<div aria-live="polite" style="position:absolute;top:calc(var(--tl-topbar) + var(--tl-space-2));right:{{ padX }};left:{{ padX }};z-index:60;display:flex;justify-content:flex-end;pointer-events:none">
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="width:100%;max-width:360px;display:flex;gap:var(--tl-space-1_5);padding:var(--tl-space-1_5) var(--tl-space-2);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-3);opacity:{{ toast.op }};transform:{{ toast.tf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+      <span style="width:var(--tl-space-3);height:var(--tl-space-3);flex:none;border-radius:50%;background:{{ toast.iconBg }};color:{{ toast.iconColor }};display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:currentColor;mask:{{ toast.icon }};-webkit-mask:{{ toast.icon }}"></span></span>
+      <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)">{{ toast.title }}</span><span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);word-break:break-word">{{ toast.body }}</span></span>
+    </div>
+  </sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loading&quot;,&quot;accepting&quot;,&quot;disabled&quot;,&quot;full&quot;,&quot;disabledFull&quot;,&quot;error&quot;,&quot;notFound&quot;,&quot;copied&quot;,&quot;deleteDialog&quot;,&quot;deleteDialog1&quot;,&quot;deleteDialog0&quot;,&quot;regenDialog&quot;,&quot;regenDialogOff&quot;],&quot;default&quot;:&quot;accepting&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const ROLE = {
+  desc: 'We’re looking for a senior backend engineer to design, build and run the services behind our scheduling platform. You’ll own APIs that thousands of teams use every day, work closely with product and design, and help shape how we build reliable systems.\n\nYou’ll join a team of six engineers. We work in small, focused projects, review each other’s code, and share on-call duty fairly.',
+  req: ['Go', 'PostgreSQL', 'Distributed systems', 'REST API design', 'Kubernetes'],
+  pref: ['gRPC', 'Terraform', 'Event-driven architecture'],
+  crit: [
+    { name: 'Production ownership', desc: 'Has run a service in production, including on-call, and can describe an incident they helped resolve.' },
+    { name: 'Code review practice', desc: 'Reviews code with clear, kind feedback and has helped teammates grow through review.' }
+  ],
+  max: 50, versions: 2
+};
+const LINK_A = 'https://talentlens.example/apply/k7Q2mX9pR4';
+const LINK_B = 'https://talentlens.example/apply/Vn3tB8wLq6';
+const ICON = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
+
+class Component extends DCLogic {
+  rootRef = React.createRef(); dialogRef = React.createRef();
+  state = { ...this.preset(this.props.state), autoMode: 'desktop', shown: false, dlgShown: false, toast: null, toastShown: false, announce: '', urlIn: true };
+  preset(st) {
+    st = st || 'accepting';
+    const p = { view: 'role', enabled: true, count: 38, versions: ROLE.versions, link: LINK_A, copied: false, dialog: null, dlgBusy: false };
+    if (st === 'regenDialogOff') { p.enabled = false; p.dialog = 'regen'; }
+    if (st === 'deleteDialog1') { p.dialog = 'delete'; p.count = 1; p.versions = 1; }
+    if (st === 'deleteDialog0') { p.dialog = 'delete'; p.count = 0; p.versions = 1; }
+    if (st === 'loading' || st === 'error' || st === 'notFound') p.view = st;
+    if (st === 'disabled') p.enabled = false;
+    if (st === 'full') p.count = 50;
+    if (st === 'disabledFull') { p.enabled = false; p.count = 50; }
+    if (st === 'copied') p.copied = true;
+    if (st === 'deleteDialog') p.dialog = 'delete';
+    if (st === 'regenDialog') p.dialog = 'regen';
+    return p;
+  }
+  componentDidMount() {
+    this.ro = new ResizeObserver(() => this.measure());
+    if (this.rootRef.current) this.ro.observe(this.rootRef.current);
+    this.measure();
+    requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ shown: true, dlgShown: !!this.state.dialog })));
+    if (this.props.state === 'copied') this.toast('Link copied', 'The link is on your clipboard.', 'check', true);
+  }
+  componentDidUpdate(prev) {
+    if (prev.state !== this.props.state) this.setState({ ...this.preset(this.props.state), toast: null, dlgShown: false }, () => requestAnimationFrame(() => this.setState({ dlgShown: !!this.state.dialog })));
+  }
+  componentWillUnmount() { this.ro && this.ro.disconnect(); [this.toastT, this.copyT, this.busyT, this.retryT].forEach(clearTimeout); }
+  measure() {
+    const el = this.rootRef.current; if (!el) return;
+    const w = el.clientWidth, m = w >= 960 ? 'desktop' : (w >= 600 ? 'tablet' : 'mobile');
+    if (m !== this.state.autoMode) this.setState({ autoMode: m });
+  }
+  raf2(fn) { requestAnimationFrame(() => requestAnimationFrame(fn)); }
+  say(t) { this.setState({ announce: '' }); requestAnimationFrame(() => this.setState({ announce: t })); }
+  toast(title, body, icon = 'check', sticky = false) {
+    clearTimeout(this.toastT);
+    this.setState({ toast: { title, body, icon }, toastShown: false }, () => this.raf2(() => this.setState({ toastShown: true })));
+    if (!sticky) this.toastT = setTimeout(() => this.setState({ toastShown: false }), 3200);
+  }
+  openDlg(name) {
+    this.returnFocus = document.activeElement;
+    this.setState({ dialog: name, dlgShown: false, dlgBusy: false }, () => this.raf2(() => {
+      this.setState({ dlgShown: true });
+      const el = this.dialogRef.current && this.dialogRef.current.querySelector('[data-autofocus]'); el && el.focus();
+    }));
+  }
+  closeDlg = (after) => {
+    if (this.state.dlgBusy && typeof after !== 'function') return;
+    this.setState({ dlgShown: false });
+    setTimeout(() => { this.setState({ dialog: null, dlgBusy: false }); this.returnFocus && this.returnFocus.focus && this.returnFocus.focus(); typeof after === 'function' && after(); }, 200);
+  };
+  onDlgKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); this.closeDlg(); return; }
+    if (e.key !== 'Tab') return;
+    const els = Array.from(this.dialogRef.current.querySelectorAll('button:not([disabled]),[href]'));
+    if (!els.length) { e.preventDefault(); return; }
+    const first = els[0], last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+  renderVals() {
+    const S = this.state, P = this.props;
+    const dev = P.device && P.device !== 'auto' ? P.device : S.autoMode;
+    const mobile = dev === 'mobile', desktop = dev === 'desktop';
+    const uid = `rp-${P.state || 'x'}-${dev}`;
+    const full = S.count >= ROLE.max, status = !S.enabled ? 'disabled' : (full ? 'full' : 'accepting');
+    const left = ROLE.max - S.count, pct = S.count / ROLE.max, nearly = status === 'accepting' && pct >= 0.9;
+    const statusText = {
+      accepting: 'Candidates can apply with this link.',
+      disabled: full ? 'Applications are turned off, and the maximum of 50 is reached. The link shows the closed page.' : 'Applications are turned off. The link shows the closed page.',
+      full: 'The maximum of 50 applications is reached. The link shows the closed page. To accept more, raise the maximum in Edit.'
+    }[status];
+    const countNote = full ? 'Maximum reached' : '';
+    const go = (path) => (e) => { e.preventDefault(); this.toast('Navigation', path, 'arrow-right'); };
+    const dlgOn = S.dialog && S.dlgShown;
+    const n = S.count, cand = n === 1 ? '1 candidate' : `${n} candidates`;
+    const padX = mobile ? '20px' : (desktop ? 'var(--tl-space-5)' : 'var(--tl-space-3)');
+    const skelLine = (w, h) => ({ w, h });
+    return {
+      rootRef: this.rootRef, dialogRef: this.dialogRef,
+      rootH: P.frame === 'natural' ? 'auto' : (P.frame === 'fixed' ? '100%' : '100vh'),
+      scrollOv: P.frame === 'natural' ? 'visible' : 'auto',
+      isMobile: mobile, notMobile: !mobile, isDesktop: desktop, padX,
+      mainPad: mobile ? `var(--tl-space-3) ${padX} var(--tl-space-6)` : (desktop ? 'var(--tl-space-6) var(--tl-space-5) var(--tl-space-10)' : 'var(--tl-space-5) var(--tl-space-3) var(--tl-space-8)'),
+      enterOp: S.shown ? 1 : 0, enterTf: S.shown ? 'translateY(0)' : 'translateY(var(--tl-rise))',
+      isLoading: S.view === 'loading', isError: S.view === 'error', isNotFound: S.view === 'notFound', isRole: S.view === 'role',
+      skelHead: [skelLine('72px', '12px'), skelLine('360px', '40px'), skelLine('220px', '12px')],
+      skelCards: desktop
+        ? [{ col: 'span 7', lines: [skelLine('30%', '20px'), skelLine('100%', '12px'), skelLine('94%', '12px'), skelLine('80%', '12px'), skelLine('60%', '12px')] }, { col: 'span 5', lines: [skelLine('40%', '20px'), skelLine('100%', '36px'), skelLine('50%', '12px'), skelLine('100%', '4px')] }]
+        : [{ col: '1 / -1', lines: [skelLine('40%', '20px'), skelLine('100%', '36px'), skelLine('100%', '4px')] }, { col: '1 / -1', lines: [skelLine('30%', '20px'), skelLine('100%', '12px'), skelLine('90%', '12px'), skelLine('70%', '12px')] }],
+      blockPad: mobile ? 'var(--tl-space-5) var(--tl-space-2)' : 'var(--tl-space-8) var(--tl-space-4)', blockBtnW: mobile ? '100%' : 'auto',
+      retry: () => { this.setState({ view: 'loading' }); this.retryT = setTimeout(() => this.setState({ view: 'role' }), 1400); },
+      h1Size: mobile ? 'var(--tl-h2-size)' : 'var(--tl-h1-size)', h1Lh: mobile ? 'var(--tl-h2-lh)' : 'var(--tl-h1-lh)',
+      headDir: mobile ? 'column' : 'row', headAlign: mobile ? 'stretch' : 'flex-end',
+      actW: mobile ? '100%' : 'auto', actFlex: mobile ? '1' : 'none',
+      ctrlH: mobile ? 'var(--tl-space-6)' : 'var(--tl-space-5)',
+      cardPad: mobile ? 'var(--tl-space-3) var(--tl-space-2)' : 'var(--tl-space-4)',
+      gridCols: desktop ? 'repeat(12, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+      asideCol: desktop ? '8 / span 5' : '1 / -1', mainCol: desktop ? '1 / span 7' : '1 / -1', mainRow: desktop ? '1' : '2',
+      dlCols: mobile ? 'minmax(0,1fr)' : 'minmax(0, 9em) minmax(0, 1fr)',
+      st: { accepting: status === 'accepting', disabled: status === 'disabled', full: status === 'full' },
+      r: { count: S.count, max: ROLE.max, link: S.link, desc: ROLE.desc, req: ROLE.req, pref: ROLE.pref, crit: ROLE.crit },
+      statusText, countNote, countAria: `${S.count} of ${ROLE.max} applications`,
+      noteColor: full || nearly ? 'var(--tl-brass-text)' : 'var(--tl-ink-muted)',
+      barColor: status === 'disabled' ? 'var(--tl-border-control)' : (full || nearly ? 'var(--tl-brass)' : 'var(--tl-accent)'),
+      barTf: S.shown ? `scaleX(${pct})` : 'scaleX(0)',
+      ids: { link: uid + '-link', url: uid + '-url', swLabel: uid + '-sw-l', swDesc: uid + '-sw-d', desc: uid + '-desc', crit: uid + '-crit', dlgTitle: uid + '-dlg-t', dlgDesc: uid + '-dlg-d' },
+      urlOp: S.urlIn ? 1 : 0,
+      copyLabel: S.copied ? 'Copied' : 'Copy link', copyIconOp: S.copied ? 0 : 1, checkIconOp: S.copied ? 1 : 0, checkTf: S.copied ? 'scale(1)' : 'scale(0.6)',
+      copy: () => {
+        try { navigator.clipboard && navigator.clipboard.writeText(S.link); } catch (e) {}
+        clearTimeout(this.copyT);
+        this.setState({ copied: true });
+        this.toast('Link copied', 'The link is on your clipboard.');
+        this.copyT = setTimeout(() => this.setState({ copied: false }), 2400);
+      },
+      swAria: S.enabled ? 'true' : 'false',
+      swBg: S.enabled ? 'var(--tl-accent)' : 'var(--tl-stone-tint)', swBorder: S.enabled ? 'var(--tl-accent)' : 'var(--tl-border-control)',
+      swThumb: S.enabled ? 'var(--tl-surface)' : 'var(--tl-ink-muted)', swTf: S.enabled ? 'translateX(var(--tl-space-2))' : 'translateX(0)',
+      switchDesc: S.enabled ? (full ? 'On, but the role is full. Raise the maximum to accept more.' : 'Turn off to stop new applications. The link stays the same.') : 'Turn on to accept applications with this link again.',
+      toggle: () => {
+        const on = !S.enabled;
+        this.setState({ enabled: on });
+        if (on) this.toast('Applications turned on', full ? 'The role is full, so the link still shows the closed page.' : 'Candidates can apply with the link again.', 'door-open');
+        else this.toast('Applications turned off', 'The link now shows the closed page.', 'circle-pause');
+      },
+      openDelete: () => this.openDlg('delete'), openRegen: () => this.openDlg('regen'),
+      goEdit: go('/roles/senior-backend-engineer/edit'), goCandidates: go('/roles/senior-backend-engineer/candidates'), goHistory: go('/roles/senior-backend-engineer/history'), backToRoles: go('/roles'),
+      dlgOpen: !!S.dialog, isDelete: S.dialog === 'delete', isRegen: S.dialog === 'regen', dlgRole: S.dialog === 'delete' ? 'alertdialog' : 'dialog',
+      dlg: { scrimOp: dlgOn ? 1 : 0, op: dlgOn ? 1 : 0, tf: dlgOn ? 'translateY(0) scale(1)' : 'translateY(var(--tl-rise)) scale(0.98)' },
+      dlgPad: mobile ? 'var(--tl-space-3)' : 'var(--tl-space-4)', dlgPadX: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
+      dlgBtnDir: mobile ? 'column-reverse' : 'row', dlgBusy: S.dlgBusy, onDlgKey: this.onDlgKey, closeDlg: this.closeDlg,
+      delLead: n ? `This permanently deletes the role and ${cand}.` : 'This permanently deletes the role.',
+      delItems: ['The role and its public link', S.versions === 1 ? '1 criteria version' : `All ${S.versions} criteria versions`, ...(n ? [cand, 'Their evaluations', 'Their CV files'] : [])],
+      delCta: S.dlgBusy ? 'Deleting…' : (n ? `Delete role and ${cand}` : 'Delete role'),
+      confirmDelete: () => { this.setState({ dlgBusy: true }); this.busyT = setTimeout(() => this.closeDlg(() => { this.setState({ view: 'notFound' }); this.toast('Role deleted', n ? `Senior Backend Engineer and ${cand} were deleted.` : 'Senior Backend Engineer was deleted.'); }), 1200); },
+      regenState: S.enabled ? 'Applications stay turned on. Regenerating doesn’t change this setting.' : 'Applications stay turned off. Regenerating doesn’t change this setting.',
+      regenCta: S.dlgBusy ? 'Regenerating…' : 'Regenerate link',
+      confirmRegen: () => {
+        this.setState({ dlgBusy: true });
+        this.busyT = setTimeout(() => this.closeDlg(() => {
+          this.setState({ urlIn: false, copied: false });
+          this.raf2(() => this.setState({ link: S.link === LINK_A ? LINK_B : LINK_A, urlIn: true }));
+          this.toast('New link created', 'The previous link now shows the closed page.', 'refresh-cw');
+          this.say('New link created.');
+        }), 900);
+      },
+      announce: S.announce, noNav: (e) => e.preventDefault(),
+      hasToast: !!S.toast,
+      toast: { title: S.toast ? S.toast.title : '', body: S.toast ? S.toast.body : '', icon: ICON(S.toast ? S.toast.icon : 'check'),
+        iconBg: S.toast && S.toast.icon === 'circle-pause' ? 'var(--tl-surface-alt)' : 'var(--tl-accent-tint)', iconColor: S.toast && S.toast.icon === 'circle-pause' ? 'var(--tl-ink-muted)' : 'var(--tl-accent)',
+        op: S.toastShown ? 1 : 0, tf: S.toastShown ? 'translateY(0)' : 'translateY(calc(-1 * var(--tl-rise)))' }
+    };
+  }
+}
+</script>
+</body>
+</html>
