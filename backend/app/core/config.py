@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, PositiveFloat, PositiveInt, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -16,6 +17,13 @@ class Settings(BaseSettings):
 
     # Other variables in backend/.env belong to later specs and are ignored here.
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    # Which Supabase project this backend talks to. No default: the tests run only
+    # against development, so the value must always be stated (D-48).
+    app_env: Literal["development", "production"]
+    database_url: str = Field(min_length=1)
+    # Pool size and tuning values (architecture.md section 10).
+    db_pool_size: PositiveInt = 5
 
     supabase_url: str = Field(min_length=1)
     # The only origin allowed by CORS (NFR-18). No default: a missing value must

@@ -41,3 +41,20 @@ async def test_simple_request_from_other_origin_gets_no_cors_header(
     response = await client.get("/health", headers={"Origin": "https://evil.example"})
 
     assert "access-control-allow-origin" not in response.headers
+
+
+@pytest.mark.parametrize("method", ["POST", "PUT", "DELETE"])
+async def test_frontend_may_send_json_with_the_role_methods(
+    client: AsyncClient, method: str
+) -> None:
+    origin = get_settings().frontend_origin
+    headers = {
+        "Origin": origin,
+        "Access-Control-Request-Method": method,
+        "Access-Control-Request-Headers": "Authorization, Content-Type",
+    }
+
+    response = await client.options("/roles", headers=headers)
+
+    assert response.status_code == 200
+    assert method in response.headers["access-control-allow-methods"]

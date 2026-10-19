@@ -1,7 +1,7 @@
 # Architecture: TalentLens
 
-- **Version:** 1.10 (Section 4 and checklist item 3: symbol set and 72/73-byte limit verified against the project, D-46)
-- **Previous:** 1.9 (Section 4: password requirements in the Supabase project, D-46; checklist item 3 updated); 1.8 (Section 4: `iat` is not checked, clocks can differ, D-44); 1.7 (Section 10: form and test tools decided, D-45); 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated); 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
+- **Version:** 1.11 (Spec 2 backend: Section 2 production deployment steps and `APP_ENV`; Section 4 optional `fields` in the error body and the Spec 2 error codes; Section 5 public token size and the role-creation lock; Section 10 test database, D-48; checklist item 15)
+- **Previous:** 1.10 (Section 4 and checklist item 3: symbol set and 72/73-byte limit verified against the project, D-46); 1.9 (Section 4: password requirements in the Supabase project, D-46; checklist item 3 updated); 1.8 (Section 4: `iat` is not checked, clocks can differ, D-44); 1.7 (Section 10: form and test tools decided, D-45); 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated); 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
 - **Date:** 2026-10-18
 
 This document describes how TalentLens is built: which parts exist, where they run, and how they talk to each other. `specs.md` says what the product does; this file says how. Every section names the requirements it serves, so a change here can be traced back to a spec.
@@ -97,6 +97,17 @@ flowchart LR
 | CORS | FastAPI | Allows only the frontend's own address (NFR-18) |
 | Regions | Render and Supabase | Choose the same or nearest regions to keep requests fast. **To verify** which regions the free tier offers |
 | Health endpoint | FastAPI | A simple route that returns OK without touching the database; used for monitoring and the optional keep-warm ping |
+| `APP_ENV` | Backend settings | Required, no default: `development` or `production`. The current Supabase project is the development project; the backend tests run against it and refuse to start unless `APP_ENV` is exactly `development` (D-48) |
+
+**Production deployment (D-48).** The Supabase project used now is the development project, and the tests run against it. At deployment:
+
+1. Create a new Supabase project for production (the second project of the free plan).
+2. Apply the schema with `alembic upgrade head` only. The tests are never run against the production project.
+3. Set `APP_ENV=production` on Render, with the production `DATABASE_URL`, `SUPABASE_URL`, and the other secrets of that project. Never set `APP_ENV=development` there: that value is the only guard that keeps the tests away from a database.
+4. Repeat the Auth settings of Section 4 in the new project: the password requirements (minimum length and "Lowercase, uppercase letters, digits and symbols", D-46), email confirmation off, the access token lifetime, and the site and redirect URLs of the production frontend. Check the signing keys are ES256 (D-44).
+5. Point the Vercel variables at the production project and backend.
+
+This is checklist item 15 (**To verify** at deployment).
 
 **Fallback:** If Render's free tier becomes unavailable, move the backend to Vercel as a Function. That requires uploading CVs straight to Supabase Storage (to pass the 4.5 MB limit), Vercel Queues for background work, and a lazy check for stuck evaluations instead of cron (Vercel Hobby cron runs once a day). The specs would need a matching change to Spec 3.
 
@@ -225,6 +236,16 @@ Every error response of the API has the same body (D-44):
 
 The `code` is stable; the frontend (`lib/api`) maps it to the messages of the specs. The `message` is generic English text with no internal details (NFR-26). Codes used so far: `not_authenticated` (401), `service_unavailable` (503), `internal_error` (500). Later specs add their own codes to `core/errors.py`.
 
+A validation error (422, code `validation_failed`) adds an optional `fields` list. Each item has the path of the field and the code of the rule it broke, never the submitted value:
+
+```json
+{"error": {"code": "validation_failed", "message": "Some fields are not valid.", "fields": [{"field": "required_skills", "rule": "english_only"}]}}
+```
+
+The path names the field of the request, with a list position where it applies (for example `custom_criteria.1.name`). Rule codes are stable, like error codes. The form validates the same rules first, so the list is a second line of defense that lets the frontend place a message next to a field when the two sides disagree. FastAPI's own request errors are answered in this shape too, so its default `{"detail": ...}` body, which repeats the input, is never sent.
+
+Codes added by Spec 2: `not_found` (404, a missing role and someone else's role alike), `validation_failed` (422), `edit_conflict` (409, S2-B12), `role_limit_reached` (409, S2-B3).
+
 ### Settings to check in the Supabase project
 
 - **Signing keys:** verified on Day 8. The project uses one asymmetric ES256 key (ECC P-256); the legacy HS256 secret is a previous key only and is not accepted (D-44).
@@ -323,7 +344,7 @@ All ids are UUIDs. All times are stored in UTC. `user_id` is the Supabase Auth u
 | `user_id` | Owner. Every recruiter-side query filters on it | S1-B6 |
 | `title` | Not versioned | S2-B4 |
 | `max_applications` | Whole number, 1 to `MAX_APPLICATIONS_LIMIT`. Not versioned | S2-B9 |
-| `public_token` | Random, unguessable, unique. Replaced when the link is regenerated | S2-B6, S2-B8 |
+| `public_token` | Random, unguessable, unique. 32 random bytes from the operating system's secure generator (`secrets.token_urlsafe`, 43 URL-safe characters). Replaced when the link is regenerated | S2-B6, S2-B8 |
 | `accepting_applications` | The recruiter's switch. Starts off for a new role (S2-B2, D-20). The status "Full" is derived (candidate count against `max_applications`), not stored | S2-B7 |
 | `current_version` | Number of the latest row in `role_versions` | S2-B4 |
 | `edit_revision` | Whole number, starts at 1. Raised by every save of the edit form that changes title, description, criteria, or maximum. The form sends the value it loaded; the save is applied only if it still matches (`UPDATE ... WHERE id = :id AND edit_revision = :loaded`). Enabling, disabling, regenerating the link, and deleting do not use or change it | S2-B12 |
@@ -391,7 +412,7 @@ Records are never updated. There is no `fit_label` column: the label is computed
 |---|---|---|
 | One application per email per role | Unique key on (`role_id`, `email`). A duplicate insert fails and is answered as "Application received" | S3-B6, S3-B8 |
 | Never more candidates than the maximum, even with simultaneous submissions | The submission runs in one transaction that first locks the role's row, then counts candidates, then inserts. Two submissions to the same role take turns | S3-B8 |
-| At most `MAX_ROLES_PER_USER` roles | Role creation runs in a transaction holding a per-user advisory lock, then counts and inserts | S2-B3 |
+| At most `MAX_ROLES_PER_USER` roles | Role creation runs in a transaction holding a per-user advisory lock, then counts and inserts. The lock is `pg_advisory_xact_lock` (released at commit or rollback), because the pooler runs in transaction mode and a session-level lock could stay on a pooled connection (D-48) | S2-B3 |
 | No orphans | Foreign keys with `ON DELETE CASCADE`: role to versions and candidates, candidate to evaluations. Deleting a role removes everything under it in one transaction | S2-B10, S4-B9 |
 | A result cannot be stored for a deleted candidate | The foreign key makes the insert fail, in addition to the guarded final write (D-29) | S4-B10, S5-B18 |
 | Latest evaluation | The latest evaluation of a candidate is the one with the newest `created_at` (ties by id). It is found by query, not copied into `candidates`, so there is one source of truth | S5-B7 |
@@ -852,7 +873,8 @@ Inside each feature folder the same five files are used, so any feature can be r
 
 - `tests/` has one folder per feature, plus `integrations/`.
 - Requests are tested through an async HTTP client against the real app, with the signed-in user and the AI replaced by test versions through FastAPI's dependency overrides, so no test needs the network.
-- The parts that depend on real database behavior (the queue claim, the candidate cap with simultaneous submissions, the unique email key, cascade deletes) are tested against a real Postgres, not a mock. Which Postgres is used for tests is decided when the backend is set up.
+- The parts that depend on real database behavior (the queue claim, the candidate cap with simultaneous submissions, the unique email key, cascade deletes) are tested against a real Postgres, not a mock.
+- **Test database (D-48).** The tests use the development Supabase project, through the same `DATABASE_URL` and pooler as the app. The test setup refuses to run unless `APP_ENV` is exactly `development`, and then prints only "Tests run only when APP_ENV=development.". Tests never reset or wipe a table. Each test works under new random user ids that belong to no real account, and deletes only the roles of those ids when it ends (the cascade removes everything under them). Rows created by hand in the development project are never touched or counted by a test, because every query filters by user id. The tests cross the network, so they keep database round trips few (validation rules are tested without the database) and the suite is not run in a loop.
 
 ### Setup facts (Day 5)
 
@@ -1182,5 +1204,6 @@ Collected from the sections above, so none is forgotten. Each item names the sec
 | 12 | Monthly spending cap on the AI account | D-11, NFR-19 | Before sharing the public link |
 | 13 | Supabase free projects pause after a period of inactivity (D-02): open the project and the public link before sharing, and decide how it stays awake | 2 | Before sharing the public link |
 | 14 | Render: the start command must make uvicorn listen on all addresses and on the host's port (`--host 0.0.0.0 --port $PORT`); how to pin the Python version (3.13) on Render; the working folder is `backend/` | 2, 10 | When creating the Render service |
+| 15 | Production Supabase project (D-48): created new; schema applied with `alembic upgrade head` only, never the tests; `APP_ENV=production` on Render; the Auth settings repeated there (password requirements, email confirmation off, token lifetime, site and redirect URLs, ES256 signing keys) | 2, 4 | At deployment |
 
 **Serves:** S1-B5, S1-B6, NFR-20, the build order of the specs ("How to read" in `specs.md`).

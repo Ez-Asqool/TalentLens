@@ -145,7 +145,8 @@ source .venv/Scripts/activate          # Windows Git Bash
 source .venv/bin/activate              # macOS/Linux
 python -m pip install -e ".[dev]"      # runtime + dev dependencies (exact pins in pyproject.toml)
 uvicorn app.main:app --reload          # http://localhost:8000/health
-pytest
+alembic upgrade head                   # apply migrations to the database in DATABASE_URL
+pytest                                 # needs APP_ENV=development; uses the development database over the network (D-48)
 ruff check .
 ruff format --check .
 

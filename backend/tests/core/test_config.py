@@ -50,3 +50,25 @@ def test_urls_are_normalized(monkeypatch: pytest.MonkeyPatch) -> None:
     assert (
         settings.jwks_url == "https://project.supabase.co/auth/v1/.well-known/jwks.json"
     )
+
+
+def test_missing_app_env_stops_start_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-48: no default, so a backend never guesses which project it talks to.
+    monkeypatch.delenv("APP_ENV")
+
+    with pytest.raises(SettingsError, match="APP_ENV"):
+        get_settings()
+
+
+def test_unknown_app_env_stops_start_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("APP_ENV", "staging")
+
+    with pytest.raises(SettingsError, match="APP_ENV"):
+        get_settings()
+
+
+def test_missing_database_url_stops_start_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DATABASE_URL")
+
+    with pytest.raises(SettingsError, match="DATABASE_URL"):
+        get_settings()

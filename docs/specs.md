@@ -1,8 +1,8 @@
 # Feature Specs: TalentLens
 
-- **Version:** 1.4 (Spec 1 acceptance criteria checked)
-- **Previous:** 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
-- **Date:** 2026-10-18
+- **Version:** 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47)
+- **Previous:** 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
+- **Date:** 2026-10-19
 - **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md`.
 
 This document describes what each V1 feature does, in enough detail to build and test it without guessing. It describes behavior, not implementation: how things are built belongs in `architecture.md`.
@@ -291,35 +291,39 @@ All rules are enforced on the backend as well as the frontend.
 - **S2-B12** Saving the edit form is rejected if the fields it edits (title, description, criteria, maximum applications) changed since the form was loaded; the user is asked to reload. Enabling or disabling, regenerating the link, and deleting are separate actions and do not trigger this check.
 - **S2-B13** The role form tells the recruiter that the description is shown publicly on the application page. Criteria are never shown to candidates.
 - **S2-B14** All role text (title, description, skills, custom criteria) must be in English. A field containing letters from a non-Latin script is rejected with the message "Only English is supported. Please write this field in English." The form tells the recruiter this.
+- **S2-B15** Role titles do not need to be unique. A recruiter can have several roles with the same title, also when the titles differ only in letter case, on create and on edit (D-47).
+- **S2-B16** The candidate count of a role counts every stored candidate of that role in any status, including `processing` candidates still being evaluated. The same count is used in the dashboard row, the role page counter (N / max), the delete confirmation (S2-B10), and the maximum applications check of Spec 3 (S3-B8) (D-47).
 
 ### Acceptance criteria
-- [ ] **S2-AC1** A user can create a role with valid title, description, and criteria; it starts as version 1 with applications disabled
-- [ ] **S2-AC2** Creating a role without at least one required skill is rejected
-- [ ] **S2-AC3** A user with `MAX_ROLES_PER_USER` roles cannot create another
-- [ ] **S2-AC4** Changing the description or any criteria creates a new version; earlier versions are unchanged
-- [ ] **S2-AC5** Changing only the title, the maximum applications, or the enabled toggle creates no new version
-- [ ] **S2-AC6** Saving an edit with no changes creates no new version
-- [ ] **S2-AC7** Reordering skills in a list creates no new version
+- [x] **S2-AC1** A user can create a role with valid title, description, and criteria; it starts as version 1 with applications disabled
+- [x] **S2-AC2** Creating a role without at least one required skill is rejected
+- [x] **S2-AC3** A user with `MAX_ROLES_PER_USER` roles cannot create another
+- [x] **S2-AC4** Changing the description or any criteria creates a new version; earlier versions are unchanged
+- [x] **S2-AC5** Changing only the title, the maximum applications, or the enabled toggle creates no new version
+- [x] **S2-AC6** Saving an edit with no changes creates no new version
+- [x] **S2-AC7** Reordering skills in a list creates no new version
 - [ ] **S2-AC8** Creating a new version does not start any evaluation
 - [ ] **S2-AC9** The dashboard lists roles newest first, each with title, status, and counter (N / max); with no roles it shows the empty state
 - [ ] **S2-AC10** A role that is both disabled and full shows the status Disabled
 - [ ] **S2-AC11** The role page shows the public link and copying it works
 - [ ] **S2-AC12** Disabling applications makes the public link show the closed page right away; enabling reopens it
 - [ ] **S2-AC13** Regenerating the link makes the old link show the closed page and the new link work
-- [ ] **S2-AC14** A maximum applications value outside 1 to `MAX_APPLICATIONS_LIMIT` is rejected
+- [x] **S2-AC14** A maximum applications value outside 1 to `MAX_APPLICATIONS_LIMIT` is rejected
 - [ ] **S2-AC15** Lowering the maximum applications below the current count makes the role Full and deletes nothing
 - [ ] **S2-AC16** The application counter reflects stored candidates and drops when a candidate is deleted
 - [ ] **S2-AC17** A Full, enabled role accepts applications again when a candidate is deleted
 - [ ] **S2-AC18** Deleting a role (after confirmation) removes its versions, candidates, evaluations, and CV files, and its public link shows the closed page
 - [ ] **S2-AC19** User B cannot view, edit, or delete user A's role (gets the not found page)
-- [ ] **S2-AC20** A duplicate skill (different letter case) in a list is rejected, and a skill in both lists is rejected
-- [ ] **S2-AC21** Two custom criteria with the same name (different letter case) are rejected
-- [ ] **S2-AC22** Saving the edit form after one of its fields was changed elsewhere is rejected with a reload message
-- [ ] **S2-AC23** Toggling accepting applications or regenerating the link does not cause an edit conflict
+- [x] **S2-AC20** A duplicate skill (different letter case) in a list is rejected, and a skill in both lists is rejected
+- [x] **S2-AC21** Two custom criteria with the same name (different letter case) are rejected
+- [x] **S2-AC22** Saving the edit form after one of its fields was changed elsewhere is rejected with a reload message
+- [x] **S2-AC23** Toggling accepting applications or regenerating the link does not cause an edit conflict
 - [ ] **S2-AC24** The role form states that the description is public
 - [ ] **S2-AC25** A title, description, skill, or custom criterion containing Arabic letters (or any non-Latin script) is rejected with the English-only message, and nothing is saved
-- [ ] **S2-AC26** Text such as "C# / .NET (5+ years)" is accepted
+- [x] **S2-AC26** Text such as "C# / .NET (5+ years)" is accepted
 - [ ] **S2-AC27** A dashboard row shows the creation date; an Accepting role with `ROLE_NEARLY_FULL_REMAINING` or fewer applications left shows "N left", and a Disabled, Full, or roomier role does not
+- [x] **S2-AC28** A user can create a role whose title is already used by another of their roles (also in different letter case), and can edit a role's title to match another role's title
+- [ ] **S2-AC29** Candidates in status `processing` are included in the dashboard counter, the role page counter, the delete confirmation count, and the maximum applications check
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -347,6 +351,8 @@ All rules are enforced on the backend as well as the frontend.
 | S2-E21 | Leaving the edit form with unsaved changes | The user is asked to confirm |
 | S2-E22 | A description in English that includes one Arabic word or name | Rejected: the rule is per letter, not per language detection. The message names the field |
 | S2-E23 | A description in another Latin-script language (for example French) | Accepted: the check is on letters, so the recruiter is responsible for writing English. The AI is told to evaluate and answer in English |
+| S2-E24 | A role is edited to a title that another of the recruiter's roles already has (also in different letter case) | Saved; no uniqueness message. The roles are told apart by their created date and link (S2-B15) |
+| S2-E25 | A role has candidates still `processing` when it is counted (dashboard, role page, delete confirmation, cap check) | They are counted. The delete confirmation includes them, they are deleted with the role, and their running evaluation is discarded (S2-B16, S2-E9) |
 
 ### UI states
 | State | What the user sees |
@@ -1002,12 +1008,12 @@ Every in-scope feature of `v1-scope.md` and the requirements that cover it. If a
 |---|---|---|---|
 | Auth | Sign up, log in, log out | S1-B1 to S1-B4, S1-B7, S1-B10 to S1-B15 | S1-AC1 to S1-AC8, S1-AC16 to S1-AC25 |
 | Auth | Each user only sees their own data | S1-B5, S1-B6, S1-B8, S1-B9, S2-B11, S4-B11, S5-B19, S6-B15, S7-B11 | S1-AC9 to S1-AC15, S2-AC19, S4-AC8, S5-AC26, S6-AC17, S7-AC13 |
-| Roles | Create, edit, view, delete a role | S2-B1 to S2-B4, S2-B10, S2-B12, S2-B13 | S2-AC1 to S2-AC3, S2-AC9, S2-AC18, S2-AC22, S2-AC24, S2-AC27 |
+| Roles | Create, edit, view, delete a role | S2-B1 to S2-B4, S2-B10, S2-B12, S2-B13, S2-B15 | S2-AC1 to S2-AC3, S2-AC9, S2-AC18, S2-AC22, S2-AC24, S2-AC27, S2-AC28 |
 | Roles | Evaluation criteria per role | Spec 2 validation rules, S2-B2 | S2-AC2, S2-AC20, S2-AC21, S2-AC26 |
 | Roles | Editing criteria creates a new version; earlier versions are kept | S2-B4, S2-B5 | S2-AC4 to S2-AC8 |
 | Roles | Public application link with an unguessable token | S2-B6, S3-B3 | S2-AC11, S3-AC11 |
 | Roles | Enable or disable applications, regenerate the link | S2-B7, S2-B8 | S2-AC10, S2-AC12, S2-AC13, S2-AC23 |
-| Roles | Maximum applications per role | S2-B9, S3-B8 | S2-AC14 to S2-AC17, S3-AC12, S3-AC15 |
+| Roles | Maximum applications per role | S2-B9, S2-B16, S3-B8 | S2-AC14 to S2-AC17, S2-AC29, S3-AC12, S3-AC15 |
 | Roles | Limited number of roles per user | S2-B3 | S2-AC3 |
 | Roles | Saving an edit is rejected if the role changed since the form was loaded | S2-B12 | S2-AC22, S2-AC23 |
 | Roles | Deleting a role deletes its candidates, evaluations, and CV files | S2-B10, S4-E9 | S2-AC18 |

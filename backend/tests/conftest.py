@@ -1,10 +1,13 @@
-"""Shared test setup: fixed settings, generated signing keys, and a fake JWKS source.
+"""Shared test setup: the APP_ENV guard, fixed settings, generated signing keys, and a
+fake JWKS source.
 
-No test uses the network or a real token.
+No test uses a real token. Tests that need a database use the development Supabase
+project (D-48); everything else needs no network.
 """
 
 import json
 import os
+import sys
 import time
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
@@ -16,10 +19,37 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from httpx import ASGITransport, AsyncClient
 from jwt.algorithms import ECAlgorithm
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.config import Settings, get_settings
 
-# Before the app is imported: tests never read backend/.env, and use fixed values.
+DEVELOPMENT = "development"
+REFUSAL_MESSAGE = "Tests run only when APP_ENV=development."
+
+
+class DatabaseEnvironment(BaseSettings):
+    """The only two values the tests take from backend/.env (D-48)."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_env: str | None = None
+    database_url: str | None = None
+
+
+def guard_development_database() -> None:
+    """Refuse to run unless APP_ENV is exactly "development" (D-48)."""
+    environment = DatabaseEnvironment()
+    if environment.app_env != DEVELOPMENT:
+        print(REFUSAL_MESSAGE)
+        sys.exit(1)
+    os.environ["APP_ENV"] = DEVELOPMENT
+    if environment.database_url:
+        os.environ["DATABASE_URL"] = environment.database_url
+
+
+# Before the app is imported: apart from the two values above, tests never read
+# backend/.env, and use fixed values.
+guard_development_database()
 Settings.model_config["env_file"] = None
 os.environ["SUPABASE_URL"] = "https://test-project.supabase.co"
 os.environ["FRONTEND_ORIGIN"] = "http://frontend.test"
@@ -78,8 +108,10 @@ class FakeClock:
 TokenFactory = Callable[..., str]
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def anyio_backend() -> str:
+    # Session scope: one event loop for the whole run, so the database tests can keep
+    # one connection pool instead of connecting again in every test (D-48).
     return "asyncio"
 
 

@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.auth import CurrentUser, get_current_user
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
+from app.roles.router import router as roles_router
 
 # Read once at start-up: a missing or invalid setting stops the app here.
 settings = get_settings()
@@ -17,10 +18,11 @@ app = FastAPI(title="TalentLens API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
-    allow_methods=["GET"],
-    allow_headers=["Authorization"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 register_error_handlers(app)
+app.include_router(roles_router)
 
 
 @app.get("/health")
