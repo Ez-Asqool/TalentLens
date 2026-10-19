@@ -113,6 +113,42 @@ describe("apiRequest", () => {
     expect((error as ApiError).message).toBe("Something went wrong. Please try again.");
   });
 
+  it("keeps the field paths and rule codes of a validation error", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(422, {
+        error: {
+          code: "validation_failed",
+          message: "Some fields are not valid.",
+          fields: [
+            { field: "title", rule: "english_only" },
+            { field: "required_skills.1", rule: "duplicate" },
+            { field: 3, rule: "ignored: not a string path" },
+          ],
+        },
+      }),
+    );
+
+    const error = (await apiRequest("/roles").catch((caught: unknown) => caught)) as ApiError;
+
+    expect(error.kind).toBe("validation_failed");
+    expect(error.fields).toEqual([
+      { field: "title", rule: "english_only" },
+      { field: "required_skills.1", rule: "duplicate" },
+    ]);
+  });
+
+  it.each(["edit_conflict", "role_limit_reached", "not_found"] as const)(
+    "maps the %s code to its kind",
+    async (code) => {
+      fetchMock.mockResolvedValueOnce(jsonResponse(409, { error: { code, message: "x" } }));
+
+      const error = (await apiRequest("/roles").catch((caught: unknown) => caught)) as ApiError;
+
+      expect(error.kind).toBe(code);
+      expect(error.fields).toEqual([]);
+    },
+  );
+
   it("maps a request that never completed to a network error", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
 

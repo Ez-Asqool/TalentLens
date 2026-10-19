@@ -1,12 +1,45 @@
-// One role as the dashboard shows it (S2-B1). Field names are provisional until the Spec 2
-// API response schema exists; the status and the "N left" note are derived, never sent.
+// The roles API (Spec 2), in the app's naming. api.ts maps the backend's snake_case fields.
+// Status and the "N left" number are derived by the backend (S2-B1, S2-AC10).
+
+export type RoleStatus = "accepting" | "disabled" | "full";
+
+// One dashboard row (S2-B1).
 export type RoleSummary = {
   id: string;
   title: string;
   createdAt: string;
-  acceptingApplications: boolean;
-  applicationCount: number;
+  status: RoleStatus;
+  candidateCount: number;
+  maxApplications: number;
+  // Only for an Accepting role with ROLE_NEARLY_FULL_REMAINING or fewer left; otherwise null.
+  applicationsLeft: number | null;
+};
+
+export type CustomCriterion = {
+  name: string;
+  description: string;
+};
+
+// What the role form edits (S2 Input).
+export type RoleContent = {
+  title: string;
+  description: string;
+  requiredSkills: string[];
+  preferredSkills: string[];
+  minimumYears: number | null;
+  customCriteria: CustomCriterion[];
   maxApplications: number;
 };
 
-export type RoleStatus = "accepting" | "disabled" | "full";
+// The role page and the edit form (S2 Output).
+export type RoleDetail = RoleContent & {
+  id: string;
+  acceptingApplications: boolean;
+  status: RoleStatus;
+  candidateCount: number;
+  publicToken: string;
+  currentVersion: number;
+  // Sent back with an edit, so a stale form is rejected (S2-B12).
+  editRevision: number;
+  createdAt: string;
+};

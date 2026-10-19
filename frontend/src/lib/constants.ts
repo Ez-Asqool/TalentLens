@@ -1,6 +1,7 @@
 // Constants from the Constants table of docs/specs.md, with the same names and values.
 // The backend (backend/app/core/constants.py) is the authority; these exist for the UI only.
-// Only the constants the frontend uses so far are listed.
+// Only the constants the frontend uses so far are listed. constants.test.ts compares them with
+// the table, so a change there must be made here too.
 
 export const EMAIL_MAX_LENGTH = 254;
 export const PASSWORD_MIN_LENGTH = 8;
@@ -14,5 +15,19 @@ export const PASSWORD_REQUIRED_CHARACTER_SETS = {
   digit: "0123456789",
   symbol: "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~",
 } as const;
+
+// Spec 2. Roles and criteria.
+export const DEFAULT_MAX_APPLICATIONS = 50;
+export const MAX_APPLICATIONS_LIMIT = 100;
 export const MAX_ROLES_PER_USER = 5;
 export const ROLE_NEARLY_FULL_REMAINING = 5;
+export const ROLE_TITLE_MIN_LENGTH = 2;
+export const ROLE_TITLE_MAX_LENGTH = 250;
+export const ROLE_DESCRIPTION_MIN_LENGTH = 20;
+export const ROLE_DESCRIPTION_MAX_LENGTH = 5000;
+export const MAX_SKILLS_PER_LIST = 20;
+export const SKILL_MAX_LENGTH = 150;
+export const MAX_EXPERIENCE_YEARS = 60;
+export const MAX_CUSTOM_CRITERIA = 10;
+export const CUSTOM_CRITERION_NAME_MAX_LENGTH = 150;
+export const CUSTOM_CRITERION_DESCRIPTION_MAX_LENGTH = 550;

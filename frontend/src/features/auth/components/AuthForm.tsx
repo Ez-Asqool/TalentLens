@@ -18,7 +18,7 @@ import {
 } from "../copy";
 import { checkPasswordRules } from "../passwordRules";
 import { LOGIN_PATH } from "../redirects";
-import { usePoliteAnnouncement } from "../usePoliteAnnouncement";
+import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
 import {
   followingPasswordError,
   normalizeEmail,

@@ -178,10 +178,10 @@ All rules are enforced on the backend as well as the frontend. For the password,
 - [x] **S1-AC7** Opening a protected page while logged out redirects to login, then returns to that page after login
 - [x] **S1-AC8** A logged-in user who opens the login or sign up page is redirected to the dashboard
 - [x] **S1-AC9** A recruiter-side endpoint called without a valid session is rejected
-- [ ] **S1-AC10** User B requesting a role, candidate, or file that belongs to user A gets the not found page (not yet provable: needs roles, Spec 2)
+- [ ] **S1-AC10** User B requesting a role, candidate, or file that belongs to user A gets the not found page (role part proven in Spec 2: backend tests give the same 404 for another user's role and a missing one, and the role page shows the Not found page, checked by test and by hand on 2026-10-19; the candidate and file parts need Spec 4)
 - [ ] **S1-AC11** The public application page works without logging in (not yet provable: needs the public application page, Spec 3)
 - [x] **S1-AC12** After a sign up and a login, no application log, stored record, or API response contains the password
-- [ ] **S1-AC13** A direct request to the database or file storage using only the credentials available in the browser returns no data (not yet provable: needs the tables, Spec 2)
+- [ ] **S1-AC13** A direct request to the database or file storage using only the credentials available in the browser returns no data (database part with the public key proven on 2026-10-19: a REST request to `roles` and `role_versions` with the public key and no user token returned 200 with 0 rows while the development project held at least one role. Still open: the same request with a signed-in user's token, which needs a user's credentials, and the file storage part, which needs the CV bucket of Spec 3)
 - [x] **S1-AC14** A request with an expired, tampered, or missing token is rejected with HTTP 401
 - [x] **S1-AC15** A request with a valid token resolves to the correct user
 - [x] **S1-AC16** After logout, the session cannot be renewed
@@ -303,9 +303,9 @@ All rules are enforced on the backend as well as the frontend.
 - [x] **S2-AC6** Saving an edit with no changes creates no new version
 - [x] **S2-AC7** Reordering skills in a list creates no new version
 - [ ] **S2-AC8** Creating a new version does not start any evaluation
-- [ ] **S2-AC9** The dashboard lists roles newest first, each with title, status, and counter (N / max); with no roles it shows the empty state
-- [ ] **S2-AC10** A role that is both disabled and full shows the status Disabled
-- [ ] **S2-AC11** The role page shows the public link and copying it works
+- [x] **S2-AC9** The dashboard lists roles newest first, each with title, status, and counter (N / max); with no roles it shows the empty state
+- [x] **S2-AC10** A role that is both disabled and full shows the status Disabled
+- [x] **S2-AC11** The role page shows the public link and copying it works (manual, checked 2026-10-19)
 - [ ] **S2-AC12** Disabling applications makes the public link show the closed page right away; enabling reopens it
 - [ ] **S2-AC13** Regenerating the link makes the old link show the closed page and the new link work
 - [x] **S2-AC14** A maximum applications value outside 1 to `MAX_APPLICATIONS_LIMIT` is rejected
@@ -313,15 +313,15 @@ All rules are enforced on the backend as well as the frontend.
 - [ ] **S2-AC16** The application counter reflects stored candidates and drops when a candidate is deleted
 - [ ] **S2-AC17** A Full, enabled role accepts applications again when a candidate is deleted
 - [ ] **S2-AC18** Deleting a role (after confirmation) removes its versions, candidates, evaluations, and CV files, and its public link shows the closed page
-- [ ] **S2-AC19** User B cannot view, edit, or delete user A's role (gets the not found page)
+- [x] **S2-AC19** User B cannot view, edit, or delete user A's role (gets the not found page) (manual, checked 2026-10-19)
 - [x] **S2-AC20** A duplicate skill (different letter case) in a list is rejected, and a skill in both lists is rejected
 - [x] **S2-AC21** Two custom criteria with the same name (different letter case) are rejected
 - [x] **S2-AC22** Saving the edit form after one of its fields was changed elsewhere is rejected with a reload message
 - [x] **S2-AC23** Toggling accepting applications or regenerating the link does not cause an edit conflict
-- [ ] **S2-AC24** The role form states that the description is public
-- [ ] **S2-AC25** A title, description, skill, or custom criterion containing Arabic letters (or any non-Latin script) is rejected with the English-only message, and nothing is saved
+- [x] **S2-AC24** The role form states that the description is public
+- [x] **S2-AC25** A title, description, skill, or custom criterion containing Arabic letters (or any non-Latin script) is rejected with the English-only message, and nothing is saved
 - [x] **S2-AC26** Text such as "C# / .NET (5+ years)" is accepted
-- [ ] **S2-AC27** A dashboard row shows the creation date; an Accepting role with `ROLE_NEARLY_FULL_REMAINING` or fewer applications left shows "N left", and a Disabled, Full, or roomier role does not
+- [x] **S2-AC27** A dashboard row shows the creation date; an Accepting role with `ROLE_NEARLY_FULL_REMAINING` or fewer applications left shows "N left", and a Disabled, Full, or roomier role does not
 - [x] **S2-AC28** A user can create a role whose title is already used by another of their roles (also in different letter case), and can edit a role's title to match another role's title
 - [ ] **S2-AC29** Candidates in status `processing` are included in the dashboard counter, the role page counter, the delete confirmation count, and the maximum applications check
 

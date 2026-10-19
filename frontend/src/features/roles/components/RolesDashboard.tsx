@@ -1,58 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Briefcase, Plus, RefreshCw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/Button";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
 import { MAX_ROLES_PER_USER } from "@/lib/constants";
-import { createMockRolesLoader, type MockScenario } from "../mockRoles";
-import type { RoleSummary } from "../types";
+import { useLoader } from "@/lib/useLoader";
+import { listRoles } from "../api";
 import { CreateRoleAction } from "./CreateRoleAction";
 import { RolesList } from "./RolesList";
 import { RolesListSkeleton } from "./RolesListSkeleton";
 import { RolesUsage } from "./RolesUsage";
 import styles from "./RolesDashboard.module.css";
 
-type LoadState =
-  | { kind: "loading" }
-  | { kind: "error" }
-  | { kind: "loaded"; roles: RoleSummary[] };
-
-type RolesDashboardProps = {
-  // MOCK: chooses the mock data until the roles API is connected (see mockRoles.ts).
-  mockScenario: MockScenario;
-};
-
 // The roles dashboard (screen 5): the user's roles, newest first, and every state of the
 // Spec 2 UI states table (S2-B1, S2-B3, S2-AC9, S2-AC27).
-export function RolesDashboard({ mockScenario }: RolesDashboardProps) {
-  const [loadRoles] = useState(() => createMockRolesLoader(mockScenario));
-  const [loadState, setLoadState] = useState<LoadState>({ kind: "loading" });
-  // Each "Try again" starts a new load attempt.
-  const [loadAttempt, setLoadAttempt] = useState(0);
+export function RolesDashboard() {
+  const { state: loadState, retry } = useLoader(listRoles);
 
-  useEffect(() => {
-    let isCurrentAttempt = true;
-    loadRoles().then(
-      (roles) => {
-        if (isCurrentAttempt) setLoadState({ kind: "loaded", roles });
-      },
-      () => {
-        if (isCurrentAttempt) setLoadState({ kind: "error" });
-      },
-    );
-    return () => {
-      isCurrentAttempt = false;
-    };
-  }, [loadRoles, loadAttempt]);
-
-  function retry() {
-    setLoadState({ kind: "loading" });
-    setLoadAttempt((attempt) => attempt + 1);
-  }
-
-  const roles = loadState.kind === "loaded" ? loadState.roles : [];
+  const roles = loadState.kind === "loaded" ? loadState.data : [];
   const hasRoles = roles.length > 0;
 
   return (
@@ -68,7 +34,8 @@ export function RolesDashboard({ mockScenario }: RolesDashboardProps) {
 
       {loadState.kind === "loading" && <RolesListSkeleton />}
 
-      {loadState.kind === "error" && (
+      {/* The list has no "not found" case; any failure is the error state. */}
+      {(loadState.kind === "error" || loadState.kind === "notFound") && (
         <StateBlock
           icon={TriangleAlert}
           tone="error"

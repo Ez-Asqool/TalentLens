@@ -49,6 +49,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-46 | Password rules on Sign up: length and four character classes, enforced by Supabase Auth and the form | Maybe (fold into D-17) |
 | D-47 | Role titles need not be unique; the candidate count includes candidates still being evaluated | No |
 | D-48 | Tests run against the development Supabase project, isolated by fake user ids; production gets its own project | Maybe |
+| D-49 | Frontend data loading with plain effects through `lib/api`, no data library | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -449,9 +450,16 @@ A running record of the key product and technical decisions for TalentLens: what
 - Why: The free Supabase plan allows two projects, and the second slot is kept for production, so a test project would leave no room for it. The owner's machine has neither PostgreSQL nor Docker, and the architecture requires the cascades, the role limit under simultaneous requests, and the constraints to be tested against a real Postgres, not a mock. Testing against the same platform as production also covers the pooler and its transaction mode. Random user ids make every test's rows invisible to the others and to real data, because every recruiter query filters by user id.
 - Trade-off: Tests are slower (every query crosses the network) and need a connection, so the suite is kept small in database round trips and is not run in a loop. A test that crashes before its cleanup can leave rows under a fake user id; they are unreachable by any real account and can be removed by user id. The development data and the tests share one database, so the `APP_ENV` guard is the only thing that keeps the tests away from production, and production must never be given `APP_ENV=development`.
 
+## D-49: The frontend loads data with plain effects through `lib/api`; no data-fetching library
+- Day: 9
+- Status: Decided
+- Decision: Recruiter screens load their data in `useEffect` loaders that call the feature's `api.ts`, which goes through `lib/api` (token, renew once, error mapping, D-40). Each loader keeps its own state (loading, loaded, error, not found), ignores answers that arrive after the screen moved on, and reloads on "Try again". Changes (create, save, switch, regenerate, delete) are plain async calls that update that state with the answer. No data-fetching or caching library is added. This closes the open decision "data-fetching library for the frontend".
+- Alternatives: TanStack Query; SWR; Next.js server components with server-side fetching.
+- Why: The screens of V1 are few and each loads one or two resources; the dashboard already works this way. A library would add a dependency, a cache to keep consistent with the edit conflict rule (S2-B12), and its own retry behavior on top of the renew-once rule of `lib/api`. Server-side fetching does not fit, because the session lives in the browser (D-45) and recruiter pages load their data from the browser (architecture section 10).
+- Trade-off: No shared cache: going back to a page loads it again, and two screens never share loaded data. The automatic refresh of the candidate list (S4-B6) will be written by hand with a timer. If loaders start to repeat across features, a small shared hook comes before any library.
+
 ---
 
 ## Open decisions
 
-- Data-fetching library for the frontend (when the first feature loads data from the backend). Styling and icons are decided in D-43; the form and test libraries in D-45
 - Monthly spending cap on the AI account (before the public link is shared)

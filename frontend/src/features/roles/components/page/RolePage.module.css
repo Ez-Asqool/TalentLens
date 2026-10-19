@@ -1,0 +1,574 @@
+/* Role page (docs/design/Role Page.dc.html). Desktop from 960px puts the public link card on the
+   right (5 of 12 columns); tablet and mobile put it first. */
+
+/* The content is --tl-width-content wide; the padding sits outside it, as in the design. */
+.page {
+  max-width: calc(var(--tl-width-content) + 2 * var(--tl-space-5));
+  margin: 0 auto;
+  padding: var(--tl-space-6) var(--tl-space-5) var(--tl-space-10);
+}
+
+.loaded,
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-4);
+}
+
+.skeletonHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--tl-grid-gutter);
+  align-items: start;
+}
+
+.mainColumn {
+  grid-column: 1 / span 7;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-grid-gutter);
+  min-width: 0;
+}
+
+.sideColumn,
+.linkCard {
+  grid-column: 8 / span 5;
+  grid-row: 1;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  min-width: 0;
+  padding: var(--tl-space-4);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  box-shadow: var(--tl-shadow-1);
+}
+
+/* ── Header ─────────────────────────────────── */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+}
+
+.backLink,
+.backLink:hover {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  text-decoration: none;
+}
+
+.backLink {
+  color: var(--tl-text-secondary);
+}
+
+.backLink:hover {
+  color: var(--tl-text);
+}
+
+.headRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--tl-space-2) var(--tl-space-4);
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  min-width: 0;
+}
+
+.titleLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-space-1) var(--tl-space-2);
+}
+
+.title {
+  min-width: 0;
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-h1-size);
+  line-height: var(--tl-h1-lh);
+  font-weight: var(--tl-h1-weight);
+  letter-spacing: var(--tl-h1-track);
+  overflow-wrap: anywhere;
+}
+
+.meta,
+.smallMuted,
+.cardNote {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-text-secondary);
+}
+
+.meta {
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.smallMuted {
+  text-wrap: pretty;
+}
+
+.headActions {
+  display: flex;
+  flex: none;
+  gap: var(--tl-space-1);
+}
+
+.sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tl-space-1);
+  padding-top: var(--tl-space-0_5);
+}
+
+.sectionLink,
+.sectionLink:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  height: var(--tl-space-5);
+  padding: 0 var(--tl-space-1_5);
+  border-radius: var(--tl-radius-sm);
+  color: var(--tl-text);
+  font-size: var(--tl-small-size);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sectionLink {
+  background: var(--tl-surface-alt);
+}
+
+.sectionLink:hover {
+  background: var(--tl-stone-tint);
+}
+
+.sectionCount {
+  font-weight: 400;
+  color: var(--tl-text-secondary);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.mutedIcon {
+  color: var(--tl-text-secondary);
+}
+
+.accentIcon {
+  color: var(--tl-accent);
+}
+
+.brassIcon {
+  color: var(--tl-brass-text);
+}
+
+/* ── Cards ──────────────────────────────────── */
+.cardIntro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.cardHeadingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tl-space-0_5) var(--tl-space-2);
+}
+
+.cardHeading {
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-h3-size);
+  line-height: var(--tl-h3-lh);
+  font-weight: var(--tl-h3-weight);
+}
+
+.cardNote {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+}
+
+.description {
+  max-width: var(--tl-width-prose);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.versionTag {
+  display: inline-flex;
+  align-items: center;
+  height: var(--tl-space-3);
+  padding: 0 var(--tl-space-1);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-xs);
+  background: var(--tl-surface-alt);
+  font-size: var(--tl-small-size);
+  font-weight: 600;
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.criteria {
+  display: grid;
+  /* The design's 9em label column, built from tokens (136px). */
+  grid-template-columns: minmax(0, calc(var(--tl-space-12) + var(--tl-space-5))) minmax(0, 1fr);
+  gap: var(--tl-space-1) var(--tl-space-3);
+  margin: var(--tl-space-1_5) 0 0;
+}
+
+.term {
+  padding-top: var(--tl-space-0_5);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: 600;
+}
+
+.chips,
+.value {
+  margin: 0 0 var(--tl-space-1_5);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tl-space-0_5);
+  min-width: 0;
+}
+
+.value {
+  padding-top: var(--tl-space-0_5);
+  line-height: var(--tl-small-lh);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.lastValue {
+  margin: 0;
+  padding-top: var(--tl-space-0_5);
+  min-width: 0;
+}
+
+.none {
+  line-height: var(--tl-small-lh);
+  color: var(--tl-text-secondary);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--tl-space-4);
+  padding: 0 var(--tl-space-1_5);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface);
+  font-size: var(--tl-small-size);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.chipFilled {
+  background: var(--tl-surface-alt);
+}
+
+.criteriaList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.criterion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_5);
+  padding-left: var(--tl-space-1_5);
+  border-left: 1px solid var(--tl-brass);
+  overflow-wrap: anywhere;
+}
+
+.criterionName {
+  line-height: var(--tl-small-lh);
+  font-weight: 600;
+}
+
+.criterionText {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-text-secondary);
+  text-wrap: pretty;
+}
+
+/* ── Public link card ───────────────────────── */
+.linkCard {
+  gap: var(--tl-space-3);
+}
+
+.linkIntro,
+.linkBlock,
+.counterBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.link {
+  display: block;
+  padding: var(--tl-space-1) var(--tl-space-1_5);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface-alt);
+  font-family: var(--tl-font-mono);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  word-break: break-all;
+}
+
+.linkActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tl-space-1);
+}
+
+.divider {
+  height: 1px;
+  background: var(--tl-border);
+}
+
+.overline {
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+  font-weight: var(--tl-overline-weight);
+  letter-spacing: var(--tl-overline-track);
+  text-transform: uppercase;
+  color: var(--tl-text-secondary);
+}
+
+.counterLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tl-space-1);
+}
+
+.counter {
+  font-size: var(--tl-h4-size);
+  line-height: var(--tl-h4-lh);
+  font-weight: var(--tl-h4-weight);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.counterMax {
+  font-weight: 400;
+  color: var(--tl-text-secondary);
+}
+
+.counterNote {
+  font-size: var(--tl-caption-size);
+  line-height: var(--tl-caption-lh);
+  font-weight: 600;
+  color: var(--tl-brass-text);
+}
+
+/* Same bar as the dashboard row (RoleRow.module.css). */
+.track {
+  display: block;
+  height: var(--tl-space-0_5);
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--tl-stone-tint);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  transform: scaleX(var(--fill-ratio));
+  transform-origin: left;
+}
+
+.barAccent {
+  background: var(--tl-accent);
+}
+
+.barBrass {
+  background: var(--tl-brass);
+}
+
+.barMuted {
+  background: var(--tl-border-control);
+}
+
+.switchRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tl-space-2);
+}
+
+.switchText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_5);
+}
+
+.switchLabel {
+  font-weight: 600;
+}
+
+/* ── Dialogs ────────────────────────────────── */
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  text-wrap: pretty;
+}
+
+.mutedText {
+  color: var(--tl-text-secondary);
+}
+
+.deletedBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  padding: var(--tl-space-1_5) var(--tl-space-2);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface-alt);
+}
+
+.deletedList,
+.regenerateList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deletedList {
+  gap: var(--tl-space-0_5);
+}
+
+.regenerateList {
+  gap: var(--tl-space-1_5);
+}
+
+.deletedItem {
+  display: flex;
+  gap: var(--tl-space-1);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+}
+
+.regenerateItem {
+  display: flex;
+  gap: var(--tl-space-1_5);
+}
+
+.smallIconBox,
+.iconBox {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.smallIconBox {
+  height: var(--tl-small-lh);
+}
+
+.iconBox {
+  height: var(--tl-body-lh);
+}
+
+.dialogFailure {
+  display: flex;
+  gap: var(--tl-space-1);
+  padding: var(--tl-space-1) var(--tl-space-1_5);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+}
+
+/* ── Tablet and mobile: one column, the link card first ── */
+@media (max-width: 959px) {
+  .page {
+    padding: var(--tl-space-5) var(--tl-space-3) var(--tl-space-8);
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sideColumn,
+  .linkCard {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .mainColumn {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 599px) {
+  .page {
+    padding: var(--tl-space-3) var(--tl-space-2) var(--tl-space-6);
+  }
+
+  .card {
+    padding: var(--tl-space-3) var(--tl-space-2);
+  }
+
+  .title {
+    font-size: var(--tl-h2-size);
+    line-height: var(--tl-h2-lh);
+  }
+
+  .headRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .headActions,
+  .linkActions {
+    width: 100%;
+  }
+
+  /* The shared button is full width on mobile; here two buttons share one row instead. */
+  .headActions > :is(a, button),
+  .linkActions > :is(a, button) {
+    flex: 1;
+    width: auto;
+  }
+
+  .criteria {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import styles from "./Button.module.css";
 
 type ButtonProps = {
-  variant: "primary" | "secondary";
+  variant: "primary" | "secondary" | "danger";
   icon?: LucideIcon;
   children: ReactNode;
   href?: string;
@@ -13,10 +13,18 @@ type ButtonProps = {
   // While a request runs: disabled, with a spinner instead of the icon (Spec 1 UI states).
   // The form announces what is happening; the spinner itself is decoration.
   isBusy?: boolean;
+  // Disabled for another reason, for example Cancel while a dialog's request runs.
+  isDisabled?: boolean;
   isFullWidth?: boolean;
+  // Small text, for actions inside a page or card (Spec 2 designs).
+  isSmall?: boolean;
+  // The button a dialog focuses first (components/Dialog.tsx).
+  isInitialFocus?: boolean;
   // Shows the button as unavailable. It stays focusable (aria-disabled, not disabled) so keyboard
   // and screen reader users reach it and hear the explanation in the element with this id.
   unavailableReasonId?: string;
+  // An element that describes the button, for example the version note of the role form.
+  describedById?: string;
 };
 
 export function Button({
@@ -27,8 +35,12 @@ export function Button({
   onClick,
   type = "button",
   isBusy = false,
+  isDisabled = false,
   isFullWidth = false,
+  isSmall = false,
+  isInitialFocus = false,
   unavailableReasonId,
+  describedById,
 }: ButtonProps) {
   const LeadingIcon = isBusy ? LoaderCircle : Icon;
   const content = (
@@ -39,7 +51,8 @@ export function Button({
       {children}
     </>
   );
-  const widthClass = isFullWidth ? styles.fullWidth : "";
+  const sizeClasses = `${isFullWidth ? styles.fullWidth : ""} ${isSmall ? styles.small : ""}`;
+  const initialFocus = isInitialFocus ? { "data-autofocus": "" } : {};
 
   if (unavailableReasonId) {
     return (
@@ -47,25 +60,33 @@ export function Button({
         type="button"
         aria-disabled="true"
         aria-describedby={unavailableReasonId}
-        className={`${styles.button} ${styles.unavailable} ${widthClass}`}
+        className={`${styles.button} ${styles.unavailable} ${sizeClasses}`}
+        {...initialFocus}
       >
         {content}
       </button>
     );
   }
 
-  const className = `tl-press ${styles.button} ${styles[variant]} ${widthClass}`;
+  const className = `tl-press ${styles.button} ${styles[variant]} ${sizeClasses}`;
 
   if (href) {
     return (
-      <Link href={href} className={className}>
+      <Link href={href} className={className} aria-describedby={describedById}>
         {content}
       </Link>
     );
   }
 
   return (
-    <button type={type} onClick={onClick} disabled={isBusy} className={className}>
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={isBusy || isDisabled}
+      aria-describedby={describedById}
+      className={className}
+      {...initialFocus}
+    >
       {content}
     </button>
   );

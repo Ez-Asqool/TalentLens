@@ -46,6 +46,25 @@
   border-color: var(--tl-border-control);
 }
 
+.danger,
+.danger:hover {
+  color: var(--tl-text-on-accent);
+}
+
+.danger {
+  background: var(--tl-error);
+  border-color: var(--tl-error);
+}
+
+.danger:hover {
+  background: var(--tl-error-hover);
+  border-color: var(--tl-error-hover);
+}
+
+.small {
+  font-size: var(--tl-small-size);
+}
+
 .unavailable {
   background: var(--tl-stone-tint);
   border-color: var(--tl-stone-tint);
@@ -53,9 +72,14 @@
   cursor: not-allowed;
 }
 
-/* A busy button keeps its colors (Spec 1 "Loading" state); only the pointer changes. */
+/* A busy button keeps its colors (Spec 1 "Loading" state); only the pointer changes. A button
+   disabled for another reason (Cancel while a dialog's request runs) reads as unavailable. */
 .button:disabled {
   cursor: not-allowed;
+}
+
+.secondary:disabled {
+  color: var(--tl-ink-disabled);
 }
 
 .fullWidth {

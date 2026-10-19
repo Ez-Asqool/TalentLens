@@ -1,0 +1,37 @@
+.switch {
+  position: relative;
+  flex: none;
+  width: var(--tl-space-5);
+  height: var(--tl-space-3);
+  padding: 0;
+  border: 1px solid var(--tl-border-control);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-stone-tint);
+  cursor: pointer;
+}
+
+/* The thumb is the 16px step minus the 1px border on each side (architecture section 10). */
+.thumb {
+  position: absolute;
+  top: var(--tl-space-0_5);
+  left: var(--tl-space-0_5);
+  width: calc(var(--tl-space-2) - 2px);
+  height: calc(var(--tl-space-2) - 2px);
+  border-radius: var(--tl-radius-xs);
+  background: var(--tl-text-secondary);
+  transition: transform var(--tl-dur-micro) var(--tl-ease-out);
+}
+
+.on {
+  border-color: var(--tl-accent);
+  background: var(--tl-accent);
+}
+
+.on .thumb {
+  background: var(--tl-surface);
+  transform: translateX(var(--tl-space-2));
+}
+
+.switch[aria-busy="true"] {
+  cursor: progress;
+}

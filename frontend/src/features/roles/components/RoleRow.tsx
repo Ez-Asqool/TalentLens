@@ -2,12 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import { formatDate } from "@/lib/dates";
-import {
-  getApplicationsFillRatio,
-  getApplicationsLeftNote,
-  getRoleStatus,
-  ROLE_STATUS_WORDS,
-} from "../roleStatus";
+import { applicationsFillRatio, ROLE_STATUS_WORDS } from "../roleStatus";
 import type { RoleStatus, RoleSummary } from "../types";
 import { RoleStatusLabel } from "./RoleStatusLabel";
 import styles from "./RoleRow.module.css";
@@ -31,13 +26,13 @@ function getFillClass(status: RoleStatus, applicationsLeft: number | null): stri
 // The whole row is one link, so it gets one complete accessible name.
 function describeRole(role: RoleSummary, status: RoleStatus, applicationsLeft: number | null, createdDate: string) {
   const leftNote = applicationsLeft === null ? "" : `, ${applicationsLeft} left`;
-  return `${role.title}. ${ROLE_STATUS_WORDS[status]}. ${role.applicationCount} of ${role.maxApplications} applications${leftNote}. Created ${createdDate}.`;
+  return `${role.title}. ${ROLE_STATUS_WORDS[status]}. ${role.candidateCount} of ${role.maxApplications} applications${leftNote}. Created ${createdDate}.`;
 }
 
-// One dashboard row (S2-B1): title, created date, status, counter N / max, and "N left".
+// One dashboard row (S2-B1): title, created date, status, counter N / max, and "N left". The
+// status and the "N left" number come from the backend.
 export function RoleRow({ role, index }: RoleRowProps) {
-  const status = getRoleStatus(role);
-  const applicationsLeft = getApplicationsLeftNote(role);
+  const { status, applicationsLeft } = role;
   const createdDate = formatDate(role.createdAt);
 
   return (
@@ -61,7 +56,7 @@ export function RoleRow({ role, index }: RoleRowProps) {
         <span className={styles.counter}>
           <span className={styles.counterLine}>
             <span className={styles.count}>
-              {role.applicationCount}{" "}
+              {role.candidateCount}{" "}
               <span className={styles.max}>
                 / {role.maxApplications}
                 <span className={styles.mobileOnly}> applications</span>
@@ -74,7 +69,7 @@ export function RoleRow({ role, index }: RoleRowProps) {
               className={`tl-grow-x ${styles.fill} ${getFillClass(status, applicationsLeft)}`}
               style={
                 {
-                  "--fill-ratio": getApplicationsFillRatio(role),
+                  "--fill-ratio": applicationsFillRatio(role.candidateCount, role.maxApplications),
                   "--tl-enter-step": BAR_ENTER_STEP,
                 } as CSSProperties
               }

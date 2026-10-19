@@ -4,7 +4,9 @@
    Copied from docs/design/tokens/talentlens-tokens.css (the source of truth, D-42). Two changes only:
    - The serif and sans families point at the next/font variables set in app/layout.tsx, because
      next/font self-hosts the fonts under generated family names.
-   - The z-index tokens were added to the app copy (owner decision, Day 6). */
+   - The z-index tokens were added to the app copy (owner decision, Day 6).
+   - --tl-width-dialog, --tl-width-toast and --tl-focus-halo-error were added to the app copy for
+     the Spec 2 screens (owner decision, Day 9; architecture.md section 10). */
 
 :root {
   /* ── Color: base ─────────────────────────────── */
@@ -56,6 +58,7 @@
   --tl-focus-outline: 2px solid var(--tl-accent);
   --tl-focus-offset: 2px;
   --tl-focus-halo: 0 0 0 3px var(--tl-accent-tint);
+  --tl-focus-halo-error: 0 0 0 3px var(--tl-error-tint);   /* focused field in the error state */
 
   /* ── Typography ──────────────────────────────── */
   --tl-font-serif: var(--font-cormorant-garamond), Georgia, 'Times New Roman', serif;
@@ -99,6 +102,8 @@
   --tl-topbar: 56px;
   --tl-control-h: 40px;     /* buttons and inputs */
   --tl-control-h-lg: 48px;  /* buttons and inputs on small screens: touch target */
+  --tl-width-dialog: 480px; /* dialog maximum width */
+  --tl-width-toast: 360px;  /* toast maximum width */
   --tl-grid-cols: 12;  --tl-grid-gutter: 24px; --tl-grid-margin: 40px;   /* ≥ 1280 */
   /* 960–1279: 12 cols / 24 gutter / 32 margin · 600–959: 8 / 16 / 24 · < 600: 4 / 16 / 20 */
   --tl-bp-sm: 600px; --tl-bp-md: 960px; --tl-bp-lg: 1280px;

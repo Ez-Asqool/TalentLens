@@ -29,6 +29,16 @@
   color: var(--tl-error);
 }
 
+.muted {
+  background: var(--tl-surface-alt);
+  color: var(--tl-text-secondary);
+}
+
+.plain {
+  background: transparent;
+  border-color: transparent;
+}
+
 .rule {
   width: 28px;
   height: 1px;

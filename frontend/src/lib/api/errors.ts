@@ -1,13 +1,31 @@
 // Error answers of the backend, turned into what the screens need (D-40, D-44).
-// The backend body is {"error": {"code": "...", "message": "..."}}; the code is stable.
+// The backend body is {"error": {"code": "...", "message": "..."}}; the code is stable. A
+// validation error adds "fields": [{"field": "...", "rule": "..."}] (architecture.md section 4).
 
 export const UNEXPECTED_ERROR_MESSAGE = "Something went wrong. Please try again.";
 
-export type ApiErrorKind = "not_found" | "service_unavailable" | "network" | "unexpected";
+export type ApiErrorKind =
+  | "not_found"
+  | "validation_failed"
+  | "edit_conflict"
+  | "role_limit_reached"
+  | "service_unavailable"
+  | "network"
+  | "unexpected";
+
+// One broken rule of a validation error: the field path and the rule code, never the value.
+export type FieldRuleError = {
+  field: string;
+  rule: string;
+};
 
 const MESSAGES: Record<ApiErrorKind, string> = {
   // Not found is shown as the Not found page, not as a message (S1-B6).
   not_found: "This page could not be found.",
+  // The screens show these as field errors or notices of their own; this is the fallback.
+  validation_failed: UNEXPECTED_ERROR_MESSAGE,
+  edit_conflict: UNEXPECTED_ERROR_MESSAGE,
+  role_limit_reached: UNEXPECTED_ERROR_MESSAGE,
   service_unavailable: "The service is temporarily unavailable. Please try again later.",
   network: UNEXPECTED_ERROR_MESSAGE,
   unexpected: UNEXPECTED_ERROR_MESSAGE,
@@ -16,11 +34,13 @@ const MESSAGES: Record<ApiErrorKind, string> = {
 // A request failed with an answer the screen shows (never technical text, NFR-26).
 export class ApiError extends Error {
   readonly kind: ApiErrorKind;
+  readonly fields: FieldRuleError[];
 
-  constructor(kind: ApiErrorKind) {
+  constructor(kind: ApiErrorKind, fields: FieldRuleError[] = []) {
     super(MESSAGES[kind]);
     this.name = "ApiError";
     this.kind = kind;
+    this.fields = fields;
   }
 }
 
@@ -35,23 +55,39 @@ export class SessionExpiredError extends Error {
 
 const KIND_BY_CODE: Record<string, ApiErrorKind> = {
   not_found: "not_found",
+  validation_failed: "validation_failed",
+  edit_conflict: "edit_conflict",
+  role_limit_reached: "role_limit_reached",
   service_unavailable: "service_unavailable",
 };
 
+type ErrorBody = { code: string | null; fields: FieldRuleError[] };
+
 export async function apiErrorFromResponse(response: Response): Promise<ApiError> {
-  const code = await readErrorCode(response);
-  return new ApiError((code && KIND_BY_CODE[code]) || "unexpected");
+  const { code, fields } = await readErrorBody(response);
+  return new ApiError((code && KIND_BY_CODE[code]) || "unexpected", fields);
 }
 
-async function readErrorCode(response: Response): Promise<string | null> {
+async function readErrorBody(response: Response): Promise<ErrorBody> {
   try {
     const body: unknown = await response.json();
-    if (typeof body !== "object" || body === null || !("error" in body)) return null;
-    const error = body.error;
-    if (typeof error !== "object" || error === null || !("code" in error)) return null;
-    return typeof error.code === "string" ? error.code : null;
+    if (!isObject(body) || !isObject(body.error)) return { code: null, fields: [] };
+    const code = typeof body.error.code === "string" ? body.error.code : null;
+    return { code, fields: readFields(body.error.fields) };
   } catch {
     // A body that is not our JSON shape (for example a proxy's HTML page) is unexpected.
-    return null;
+    return { code: null, fields: [] };
   }
+}
+
+function readFields(value: unknown): FieldRuleError[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item): item is FieldRuleError =>
+      isObject(item) && typeof item.field === "string" && typeof item.rule === "string",
+  );
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }

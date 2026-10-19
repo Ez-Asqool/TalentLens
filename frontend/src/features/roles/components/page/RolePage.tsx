@@ -1,0 +1,183 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useRef, useState } from "react";
+import { CirclePause, DoorOpen, RefreshCw, TriangleAlert } from "lucide-react";
+import { useToast } from "@/components/Toast";
+import { ApiError, SessionExpiredError, UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
+import { useLoader } from "@/lib/useLoader";
+import { deleteRole, getRole, regeneratePublicToken, setAcceptingApplications } from "../../api";
+import { isAtMaximum } from "../../roleStatus";
+import type { RoleDetail } from "../../types";
+import { DescriptionCard, CriteriaCard, RoleHeader } from "./RoleDetails";
+import { candidatesText, DeleteRoleDialog, RegenerateLinkDialog } from "./RoleDialogs";
+import { PublicLinkCard } from "./PublicLinkCard";
+import { RoleLoadError, RoleNotFound, RolePageSkeleton } from "./RoleStates";
+import styles from "./RolePage.module.css";
+
+type OpenDialog = "delete" | "regenerate" | null;
+
+// The role page (screen 8): details, criteria and version, public link and its status, the
+// counter, the switch, regenerate and delete (Spec 2 UI states).
+export function RolePage({ roleId }: { roleId: string }) {
+  const loadRole = useCallback(() => getRole(roleId), [roleId]);
+  const { state, retry, replaceData, markNotFound } = useLoader(loadRole);
+
+  return (
+    <div className={styles.page}>
+      {state.kind === "loading" && <RolePageSkeleton />}
+      {state.kind === "error" && <RoleLoadError onRetry={retry} />}
+      {state.kind === "notFound" && <RoleNotFound />}
+      {state.kind === "loaded" && (
+        <LoadedRolePage role={state.data} onRoleChanged={replaceData} onRoleMissing={markNotFound} />
+      )}
+    </div>
+  );
+}
+
+type LoadedRolePageProps = {
+  role: RoleDetail;
+  onRoleChanged: (role: RoleDetail) => void;
+  onRoleMissing: () => void;
+};
+
+function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePageProps) {
+  const router = useRouter();
+  const showToast = useToast();
+  const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
+  const [busyAction, setBusyAction] = useState<"switch" | "dialog" | null>(null);
+  const [hasDialogFailed, setHasDialogFailed] = useState(false);
+  // One request per action, from the first press until the answer (S2-E20).
+  const isSendingRef = useRef(false);
+
+  // Runs one change at a time; a press while another change runs is ignored. A change that
+  // leaves the page (delete) answers "leaving", and the action stays busy until the page changes.
+  async function runOnce(
+    action: "switch" | "dialog",
+    change: () => Promise<"leaving" | void>,
+    onFailure: () => void,
+  ) {
+    if (isSendingRef.current) return;
+    isSendingRef.current = true;
+    setBusyAction(action);
+    try {
+      if ((await change()) === "leaving") return;
+    } catch (error) {
+      if (error instanceof ApiError && error.kind === "not_found") onRoleMissing();
+      else if (!(error instanceof SessionExpiredError)) onFailure();
+    }
+    isSendingRef.current = false;
+    setBusyAction(null);
+  }
+
+  function openActionDialog(dialog: OpenDialog) {
+    setHasDialogFailed(false);
+    setOpenDialog(dialog);
+  }
+
+  function toggleApplications() {
+    const turnOn = !role.acceptingApplications;
+    void runOnce(
+      "switch",
+      async () => {
+        const changed = await setAcceptingApplications(role.id, turnOn);
+        onRoleChanged(changed);
+        showToast(toggleToast(changed, turnOn));
+      },
+      () => showToast({ title: UNEXPECTED_ERROR_MESSAGE, icon: TriangleAlert, tone: "muted" }),
+    );
+  }
+
+  function regenerate() {
+    void runOnce(
+      "dialog",
+      async () => {
+        const changed = await regeneratePublicToken(role.id);
+        setOpenDialog(null);
+        onRoleChanged(changed);
+        showToast({ title: "New link created", body: "The previous link now shows the closed page.", icon: RefreshCw });
+      },
+      () => setHasDialogFailed(true),
+    );
+  }
+
+  function remove() {
+    void runOnce(
+      "dialog",
+      async () => {
+        const deletedCandidates = await deleteRole(role.id);
+        showToast({
+          title: "Role deleted",
+          body:
+            deletedCandidates > 0
+              ? `${role.title} and ${candidatesText(deletedCandidates)} were deleted.`
+              : `${role.title} was deleted.`,
+        });
+        router.push("/roles");
+        return "leaving";
+      },
+      () => setHasDialogFailed(true),
+    );
+  }
+
+  async function copyLink(link: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast({ title: "Link copied", body: "The link is on your clipboard." });
+      return true;
+    } catch {
+      // Blocked by the browser (permissions, insecure page): approved Stage B copy.
+      showToast({ title: "Couldn’t copy the link", body: "Select the link and copy it.", icon: TriangleAlert, tone: "muted" });
+      return false;
+    }
+  }
+
+  const isDialogBusy = busyAction === "dialog";
+
+  return (
+    <div className={`tl-enter ${styles.loaded}`}>
+      <RoleHeader role={role} onDelete={() => openActionDialog("delete")} />
+      <div className={styles.grid}>
+        <PublicLinkCard
+          role={role}
+          isSwitchBusy={busyAction === "switch"}
+          onCopy={copyLink}
+          onRegenerate={() => openActionDialog("regenerate")}
+          onToggle={toggleApplications}
+        />
+        <div className={styles.mainColumn}>
+          <DescriptionCard description={role.description} />
+          <CriteriaCard role={role} />
+        </div>
+      </div>
+      {openDialog === "delete" && (
+        <DeleteRoleDialog
+          role={role}
+          isBusy={isDialogBusy}
+          hasFailed={hasDialogFailed}
+          onCancel={() => setOpenDialog(null)}
+          onConfirm={remove}
+        />
+      )}
+      {openDialog === "regenerate" && (
+        <RegenerateLinkDialog
+          role={role}
+          isBusy={isDialogBusy}
+          hasFailed={hasDialogFailed}
+          onCancel={() => setOpenDialog(null)}
+          onConfirm={regenerate}
+        />
+      )}
+    </div>
+  );
+}
+
+function toggleToast(role: RoleDetail, turnedOn: boolean) {
+  if (!turnedOn) {
+    return { title: "Applications turned off", body: "The link now shows the closed page.", icon: CirclePause, tone: "muted" as const };
+  }
+  const body = isAtMaximum(role.candidateCount, role.maxApplications)
+    ? "The role is full, so the link still shows the closed page."
+    : "Candidates can apply with the link again.";
+  return { title: "Applications turned on", body, icon: DoorOpen };
+}
