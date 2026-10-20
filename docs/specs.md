@@ -1,8 +1,8 @@
 # Feature Specs: TalentLens
 
-- **Version:** 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47)
-- **Previous:** 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
-- **Date:** 2026-10-19
+- **Version:** 1.6 (Spec 2: Description formatting hint, S2-B17, S2-AC30; Spec 3: how the description is shown, S3-B11, S3-B12, S3-AC27, S3-AC28; D-50)
+- **Previous:** 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47); 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
+- **Date:** 2026-10-20
 - **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md`.
 
 This document describes what each V1 feature does, in enough detail to build and test it without guessing. It describes behavior, not implementation: how things are built belongs in `architecture.md`.
@@ -293,6 +293,7 @@ All rules are enforced on the backend as well as the frontend.
 - **S2-B14** All role text (title, description, skills, custom criteria) must be in English. A field containing letters from a non-Latin script is rejected with the message "Only English is supported. Please write this field in English." The form tells the recruiter this.
 - **S2-B15** Role titles do not need to be unique. A recruiter can have several roles with the same title, also when the titles differ only in letter case, on create and on edit (D-47).
 - **S2-B16** The candidate count of a role counts every stored candidate of that role in any status, including `processing` candidates still being evaluated. The same count is used in the dashboard row, the role page counter (N / max), the delete confirmation (S2-B10), and the maximum applications check of Spec 3 (S3-B8) (D-47).
+- **S2-B17** The role form shows a formatting hint under the Description field, below its length helper: "A blank line starts a new paragraph. Start a line with “- ” for a bullet." The description is stored exactly as typed. S3-B11 defines how the public page shows it (D-50).
 
 ### Acceptance criteria
 - [x] **S2-AC1** A user can create a role with valid title, description, and criteria; it starts as version 1 with applications disabled
@@ -324,6 +325,7 @@ All rules are enforced on the backend as well as the frontend.
 - [x] **S2-AC27** A dashboard row shows the creation date; an Accepting role with `ROLE_NEARLY_FULL_REMAINING` or fewer applications left shows "N left", and a Disabled, Full, or roomier role does not
 - [x] **S2-AC28** A user can create a role whose title is already used by another of their roles (also in different letter case), and can edit a role's title to match another role's title
 - [ ] **S2-AC29** Candidates in status `processing` are included in the dashboard counter, the role page counter, the delete confirmation count, and the maximum applications check
+- [x] **S2-AC30** The Description field of the role form (create and edit) shows the formatting hint as a separate line under its length helper, and the hint stays visible when the field has an error or the character counter is shown
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -427,6 +429,8 @@ All rules are enforced on the backend as well as the frontend.
 - **S3-B8** In one step that cannot be interleaved with another submission, re-check that the role is still accepting applications and that the email has not applied, then create the candidate record (status `processing`, extracted text saved). At most one application per email per role exists at any time, and the number of candidates can never exceed the role's maximum, even with simultaneous submissions. If the re-check fails, remove the stored file and respond as in S3-B3 or S3-B6.
 - **S3-B9** Respond with the confirmation right away. The candidate does not wait for the AI evaluation.
 - **S3-B10** In the background, run the evaluation (Spec 5). The recruiter sees `processing`, then `evaluated` or `failed`.
+- **S3-B11** The public page shows the role description as plain text, never as HTML or markdown. A blank line starts a new paragraph. A line that starts with "- " or "• " is a bullet item, and consecutive bullet lines form one list. Every other line break is kept. No headings, bold, links, or numbering are detected, and tags or markdown typed by the recruiter appear as literal characters (D-50).
+- **S3-B12** Layout of the public page: on desktop the description and the form are side by side and the form stays in view while a long description scrolls. On tablet and mobile the form comes after the description, and an "Apply now" button near the title moves focus to the form.
 
 ### Acceptance criteria
 - [ ] **S3-AC1** A valid application creates exactly one candidate with status `processing`
@@ -455,6 +459,8 @@ All rules are enforced on the backend as well as the frontend.
 - [ ] **S3-AC24** A name written in Arabic or another non-Latin script is rejected with the message "Please enter your name using English letters."; a name such as "José O'Brien-Smith" is accepted
 - [ ] **S3-AC25** All messages and labels on the public page are in English
 - [ ] **S3-AC26** The consent text next to the checkbox states the three points in the Notes (AI processing, the recruiter decides, data kept until the recruiter deletes it)
+- [ ] **S3-AC27** A description with paragraphs, "- " bullet lines, "• " bullet lines, and single line breaks is shown as separate paragraphs, one bullet list per run of bullet lines, and kept line breaks. A description containing "<b>x</b>" and "\*\*x\*\*" shows those characters literally
+- [ ] **S3-AC28** A description of the maximum length (`ROLE_DESCRIPTION_MAX_LENGTH`) is shown in full; on desktop the form stays in view while scrolling, and on tablet and mobile the "Apply now" button moves focus to the form
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -1008,7 +1014,7 @@ Every in-scope feature of `v1-scope.md` and the requirements that cover it. If a
 |---|---|---|---|
 | Auth | Sign up, log in, log out | S1-B1 to S1-B4, S1-B7, S1-B10 to S1-B15 | S1-AC1 to S1-AC8, S1-AC16 to S1-AC25 |
 | Auth | Each user only sees their own data | S1-B5, S1-B6, S1-B8, S1-B9, S2-B11, S4-B11, S5-B19, S6-B15, S7-B11 | S1-AC9 to S1-AC15, S2-AC19, S4-AC8, S5-AC26, S6-AC17, S7-AC13 |
-| Roles | Create, edit, view, delete a role | S2-B1 to S2-B4, S2-B10, S2-B12, S2-B13, S2-B15 | S2-AC1 to S2-AC3, S2-AC9, S2-AC18, S2-AC22, S2-AC24, S2-AC27, S2-AC28 |
+| Roles | Create, edit, view, delete a role | S2-B1 to S2-B4, S2-B10, S2-B12, S2-B13, S2-B15, S2-B17 | S2-AC1 to S2-AC3, S2-AC9, S2-AC18, S2-AC22, S2-AC24, S2-AC27, S2-AC28, S2-AC30 |
 | Roles | Evaluation criteria per role | Spec 2 validation rules, S2-B2 | S2-AC2, S2-AC20, S2-AC21, S2-AC26 |
 | Roles | Editing criteria creates a new version; earlier versions are kept | S2-B4, S2-B5 | S2-AC4 to S2-AC8 |
 | Roles | Public application link with an unguessable token | S2-B6, S3-B3 | S2-AC11, S3-AC11 |
@@ -1017,7 +1023,7 @@ Every in-scope feature of `v1-scope.md` and the requirements that cover it. If a
 | Roles | Limited number of roles per user | S2-B3 | S2-AC3 |
 | Roles | Saving an edit is rejected if the role changed since the form was loaded | S2-B12 | S2-AC22, S2-AC23 |
 | Roles | Deleting a role deletes its candidates, evaluations, and CV files | S2-B10, S4-E9 | S2-AC18 |
-| Candidates and evaluation | Public application form (name, email, PDF CV, consent), no account | S3-B1 to S3-B9 | S3-AC1 to S3-AC11, S3-AC18, S3-AC20 to S3-AC26 |
+| Candidates and evaluation | Public application form (name, email, PDF CV, consent), no account | S3-B1 to S3-B9, S3-B11, S3-B12 | S3-AC1 to S3-AC11, S3-AC18, S3-AC20 to S3-AC28 |
 | Candidates and evaluation | Consent recorded with each application | S3-B8 | S3-AC20 |
 | Candidates and evaluation | A repeated application from the same email looks like a success | S3-B6 | S3-AC10, S3-AC14 |
 | Candidates and evaluation | Automatic evaluation in the background; candidate status | S3-B10, S5-B1, S5-B2, S5-B6 to S5-B10, S4-B6, S4-B7 | S5-AC1 to S5-AC8, S5-AC10, S5-AC12, S4-AC3, S4-AC4 |

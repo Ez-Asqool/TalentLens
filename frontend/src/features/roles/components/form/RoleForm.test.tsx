@@ -2,10 +2,12 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/Toast";
 import { ApiError } from "@/lib/api/errors";
-import { MAX_CUSTOM_CRITERIA } from "@/lib/constants";
+import { MAX_CUSTOM_CRITERIA, ROLE_DESCRIPTION_MAX_LENGTH } from "@/lib/constants";
+import { formatNumber } from "@/lib/numbers";
 import { roleDetail } from "@/test/roleDetail";
 import type { RoleDetail } from "../../types";
 import { RoleForm } from "./RoleForm";
+import { LENGTH_COUNTER_FROM_SHARE } from "./roleFormIds";
 
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 const api = vi.hoisted(() => ({ createRole: vi.fn(), updateRole: vi.fn(), getRole: vi.fn() }));
@@ -341,5 +343,50 @@ describe("Edit role", () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(router.push).toHaveBeenCalledWith("/roles/role-1");
+  });
+});
+
+describe("Description formatting hint (S2-B17, S2-AC30)", () => {
+  const HINT = "A blank line starts a new paragraph. Start a line with “- ” for a bullet.";
+
+  // The hint is its own element, linked to the Description field.
+  function expectHintShown() {
+    const hint = screen.getByText(HINT);
+    const describedBy = (field("Description").getAttribute("aria-describedby") ?? "").split(" ");
+    expect(describedBy).toContain(hint.id);
+    expect(describedBy.indexOf(hint.id)).toBe(describedBy.length - 1);
+  }
+
+  it("is shown in the create form", () => {
+    renderCreate();
+
+    expectHintShown();
+  });
+
+  it("is shown in the edit form", () => {
+    renderEdit();
+
+    expectHintShown();
+  });
+
+  it("stays shown when the field has an error", () => {
+    renderCreate();
+
+    fireEvent.click(screen.getByRole("button", { name: "Create role" }));
+
+    expect(messageOf(field("Description"))).toContain("Description must be at least 20 characters.");
+    expectHintShown();
+  });
+
+  it("stays shown with the character counter", () => {
+    renderCreate();
+
+    const counterFrom = Math.floor(ROLE_DESCRIPTION_MAX_LENGTH * LENGTH_COUNTER_FROM_SHARE);
+    type("Description", "a".repeat(counterFrom));
+
+    expect(messageOf(field("Description"))).toContain(
+      `${formatNumber(counterFrom)} / ${formatNumber(ROLE_DESCRIPTION_MAX_LENGTH)}`,
+    );
+    expectHintShown();
   });
 });

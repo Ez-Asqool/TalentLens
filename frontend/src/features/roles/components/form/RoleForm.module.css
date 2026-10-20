@@ -315,6 +315,11 @@
   text-wrap: pretty;
 }
 
+/* A second helper line sits right under the first, without the field gap (Role Form design). */
+.formatHint {
+  margin-top: calc(-1 * var(--tl-space-1));
+}
+
 .error {
   display: flex;
   gap: var(--tl-space-1);

@@ -6,6 +6,7 @@ export const ROLE_FORM_IDS = {
   description: "role-description",
   descriptionPublic: "role-description-public",
   descriptionCount: "role-description-count",
+  descriptionFormat: "role-description-format",
   requiredSkills: "role-required-skills",
   preferredSkills: "role-preferred-skills",
   minimumYears: "role-minimum-years",

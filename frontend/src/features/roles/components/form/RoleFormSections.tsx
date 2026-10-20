@@ -37,6 +37,7 @@ export function BasicsSection({ form, isReadOnly }: SectionProps) {
     ROLE_FORM_IDS.descriptionPublic,
     descriptionMessageId,
     showsCounter ? ROLE_FORM_IDS.descriptionCount : "",
+    ROLE_FORM_IDS.descriptionFormat,
   ]
     .filter(Boolean)
     .join(" ");
@@ -104,6 +105,10 @@ export function BasicsSection({ form, isReadOnly }: SectionProps) {
             />
           )}
         </div>
+        {/* S2-B17: always shown, also with an error or the counter; S3-B11 applies these rules. */}
+        <span id={ROLE_FORM_IDS.descriptionFormat} className={`${styles.helper} ${styles.formatHint}`}>
+          A blank line starts a new paragraph. Start a line with “- ” for a bullet.
+        </span>
       </div>
     </section>
   );

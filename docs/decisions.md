@@ -50,6 +50,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-47 | Role titles need not be unique; the candidate count includes candidates still being evaluated | No |
 | D-48 | Tests run against the development Supabase project, isolated by fake user ids; production gets its own project | Maybe |
 | D-49 | Frontend data loading with plain effects through `lib/api`, no data library | No |
+| D-50 | Role description is plain text with three simple formatting rules; no markdown or HTML | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -457,6 +458,14 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: TanStack Query; SWR; Next.js server components with server-side fetching.
 - Why: The screens of V1 are few and each loads one or two resources; the dashboard already works this way. A library would add a dependency, a cache to keep consistent with the edit conflict rule (S2-B12), and its own retry behavior on top of the renew-once rule of `lib/api`. Server-side fetching does not fit, because the session lives in the browser (D-45) and recruiter pages load their data from the browser (architecture section 10).
 - Trade-off: No shared cache: going back to a page loads it again, and two screens never share loaded data. The automatic refresh of the candidate list (S4-B6) will be written by hand with a timer. If loaders start to repeat across features, a small shared hook comes before any library.
+
+## D-50: The role description is plain text with three simple formatting rules; no markdown or HTML
+- Day: 10
+- Status: Decided
+- Decision: The role description is plain text with three simple rules: a blank line starts a paragraph, a line starting with "- " or "• " is a bullet, and every other line break is kept. No markdown or HTML is rendered. The role form shows a one-line hint with the rules (S2-B17), and the public page applies them (S3-B11).
+- Alternatives: Markdown rendering; plain text with all line breaks collapsed.
+- Why: The recruiter needs basic structure for a readable public page, and a markup renderer would add XSS risk and a dependency for no V1 value (S3-AC17).
+- Trade-off: No headings, bold, or links, and numbered lines stay plain text.
 
 ---
 
