@@ -6,7 +6,9 @@
      next/font self-hosts the fonts under generated family names.
    - The z-index tokens were added to the app copy (owner decision, Day 6).
    - --tl-width-dialog, --tl-width-toast and --tl-focus-halo-error were added to the app copy for
-     the Spec 2 screens (owner decision, Day 9; architecture.md section 10). */
+     the Spec 2 screens (owner decision, Day 9; architecture.md section 10).
+   - --tl-checkbox-size, --tl-checkbox-border, --tl-page-margin-sm and --tl-width-measure were
+     added to the app copy for the Spec 3 public page (owner decision, Day 10). */
 
 :root {
   /* ── Color: base ─────────────────────────────── */
@@ -104,6 +106,10 @@
   --tl-control-h-lg: 48px;  /* buttons and inputs on small screens: touch target */
   --tl-width-dialog: 480px; /* dialog maximum width */
   --tl-width-toast: 360px;  /* toast maximum width */
+  --tl-width-measure: 27em; /* reading measure of long text: about 64–68 characters per line */
+  --tl-page-margin-sm: 20px; /* page side margin below 600px (grid comment below) */
+  --tl-checkbox-size: 18px; /* checkbox box (Design System checkbox) */
+  --tl-checkbox-border: 1.5px; /* checkbox outline width */
   --tl-grid-cols: 12;  --tl-grid-gutter: 24px; --tl-grid-margin: 40px;   /* ≥ 1280 */
   /* 960–1279: 12 cols / 24 gutter / 32 margin · 600–959: 8 / 16 / 24 · < 600: 4 / 16 / 20 */
   --tl-bp-sm: 600px; --tl-bp-md: 960px; --tl-bp-lg: 1280px;

@@ -1,0 +1,386 @@
+/* The public application page (docs/design/Public Application Form.dc.html). Desktop from 960px:
+   12 columns, the role text in 6, one empty, the form card in 5. Tablet (600 to 959px) and mobile
+   (below 600px): one column, with "Apply now" and "Ready to apply?". Tokens only (D-42). */
+
+.page {
+  min-height: 100vh;
+  background: var(--tl-canvas);
+}
+
+.header {
+  height: var(--tl-topbar);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--tl-space-5);
+  border-bottom: 1px solid var(--tl-border);
+}
+
+.headerInner {
+  width: 100%;
+  max-width: var(--tl-width-content);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+/* The wordmark is not a link: the page has nowhere to go back to. */
+.wordmark {
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-h3-size);
+  line-height: var(--tl-h3-lh);
+  font-weight: var(--tl-h3-weight);
+  color: var(--tl-text-secondary);
+}
+
+.main {
+  max-width: calc(var(--tl-width-content) + 2 * var(--tl-space-5));
+  margin: 0 auto;
+  padding: var(--tl-space-10) var(--tl-space-5) var(--tl-space-12);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: repeat(var(--tl-grid-cols), minmax(0, 1fr));
+  gap: var(--tl-grid-gutter);
+  align-items: start;
+}
+
+/* --- The role ------------------------------------------------------------------ */
+
+.article {
+  grid-column: 1 / span 6;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-6);
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tl-space-3);
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-2);
+}
+
+.title {
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-display-size);
+  line-height: var(--tl-display-lh);
+  font-weight: var(--tl-display-weight);
+  letter-spacing: var(--tl-display-track);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.titleRule {
+  display: block;
+  width: var(--tl-space-6);
+  height: 1px;
+  background: var(--tl-brass);
+}
+
+/* Tablet and mobile only. */
+.applyNow {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tl-space-1);
+  height: var(--tl-control-h-lg);
+  padding: 0 var(--tl-space-3);
+  border: 1px solid var(--tl-border-control);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  font-size: var(--tl-body-size);
+  font-weight: var(--tl-h4-weight);
+  text-decoration: none;
+}
+
+.applyNow:hover {
+  background: var(--tl-surface-alt);
+  color: var(--tl-text);
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+  max-width: var(--tl-width-measure);
+  font-size: var(--tl-body-lg-size);
+}
+
+.aboutLabelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+}
+
+.aboutLabel {
+  flex: none;
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+  font-weight: var(--tl-overline-weight);
+  letter-spacing: var(--tl-overline-track);
+  text-transform: uppercase;
+  color: var(--tl-text-secondary);
+}
+
+.aboutLine {
+  flex: 1;
+  height: 1px;
+  background: var(--tl-border);
+}
+
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+}
+
+.descriptionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+/* pre-wrap keeps the recruiter's single line breaks (S3-B11). */
+.descriptionText {
+  font-size: var(--tl-body-lg-size);
+  line-height: var(--tl-body-lg-lh);
+  color: var(--tl-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.descriptionList {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.descriptionItem {
+  display: flex;
+  gap: var(--tl-space-1_5);
+  font-size: var(--tl-body-lg-size);
+  line-height: var(--tl-body-lg-lh);
+  color: var(--tl-text);
+}
+
+.bulletBox {
+  flex: none;
+  height: var(--tl-body-lg-lh);
+  display: flex;
+  align-items: center;
+}
+
+.bullet {
+  display: block;
+  width: var(--tl-space-0_5);
+  height: var(--tl-space-0_5);
+  border-radius: 50%;
+  background: var(--tl-brass);
+}
+
+.itemText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* Tablet and mobile only: between the description and the form. */
+.readyToApply {
+  display: none;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+  padding-top: var(--tl-space-2);
+}
+
+.divider {
+  display: block;
+  height: 1px;
+  background: var(--tl-border);
+}
+
+.readyText {
+  font-size: var(--tl-body-lg-size);
+  line-height: var(--tl-body-lg-lh);
+  color: var(--tl-text-secondary);
+}
+
+/* --- Loading ------------------------------------------------------------------- */
+
+.skeletonText {
+  grid-column: 1 / span 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+}
+
+.skeletonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+}
+
+.formCard {
+  grid-column: 8 / span 5;
+  padding: var(--tl-space-4);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+}
+
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+}
+
+/* --- Success, closed, could not load ------------------------------------------- */
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-12) var(--tl-space-4);
+}
+
+.outcomeRule {
+  display: block;
+  width: var(--tl-space-4);
+  height: 1px;
+  background: var(--tl-brass);
+}
+
+.successMark {
+  width: var(--tl-space-6);
+  height: var(--tl-space-6);
+  border-radius: 50%;
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.outcomeTitle {
+  max-width: 20ch;
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-h1-size);
+  line-height: var(--tl-h1-lh);
+  font-weight: var(--tl-h1-weight);
+  letter-spacing: var(--tl-h1-track);
+  text-wrap: balance;
+}
+
+.outcomeText {
+  max-width: 44ch;
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-text-secondary);
+  text-wrap: pretty;
+}
+
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tl-space-1);
+  height: var(--tl-control-h);
+  padding: 0 var(--tl-space-2);
+  border: 1px solid var(--tl-border-control);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  font-size: var(--tl-body-size);
+  font-weight: var(--tl-h4-weight);
+  cursor: pointer;
+}
+
+.secondaryButton:hover {
+  background: var(--tl-surface-alt);
+}
+
+/* --- Tablet and mobile ---------------------------------------------------------- */
+
+@media (max-width: 959px) {
+  .header {
+    padding: 0 var(--tl-space-3);
+  }
+
+  .main {
+    padding: var(--tl-space-5) var(--tl-space-3) var(--tl-space-8);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tl-space-5);
+  }
+
+  .article,
+  .skeletonText,
+  .formCard {
+    grid-column: 1 / -1;
+  }
+
+  .article {
+    gap: var(--tl-space-5);
+  }
+
+  .applyNow {
+    display: inline-flex;
+  }
+
+  .readyToApply {
+    display: flex;
+  }
+
+  .secondaryButton {
+    height: var(--tl-control-h-lg);
+  }
+}
+
+@media (max-width: 599px) {
+  .header {
+    padding: 0 var(--tl-page-margin-sm);
+  }
+
+  .main {
+    padding: var(--tl-space-3) var(--tl-page-margin-sm) var(--tl-space-6);
+  }
+
+  .title {
+    font-size: var(--tl-h1-size);
+    line-height: var(--tl-h1-lh);
+    letter-spacing: var(--tl-h1-track);
+  }
+
+  .formCard {
+    padding: var(--tl-space-3) var(--tl-space-2);
+  }
+
+  .outcome {
+    padding: var(--tl-space-8) 0;
+  }
+
+  .outcomeTitle {
+    font-size: var(--tl-h2-size);
+    line-height: var(--tl-h2-lh);
+  }
+}
+
+/* The heading takes focus from the page, not from the user, and is not a control: no ring. */
+.outcomeTitle:focus-visible {
+  outline: none;
+}

@@ -1,7 +1,7 @@
 # Feature Specs: TalentLens
 
-- **Version:** 1.7 (Spec 3: S3-AC17 corrected for the strict name rule; a language detector failure gives the generic error, S3-E26; D-51)
-- **Previous:** 1.6 (Spec 2: Description formatting hint, S2-B17, S2-AC30; Spec 3: how the description is shown, S3-B11, S3-B12, S3-AC27, S3-AC28; D-50); 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47); 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
+- **Version:** 1.8 (Spec 3: UI state for role info that could not be loaded)
+- **Previous:** 1.7 (Spec 3: S3-AC17 corrected for the strict name rule; a language detector failure gives the generic error, S3-E26; D-51); 1.6 (Spec 2: Description formatting hint, S2-B17, S2-AC30; Spec 3: how the description is shown, S3-B11, S3-B12, S3-AC27, S3-AC28; D-50); 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47); 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
 - **Date:** 2026-10-20
 - **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md`.
 
@@ -179,7 +179,7 @@ All rules are enforced on the backend as well as the frontend. For the password,
 - [x] **S1-AC8** A logged-in user who opens the login or sign up page is redirected to the dashboard
 - [x] **S1-AC9** A recruiter-side endpoint called without a valid session is rejected
 - [ ] **S1-AC10** User B requesting a role, candidate, or file that belongs to user A gets the not found page (role part proven in Spec 2: backend tests give the same 404 for another user's role and a missing one, and the role page shows the Not found page, checked by test and by hand on 2026-10-19; the candidate and file parts need Spec 4)
-- [ ] **S1-AC11** The public application page works without logging in (not yet provable: needs the public application page, Spec 3)
+- [x] **S1-AC11** The public application page works without logging in (browser smoke test, signed out, checked 2026-10-20)
 - [x] **S1-AC12** After a sign up and a login, no application log, stored record, or API response contains the password
 - [ ] **S1-AC13** A direct request to the database or file storage using only the credentials available in the browser returns no data (database part with the public key proven on 2026-10-19: a REST request to `roles` and `role_versions` with the public key and no user token returned 200 with 0 rows while the development project held at least one role. Still open: the same request with a signed-in user's token, which needs a user's credentials, and the file storage part, which needs the CV bucket of Spec 3)
 - [x] **S1-AC14** A request with an expired, tampered, or missing token is rejected with HTTP 401
@@ -434,14 +434,14 @@ All rules are enforced on the backend as well as the frontend.
 
 ### Acceptance criteria
 - [x] **S3-AC1** A valid application creates exactly one candidate with status `processing`
-- [ ] **S3-AC2** The candidate sees a confirmation and never sees any evaluation data
+- [x] **S3-AC2** The candidate sees a confirmation and never sees any evaluation data
 - [x] **S3-AC3** A file over `MAX_CV_SIZE_MB` is rejected with a clear message
 - [x] **S3-AC4** A file that is not a PDF (including a renamed non-PDF) is rejected
 - [x] **S3-AC5** A PDF over `MAX_CV_PAGES` pages is rejected
 - [x] **S3-AC6** A PDF with no extractable text, or with fewer than `MIN_EXTRACTED_TEXT_LENGTH` characters (for example a scan), is rejected with a message asking for a text-based PDF
 - [x] **S3-AC7** A PDF that cannot be processed within `PDF_PROCESSING_TIMEOUT_SECONDS` is rejected as unreadable
 - [x] **S3-AC8** Submitting more than one file is rejected with an error message; nothing is stored
-- [ ] **S3-AC9** Submitting without consent is blocked
+- [x] **S3-AC9** Submitting without consent is blocked
 - [x] **S3-AC10** A second application with the same email to the same role creates no second candidate and shows the same confirmation as a success
 - [x] **S3-AC11** A disabled role, unknown token, full role, deleted role, or old (regenerated) link shows the closed page and stores nothing
 - [ ] **S3-AC12** A full role shows the closed page, and accepts applications again after a candidate is deleted
@@ -450,17 +450,17 @@ All rules are enforced on the backend as well as the frontend.
 - [x] **S3-AC15** Two simultaneous submissions when only one slot remains create one candidate
 - [ ] **S3-AC16** Requesting a stored CV file's storage address without the owning recruiter's authorization returns nothing, and stored files have system-generated names
 - [ ] **S3-AC17** An email or CV text containing HTML or script is stored as given and is never executed or rendered as markup. A name containing HTML characters is rejected by the name rule
-- [ ] **S3-AC18** The public application page shows the role title and description only; criteria are never shown
+- [x] **S3-AC18** The public application page shows the role title and description only; criteria are never shown
 - [x] **S3-AC19** A submission with the hidden honeypot field filled shows the success confirmation and stores nothing
 - [x] **S3-AC20** The candidate record stores the consent time and the consent text version
 - [x] **S3-AC21** An Arabic CV is rejected with the message "Only English CVs are accepted. Please upload your CV in English." and nothing is stored
 - [x] **S3-AC22** A CV in another language (for example French or Spanish) is rejected with the same message
 - [x] **S3-AC23** An English CV that lists a language skill such as "Arabic (native)" or contains a few non-English words is accepted
-- [ ] **S3-AC24** A name written in Arabic or another non-Latin script is rejected with the message "Please enter your name using English letters."; a name such as "José O'Brien-Smith" is accepted
-- [ ] **S3-AC25** All messages and labels on the public page are in English
-- [ ] **S3-AC26** The consent text next to the checkbox states the three points in the Notes (AI processing, the recruiter decides, data kept until the recruiter deletes it)
-- [ ] **S3-AC27** A description with paragraphs, "- " bullet lines, "• " bullet lines, and single line breaks is shown as separate paragraphs, one bullet list per run of bullet lines, and kept line breaks. A description containing "<b>x</b>" and "\*\*x\*\*" shows those characters literally
-- [ ] **S3-AC28** A description of the maximum length (`ROLE_DESCRIPTION_MAX_LENGTH`) is shown in full; on desktop the form stays in view while scrolling, and on tablet and mobile the "Apply now" button moves focus to the form
+- [x] **S3-AC24** A name written in Arabic or another non-Latin script is rejected with the message "Please enter your name using English letters."; a name such as "José O'Brien-Smith" is accepted
+- [x] **S3-AC25** All messages and labels on the public page are in English
+- [x] **S3-AC26** The consent text next to the checkbox states the three points in the Notes (AI processing, the recruiter decides, data kept until the recruiter deletes it)
+- [x] **S3-AC27** A description with paragraphs, "- " bullet lines, "• " bullet lines, and single line breaks is shown as separate paragraphs, one bullet list per run of bullet lines, and kept line breaks. A description containing "<b>x</b>" and "\*\*x\*\*" shows those characters literally
+- [x] **S3-AC28** A description of the maximum length (`ROLE_DESCRIPTION_MAX_LENGTH`) is shown in full; on desktop the form stays in view while scrolling, and on tablet and mobile the "Apply now" button moves focus to the form
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -504,6 +504,7 @@ All rules are enforced on the backend as well as the frontend.
 | Success | "Application received" |
 | Rate limited | "Too many attempts. Try again later." |
 | Unexpected error | Generic error with a retry button; nothing is stored twice |
+| Role info could not be loaded | A generic error block with a retry button; no role title |
 
 ### Notes
 - The consent text states that the application is processed by an AI system to assist the recruiter, that the recruiter makes the decision, and that the data is kept until the recruiter deletes it (NFR-12).

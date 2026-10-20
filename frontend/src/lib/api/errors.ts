@@ -35,12 +35,16 @@ const MESSAGES: Record<ApiErrorKind, string> = {
 export class ApiError extends Error {
   readonly kind: ApiErrorKind;
   readonly fields: FieldRuleError[];
+  // The backend's own code, for screens that tell more codes apart than `kind` does (the
+  // public application form, Spec 3). Null when the answer had no readable code.
+  readonly code: string | null;
 
-  constructor(kind: ApiErrorKind, fields: FieldRuleError[] = []) {
+  constructor(kind: ApiErrorKind, fields: FieldRuleError[] = [], code: string | null = null) {
     super(MESSAGES[kind]);
     this.name = "ApiError";
     this.kind = kind;
     this.fields = fields;
+    this.code = code;
   }
 }
 
@@ -55,6 +59,8 @@ export class SessionExpiredError extends Error {
 
 const KIND_BY_CODE: Record<string, ApiErrorKind> = {
   not_found: "not_found",
+  // The public application page's closed link (Spec 3) is shown like a missing page.
+  role_closed: "not_found",
   validation_failed: "validation_failed",
   edit_conflict: "edit_conflict",
   role_limit_reached: "role_limit_reached",
@@ -65,7 +71,7 @@ type ErrorBody = { code: string | null; fields: FieldRuleError[] };
 
 export async function apiErrorFromResponse(response: Response): Promise<ApiError> {
   const { code, fields } = await readErrorBody(response);
-  return new ApiError((code && KIND_BY_CODE[code]) || "unexpected", fields);
+  return new ApiError((code && KIND_BY_CODE[code]) || "unexpected", fields, code);
 }
 
 async function readErrorBody(response: Response): Promise<ErrorBody> {

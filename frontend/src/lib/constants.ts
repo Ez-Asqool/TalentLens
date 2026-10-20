@@ -31,3 +31,9 @@ export const MAX_EXPERIENCE_YEARS = 60;
 export const MAX_CUSTOM_CRITERIA = 10;
 export const CUSTOM_CRITERION_NAME_MAX_LENGTH = 150;
 export const CUSTOM_CRITERION_DESCRIPTION_MAX_LENGTH = 550;
+
+// Spec 3. Public application form.
+export const MAX_CV_SIZE_MB = 5;
+export const MAX_CV_PAGES = 10;
+export const NAME_MIN_LENGTH = 2;
+export const NAME_MAX_LENGTH = 100;

@@ -1,0 +1,503 @@
+/* The form card of the public application page (docs/design/Public Application Form.dc.html).
+   Controls are 40px on desktop and 48px (touch targets) on tablet and mobile. Colors change at
+   once; only transform and opacity animate (D-42). Tokens only. */
+
+.card {
+  grid-column: 8 / span 5;
+  position: sticky;
+  /* Stays in view while a long description scrolls (S3-B12, design A06). */
+  top: var(--tl-space-2);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+  padding: var(--tl-space-4);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  box-shadow: var(--tl-shadow-1);
+}
+
+.cardHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_5);
+}
+
+.heading {
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-h3-size);
+  line-height: var(--tl-h3-lh);
+  font-weight: var(--tl-h3-weight);
+}
+
+.note,
+.helper {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-text-secondary);
+}
+
+.helper {
+  text-wrap: pretty;
+}
+
+.summary,
+.rateNotice,
+.errorNotice {
+  display: flex;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-1_5) var(--tl-space-2);
+  border-radius: var(--tl-radius-sm);
+}
+
+.summary,
+.errorNotice {
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+}
+
+/* Brass, not red: the candidate did nothing wrong (design E11). */
+.rateNotice {
+  background: var(--tl-brass-tint);
+  color: var(--tl-brass-text);
+}
+
+.summaryText {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  font-weight: var(--tl-caption-weight);
+}
+
+/* Keeps an icon centered on the first line of a message that wraps. */
+.bodyIconBox,
+.iconBox {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.bodyIconBox {
+  height: var(--tl-body-lh);
+}
+
+.iconBox {
+  height: var(--tl-small-lh);
+}
+
+.noticeBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tl-space-1_5);
+}
+
+.noticeTexts {
+  display: flex;
+  flex-direction: column;
+}
+
+.noticeTitle {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  font-weight: var(--tl-h4-weight);
+}
+
+.noticeText {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-text);
+  text-wrap: pretty;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.label {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: var(--tl-h4-weight);
+}
+
+.input {
+  width: 100%;
+  height: var(--tl-control-h);
+  padding: 0 var(--tl-space-1_5);
+  border: 1px solid var(--tl-border-control);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-body-size);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--tl-error);
+}
+
+/* Inputs show focus with an emerald border and a tint halo instead of the outline (D-42). */
+.input:focus,
+.input:focus-visible {
+  outline: none;
+  border-color: var(--tl-accent);
+  box-shadow: var(--tl-focus-halo);
+}
+
+/* Submitting: the value stays visible but cannot change. */
+.input:read-only {
+  background: var(--tl-surface-alt);
+  color: var(--tl-text-secondary);
+}
+
+.error {
+  display: flex;
+  gap: var(--tl-space-1);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-error);
+  text-wrap: pretty;
+}
+
+/* --- CV --------------------------------------------------------------------------- */
+
+.cvHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_5);
+}
+
+/* Opened by the Choose PDF buttons; never focused or announced itself. */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-3) var(--tl-space-2);
+  border: 1px dashed var(--tl-border-control);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface);
+  text-align: center;
+}
+
+.dropZoneError {
+  border-color: var(--tl-error);
+}
+
+.dropZoneActive {
+  border-color: var(--tl-accent);
+  background: var(--tl-accent-tint);
+}
+
+.dropIcon {
+  width: var(--tl-space-5);
+  height: var(--tl-space-5);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface-alt);
+  color: var(--tl-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropText {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-text-secondary);
+}
+
+.secondaryButton,
+.chooseButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tl-space-1);
+  height: var(--tl-control-h);
+  padding: 0 var(--tl-space-2);
+  border: 1px solid var(--tl-border-control);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-body-size);
+  font-weight: var(--tl-h4-weight);
+  cursor: pointer;
+}
+
+.secondaryButton:hover,
+.chooseButton:hover {
+  background: var(--tl-surface-alt);
+}
+
+/* Tablet and mobile only (no drag and drop on touch devices). */
+.chooseButton {
+  display: none;
+  width: 100%;
+}
+
+.chooseButtonError {
+  border-color: var(--tl-error);
+}
+
+.accentIcon {
+  color: var(--tl-accent);
+}
+
+.fileRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--tl-space-1) var(--tl-space-1_5);
+  padding: var(--tl-space-1_5);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface);
+}
+
+.fileRowRefused {
+  border-color: var(--tl-error);
+}
+
+.fileIcon {
+  flex: none;
+  width: var(--tl-space-5);
+  height: var(--tl-space-5);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fileIconRefused {
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+}
+
+.fileDetails {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--tl-space-0_5);
+}
+
+/* A long file name wraps inside the row; Remove stays in place (design A04). */
+.fileName {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  font-weight: var(--tl-h4-weight);
+  overflow-wrap: anywhere;
+}
+
+.fileSize {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-text-secondary);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.removeButton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  height: var(--tl-control-h);
+  padding: 0 var(--tl-space-1_5);
+  border: none;
+  border-radius: var(--tl-radius-sm);
+  background: transparent;
+  color: var(--tl-text);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-small-size);
+  font-weight: var(--tl-h4-weight);
+  cursor: pointer;
+}
+
+.removeButton:hover {
+  background: var(--tl-surface-alt);
+}
+
+.removeButton:disabled {
+  color: var(--tl-ink-disabled);
+  cursor: not-allowed;
+}
+
+/* --- Consent ----------------------------------------------------------------------- */
+
+.consentRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-1_5);
+  border: 1px solid transparent;
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface-alt);
+  cursor: pointer;
+}
+
+.consentRowError {
+  border-color: var(--tl-error);
+}
+
+.checkboxBox {
+  flex: none;
+  height: var(--tl-body-lh);
+  display: flex;
+  align-items: center;
+}
+
+.checkbox {
+  width: var(--tl-checkbox-size);
+  height: var(--tl-checkbox-size);
+  padding: 0;
+  border: var(--tl-checkbox-border) solid var(--tl-border-control);
+  border-radius: var(--tl-radius-xs);
+  background: var(--tl-surface);
+  color: var(--tl-text-on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: inherit;
+}
+
+.checkboxError {
+  border-color: var(--tl-error);
+}
+
+.checkboxChecked {
+  border-color: var(--tl-accent);
+  background: var(--tl-accent);
+}
+
+.checkboxChecked:disabled {
+  border-color: var(--tl-ink-disabled);
+  background: var(--tl-ink-disabled);
+}
+
+.checkMark {
+  opacity: 0;
+  transition: opacity var(--tl-dur-micro) var(--tl-ease-out);
+}
+
+.checkboxChecked .checkMark {
+  opacity: 1;
+}
+
+.consentText {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-text);
+  text-wrap: pretty;
+}
+
+/* Off-screen and out of reach for people and assistive technology (S3-B2). */
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* --- Submit ------------------------------------------------------------------------- */
+
+.submitButton {
+  width: 100%;
+  height: var(--tl-control-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tl-space-1);
+  border: 1px solid var(--tl-accent);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-accent);
+  color: var(--tl-text-on-accent);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-body-size);
+  font-weight: var(--tl-h4-weight);
+  cursor: pointer;
+}
+
+.submitButton:hover {
+  background: var(--tl-accent-hover);
+  border-color: var(--tl-accent-hover);
+}
+
+.submitButton:disabled {
+  cursor: not-allowed;
+}
+
+/* --- Tablet and mobile ---------------------------------------------------------------- */
+
+@media (max-width: 959px) {
+  .card {
+    grid-column: 1 / -1;
+    position: relative;
+    top: auto;
+  }
+
+  .input,
+  .submitButton,
+  .chooseButton,
+  .secondaryButton,
+  .removeButton {
+    height: var(--tl-control-h-lg);
+  }
+
+  .input,
+  .submitButton,
+  .chooseButton {
+    font-size: var(--tl-body-lg-size);
+  }
+
+  .dropZone {
+    display: none;
+  }
+
+  .chooseButton {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 599px) {
+  .card {
+    padding: var(--tl-space-3) var(--tl-space-2);
+  }
+
+  /* The name takes the full first line; Remove moves under it, aligned with the name. */
+  .fileDetails {
+    flex-basis: calc(100% - var(--tl-space-5) - var(--tl-space-1_5));
+  }
+
+  .removeButton {
+    margin-left: var(--tl-space-5);
+  }
+}
+
+/* The form heading (Apply now) and the error summary take focus from the page, not from the
+   user, and are not controls: no ring. Every control keeps its ring. */
+.heading:focus-visible,
+.summary:focus-visible {
+  outline: none;
+}

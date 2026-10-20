@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { endSession } from "@/lib/supabase/session";
+import { backendUrl } from "./backendUrl";
 import { ApiError, SessionExpiredError, apiErrorFromResponse } from "./errors";
 
 // The only code that calls the FastAPI backend (D-40). Components never call fetch directly.
@@ -28,12 +29,6 @@ export async function apiRequest<Result>(path: string, options: RequestOptions =
 
   if (!response.ok) throw await apiErrorFromResponse(response);
   return (await response.json()) as Result;
-}
-
-function backendUrl(path: string): string {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (!baseUrl) throw new Error("NEXT_PUBLIC_API_URL must be set.");
-  return `${baseUrl.replace(/\/+$/, "")}${path}`;
 }
 
 async function send(path: string, options: RequestOptions, token: string): Promise<Response> {
