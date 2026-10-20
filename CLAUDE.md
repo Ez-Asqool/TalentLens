@@ -144,7 +144,7 @@ py -3.13 -m venv .venv                 # Windows; macOS/Linux: python3.13 -m ven
 source .venv/Scripts/activate          # Windows Git Bash
 source .venv/bin/activate              # macOS/Linux
 python -m pip install -e ".[dev]"      # runtime + dev dependencies (exact pins in pyproject.toml)
-uvicorn app.main:app --reload          # http://localhost:8000/health
+uvicorn app.main:app --reload --no-access-log   # http://localhost:8000/health (no access log: it prints IPs, D-37)
 alembic upgrade head                   # apply migrations to the database in DATABASE_URL
 pytest                                 # needs APP_ENV=development; uses the development database over the network (D-48)
 ruff check .

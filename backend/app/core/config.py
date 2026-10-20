@@ -1,7 +1,14 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, PositiveFloat, PositiveInt, ValidationError, field_validator
+from pydantic import (
+    Field,
+    NonNegativeInt,
+    PositiveFloat,
+    PositiveInt,
+    ValidationError,
+    field_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,7 +22,7 @@ class Settings(BaseSettings):
     Only what the built specs need. Tuning values come from architecture.md.
     """
 
-    # Other variables in backend/.env belong to later specs and are ignored here.
+    # Other variables in backend/.env (OpenAI) belong to later specs and are ignored here.
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # Which Supabase project this backend talks to. No default: the tests run only
@@ -34,6 +41,28 @@ class Settings(BaseSettings):
     jwks_cache_ttl_seconds: PositiveInt = 600
     jwks_refresh_min_interval_seconds: PositiveInt = 30
     jwks_fetch_timeout_seconds: PositiveFloat = 5
+
+    # Private CV storage (architecture.md section 6). The key bypasses every storage
+    # rule, so it exists only here and in the hosting settings (NFR-17).
+    supabase_service_role_key: str = Field(min_length=1)
+    supabase_storage_bucket: str = Field(default="cvs", min_length=1)
+    storage_timeout_seconds: PositiveFloat = 15
+    file_cleanup_interval_minutes: PositiveInt = 10
+    upload_grace_minutes: PositiveInt = 10
+
+    # PDF jobs and the English check (architecture.md section 7). A memory limit of 0
+    # turns the child's limit off; it is applied on Linux only.
+    max_concurrent_pdf_jobs: PositiveInt = 2
+    pdf_job_memory_limit_mb: NonNegativeInt = 200
+    language_check_max_chars: PositiveInt = 20000
+
+    # Public form protection (architecture.md section 9).
+    max_tracked_ips: PositiveInt = 10000
+    # How many proxies append to X-Forwarded-For in front of the app: the visitor's
+    # address is the entry this many places from the right. 0 uses the socket address.
+    forwarded_proxy_hops: NonNegativeInt = 1
+    # Allowance for the form's text fields and multipart framing on top of the CV.
+    application_fields_max_bytes: PositiveInt = 65536
 
     @field_validator("supabase_url", "frontend_origin", mode="before")
     @classmethod

@@ -51,6 +51,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-48 | Tests run against the development Supabase project, isolated by fake user ids; production gets its own project | Maybe |
 | D-49 | Frontend data loading with plain effects through `lib/api`, no data library | No |
 | D-50 | Role description is plain text with three simple formatting rules; no markdown or HTML | No |
+| D-51 | Strict candidate name rule (HTML in a name is rejected); a language detector failure gives the generic error | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -466,6 +467,14 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: Markdown rendering; plain text with all line breaks collapsed.
 - Why: The recruiter needs basic structure for a readable public page, and a markup renderer would add XSS risk and a dependency for no V1 value (S3-AC17).
 - Trade-off: No headings, bold, or links, and numbered lines stay plain text.
+
+## D-51: The candidate name rule is strict, and a language detector failure gives the generic error
+- Day: 10
+- Status: Decided
+- Decision: A candidate's name may contain only Latin letters (accented letters included, such as é, ü, ñ, ø), spaces, hyphens, the apostrophes ' and ’, and periods, with at least one letter. Anything else (digits, `<`, `>`, other symbols, letters of other scripts) is rejected with "Please enter your name using English letters." A name containing HTML characters is therefore rejected, not stored as given, and S3-AC17 is corrected to say so. A failure of the language detector itself (an internal error, not low confidence) gives the generic error, stores nothing, and never accepts the CV (S3-E26); low confidence still gives the English-only message (S3-E25). This clarifies D-34.
+- Alternatives: Relaxing the name rule to letters only, like S2-B14 for role text, so that symbols and HTML in a name would be stored as given.
+- Why: The validation table of Spec 3 already lists the allowed characters, and the form's error copy has one message for every broken character rule. A detector crash says nothing about the CV's language, so it must not be reported to the candidate as a language problem, and it must never let a CV through.
+- Trade-off: A name with a digit or a symbol (for example a suffix written as "III" is fine, but "Jane2" is not) cannot be submitted. A candidate whose CV meets a detector failure sees a generic error and has to try again.
 
 ---
 

@@ -48,6 +48,9 @@ def create_database_engine(database_url: str, **engine_options: Any) -> AsyncEng
         return create_async_engine(
             asyncpg_url(database_url),
             connect_args=POOLER_CONNECT_ARGS,
+            # Error messages would otherwise quote the values of a statement (a
+            # candidate's email or CV text) into a logged traceback (NFR-15).
+            hide_parameters=True,
             **engine_options,
         )
     except ArgumentError:

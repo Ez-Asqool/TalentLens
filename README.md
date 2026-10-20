@@ -97,7 +97,7 @@ cd backend
 py -3.13 -m venv .venv
 .venv\Scripts\activate
 python -m pip install -e ".[dev]"
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --no-access-log
 ```
 
 The health check is at <http://localhost:8000/health>. On macOS or Linux, use `python3.13` and `source .venv/bin/activate`.

@@ -14,6 +14,8 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.core.constants import MAX_CV_PAGES, MAX_CV_SIZE_MB
+
 
 @dataclass(frozen=True)
 class FieldError:
@@ -83,6 +85,105 @@ class RoleLimitReachedError(ApiError):
 
 INTERNAL_ERROR_CODE = "internal_error"
 INTERNAL_ERROR_MESSAGE = "Something went wrong. Please try again."
+
+
+class InternalError(ApiError):
+    """A known failure with nothing to tell the user but the generic message (NFR-26)."""
+
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    code = INTERNAL_ERROR_CODE
+    message = INTERNAL_ERROR_MESSAGE
+
+
+# --- Spec 3: the public application form --------------------------------------------
+
+
+class RateLimitedError(ApiError):
+    """Too many application attempts from one address in the last hour (S3-B1)."""
+
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "rate_limited"
+    message = "Too many attempts. Try again later."
+
+
+class RoleClosedError(ApiError):
+    """The closed page: unknown or old token, deleted, disabled, or full role. One body
+    for every case, with no role title (specs Terms, S3-B3)."""
+
+    status_code = status.HTTP_404_NOT_FOUND
+    code = "role_closed"
+    message = "This role is not accepting applications."
+
+
+class CvError(ApiError):
+    """A problem with the CV file; each has its own code so the form can show the
+    matching message (S3-B5). No message names the file."""
+
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+class CvMissingError(CvError):
+    code = "cv_missing"
+    message = "Choose your CV as a PDF."
+
+
+class CvTooManyFilesError(CvError):
+    code = "cv_too_many_files"
+    message = "Only one file is allowed. Please upload a single PDF."
+
+
+class CvTooLargeError(CvError):
+    status_code = status.HTTP_413_CONTENT_TOO_LARGE
+    code = "cv_too_large"
+    message = (
+        f"Your CV is larger than {MAX_CV_SIZE_MB} MB. "
+        f"Please choose a PDF of {MAX_CV_SIZE_MB} MB or less."
+    )
+
+
+class CvNotPdfError(CvError):
+    code = "cv_not_pdf"
+    message = "This file isn’t a PDF. Please choose your CV as a PDF file."
+
+
+class CvProtectedOrDamagedError(CvError):
+    code = "cv_protected_or_damaged"
+    message = (
+        "This PDF couldn’t be opened. It may be password-protected or damaged. "
+        "Please upload a PDF without a password."
+    )
+
+
+class CvTooManyPagesError(CvError):
+    code = "cv_too_many_pages"
+    message = (
+        f"Your CV has more than {MAX_CV_PAGES} pages. "
+        f"Please upload a PDF of {MAX_CV_PAGES} pages or fewer."
+    )
+
+
+class CvTooLittleTextError(CvError):
+    code = "cv_too_little_text"
+    message = (
+        "This PDF doesn’t have enough readable text. It may be a scan or a photo. "
+        "Please upload a text-based PDF, for example one saved from a word processor."
+    )
+
+
+class CvUnreadableError(CvError):
+    """Processing did not finish within PDF_PROCESSING_TIMEOUT_SECONDS (S3-E8)."""
+
+    code = "cv_unreadable"
+    message = (
+        "Your CV could not be read. Please submit again, or upload a simpler "
+        "version of the PDF."
+    )
+
+
+class CvNotEnglishError(CvError):
+    code = "cv_not_english"
+    message = "Only English CVs are accepted. Please upload your CV in English."
+
 
 # FastAPI's error type for a missing value; every other type is reported as "invalid".
 MISSING_VALUE_TYPE = "missing"

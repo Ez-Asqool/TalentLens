@@ -246,6 +246,8 @@ The path names the field of the request, with a list position where it applies (
 
 Codes added by Spec 2: `not_found` (404, a missing role and someone else's role alike), `validation_failed` (422), `edit_conflict` (409, S2-B12), `role_limit_reached` (409, S2-B3).
 
+Codes added by Spec 3: `rate_limited` (429, S3-B1), `role_closed` (404, the closed page, one body for every case, S3-B3), and one code per CV problem: `cv_missing`, `cv_too_many_files`, `cv_not_pdf`, `cv_protected_or_damaged`, `cv_too_many_pages`, `cv_too_little_text`, `cv_unreadable` (timeout), `cv_not_english` (all 422), and `cv_too_large` (413). The field rules of the form come as `validation_failed` with `fields` (`name`: `required`, `english_only`, `too_short`, `too_long`; `email`: `required`, `invalid`, `too_long`; `consent`: `required`). A failure of the language detector and a failed candidate insert give `internal_error` (500), a failed upload `service_unavailable` (503).
+
 ### Settings to check in the Supabase project
 
 - **Signing keys:** verified on Day 8. The project uses one asymmetric ES256 key (ECC P-256); the legacy HS256 secret is a previous key only and is not accepted (D-44).
@@ -499,6 +501,9 @@ A file waiting for cleanup is never reachable: no database row points to it, no 
 |---|---|---|
 | `FILE_CLEANUP_INTERVAL_MINUTES` | 10 | Minimum time between two runs of the cleaner |
 | `UPLOAD_GRACE_MINUTES` | 10 | Delay before an unfinished upload counts as abandoned (`delete_after` in step 4) |
+| `STORAGE_TIMEOUT_SECONDS` | 15 | Time limit of one call to the Storage API (upload or delete). A failed upload gives the generic "try again" answer and leaves its `file_cleanup` row for the cleaner (S3-E16) |
+
+**Implementation notes (Spec 3).** The body of the application is parsed as a stream in the backend's own code, chunk by chunk, with the reading stopped past `MAX_CV_SIZE_MB` plus `APPLICATION_FIELDS_MAX_BYTES` (Section 9). FastAPI's built-in form handling is not used for this route, because it moves a file larger than 1 MB to a temporary file on disk. Until Spec 5 adds the worker loop, the cleaner runs as its own task started with the app: once at start-up, then every `FILE_CLEANUP_INTERVAL_MINUTES`. Storage is called with plain HTTP requests to the Storage API (no SDK).
 
 ### Limits and known gaps
 
@@ -562,7 +567,9 @@ A CV is an untrusted file from the public internet, and PyMuPDF is native code t
 | Name | Proposed value | Meaning |
 |---|---|---|
 | `MAX_CONCURRENT_PDF_JOBS` | 2 | PDF jobs running at once in the process |
-| Child memory ceiling | about 200 MB | Upper bound for one PDF job (to verify) |
+| `PDF_JOB_MEMORY_LIMIT_MB` | 200 | Memory ceiling of one PDF job, applied on Linux only as a limit on the child's data (heap) memory; 0 turns it off. **To verify** on Render (checklist item 6) |
+
+**Implementation notes (Spec 3).** The job is `integrations/pdf_job.py`, started per upload as a new Python process in isolated mode, importing only PyMuPDF. The file goes to it over its standard input and the result (page count and cleaned text) comes back as JSON on its standard output; nothing is written to disk. The time limit covers the whole child, start-up included.
 
 ### Limits and known gaps
 
@@ -599,7 +606,7 @@ A CV is an untrusted file from the public internet, and PyMuPDF is native code t
 
 **Limits and known gaps:**
 
-- **Memory.** The detector keeps its language models in memory, and the amount grows with the number of languages. Together with PDF jobs (above) this must fit in 512 MB. **To verify** on Render when the backend runs; the fallback is a shorter language list or low-accuracy mode.
+- **Memory.** The detector keeps its language models in memory, and the amount grows with the number of languages. Together with PDF jobs (above) this must fit in 512 MB. Measured on the development machine (Windows, lingua-language-detector 2.2.0, the 14 languages above, high accuracy, after detections in five languages): about 10 MB of private memory; low-accuracy mode measured the same. **To verify** on Render when the backend runs; the fallback is a shorter language list or low-accuracy mode.
 - **Languages not in the list.** A CV in a language that is not loaded is judged against the languages that are. It may be rejected, or in rare cases accepted as English. Add the language to the list if it shows up.
 - **Short or mixed text.** With only `MIN_EXTRACTED_TEXT_LENGTH` characters, detection is less reliable, and an English CV with long passages in another language (for example a bilingual profile) can fall below the threshold. This trade-off is accepted in D-28 and is why the threshold is a constant that can be tuned.
 - **No script pre-check on CV text.** A few words in another script (for example the word "Arabic" written in Arabic as a listed language skill) must not reject an otherwise English CV, so the decision rests on the detector alone. Role text, which is short and written by the recruiter, uses the script rule of S2-B14 instead.
@@ -760,8 +767,8 @@ Steps 1 and 2 are cheap and run before any file is read, so abusive requests cos
 
 - **Counting.** For each IP, the times of its recent attempts are kept for one hour. A new attempt is refused when the IP already has `APPLICATIONS_PER_IP_PER_HOUR` attempts inside the last hour; the user sees the "try again later" message (S3-B1). Old times are dropped on every check.
 - **No race.** The check and the count happen in the same step with no waiting in between, so two simultaneous requests from one IP cannot both pass on the last slot.
-- **Bounded memory.** At most `MAX_TRACKED_IPS` addresses are kept. Entries with no attempt in the last hour are removed on a regular sweep, and if the table is still full, the oldest entry is dropped. A flood of different addresses can therefore not use up the 512 MB.
-- **Finding the visitor's IP.** The backend runs behind Render's proxy, so the address is read from the forwarded header, taking only the entry added by Render's own proxy. A value the visitor adds to the header must never be trusted. **To verify** exactly which header and position Render uses.
+- **Bounded memory.** At most `MAX_TRACKED_IPS` addresses are kept. Entries with no attempt in the last hour are removed by a sweep whenever the table is full, and if the table is still full, the least recently seen entry is dropped. A flood of different addresses can therefore not use up the 512 MB. A refused attempt is not added to the count, so one address never holds more than `APPLICATIONS_PER_IP_PER_HOUR` times.
+- **Finding the visitor's IP.** The backend runs behind Render's proxy, so the address is read from the `X-Forwarded-For` header, taking only the entry added by Render's own proxy: the entry `FORWARDED_PROXY_HOPS` places from the right. A value the visitor adds to the header (further left) must never be trusted. Without the header (local development) the socket address is used. **To verify** at first deploy exactly which header and position Render uses (checklist item 9).
 - **Never stored or logged.** The address lives only in the counter, is not saved with the candidate, and is not written to logs (NFR-11, NFR-27).
 - **One process.** The service runs a single process. If workers are ever added, each would keep its own counter and the limit would multiply, and the limiter would have to move to the database.
 
@@ -782,6 +789,8 @@ Steps 1 and 2 are cheap and run before any file is read, so abusive requests cos
 | Name | Proposed value | Meaning |
 |---|---|---|
 | `MAX_TRACKED_IPS` | 10000 | Most addresses the limiter remembers at once |
+| `FORWARDED_PROXY_HOPS` | 1 | Number of proxies in front of the app that append to `X-Forwarded-For`; the visitor's address is the entry this many places from the right. 0 uses the socket address. **To verify** at first deploy (checklist item 9) |
+| `APPLICATION_FIELDS_MAX_BYTES` | 65536 | The "small allowance" for the text fields and the multipart framing on top of `MAX_CV_SIZE_MB` (see "Request size") |
 
 ### Limits and known gaps
 
@@ -1197,15 +1206,15 @@ Collected from the sections above, so none is forgotten. Each item names the sec
 | 3 | Supabase: signing keys are the new (asymmetric) system; set the access token lifetime (about 30 minutes) and make sure logout revokes the refresh token. **Signing keys verified (Day 8):** ES256, one key, JWKS at `/auth/v1/.well-known/jwks.json`, `Cache-Control: max-age=600` (D-44). **Still open:** the owner has set the token lifetime and the minimum password length in the dashboard; both need a final check by the owner. Refresh-token revocation on logout is checked with S1-AC16 in Spec 1, Stage B. **Password requirements (D-46):** the owner set "Lowercase, uppercase letters, digits and symbols" on Day 8. **Symbol set and 72/73-byte limit verified (2026-10-18, S1-AC20):** throwaway sign-up calls with the email of the owner's existing test account, so no user was created, one request every 15 seconds. 44 requests, no 429, every result as expected. The two controls confirmed that Supabase checks the password before it looks up the email: a known weak password gave `weak_password`, a known valid one `user_already_exists`. Each of the 32 documented symbols, as the only symbol in an otherwise valid password, gave `user_already_exists`, so the project's symbol set matches the docs exactly. The 8 negative cases (a space, "é", or "€" as the only candidate for its class; one missing class each; 7 characters) gave `weak_password`. A 72-byte password gave `user_already_exists`, and a 73-byte one gave 400 `validation_failed`. S1-AC21 (an old weak password still logs in) is checked by hand on the owner's existing test account | 4 | Day 5; final check before Spec 1 is done |
 | 4 | Backend reaches the database directly, or only through the pooler (IPv4 vs IPv6); transaction mode needs the prepared-statement cache off | 5, 10 | When connecting the backend |
 | 5 | Supabase free plan: backups, storage size limit (about 1 GB), bucket type and size restrictions supported | 5, 6 | When creating the bucket |
-| 6 | Memory of PDF jobs and the language detector together; child memory ceiling works on Render | 7 | First deploy |
+| 6 | Memory of PDF jobs and the language detector together; child memory ceiling works on Render. The detector measured about 10 MB on the development machine (Section 7); `PDF_JOB_MEMORY_LIMIT_MB` is not applied on Windows, so it is untested until Render | 7 | First deploy |
 | 7 | OpenAI: provider-side storage setting, strict-mode schema keywords, real cost per evaluation, reasoning effort `low` quality on real CVs | 8 | Day 8 |
 | 8 | OpenAI model names and prices still current | 8 | Before sharing the public link |
-| 9 | Render: which forwarded header carries the visitor's address | 9 | First deploy |
+| 9 | Render: which forwarded header carries the visitor's address. The backend reads `X-Forwarded-For` and takes the entry `FORWARDED_PROXY_HOPS` (default 1) places from the right; to verify at first deploy that this is the entry Render's proxy adds, and set the value if not | 9 | First deploy |
 | 10 | PyMuPDF license terms if the project ever becomes commercial | 7 | If that happens |
 | 11 | Content security policy for the frontend | 10 | At deployment |
 | 12 | Monthly spending cap on the AI account | D-11, NFR-19 | Before sharing the public link |
 | 13 | Supabase free projects pause after a period of inactivity (D-02): open the project and the public link before sharing, and decide how it stays awake | 2 | Before sharing the public link |
-| 14 | Render: the start command must make uvicorn listen on all addresses and on the host's port (`--host 0.0.0.0 --port $PORT`); how to pin the Python version (3.13) on Render; the working folder is `backend/` | 2, 10 | When creating the Render service |
+| 14 | Render: the start command must make uvicorn listen on all addresses and on the host's port and turn its access log off (`--host 0.0.0.0 --port $PORT --no-access-log`; the access log prints visitor IPs, D-37; the app also switches it off itself); how to pin the Python version (3.13) on Render; the working folder is `backend/` | 2, 10 | When creating the Render service |
 | 15 | Production Supabase project (D-48): created new; schema applied with `alembic upgrade head` only, never the tests; `APP_ENV=production` on Render; the Auth settings repeated there (password requirements, email confirmation off, token lifetime, site and redirect URLs, ES256 signing keys) | 2, 4 | At deployment |
 
 **Serves:** S1-B5, S1-B6, NFR-20, the build order of the specs ("How to read" in `specs.md`).

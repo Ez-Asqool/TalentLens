@@ -1,7 +1,7 @@
 # Feature Specs: TalentLens
 
-- **Version:** 1.6 (Spec 2: Description formatting hint, S2-B17, S2-AC30; Spec 3: how the description is shown, S3-B11, S3-B12, S3-AC27, S3-AC28; D-50)
-- **Previous:** 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47); 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
+- **Version:** 1.7 (Spec 3: S3-AC17 corrected for the strict name rule; a language detector failure gives the generic error, S3-E26; D-51)
+- **Previous:** 1.6 (Spec 2: Description formatting hint, S2-B17, S2-AC30; Spec 3: how the description is shown, S3-B11, S3-B12, S3-AC27, S3-AC28; D-50); 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47); 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
 - **Date:** 2026-10-20
 - **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md`.
 
@@ -307,10 +307,10 @@ All rules are enforced on the backend as well as the frontend.
 - [x] **S2-AC9** The dashboard lists roles newest first, each with title, status, and counter (N / max); with no roles it shows the empty state
 - [x] **S2-AC10** A role that is both disabled and full shows the status Disabled
 - [x] **S2-AC11** The role page shows the public link and copying it works (manual, checked 2026-10-19)
-- [ ] **S2-AC12** Disabling applications makes the public link show the closed page right away; enabling reopens it
-- [ ] **S2-AC13** Regenerating the link makes the old link show the closed page and the new link work
+- [x] **S2-AC12** Disabling applications makes the public link show the closed page right away; enabling reopens it
+- [x] **S2-AC13** Regenerating the link makes the old link show the closed page and the new link work
 - [x] **S2-AC14** A maximum applications value outside 1 to `MAX_APPLICATIONS_LIMIT` is rejected
-- [ ] **S2-AC15** Lowering the maximum applications below the current count makes the role Full and deletes nothing
+- [x] **S2-AC15** Lowering the maximum applications below the current count makes the role Full and deletes nothing
 - [ ] **S2-AC16** The application counter reflects stored candidates and drops when a candidate is deleted
 - [ ] **S2-AC17** A Full, enabled role accepts applications again when a candidate is deleted
 - [ ] **S2-AC18** Deleting a role (after confirmation) removes its versions, candidates, evaluations, and CV files, and its public link shows the closed page
@@ -324,7 +324,7 @@ All rules are enforced on the backend as well as the frontend.
 - [x] **S2-AC26** Text such as "C# / .NET (5+ years)" is accepted
 - [x] **S2-AC27** A dashboard row shows the creation date; an Accepting role with `ROLE_NEARLY_FULL_REMAINING` or fewer applications left shows "N left", and a Disabled, Full, or roomier role does not
 - [x] **S2-AC28** A user can create a role whose title is already used by another of their roles (also in different letter case), and can edit a role's title to match another role's title
-- [ ] **S2-AC29** Candidates in status `processing` are included in the dashboard counter, the role page counter, the delete confirmation count, and the maximum applications check
+- [x] **S2-AC29** Candidates in status `processing` are included in the dashboard counter, the role page counter, the delete confirmation count, and the maximum applications check
 - [x] **S2-AC30** The Description field of the role form (create and edit) shows the formatting hint as a separate line under its length helper, and the hint stays visible when the field has an error or the character counter is shown
 
 ### Edge cases
@@ -433,29 +433,29 @@ All rules are enforced on the backend as well as the frontend.
 - **S3-B12** Layout of the public page: on desktop the description and the form are side by side and the form stays in view while a long description scrolls. On tablet and mobile the form comes after the description, and an "Apply now" button near the title moves focus to the form.
 
 ### Acceptance criteria
-- [ ] **S3-AC1** A valid application creates exactly one candidate with status `processing`
+- [x] **S3-AC1** A valid application creates exactly one candidate with status `processing`
 - [ ] **S3-AC2** The candidate sees a confirmation and never sees any evaluation data
-- [ ] **S3-AC3** A file over `MAX_CV_SIZE_MB` is rejected with a clear message
-- [ ] **S3-AC4** A file that is not a PDF (including a renamed non-PDF) is rejected
-- [ ] **S3-AC5** A PDF over `MAX_CV_PAGES` pages is rejected
-- [ ] **S3-AC6** A PDF with no extractable text, or with fewer than `MIN_EXTRACTED_TEXT_LENGTH` characters (for example a scan), is rejected with a message asking for a text-based PDF
-- [ ] **S3-AC7** A PDF that cannot be processed within `PDF_PROCESSING_TIMEOUT_SECONDS` is rejected as unreadable
-- [ ] **S3-AC8** Submitting more than one file is rejected with an error message; nothing is stored
+- [x] **S3-AC3** A file over `MAX_CV_SIZE_MB` is rejected with a clear message
+- [x] **S3-AC4** A file that is not a PDF (including a renamed non-PDF) is rejected
+- [x] **S3-AC5** A PDF over `MAX_CV_PAGES` pages is rejected
+- [x] **S3-AC6** A PDF with no extractable text, or with fewer than `MIN_EXTRACTED_TEXT_LENGTH` characters (for example a scan), is rejected with a message asking for a text-based PDF
+- [x] **S3-AC7** A PDF that cannot be processed within `PDF_PROCESSING_TIMEOUT_SECONDS` is rejected as unreadable
+- [x] **S3-AC8** Submitting more than one file is rejected with an error message; nothing is stored
 - [ ] **S3-AC9** Submitting without consent is blocked
-- [ ] **S3-AC10** A second application with the same email to the same role creates no second candidate and shows the same confirmation as a success
-- [ ] **S3-AC11** A disabled role, unknown token, full role, deleted role, or old (regenerated) link shows the closed page and stores nothing
+- [x] **S3-AC10** A second application with the same email to the same role creates no second candidate and shows the same confirmation as a success
+- [x] **S3-AC11** A disabled role, unknown token, full role, deleted role, or old (regenerated) link shows the closed page and stores nothing
 - [ ] **S3-AC12** A full role shows the closed page, and accepts applications again after a candidate is deleted
-- [ ] **S3-AC13** More than `APPLICATIONS_PER_IP_PER_HOUR` submission attempts from one IP within an hour are rejected, before the file is processed
-- [ ] **S3-AC14** Two simultaneous submissions with the same email create one candidate
-- [ ] **S3-AC15** Two simultaneous submissions when only one slot remains create one candidate
+- [x] **S3-AC13** More than `APPLICATIONS_PER_IP_PER_HOUR` submission attempts from one IP within an hour are rejected, before the file is processed
+- [x] **S3-AC14** Two simultaneous submissions with the same email create one candidate
+- [x] **S3-AC15** Two simultaneous submissions when only one slot remains create one candidate
 - [ ] **S3-AC16** Requesting a stored CV file's storage address without the owning recruiter's authorization returns nothing, and stored files have system-generated names
-- [ ] **S3-AC17** A name, email, or CV text containing HTML or script is stored as given and is never executed or rendered as markup
+- [ ] **S3-AC17** An email or CV text containing HTML or script is stored as given and is never executed or rendered as markup. A name containing HTML characters is rejected by the name rule
 - [ ] **S3-AC18** The public application page shows the role title and description only; criteria are never shown
-- [ ] **S3-AC19** A submission with the hidden honeypot field filled shows the success confirmation and stores nothing
-- [ ] **S3-AC20** The candidate record stores the consent time and the consent text version
-- [ ] **S3-AC21** An Arabic CV is rejected with the message "Only English CVs are accepted. Please upload your CV in English." and nothing is stored
-- [ ] **S3-AC22** A CV in another language (for example French or Spanish) is rejected with the same message
-- [ ] **S3-AC23** An English CV that lists a language skill such as "Arabic (native)" or contains a few non-English words is accepted
+- [x] **S3-AC19** A submission with the hidden honeypot field filled shows the success confirmation and stores nothing
+- [x] **S3-AC20** The candidate record stores the consent time and the consent text version
+- [x] **S3-AC21** An Arabic CV is rejected with the message "Only English CVs are accepted. Please upload your CV in English." and nothing is stored
+- [x] **S3-AC22** A CV in another language (for example French or Spanish) is rejected with the same message
+- [x] **S3-AC23** An English CV that lists a language skill such as "Arabic (native)" or contains a few non-English words is accepted
 - [ ] **S3-AC24** A name written in Arabic or another non-Latin script is rejected with the message "Please enter your name using English letters."; a name such as "José O'Brien-Smith" is accepted
 - [ ] **S3-AC25** All messages and labels on the public page are in English
 - [ ] **S3-AC26** The consent text next to the checkbox states the three points in the Notes (AI processing, the recruiter decides, data kept until the recruiter deletes it)
@@ -490,6 +490,7 @@ All rules are enforced on the backend as well as the frontend.
 | S3-E23 | Email is fake or mistyped | Accepted (email verification is out of scope in V1) |
 | S3-E24 | CV with English and Arabic sections where the English text dominates | Accepted if the English confidence is at least `MIN_ENGLISH_CONFIDENCE`; otherwise rejected |
 | S3-E25 | A very short CV whose language cannot be detected reliably | Handled by the text-length rule first (`MIN_EXTRACTED_TEXT_LENGTH`); if still undetectable it is rejected with the English-only message |
+| S3-E26 | The language detector itself fails (an internal error, not low confidence) | A generic error is shown, nothing is stored, and the CV is never accepted (D-34, D-51) |
 
 ### UI states (public page)
 | State | What the candidate sees |
@@ -1043,7 +1044,7 @@ Every in-scope feature of `v1-scope.md` and the requirements that cover it. If a
 | History | Browse all past evaluations of a candidate | S6-B11, S6-B12 | S6-AC14, S6-AC15 |
 | Product quality | Loading, empty, and error states on main screens | The UI states table of every spec, NFR-26 | The UI-state criteria of each spec (for example S2-AC9, S4-AC14, S6-AC20) |
 | Product quality | Deployed with a public link | NFR-9, NFR-16, NFR-25. The deployment itself is described in `architecture.md` | Checked by hand at release |
-| Product quality | English only | Conventions, S2-B14, S3-B5, Spec 3 name rule, S5-B3, S5-B5, NFR-1 | S2-AC25, S3-AC21 to S3-AC25, S5-AC28 |
+| Product quality | English only | Conventions, S2-B14, S3-B5, Spec 3 name rule, S3-E26, S5-B3, S5-B5, NFR-1 | S2-AC25, S3-AC21 to S3-AC25, S5-AC28 |
 | Product quality | Public endpoint protected (rate limit, cap, spam protection) | S3-B1, S3-B2, S3-B8, S2-B9 | S3-AC13 to S3-AC15, S3-AC19 |
 | Product quality | CV text treated as untrusted input | Conventions, S5-B4 | S3-AC17, S5-AC9 |
 

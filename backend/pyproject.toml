@@ -21,6 +21,12 @@ dependencies = [
     "sqlalchemy[asyncio]==2.1.5",
     "asyncpg==0.32.0",
     "alembic==1.20.0",
+    # CV checks and text extraction in a child process (D-33). AGPL-3.0, see D-33.
+    "pymupdf==1.28.2",
+    # English check of the CV text (D-34).
+    "lingua-language-detector==2.2.0",
+    # Streaming multipart parser for the application upload (architecture.md section 6).
+    "python-multipart==0.0.32",
 ]
 
 [project.optional-dependencies]

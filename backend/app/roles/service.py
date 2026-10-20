@@ -1,14 +1,16 @@
 """The rules of Spec 2. Each public function is one transaction, committed here."""
 
 import secrets
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import file_cleanup
 from app.core.constants import MAX_ROLES_PER_USER, ROLE_NEARLY_FULL_REMAINING
 from app.core.errors import EditConflictError, NotFoundError, RoleLimitReachedError
+from app.integrations.storage import CvStorage
 from app.roles import queries
 from app.roles.models import Role, RoleVersion
 from app.roles.schemas import (
@@ -264,15 +266,59 @@ async def change_link_settings(
     return detail_response(role, version, count)
 
 
-async def delete_role(session: AsyncSession, user_id: UUID, role_id: UUID) -> int:
+async def delete_role(
+    session: AsyncSession, storage: CvStorage, user_id: UUID, role_id: UUID
+) -> int:
     """Delete the role and everything under it in one transaction (S2-B10, S2-E16).
 
-    Returns how many candidates were deleted. TODO(S3-B7): copy the CV paths of the
-    role's candidates into file_cleanup in this transaction, and remove the files
-    after the commit, once Spec 3 adds candidates and storage.
+    The CV paths of its candidates are copied into file_cleanup in the same
+    transaction, and the files are removed after the commit; any left behind are
+    removed by the cleaner (architecture.md section 6). Returns how many candidates
+    were deleted.
     """
     async with session.begin():
-        count = await candidate_count(session, role_id)
-        if not await queries.delete_role(session, user_id, role_id):
+        # The lock keeps a submission from adding a candidate between the copy of the
+        # paths and the delete (S3-B8 locks the same row).
+        if await queries.lock_role(session, user_id, role_id) is None:
             raise NotFoundError()
+        count = await candidate_count(session, role_id)
+        paths = await file_cleanup.queue_role_files(session, role_id)
+        await queries.delete_role(session, user_id, role_id)
+    await file_cleanup.remove_files_now(session, storage, paths)
     return count
+
+
+# --- Public link (Spec 3) ----------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class PublicRole:
+    """What the public application page may know of a role: never the criteria
+    (S3-AC18)."""
+
+    id: UUID
+    title: str
+    description: str
+
+
+async def find_accepting_role(session: AsyncSession, token: str) -> PublicRole | None:
+    """The role behind a public link if it accepts applications: enabled and not full.
+    Unknown, old, disabled, and full links all give None (S3-B3). Runs inside the
+    caller's transaction."""
+    found = await queries.find_role_by_token(session, token)
+    if found is None:
+        return None
+    role, version = found
+    if role_status(role, await candidate_count(session, role.id)) != "accepting":
+        return None
+    return PublicRole(id=role.id, title=role.title, description=version.description)
+
+
+async def lock_accepting_role(session: AsyncSession, role_id: UUID, token: str) -> bool:
+    """Lock the role for the rest of the caller's transaction and re-check that its
+    link still accepts applications, counting every candidate in any status (S3-B8,
+    S2-B16)."""
+    role = await queries.lock_role_by_token(session, role_id, token)
+    if role is None:
+        return False
+    return role_status(role, await candidate_count(session, role.id)) == "accepting"

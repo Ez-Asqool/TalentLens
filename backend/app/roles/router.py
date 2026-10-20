@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.errors import NotFoundError
+from app.integrations.storage import CvStorage, get_storage
 from app.roles import service
 from app.roles.schemas import (
     AcceptingApplicationsUpdate,
@@ -89,9 +90,12 @@ async def regenerate_public_token(
 
 @router.delete("/{role_id}")
 async def delete_role(
-    role_id: str, user: UserDependency, session: SessionDependency
+    role_id: str,
+    user: UserDependency,
+    session: SessionDependency,
+    storage: Annotated[CvStorage, Depends(get_storage)],
 ) -> RoleDeletedResponse:
     deleted_candidates = await service.delete_role(
-        session, user.user_id, parse_role_id(role_id)
+        session, storage, user.user_id, parse_role_id(role_id)
     )
     return RoleDeletedResponse(deleted_candidates=deleted_candidates)

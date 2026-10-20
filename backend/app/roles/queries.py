@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import Uuid, column, delete, func, select, table, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.roles.models import Role, RoleVersion
@@ -84,15 +84,52 @@ async def find_version(
     return (await session.execute(statement)).scalar_one()
 
 
+# Only the column that is counted. The table belongs to a later feature, whose model
+# a role query must not import (architecture.md section 10).
+candidates_table = table("candidates", column("role_id", Uuid))
+
+
 async def count_candidates_by_role(
     session: AsyncSession, role_ids: Sequence[UUID]
 ) -> dict[UUID, int]:
-    """Stored candidates per role, in any status (S2-B9, S2-B16).
+    """Stored candidates per role, in any status, `processing` included (S2-B9,
+    S2-B16); a role with no candidate counts 0."""
+    if not role_ids:
+        return {}
+    statement = (
+        select(candidates_table.c.role_id, func.count())
+        .where(candidates_table.c.role_id.in_(role_ids))
+        .group_by(candidates_table.c.role_id)
+    )
+    counts: dict[UUID, int] = dict((await session.execute(statement)).all())
+    return {role_id: counts.get(role_id, 0) for role_id in role_ids}
 
-    TODO(S3-B8): count the rows of `candidates` once Spec 3 creates that table. Until
-    then no role can have a candidate, so the count is 0.
-    """
-    return {role_id: 0 for role_id in role_ids}
+
+async def find_role_by_token(
+    session: AsyncSession, token: str
+) -> tuple[Role, RoleVersion] | None:
+    """The role behind a public link, with its current version (S3-B3). Public: no
+    user id, the token is the only key."""
+    statement = (
+        select(Role, RoleVersion)
+        .join(RoleVersion, current_version_join())
+        .where(Role.public_token == token)
+    )
+    row = (await session.execute(statement)).one_or_none()
+    return None if row is None else (row[0], row[1])
+
+
+async def lock_role_by_token(
+    session: AsyncSession, role_id: UUID, token: str
+) -> Role | None:
+    """Lock the role row until the transaction ends, if the link still leads to it, so
+    submissions to one role take turns (S3-B8). An old token finds nothing (S3-E2)."""
+    statement = (
+        select(Role)
+        .where(Role.id == role_id, Role.public_token == token)
+        .with_for_update()
+    )
+    return (await session.execute(statement)).scalar_one_or_none()
 
 
 def add_role(session: AsyncSession, role: Role, first_version: RoleVersion) -> None:
@@ -138,7 +175,8 @@ async def update_link_settings(
 
 
 async def delete_role(session: AsyncSession, user_id: UUID, role_id: UUID) -> bool:
-    """Delete the role; the database cascade removes its versions (S2-B10)."""
+    """Delete the role; the database cascade removes its versions and candidates
+    (S2-B10)."""
     statement = (
         delete(Role)
         .where(Role.id == role_id, Role.user_id == user_id)
