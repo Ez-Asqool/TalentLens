@@ -145,7 +145,7 @@ class Component extends DCLogic {
       ['Role form', 'Subtitle', 'Create: Describe the role and set the criteria every application is evaluated against. · Edit: Changes apply to new evaluations. Earlier versions stay in History.'],
       ['Role form', 'Section headings', 'Basics · Criteria · Applications'],
       ['Role form', 'Title', 'Label: Title · Placeholder: For example, Senior Backend Engineer · Helper: 2 to 250 characters.'],
-      ['Role form', 'Description', 'Label: Description · Note: Shown publicly on the application page. · Placeholder: What the role is, the team, and what the work looks like. · Helper: 20 to 5,000 characters. · Counter (from 4,500): {n} / 5,000'],
+      ['Role form', 'Description', 'Label: Description · Note: Shown publicly on the application page. · Placeholder: What the role is, the team, and what the work looks like. · Helper: 20 to 5,000 characters. · Second helper line: A blank line starts a new paragraph. Start a line with “- ” for a bullet. · Counter (from 4,500): {n} / 5,000'],
       ['Role form', 'Criteria note (S2-B13)', 'Criteria are never shown to candidates. Every application is evaluated against them. · Edit only: Current version {v}'],
       ['Role form', 'Required skills', 'Label: Required skills · Counter: {n} / 20 · Placeholder: Add a skill · Helper: 1 to 20 skills, up to 150 characters each. Press Enter or comma to add. · Remove button: Remove {skill}'],
       ['Role form', 'Preferred skills', 'Label: Preferred skills (optional) · Counter: {n} / 20 · Helper: Up to 20 skills. A skill can be in only one of the two lists.'],
@@ -201,6 +201,7 @@ class Component extends DCLogic {
         'Field errors show after the first submit, then update as the user types. Skill entry errors (duplicate, both lists, length, English, limit) show immediately and keep the typed text.',
         'English-only check: a field fails if it contains letters from any non-Latin script. Accented Latin letters pass.',
         'Description counter appears at 4,500 characters (90%); custom criterion description counter at 495 (90%).',
+        'Description has two helper lines: “20 to 5,000 characters.” (replaced by the error when there is one, next to the counter) and, on its own line below, the formatting hint. They are separate so the character-count helper stays short.',
         'Full means applications = maximum; the public link then shows the closed page, same as Disabled.',
         'The account shows recruiter@example.com; the dashboard file still shows its earlier sample email and was not touched.',
         'Mobile menu and account menu reuse the Roles dashboard behavior; here they are not wired.'

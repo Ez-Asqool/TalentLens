@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<title>TalentLens — Public application (Spec 3)</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:var(--tl-surface-alt);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+</style>
+</helmet>
+<section id="spec3" style="padding:var(--tl-space-12);display:flex;flex-direction:column;gap:var(--tl-space-8)">
+  <header style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-content)">
+    <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Ivory &amp; Emerald · Spec 3 · Public application</span>
+    <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-display-size);line-height:var(--tl-display-lh);font-weight:var(--tl-display-weight);letter-spacing:var(--tl-display-track)">Public application page</h1>
+    <p style="margin:0;max-width:var(--tl-width-prose);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Route /apply/{token}. Rows are states; columns are Desktop 1280, Tablet 834 and Mobile 390. Every frame is live: type, choose or drop a PDF, remove it, tick the consent box and submit. Jump to <a href="#copy">Copy</a>, <a href="#notes">Assumptions, gaps &amp; non-token values</a>.</p>
+  </header>
+
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div id="{{ g.anchor }}" style="display:flex;flex-direction:column;gap:var(--tl-space-6)">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5);border-bottom:1px solid var(--tl-border-control);padding-bottom:var(--tl-space-1_5)">
+        <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">{{ g.kicker }}</span>
+        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight)">{{ g.title }}</h2>
+        <p style="margin:0;max-width:var(--tl-width-prose);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)">{{ g.note }}</p>
+      </div>
+      <sc-for list="{{ g.rows }}" as="row" hint-placeholder-count="4">
+        <div id="{{ row.anchor }}" style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+          <div style="display:flex;align-items:baseline;gap:var(--tl-space-1_5);border-bottom:1px solid var(--tl-border);padding-bottom:var(--tl-space-1_5)">
+            <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);color:var(--tl-brass-text)">{{ row.num }}</span>
+            <h3 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ row.title }}</h3>
+            <span style="font-size:var(--tl-small-size);color:var(--tl-ink-muted)">{{ row.sub }}</span>
+          </div>
+          <div style="display:flex;gap:var(--tl-space-6);align-items:flex-start">
+            <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:var(--tl-space-1);flex:none">
+                <span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted)">{{ c.caption }}</span>
+                <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-border);border-radius:var(--tl-radius-lg);overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+                  <dc-import name="Public Application Form" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" desc="{{ c.desc }}" scroll-y="{{ c.scrollY }}" hint-size="100%,900px" style="width:100%;height:{{ c.mountH }}"></dc-import>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-for>
+
+  <div id="copy" style="max-width:var(--tl-width-content);display:flex;flex-direction:column;gap:var(--tl-space-3);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);padding:var(--tl-space-5)">
+    <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
+      <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">Copy</h2>
+      <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">Every text, label and message on this page. {curly} parts are filled in at runtime. English only.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,2.6fr);gap:var(--tl-space-1) var(--tl-space-4)">
+      <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Area</span>
+      <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Element</span>
+      <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Copy</span>
+      <sc-for list="{{ copy }}" as="k" hint-placeholder-count="20">
+        <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border)">{{ k.screen }}</span>
+        <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border)">{{ k.el }}</span>
+        <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border);text-wrap:pretty">{{ k.text }}</span>
+      </sc-for>
+    </div>
+  </div>
+
+  <div id="notes" style="max-width:var(--tl-width-content);display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--tl-space-3)">
+    <sc-for list="{{ notes }}" as="n" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-2);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);padding:var(--tl-space-4)">
+        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ n.title }}</h2>
+        <ol style="margin:0;padding-left:var(--tl-space-3);display:flex;flex-direction:column;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh)">
+          <sc-for list="{{ n.items }}" as="it" hint-placeholder-count="6"><li style="text-wrap:pretty">{{ it }}</li></sc-for>
+        </ol>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const D = { desktop: ['Desktop 1280', '1280px', '800px'], tablet: ['Tablet 834', '834px', '1000px'], mobile: ['Mobile 390', '390px', '844px'] };
+    const cell = (num, title, device, state, o = {}) => {
+      const [cap, w, h] = D[device];
+      return { device, state, caption: o.caption ? `${cap} · ${o.caption}` : cap, label: `${num} ${title} · ${cap}`, desc: o.desc || 'normal', scrollY: o.scrollY || 0,
+        frame: o.fixed ? 'fixed' : 'natural', w, h: o.fixed ? h : 'auto', mountH: o.fixed ? '100%' : 'auto' };
+    };
+    const R = (num, title, sub, state, devs = ['desktop', 'tablet', 'mobile'], o) => ({ anchor: 'r-' + num, num, title, sub, cells: devs.map(d => cell(num, title, d, state, o)) });
+    const DM = ['desktop', 'mobile'];
+    const groups = [
+      { anchor: 'page', kicker: '1 · Page', title: 'Loading, form and submit', note: 'Desktop: role text in 6 of 12 columns (reading measure 27em, about 64–68 characters per line), one empty column, form card in 5, both starting on the same top line; the card is sticky 16px from the top. Tablet and mobile: one column, title with an Apply now button, the description, a divider and “Ready to apply?”, then the form; fields are 48px tall. The description is rendered as text only: paragraphs, kept line breaks and bullet lines.',
+        rows: [
+          R('A01', 'Loading', 'Skeleton for title, description and form', 'loading'),
+          R('A02', 'Form · empty', 'Drop area on desktop, Choose PDF button on tablet and mobile', 'empty'),
+          R('A03', 'Form · filled and ready', '', 'filled'),
+          R('A04', 'Form · long file name', 'Name wraps inside the file row; Remove stays in place', 'longFile'),
+          R('A05', 'Submitting', 'Button disabled with spinner; fields, file and checkbox locked', 'submitting'),
+          { anchor: 'r-A06', num: 'A06', title: 'Very long description (4,428 characters)', sub: 'Desktop shown at the top and scrolled 1,600px: the form card stays in view', cells: [
+            cell('A06', 'Long description', 'desktop', 'empty', { desc: 'long', fixed: true, caption: 'top' }),
+            cell('A06', 'Long description', 'desktop', 'empty', { desc: 'long', fixed: true, scrollY: 1600, caption: 'scrolled 1,600px' }),
+            cell('A06', 'Long description', 'tablet', 'empty', { desc: 'long' }),
+            cell('A06', 'Long description', 'mobile', 'empty', { desc: 'long' })
+          ] }
+        ] },
+      { anchor: 'errors', kicker: '2 · Errors', title: 'Field and file errors', note: 'Errors appear after Submit, with a summary at the top of the form that takes focus (same pattern as the Role form), and then update as the candidate types. File type, size and count are checked as soon as a file is chosen; the other file errors come back after Submit and keep the file so the candidate sees which one was refused.',
+        rows: [
+          R('E01', 'Field errors', 'Name empty, email invalid, consent not checked', 'fieldErrors'),
+          R('E02', 'Name · not English letters', '', 'nameEnglish', DM),
+          R('E03', 'CV · not in English', 'After Submit', 'fileEnglish', DM),
+          R('E04', 'CV · more than one file', 'On drop or choose', 'fileMultiple', DM),
+          R('E05', 'CV · larger than 5 MB', 'On choose', 'fileSize', DM),
+          R('E06', 'CV · not a PDF', 'On choose', 'fileType', DM),
+          R('E07', 'CV · more than 10 pages', 'After Submit', 'filePages', DM),
+          R('E08', 'CV · password-protected or damaged', 'After Submit', 'fileLocked', DM),
+          R('E09', 'CV · too little readable text', 'After Submit; asks for a text-based PDF', 'fileText', DM),
+          R('E10', 'CV · could not be read in time', 'After Submit', 'fileTimeout', DM),
+          R('E11', 'Rate limited', 'Above the button; everything entered is kept', 'rateLimited'),
+          R('E12', 'Unexpected error', 'Try again; nothing was submitted twice', 'unexpected')
+        ] },
+      { anchor: 'outcomes', kicker: '3 · Outcomes', title: 'Success and closed', note: 'Both replace the whole page below the wordmark. The closed page is identical for every case: unknown link, disabled, full, deleted or old link. It never shows the role title.',
+        rows: [
+          R('S01', 'Application received', 'Status message; focus moves to the heading', 'success'),
+          R('S02', 'Closed', 'Same page for every closed case', 'closed'),
+          { anchor: 'r-S03', num: 'S03', title: 'Closed while filling the form', sub: 'Press Submit application in the “before” frames: the form is replaced by the closed page', cells: [
+            cell('S03', 'Closed while filling', 'desktop', 'closingFilled', { caption: 'before Submit (live)' }),
+            cell('S03', 'Closed while filling', 'desktop', 'closed', { caption: 'after Submit' }),
+            cell('S03', 'Closed while filling', 'mobile', 'closingFilled', { caption: 'before Submit (live)' }),
+            cell('S03', 'Closed while filling', 'mobile', 'closed', { caption: 'after Submit' })
+          ] }
+        ] }
+    ];
+    const copy = [
+      ['Page', 'Tab title', 'Apply (every state, including the closed page)'],
+      ['Page', 'Wordmark', 'TalentLens (not a link)'],
+      ['Role', 'Title', '{role title}'],
+      ['Role', 'Description label', 'About this role'],
+      ['Role', 'Description', '{role description}: plain text. Blank line = new paragraph · line starting with “- ” or “• ” = bullet item · other line breaks kept'],
+      ['Role', 'Jump button (tablet, mobile)', 'Apply now (moves focus to “Apply for this role”)'],
+      ['Role', 'Lead-in above the form (tablet, mobile)', 'Ready to apply?'],
+      ['Form', 'Heading · note', 'Apply for this role · All fields are required.'],
+      ['Form', 'Full name', 'Label: Full name · Helper: 2 to 100 characters, English letters.'],
+      ['Form', 'Email', 'Label: Email'],
+      ['Form', 'CV', 'Label: CV · Helper: PDF only, up to 5 MB and 10 pages. · Desktop drop area: Drag your CV here, or · Choose PDF · While dragging: Release to add your CV · Tablet/mobile: Choose PDF'],
+      ['Form', 'Chosen file', '{file name} · {size, e.g. 248 KB / 1.8 MB} · Remove (screen reader: Remove {file name})'],
+      ['Form', 'Consent', 'I agree that my application, including my CV, is processed by an AI system to help the recruiter review it. The recruiter makes the final decision. My data is kept until the recruiter deletes it.'],
+      ['Form', 'Submit', 'Submit application · Submitting (screen reader: Submitting application)'],
+      ['Form', 'Live announcements (polite)', '{file name} chosen. · {file name} removed. · Choose-time file errors are announced with their text.'],
+      ['Errors', 'Summary', '{n} fields need changes before you can submit. · 1 field needs changes before you can submit.'],
+      ['Errors', 'Full name', 'Enter your full name. · Please enter your name using English letters. · Your name must be at least 2 characters. · Your name must be 100 characters or fewer.'],
+      ['Errors', 'Email', 'Enter your email address. · Enter a valid email address, like name@example.com.'],
+      ['Errors', 'Consent', 'Please check the box to agree before you submit.'],
+      ['Errors', 'CV · missing', 'Choose your CV as a PDF.'],
+      ['Errors', 'CV · more than one file', 'Only one file is allowed. Please upload a single PDF.'],
+      ['Errors', 'CV · too large', '“{file name}” is larger than 5 MB. Please choose a PDF of 5 MB or less.'],
+      ['Errors', 'CV · not a PDF', '“{file name}” isn’t a PDF. Please choose your CV as a PDF file.'],
+      ['Errors', 'CV · not English', 'Only English CVs are accepted. Please upload your CV in English.'],
+      ['Errors', 'CV · too many pages', 'Your CV has more than 10 pages. Please upload a PDF of 10 pages or fewer.'],
+      ['Errors', 'CV · password-protected or damaged', 'This PDF couldn’t be opened. It may be password-protected or damaged. Please upload a PDF without a password.'],
+      ['Errors', 'CV · too little text', 'This PDF doesn’t have enough readable text. It may be a scan or a photo. Please upload a text-based PDF, for example one saved from a word processor.'],
+      ['Errors', 'CV · could not be read', 'Your CV could not be read. Please submit again, or upload a simpler version of the PDF.'],
+      ['Errors', 'Rate limited', 'Too many attempts. Try again later.'],
+      ['Errors', 'Unexpected error', 'Something went wrong · Your application wasn’t submitted, so trying again won’t send it twice. Everything you entered is still here. · Try again'],
+      ['Outcome', 'Success', 'Application received · Thank you for applying for {role title}. You can close this page.'],
+      ['Outcome', 'Closed (every case)', 'This role isn’t accepting applications · Applications can’t be submitted with this link. If someone invited you to apply, contact them directly.'],
+      ['Page', 'Loading', 'Loading (screen reader)']
+    ].map(([screen, el, text]) => ({ screen, el, text }));
+    const notes = [
+      { title: 'Assumptions', items: [
+        'Honeypot: the form has one extra text field that is invisible to people and to screen readers (not focusable, no label shown). It is not drawn in any frame. A filled honeypot is treated by the server as a bot; what the bot sees is not designed here.',
+        'File type, size (5 MB) and count are checked in the browser as soon as a file is chosen or dropped. English, pages, password/damage, readable text and read time are checked by the server after Submit.',
+        'When the server refuses the CV, the file stays in the row (red outline) so the candidate sees which file was refused; Remove brings back Choose PDF. Choose-time errors clear the file.',
+        'The file name is shown only in the browser; it is never sent back in a message from the server.',
+        'The page count (10) is shown only in the helper and in the error; the actual count of the refused file is not shown.',
+        'Field errors show after the first Submit, then update as the candidate types (Role form pattern). The summary takes focus.',
+        'English letters for names: A–Z, a–z, spaces, hyphens, apostrophes and full stops. Accented letters are refused with “Please enter your name using English letters.”',
+        'Email is checked for a basic name@domain.tld shape only.',
+        'Rate limited is a brass notice, not red, because the candidate did nothing wrong. Submit stays available.',
+        'Unexpected error keeps every field and the file, and Try again submits the same data.',
+        'Success and closed replace the whole page (not only the card), so a candidate on a phone sees the outcome without scrolling past the description. Focus moves to the heading; success is a status message.',
+        'Closed while filling: the response to Submit is the same closed page; the candidate’s data is discarded.',
+        'Tablet uses the Choose PDF button like mobile (touch device); drag and drop is desktop only.',
+        'The sticky form card assumes it fits in the window height (about 770px tall when empty at 1280). On shorter windows it would need to scroll with the page.',
+        'Submitting label is “Submitting” as written in the brief; the readme suggests an ellipsis for in-progress labels (“Submitting…”).',
+        'Apply now (tablet and mobile) is an in-page link to the form; it moves focus to the form heading “Apply for this role”.',
+        'The description is rendered as text only, never as HTML or markdown. Rules: a blank line starts a new paragraph; a line that starts with “- ” or “• ” becomes a bullet item with a brass dot, and consecutive bullet lines form one list; every other line break is kept as a line break. No headings, bold, links or numbering are detected; a line like “What you’ll do” or “1. …” stays ordinary text.',
+        'Tags or markdown typed by the recruiter (for example <b> or **bold**) are shown as the literal characters.',
+        'No company name, location, salary, job type, posted date or benefits are shown: the app has no such data. Any of these in the sample text are part of the recruiter’s description.'
+      ] },
+      { title: 'Not defined by Spec 3', items: [
+        'Whether the candidate gets a confirmation email (none is mentioned on the page).',
+        'Exact name rule beyond “English letters” (hyphens, apostrophes, single names).',
+        'Email validation rules and maximum length.',
+        'Whether the same email can apply twice to the same role, and what the page says then.',
+        'How long the rate limit lasts, and whether to show a time.',
+        'What a bot that fills the honeypot sees.',
+        'The read-time limit for processing a PDF.',
+        'Minimum amount of readable text for a valid CV.',
+        'Whether a closed role’s page keeps showing the form until Submit (assumed yes, then the closed page).',
+        'Page metadata for link previews (kept neutral; the role title is not in the tab).'
+      ] },
+      { title: 'Non-token values', items: [
+        '1px borders, dividers and the 1px dashed drop-area border; 1px brass rule.',
+        'Checkbox 18px with a 1.5px border (Design System checkbox; no token). The whole consent row is the click target.',
+        'Mobile page margin 20px (layout comment, no variable).',
+        'Skeleton line sizes (12px, 14px, 24px, 40px, 72px, 120px) and shimmer rgba(255,255,255,0.6), 1.4s (same as dashboard).',
+        'Spinner 0.9s linear (same as Auth screens).',
+        'Check mark enter scale 0.6 (same as the Role page Copy button).',
+        'Sticky offset uses --tl-space-2 (16px) so the form card (about 770px tall when empty) fits an 800px window.',
+        'Description uses white-space: pre-wrap and overflow-wrap: anywhere; long file names use overflow-wrap: anywhere.',
+        'Reading measure max-width 27em (459px at body-lg; measured 64–68 characters per line); --tl-width-prose (680px) is wider than that.',
+        'Bullet marker: 4px dot (--tl-space-0_5) with border-radius 50%.',
+        'Brass rule under the title is 48px wide (--tl-space-6) and 1px tall.',
+        'Description line-height uses --tl-body-lg-lh (28px on 17px, ratio 1.65); 1.7 would be 28.9px, which is not a token.',
+        'Canvas only: frame widths 1280 / 834 / 390 and fixed frame heights 800 (desktop).'
+      ] }
+    ];
+    return { groups, copy, notes };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Apply</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent);text-underline-offset:3px}
+a:hover{color:var(--tl-accent-hover)}
+:focus{outline:none}
+:focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
+@keyframes tl-spin{to{transform:rotate(360deg)}}
+@keyframes tl-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative;width:100%;height:{{ rootH }};background:var(--tl-canvas);overflow:hidden">
+<div ref="{{ scrollRef }}" style="height:{{ rootH }};overflow-x:hidden;overflow-y:{{ scrollOv }}">
+  <header style="height:var(--tl-topbar);border-bottom:1px solid var(--tl-border);display:flex;align-items:center;padding:0 {{ padX }}">
+    <span style="width:100%;max-width:var(--tl-width-content);margin:0 auto;display:flex;align-items:center"><span style="font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight);color:var(--tl-ink-muted)">TalentLens</span></span>
+  </header>
+
+  <main style="max-width:calc(var(--tl-width-content) + 2 * var(--tl-space-5));margin:0 auto;padding:{{ mainPad }}">
+    <span aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ announce }}</span>
+
+    <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+      <div aria-busy="true" aria-label="Loading" style="display:grid;grid-template-columns:{{ gridCols }};gap:{{ colGap }};align-items:start">
+        <div style="grid-column:{{ leftCol }};display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
+          <sc-for list="{{ skelLeft }}" as="s" hint-placeholder-count="8"><div style="position:relative;overflow:hidden;width:{{ s.w }};max-width:100%;height:{{ s.h }};margin-bottom:{{ s.mb }};border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></div></sc-for>
+        </div>
+        <div style="grid-column:{{ rightCol }};display:flex;flex-direction:column;gap:var(--tl-space-1_5);padding:{{ cardPad }};background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md)">
+          <sc-for list="{{ skelForm }}" as="s" hint-placeholder-count="9"><div style="position:relative;overflow:hidden;width:{{ s.w }};height:{{ s.h }};margin-bottom:{{ s.mb }};border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></div></sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isClosed }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--tl-space-1_5);padding:{{ blockPad }};opacity:{{ enterOp }};transform:{{ enterTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+        <span aria-hidden="true" style="display:block;width:var(--tl-space-4);height:1px;background:var(--tl-brass)"></span>
+        <h1 ref="{{ headRef }}" tabIndex="-1" style="margin:0;max-width:20ch;font-family:var(--tl-font-serif);font-size:{{ h1Size }};line-height:{{ h1Lh }};font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track);text-wrap:balance">This role isn’t accepting applications</h1>
+        <p style="margin:0;max-width:44ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Applications can’t be submitted with this link. If someone invited you to apply, contact them directly.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSuccess }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--tl-space-1_5);padding:{{ blockPad }};opacity:{{ enterOp }};transform:{{ enterTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+        <span style="width:var(--tl-space-6);height:var(--tl-space-6);border-radius:50%;background:var(--tl-accent-tint);color:var(--tl-accent);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;opacity:{{ enterOp }};transform:{{ checkTf }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out),transform var(--tl-dur-success) var(--tl-ease-success)"></span></span>
+        <h1 ref="{{ headRef }}" tabIndex="-1" style="margin:0;font-family:var(--tl-font-serif);font-size:{{ h1Size }};line-height:{{ h1Lh }};font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Application received</h1>
+        <p style="margin:0;max-width:44ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Thank you for applying for Senior Backend Engineer. You can close this page.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isApply }}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid;grid-template-columns:{{ gridCols }};gap:{{ colGap }};align-items:start;opacity:{{ enterOp }};transform:{{ enterTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+        <article aria-labelledby="{{ ids.h1 }}" style="grid-column:{{ leftCol }};min-width:0;display:flex;flex-direction:column;gap:{{ artGap }}">
+          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--tl-space-3)">
+            <div style="display:flex;flex-direction:column;gap:var(--tl-space-2)">
+              <h1 id="{{ ids.h1 }}" style="margin:0;font-family:var(--tl-font-serif);font-size:{{ titleSize }};line-height:{{ titleLh }};font-weight:var(--tl-display-weight);letter-spacing:{{ titleTrack }};overflow-wrap:anywhere;text-wrap:balance">Senior Backend Engineer</h1>
+              <span aria-hidden="true" style="display:block;width:var(--tl-space-6);height:1px;background:var(--tl-brass)"></span>
+            </div>
+            <sc-if value="{{ notDesktop }}" hint-placeholder-val="{{ false }}">
+              <a href="#{{ ids.form }}" onClick="{{ jumpToForm }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:var(--tl-space-6);padding:0 var(--tl-space-3);border:1px solid var(--tl-border-control);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);text-decoration:none;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt);color:var(--tl-ink)" style-active="transform:scale(var(--tl-press-scale))">Apply now<span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-down.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-down.svg) center/contain no-repeat"></span></a>
+            </sc-if>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:var(--tl-space-3);max-width:27em;font-size:var(--tl-body-lg-size)">
+            <div style="display:flex;align-items:center;gap:var(--tl-space-1_5)">
+              <span style="flex:none;font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">About this role</span>
+              <span aria-hidden="true" style="flex:1;height:1px;background:var(--tl-border)"></span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+              <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                  <sc-for list="{{ b.segs }}" as="s" hint-placeholder-count="1">
+                    <sc-if value="{{ s.isText }}" hint-placeholder-val="{{ true }}">
+                      <p style="margin:0;font-size:var(--tl-body-lg-size);line-height:var(--tl-body-lg-lh);color:var(--tl-ink);white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty">{{ s.text }}</p>
+                    </sc-if>
+                    <sc-if value="{{ s.isList }}" hint-placeholder-val="{{ false }}">
+                      <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                        <sc-for list="{{ s.items }}" as="it" hint-placeholder-count="3">
+                          <li style="display:flex;gap:var(--tl-space-1_5);font-size:var(--tl-body-lg-size);line-height:var(--tl-body-lg-lh);color:var(--tl-ink)"><span aria-hidden="true" style="flex:none;height:var(--tl-body-lg-lh);display:flex;align-items:center"><span style="display:block;width:var(--tl-space-0_5);height:var(--tl-space-0_5);border-radius:50%;background:var(--tl-brass)"></span></span><span style="min-width:0;overflow-wrap:anywhere;text-wrap:pretty">{{ it }}</span></li>
+                        </sc-for>
+                      </ul>
+                    </sc-if>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <sc-if value="{{ notDesktop }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:var(--tl-space-3);padding-top:var(--tl-space-2)">
+              <span aria-hidden="true" style="display:block;height:1px;background:var(--tl-border)"></span>
+              <p style="margin:0;font-size:var(--tl-body-lg-size);line-height:var(--tl-body-lg-lh);color:var(--tl-ink-muted)">Ready to apply?</p>
+            </div>
+          </sc-if>
+        </article>
+
+        <section id="{{ ids.form }}" ref="{{ formRef }}" aria-labelledby="{{ ids.h2 }}" style="grid-column:{{ rightCol }};position:{{ stickyPos }};top:var(--tl-space-2);min-width:0;display:flex;flex-direction:column;gap:var(--tl-space-3);padding:{{ cardPad }};background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-1)">
+          <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
+            <h2 id="{{ ids.h2 }}" ref="{{ formHeadRef }}" tabIndex="-1" style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">Apply for this role</h2>
+            <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">All fields are required.</p>
+          </div>
+
+          <sc-if value="{{ hasSummary }}" hint-placeholder-val="{{ false }}">
+            <div ref="{{ summaryRef }}" tabIndex="-1" role="alert" style="display:flex;gap:var(--tl-space-1_5);padding:var(--tl-space-1_5) var(--tl-space-2);border-radius:var(--tl-radius-sm);background:var(--tl-error-tint);color:var(--tl-error)">
+              <span style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>
+              <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-caption-weight)">{{ summaryText }}</span>
+            </div>
+          </sc-if>
+
+          <form noValidate="{{ true }}" aria-busy="{{ busyAria }}" onSubmit="{{ onSubmit }}" style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+            <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+              <label for="{{ ids.name }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)">Full name</label>
+              <input id="{{ ids.name }}" value="{{ f.name }}" onChange="{{ onName }}" readOnly="{{ busy }}" autoComplete="name" aria-required="true" aria-invalid="{{ n.inv }}" aria-describedby="{{ ids.nameMsg }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ n.border }};border-radius:var(--tl-radius-sm);background:{{ fieldBg }};color:{{ fieldInk }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+              <sc-if value="{{ n.has }}" hint-placeholder-val="{{ false }}"><span id="{{ ids.nameMsg }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ n.err }}</span></sc-if>
+              <sc-if value="{{ n.ok }}" hint-placeholder-val="{{ true }}"><span id="{{ ids.nameMsg }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">2 to 100 characters, English letters.</span></sc-if>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+              <label for="{{ ids.email }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)">Email</label>
+              <input id="{{ ids.email }}" type="email" inputMode="email" value="{{ f.email }}" onChange="{{ onEmail }}" readOnly="{{ busy }}" autoComplete="email" aria-required="true" aria-invalid="{{ e.inv }}" aria-describedby="{{ e.desc }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ e.border }};border-radius:var(--tl-radius-sm);background:{{ fieldBg }};color:{{ fieldInk }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+              <sc-if value="{{ e.has }}" hint-placeholder-val="{{ false }}"><span id="{{ ids.emailMsg }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ e.err }}</span></sc-if>
+            </div>
+
+            <div role="group" aria-labelledby="{{ ids.cvLabel }}" style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+              <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
+                <span id="{{ ids.cvLabel }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)">CV</span>
+                <span id="{{ ids.cvHelp }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">PDF only, up to 5 MB and 10 pages.</span>
+              </div>
+              <input ref="{{ fileRef }}" id="{{ ids.file }}" type="file" accept=".pdf,application/pdf" tabIndex="-1" aria-hidden="true" onChange="{{ onFileInput }}" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+
+              <sc-if value="{{ cv.zone }}" hint-placeholder-val="{{ false }}">
+                <div onDragOver="{{ onDragOver }}" onDragLeave="{{ onDragLeave }}" onDrop="{{ onDrop }}" style="display:flex;flex-direction:column;align-items:center;gap:var(--tl-space-1_5);padding:var(--tl-space-3) var(--tl-space-2);border:1px dashed {{ cv.zoneBorder }};border-radius:var(--tl-radius-md);background:{{ cv.zoneBg }};text-align:center;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),border-color var(--tl-dur-micro) var(--tl-ease-snappy)">
+                  <span style="width:var(--tl-space-5);height:var(--tl-space-5);border-radius:var(--tl-radius-md);background:var(--tl-surface-alt);color:var(--tl-accent);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-up.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-up.svg) center/contain no-repeat"></span></span>
+                  <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)">{{ cv.zoneText }}</span>
+                  <button type="button" data-choose="" onClick="{{ choose }}" disabled="{{ busy }}" aria-describedby="{{ cv.desc }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border-control);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))">Choose PDF</button>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ cv.button }}" hint-placeholder-val="{{ false }}">
+                <button type="button" data-choose="" onClick="{{ choose }}" disabled="{{ busy }}" aria-describedby="{{ cv.desc }}" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid {{ cv.btnBorder }};border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-up.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-up.svg) center/contain no-repeat"></span>Choose PDF</button>
+              </sc-if>
+
+              <sc-if value="{{ cv.hasFile }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--tl-space-1) var(--tl-space-1_5);padding:var(--tl-space-1_5);border:1px solid {{ cv.fileBorder }};border-radius:var(--tl-radius-md);background:var(--tl-surface);opacity:{{ cv.op }};transform:{{ cv.tf }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out),transform var(--tl-dur-micro) var(--tl-ease-out)">
+                  <span style="flex:none;width:var(--tl-space-5);height:var(--tl-space-5);border-radius:var(--tl-radius-sm);background:{{ cv.iconBg }};color:{{ cv.iconInk }};display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-text.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-text.svg) center/contain no-repeat"></span></span>
+                  <span style="flex:{{ cv.nameFlex }};min-width:0;display:flex;flex-direction:column;padding-top:var(--tl-space-0_5)">
+                    <span id="{{ ids.fileName }}" style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight);overflow-wrap:anywhere">{{ cv.name }}</span>
+                    <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">{{ cv.size }}</span>
+                  </span>
+                  <button type="button" onClick="{{ removeFile }}" disabled="{{ busy }}" aria-label="{{ cv.removeLabel }}" style="flex:none;margin-left:{{ cv.removeMl }};display:inline-flex;align-items:center;gap:var(--tl-space-0_5);height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:none;border-radius:var(--tl-radius-sm);background:transparent;color:{{ cv.removeInk }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer" style-hover="background:var(--tl-surface-alt)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat"></span>Remove</button>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ cv.hasErr }}" hint-placeholder-val="{{ false }}"><span id="{{ ids.cvMsg }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error);text-wrap:pretty"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span><span>{{ cv.err }}</span></span></sc-if>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+              <div onClick="{{ toggleConsent }}" style="display:flex;align-items:flex-start;gap:var(--tl-space-1_5);padding:var(--tl-space-1_5);border:1px solid {{ c.boxBorder }};border-radius:var(--tl-radius-sm);background:var(--tl-surface-alt);cursor:{{ c.cursor }}">
+                <span style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center">
+                  <button type="button" role="checkbox" aria-checked="{{ c.aria }}" aria-required="true" aria-invalid="{{ c.inv }}" aria-labelledby="{{ ids.consent }}" aria-describedby="{{ c.desc }}" disabled="{{ busy }}" style="width:18px;height:18px;padding:0;border-radius:var(--tl-radius-xs);border:1.5px solid {{ c.border }};background:{{ c.bg }};color:var(--tl-text-on-accent);display:flex;align-items:center;justify-content:center;cursor:inherit;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),border-color var(--tl-dur-micro) var(--tl-ease-snappy)"><span aria-hidden="true" style="display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;opacity:{{ c.checkOp }};transform:{{ c.checkTf }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out),transform var(--tl-dur-micro) var(--tl-ease-out)"></span></button>
+                </span>
+                <span id="{{ ids.consent }}" style="font-size:var(--tl-small-size);line-height:var(--tl-body-lh);color:var(--tl-ink);text-wrap:pretty">I agree that my application, including my CV, is processed by an AI system to help the recruiter review it. The recruiter makes the final decision. My data is kept until the recruiter deletes it.</span>
+              </div>
+              <sc-if value="{{ c.has }}" hint-placeholder-val="{{ false }}"><span id="{{ ids.consentMsg }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ c.err }}</span></sc-if>
+            </div>
+
+            <sc-if value="{{ isRate }}" hint-placeholder-val="{{ false }}">
+              <div role="alert" style="display:flex;gap:var(--tl-space-1_5);padding:var(--tl-space-1_5) var(--tl-space-2);border-radius:var(--tl-radius-sm);background:var(--tl-brass-tint);color:var(--tl-brass-text)">
+                <span style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/clock.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/clock.svg) center/contain no-repeat"></span></span>
+                <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight)">Too many attempts. Try again later.</span>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isUnexpected }}" hint-placeholder-val="{{ false }}">
+              <div role="alert" style="display:flex;flex-direction:column;padding:var(--tl-space-1_5) var(--tl-space-2);border-radius:var(--tl-radius-sm);background:var(--tl-error-tint);color:var(--tl-error)">
+                <div style="display:flex;gap:var(--tl-space-1_5)">
+                  <span style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>
+                  <span style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--tl-space-1_5);min-width:0"><span style="display:flex;flex-direction:column"><span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight)">Something went wrong</span><span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink);text-wrap:pretty">Your application wasn’t submitted, so trying again won’t send it twice. Everything you entered is still here.</span></span>
+                <button type="button" onClick="{{ retry }}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border-control);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;flex:none;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Try again</button></span>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ notBusy }}" hint-placeholder-val="{{ true }}">
+              <button type="submit" style="width:100%;height:{{ ctrlH }};display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)" style-active="transform:scale(var(--tl-press-scale))">Submit application</button>
+            </sc-if>
+            <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}">
+              <button type="submit" disabled="{{ true }}" aria-disabled="true" style="width:100%;height:{{ ctrlH }};display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:not-allowed"><span role="progressbar" aria-label="Submitting application" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span>Submitting</button>
+            </sc-if>
+          </form>
+        </section>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loading&quot;,&quot;empty&quot;,&quot;filled&quot;,&quot;longFile&quot;,&quot;submitting&quot;,&quot;fieldErrors&quot;,&quot;nameEnglish&quot;,&quot;fileEnglish&quot;,&quot;fileMultiple&quot;,&quot;fileSize&quot;,&quot;fileType&quot;,&quot;filePages&quot;,&quot;fileLocked&quot;,&quot;fileText&quot;,&quot;fileTimeout&quot;,&quot;rateLimited&quot;,&quot;unexpected&quot;,&quot;success&quot;,&quot;closed&quot;,&quot;closingFilled&quot;],&quot;default&quot;:&quot;empty&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;desc&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normal&quot;,&quot;long&quot;],&quot;default&quot;:&quot;normal&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;scrollY&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;}}">
+const TITLE = 'Senior Backend Engineer';
+const DESC = 'We’re looking for a senior backend engineer to design, build and run the services behind our scheduling platform. You’ll own APIs that thousands of teams use every day, and help shape how we build reliable systems.\n\nYou’ll join a team of six engineers. We work in small, focused projects, review each other’s code, and share on-call duty fairly.\n\nWhat you’ll do\n- Design and build services in Go on PostgreSQL\n- Own a part of the platform from design to production\n- Improve how we test, release and monitor our services\n\nWhat we’re looking for\n• Several years of building and running backend services\n• Clear written English; most decisions are made in writing\n\nWe’re a remote-first team across European time zones.\nWe meet in person twice a year.';
+const LONG = [
+  'We’re looking for a senior backend engineer to design, build and run the services behind our scheduling platform. You’ll own APIs that thousands of teams use every day, work closely with product and design, and help shape how we build reliable systems that stay simple to change.',
+  'About the team\nYou’ll join a team of six engineers, one product manager and one designer. We work in small, focused projects of two to six weeks. Each project has a clear owner, a short written plan and a demo at the end. We review each other’s code, write things down, and share on-call duty fairly: one week in six, with a quiet week afterwards.',
+  'What you’ll do\n- Design, build and run services in Go, backed by PostgreSQL\n- Own a part of the platform from the first design note to production, including its on-call\n- Shape our public REST API together with the teams who use it\n- Improve how we test, release and monitor our services\n- Review designs and code with clear, kind feedback\n- Help newer engineers grow through pairing and review\n- Take part in hiring, including reading applications and joining interviews',
+  'What we’re looking for\n- Several years of experience building and running backend services in production\n- Strong knowledge of at least one typed language; Go is a plus, not a requirement\n- Good understanding of relational databases, indexes, transactions and migrations\n- Experience designing APIs that other teams depend on\n- Comfort with on-call, incidents and writing calm, useful post-incident notes\n- Clear written English; most of our decisions are made in writing',
+  'Nice to have\n- Experience with gRPC, event-driven systems or message queues\n- Infrastructure as code, for example Terraform\n- Kubernetes in production\n- Experience with scheduling, calendars or time zones (they are harder than they look)',
+  'Your first three months\nIn your first month you’ll pair with a different engineer each week, ship a small change to production in your first ten days, and join the on-call rotation as a shadow. In your second month you’ll take over a service with a clear owner handover and a written list of known issues. By the end of your third month you’ll lead a small project from the design note to the demo, with support from the team lead.',
+  'A typical week\nMost of your time goes to focused work on your current project. You’ll spend a few hours reviewing code and design notes, an hour or two pairing, and some time answering questions from other teams in our shared channels. On Thursdays we hold an open hour where anyone can bring a problem they’re stuck on. Fridays are kept free of meetings so everyone has a long block of quiet time.',
+  'About us\nWe build scheduling tools for teams in healthcare, education and field services. More than 4,000 organisations use our product to plan shifts, book rooms and coordinate visits. We are 140 people, profitable, and growing steadily without rushing.',
+  'Our stack\nGo, PostgreSQL, Redis, Kubernetes on a major cloud provider, Terraform, GitHub Actions, OpenTelemetry and Grafana. We choose boring technology on purpose and change it only when there is a clear reason written down.',
+  'How we work\nWe’re a remote-first team across European time zones, between UTC and UTC+2. Core hours are 10:00 to 15:00 CET; outside them, you plan your own day. We meet in person twice a year for three days, usually in Lisbon. We keep meetings short and few: one planning session a week, one demo, and a monthly retrospective.',
+  'What we offer\n- A salary range of €85,000 to €105,000, depending on experience, plus equity\n- 30 days of paid holiday plus public holidays where you live\n- A yearly learning budget of €1,500 and time to use it\n- A home office budget and the equipment you choose\n- Parental leave of 20 weeks for every parent\n- Health insurance, or a monthly allowance where that is the norm',
+  'The hiring process\n1. A short review of your application by the hiring manager\n2. A 30-minute call about your experience and what you’re looking for\n3. A technical conversation about a system you’ve built (no live coding)\n4. A practical design session with two engineers from the team\n5. A final conversation with the head of engineering\nThe whole process usually takes three to four weeks. You can ask for adjustments at any step.',
+  'We welcome applications from people of every background. If you don’t meet every point above but the work sounds right for you, we’d still like to hear from you.'
+].join('\n\n');
+const FILLED = { name: 'Maya Lindqvist', email: 'maya.lindqvist@example.com', file: { name: 'Maya_Lindqvist_CV.pdf', size: 248 * 1024 }, consent: true };
+const LONG_FILE = { name: 'Alexandra_Konstantinopoulou-Whitfield_Curriculum_Vitae_Senior_Backend_Engineer_October_2026_final_version_3.pdf', size: 1.8 * 1048576 };
+const toBlocks = (txt) => String(txt || '').replace(/\r\n?/g, '\n').split(/\n[ \t]*\n+/).map(b => b.replace(/^\n+|\n+$/g, '')).filter(b => b.trim()).map(b => {
+  const segs = [];
+  b.split('\n').forEach(line => {
+    const m = line.match(/^\s*(?:- |• )(.*)$/), last = segs[segs.length - 1];
+    if (m) { if (last && last.isList) last.items.push(m[1]); else segs.push({ isList: true, isText: false, items: [m[1]] }); }
+    else if (last && last.isText) last.text += '\n' + line; else segs.push({ isText: true, isList: false, text: line });
+  });
+  return { segs };
+});
+const MAX_BYTES = 5 * 1048576;
+const CV_ERR = {
+  missing: () => 'Choose your CV as a PDF.',
+  multiple: () => 'Only one file is allowed. Please upload a single PDF.',
+  size: (n) => `“${n}” is larger than 5 MB. Please choose a PDF of 5 MB or less.`,
+  type: (n) => `“${n}” isn’t a PDF. Please choose your CV as a PDF file.`,
+  english: () => 'Only English CVs are accepted. Please upload your CV in English.',
+  pages: () => 'Your CV has more than 10 pages. Please upload a PDF of 10 pages or fewer.',
+  locked: () => 'This PDF couldn’t be opened. It may be password-protected or damaged. Please upload a PDF without a password.',
+  text: () => 'This PDF doesn’t have enough readable text. It may be a scan or a photo. Please upload a text-based PDF, for example one saved from a word processor.',
+  timeout: () => 'Your CV could not be read. Please submit again, or upload a simpler version of the PDF.'
+};
+const SERVER_ERR = ['english', 'pages', 'locked', 'text', 'timeout'];
+const fmtSize = (b) => b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1)} MB`;
+
+class Component extends DCLogic {
+  rootRef = React.createRef(); scrollRef = React.createRef(); formRef = React.createRef(); fileRef = React.createRef(); summaryRef = React.createRef(); headRef = React.createRef(); formHeadRef = React.createRef();
+  state = { ...this.preset(this.props.state), autoMode: 'desktop', shown: false, fileIn: true, drag: false, announce: '' };
+  preset(st) {
+    st = st || 'empty';
+    const p = { view: 'apply', name: '', email: '', file: null, consent: false, submitted: false, cvErr: null, banner: null, busy: false, closeOnSubmit: false };
+    const fill = () => Object.assign(p, { ...FILLED, file: { ...FILLED.file } });
+    if (st === 'loading' || st === 'success' || st === 'closed') { p.view = st; return p; }
+    if (['filled', 'submitting', 'rateLimited', 'unexpected', 'closingFilled', 'longFile', 'nameEnglish'].includes(st) || st.startsWith('file')) fill();
+    if (st === 'longFile') p.file = { ...LONG_FILE };
+    if (st === 'submitting') p.busy = true;
+    if (st === 'rateLimited') p.banner = 'rate';
+    if (st === 'unexpected') p.banner = 'error';
+    if (st === 'closingFilled') p.closeOnSubmit = true;
+    if (st === 'nameEnglish') { p.name = 'Łucja Wiśniewska'; p.email = 'lucja.w@example.com'; p.file = { name: 'Lucja_Wisniewska_CV.pdf', size: 312 * 1024 }; p.submitted = true; }
+    if (st === 'fieldErrors') Object.assign(p, { name: '', email: 'maya.lindqvist@example', file: { ...FILLED.file }, consent: false, submitted: true });
+    const fe = { fileMultiple: 'multiple', fileSize: 'size', fileType: 'type', fileEnglish: 'english', filePages: 'pages', fileLocked: 'locked', fileText: 'text', fileTimeout: 'timeout' }[st];
+    if (fe) {
+      const fname = { size: 'CV_scan_full_colour.pdf', type: 'Maya_Lindqvist_CV.docx' }[fe];
+      p.cvErr = { key: fe, fname };
+      if (SERVER_ERR.includes(fe)) { p.submitted = true; p.file = fe === 'pages' ? { name: 'Maya_Lindqvist_CV_full_portfolio.pdf', size: 3.2 * 1048576 } : (fe === 'text' ? { name: 'CV_scan.pdf', size: 2.1 * 1048576 } : p.file); }
+      else p.file = null;
+    }
+    return p;
+  }
+  componentDidMount() {
+    this.ro = new ResizeObserver(() => this.measure());
+    if (this.rootRef.current) this.ro.observe(this.rootRef.current);
+    this.measure();
+    setTimeout(() => {
+      this.setState({ shown: true });
+      const y = +this.props.scrollY || 0, sc = this.scrollRef.current;
+      if (y && sc) setTimeout(() => { sc.scrollTop = y; }, 60);
+    }, 40);
+  }
+  componentDidUpdate(prev) {
+    if (prev.state !== this.props.state) this.setState({ ...this.preset(this.props.state), drag: false });
+    if (prev.scrollY !== this.props.scrollY && this.scrollRef.current) this.scrollRef.current.scrollTop = +this.props.scrollY || 0;
+  }
+  componentWillUnmount() { this.ro && this.ro.disconnect(); clearTimeout(this.busyT); }
+  measure() {
+    const el = this.rootRef.current; if (!el) return;
+    const w = el.clientWidth, m = w >= 960 ? 'desktop' : (w >= 600 ? 'tablet' : 'mobile');
+    if (m !== this.state.autoMode) this.setState({ autoMode: m });
+  }
+  say(t) { this.setState({ announce: '' }); setTimeout(() => this.setState({ announce: t }), 30); }
+  errors(S) {
+    const out = {};
+    const nm = S.name.trim();
+    if (!nm) out.name = 'Enter your full name.';
+    else if (/[^A-Za-z \-'’.]/.test(nm) || !/[A-Za-z]/.test(nm)) out.name = 'Please enter your name using English letters.';
+    else if (nm.length < 2) out.name = 'Your name must be at least 2 characters.';
+    else if (nm.length > 100) out.name = 'Your name must be 100 characters or fewer.';
+    const em = S.email.trim();
+    if (!em) out.email = 'Enter your email address.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) out.email = 'Enter a valid email address, like name@example.com.';
+    if (S.cvErr) out.cv = CV_ERR[S.cvErr.key](S.cvErr.fname);
+    else if (!S.file) out.cv = CV_ERR.missing();
+    if (!S.consent) out.consent = 'Please check the box to agree before you submit.';
+    return out;
+  }
+  takeFiles(list) {
+    const files = Array.from(list || []);
+    if (!files.length) return;
+    if (files.length > 1) { this.setState({ file: null, cvErr: { key: 'multiple' } }); this.say(CV_ERR.multiple()); return; }
+    const f = files[0];
+    const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+    if (!isPdf) { this.setState({ file: null, cvErr: { key: 'type', fname: f.name } }); this.say(CV_ERR.type(f.name)); return; }
+    if (f.size > MAX_BYTES) { this.setState({ file: null, cvErr: { key: 'size', fname: f.name } }); this.say(CV_ERR.size(f.name)); return; }
+    this.setState({ file: { name: f.name, size: f.size }, cvErr: null, fileIn: false, banner: null }, () => setTimeout(() => this.setState({ fileIn: true }), 40));
+    this.say(`${f.name} chosen.`);
+  }
+  submit() {
+    const S = this.state;
+    if (S.busy) return;
+    const errs = this.errors(S), n = Object.keys(errs).length;
+    if (n) {
+      this.setState({ submitted: true, banner: null });
+      setTimeout(() => this.summaryRef.current && this.summaryRef.current.focus(), 30);
+      return;
+    }
+    this.setState({ busy: true, banner: null });
+    this.busyT = setTimeout(() => {
+      this.setState({ busy: false, view: S.closeOnSubmit ? 'closed' : 'success', shown: false }, () => setTimeout(() => {
+        this.setState({ shown: true });
+        const sc = this.scrollRef.current; if (sc) sc.scrollTop = 0;
+        this.headRef.current && this.headRef.current.focus({ preventScroll: true });
+      }, 40));
+    }, 1600);
+  }
+  renderVals() {
+    const S = this.state, P = this.props;
+    const dev = P.device && P.device !== 'auto' ? P.device : S.autoMode;
+    const mobile = dev === 'mobile', desktop = dev === 'desktop';
+    const uid = `pa-${P.state || 'x'}-${dev}-${P.desc || 'n'}-${P.scrollY || 0}`;
+    const errs = S.submitted ? this.errors(S) : {};
+    if (!S.submitted && S.cvErr) errs.cv = CV_ERR[S.cvErr.key](S.cvErr.fname);
+    const nErr = S.submitted ? Object.keys(errs).length : 0;
+    const ids = { h1: uid + '-h1', h2: uid + '-h2', form: uid + '-form', name: uid + '-name', nameMsg: uid + '-name-m', email: uid + '-email', emailMsg: uid + '-email-m', cvLabel: uid + '-cv-l', cvHelp: uid + '-cv-h', cvMsg: uid + '-cv-m', file: uid + '-file', fileName: uid + '-fn', consent: uid + '-consent', consentMsg: uid + '-consent-m' };
+    const fld = (err) => ({ err: err || '', has: !!err, ok: !err, inv: err ? 'true' : 'false', border: err ? 'var(--tl-error)' : 'var(--tl-border-control)' });
+    const n = fld(errs.name), e = fld(errs.email);
+    e.desc = errs.email ? ids.emailMsg : undefined;
+    const cvErr = errs.cv;
+    const hasFile = !!S.file;
+    const cvDesc = [ids.cvHelp, cvErr ? ids.cvMsg : null].filter(Boolean).join(' ');
+    const padX = mobile ? '20px' : (desktop ? 'var(--tl-space-5)' : 'var(--tl-space-3)');
+    const sk = (w, h, mb) => ({ w, h, mb: mb || '0' });
+    return {
+      rootRef: this.rootRef, scrollRef: this.scrollRef, formRef: this.formRef, fileRef: this.fileRef, summaryRef: this.summaryRef, headRef: this.headRef, formHeadRef: this.formHeadRef,
+      rootH: P.frame === 'natural' ? 'auto' : (P.frame === 'fixed' ? '100%' : '100vh'),
+      scrollOv: P.frame === 'natural' ? 'visible' : 'auto',
+      padX, notDesktop: !desktop,
+      mainPad: mobile ? `var(--tl-space-3) ${padX} var(--tl-space-6)` : (desktop ? 'var(--tl-space-10) var(--tl-space-5) var(--tl-space-12)' : 'var(--tl-space-5) var(--tl-space-3) var(--tl-space-8)'),
+      enterOp: S.shown ? 1 : 0, enterTf: S.shown ? 'translateY(0)' : 'translateY(var(--tl-rise))', checkTf: S.shown ? 'scale(1)' : 'scale(0.6)',
+      isLoading: S.view === 'loading', isClosed: S.view === 'closed', isSuccess: S.view === 'success', isApply: S.view === 'apply',
+      blockPad: mobile ? 'var(--tl-space-8) 0' : 'var(--tl-space-12) var(--tl-space-4)',
+      gridCols: desktop ? 'repeat(12, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+      colGap: desktop ? 'var(--tl-grid-gutter)' : 'var(--tl-space-5)',
+      leftCol: desktop ? '1 / span 6' : '1 / -1', rightCol: desktop ? '8 / span 5' : '1 / -1',
+      stickyPos: desktop ? 'sticky' : 'relative',
+      h1Size: mobile ? 'var(--tl-h2-size)' : 'var(--tl-h1-size)', h1Lh: mobile ? 'var(--tl-h2-lh)' : 'var(--tl-h1-lh)',
+      cardPad: mobile ? 'var(--tl-space-3) var(--tl-space-2)' : 'var(--tl-space-4)',
+      ctrlH: desktop ? 'var(--tl-space-5)' : 'var(--tl-space-6)',
+      ctrlFs: desktop ? 'var(--tl-body-size)' : 'var(--tl-body-lg-size)',
+      skelLeft: [sk('70%', '40px', 'var(--tl-space-2)'), sk('100%', '14px'), sk('96%', '14px'), sk('92%', '14px'), sk('60%', '14px', 'var(--tl-space-2)'), sk('100%', '14px'), sk('88%', '14px'), sk('72%', '14px')],
+      skelForm: [sk('55%', '24px', 'var(--tl-space-2)'), sk('30%', '12px'), sk('100%', desktop ? '40px' : '48px', 'var(--tl-space-1)'), sk('20%', '12px'), sk('100%', desktop ? '40px' : '48px', 'var(--tl-space-1)'), sk('12%', '12px'), sk('100%', desktop ? '120px' : '48px', 'var(--tl-space-1)'), sk('100%', '72px', 'var(--tl-space-1)'), sk('100%', desktop ? '40px' : '48px')],
+      blocks: toBlocks(P.desc === 'long' ? LONG : DESC),
+      titleSize: mobile ? 'var(--tl-h1-size)' : 'var(--tl-display-size)', titleLh: mobile ? 'var(--tl-h1-lh)' : 'var(--tl-display-lh)', titleTrack: mobile ? 'var(--tl-h1-track)' : 'var(--tl-display-track)',
+      artGap: desktop ? 'var(--tl-space-6)' : 'var(--tl-space-5)',
+      ids, f: { name: S.name, email: S.email }, n, e,
+      busy: S.busy, notBusy: !S.busy, busyAria: S.busy ? 'true' : 'false',
+      fieldBg: S.busy ? 'var(--tl-surface-alt)' : 'var(--tl-surface)', fieldInk: S.busy ? 'var(--tl-ink-muted)' : 'var(--tl-ink)',
+      hasSummary: nErr > 0, summaryText: nErr === 1 ? '1 field needs changes before you can submit.' : `${nErr} fields need changes before you can submit.`,
+      onName: (ev) => this.setState({ name: ev.target.value }),
+      onEmail: (ev) => this.setState({ email: ev.target.value }),
+      cv: {
+        zone: !hasFile && desktop, button: !hasFile && !desktop, hasFile, hasErr: !!cvErr, err: cvErr || '', desc: cvDesc,
+        zoneText: S.drag ? 'Release to add your CV' : 'Drag your CV here, or',
+        zoneBorder: S.drag ? 'var(--tl-accent)' : (cvErr ? 'var(--tl-error)' : 'var(--tl-border-control)'),
+        zoneBg: S.drag ? 'var(--tl-accent-tint)' : 'var(--tl-surface)',
+        btnBorder: cvErr ? 'var(--tl-error)' : 'var(--tl-border-control)',
+        name: hasFile ? S.file.name : '', size: hasFile ? fmtSize(S.file.size) : '', removeLabel: hasFile ? `Remove ${S.file.name}` : 'Remove',
+        fileBorder: cvErr ? 'var(--tl-error)' : 'var(--tl-border)',
+        iconBg: cvErr ? 'var(--tl-error-tint)' : 'var(--tl-accent-tint)', iconInk: cvErr ? 'var(--tl-error)' : 'var(--tl-accent)',
+        nameFlex: mobile ? '1 1 calc(100% - var(--tl-space-5) - var(--tl-space-1_5))' : '1 1 0', removeMl: mobile ? 'calc(var(--tl-space-5) + var(--tl-space-1_5) - var(--tl-space-1_5))' : '0',
+        removeInk: S.busy ? 'var(--tl-ink-disabled)' : 'var(--tl-ink)',
+        op: S.fileIn ? 1 : 0, tf: S.fileIn ? 'translateY(0)' : 'translateY(var(--tl-rise))'
+      },
+      choose: () => { const i = this.fileRef.current; if (i) { i.value = ''; i.click(); } },
+      onFileInput: (ev) => this.takeFiles(ev.target.files),
+      onDragOver: (ev) => { ev.preventDefault(); if (!S.drag && !S.busy) this.setState({ drag: true }); },
+      onDragLeave: () => this.setState({ drag: false }),
+      onDrop: (ev) => { ev.preventDefault(); this.setState({ drag: false }); if (!S.busy) this.takeFiles(ev.dataTransfer && ev.dataTransfer.files); },
+      removeFile: () => {
+        const nm = S.file ? S.file.name : '';
+        this.setState({ file: null, cvErr: null });
+        this.say(`${nm} removed.`);
+        setTimeout(() => { const b = this.rootRef.current && this.rootRef.current.querySelector('[data-choose]'); b && b.focus(); }, 30);
+      },
+      c: {
+        aria: S.consent ? 'true' : 'false', inv: errs.consent ? 'true' : 'false', has: !!errs.consent, err: errs.consent || '',
+        desc: errs.consent ? ids.consentMsg : undefined,
+        bg: S.consent ? (S.busy ? 'var(--tl-ink-disabled)' : 'var(--tl-accent)') : 'var(--tl-surface)',
+        border: S.consent ? (S.busy ? 'var(--tl-ink-disabled)' : 'var(--tl-accent)') : (errs.consent ? 'var(--tl-error)' : 'var(--tl-border-control)'),
+        boxBorder: errs.consent ? 'var(--tl-error)' : 'transparent',
+        checkOp: S.consent ? 1 : 0, checkTf: S.consent ? 'scale(1)' : 'scale(0.6)', cursor: S.busy ? 'default' : 'pointer'
+      },
+      toggleConsent: () => { if (!S.busy) this.setState({ consent: !S.consent }); },
+      isRate: S.banner === 'rate', isUnexpected: S.banner === 'error',
+      onSubmit: (ev) => { ev.preventDefault(); this.submit(); },
+      retry: () => this.submit(),
+      jumpToForm: (ev) => {
+        ev.preventDefault();
+        const h = this.formHeadRef.current; if (h) h.focus();
+      },
+      announce: S.announce
+    };
+  }
+}
+</script>
+</body>
+</html>

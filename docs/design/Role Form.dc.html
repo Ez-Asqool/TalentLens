@@ -97,6 +97,7 @@ a:hover{color:var(--tl-accent-hover)}
               <sc-if value="{{ d.ok }}" hint-placeholder-val="{{ true }}"><span id="{{ ids.descMsg }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">20 to 5,000 characters.</span></sc-if>
               <sc-if value="{{ d.showCount }}" hint-placeholder-val="{{ false }}"><span id="{{ ids.descCount }}" style="flex:none;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:{{ d.countWeight }};color:{{ d.countColor }};font-variant-numeric:var(--tl-numeric)">{{ d.countText }}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> characters</span></span></sc-if>
             </div>
+            <span id="{{ ids.descFormat }}" style="margin-top:calc(-1 * var(--tl-space-1));font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);text-wrap:pretty">A blank line starts a new paragraph. Start a line with “- ” for a bullet.</span>
           </div>
         </section>
 
@@ -505,7 +506,7 @@ class Component extends DCLogic {
       heading: edit ? 'Edit role' : 'Create role',
       subtitle: edit ? 'Changes apply to new evaluations. Earlier versions stay in History.' : 'Describe the role and set the criteria every application is evaluated against.',
       crumbs, isEdit: edit, isCreate: !edit,
-      ids: { h1: uid + '-h1', basics: uid + '-basics', criteria: uid + '-criteria', apps: uid + '-apps', title: uid + '-title', titleMsg: uid + '-title-msg', desc: uid + '-desc', descMsg: uid + '-desc-msg', descPublic: uid + '-desc-public', descCount: uid + '-desc-count', descDescribed: [uid + '-desc-public', uid + '-desc-msg', d.showCount ? uid + '-desc-count' : ''].filter(Boolean).join(' '), years: uid + '-years', yearsMsg: uid + '-years-msg', max: uid + '-max', maxMsg: uid + '-max-msg', critMax: uid + '-crit-max', critLabel: uid + '-crit-label', critHelp: uid + '-crit-help', version: edit ? uid + '-version' : undefined, dlgTitle: uid + '-dlg-t', dlgDesc: uid + '-dlg-d' },
+      ids: { h1: uid + '-h1', basics: uid + '-basics', criteria: uid + '-criteria', apps: uid + '-apps', title: uid + '-title', titleMsg: uid + '-title-msg', desc: uid + '-desc', descMsg: uid + '-desc-msg', descPublic: uid + '-desc-public', descCount: uid + '-desc-count', descDescribed: [uid + '-desc-public', uid + '-desc-msg', uid + '-desc-format', d.showCount ? uid + '-desc-count' : ''].filter(Boolean).join(' '), descFormat: uid + '-desc-format', years: uid + '-years', yearsMsg: uid + '-years-msg', max: uid + '-max', maxMsg: uid + '-max-msg', critMax: uid + '-crit-max', critLabel: uid + '-crit-label', critHelp: uid + '-crit-help', version: edit ? uid + '-version' : undefined, dlgTitle: uid + '-dlg-t', dlgDesc: uid + '-dlg-d' },
       f, t: field(errs.title), d, y: field(errs.years), m: field(errs.max), skills, crit,
       critCount: f.crit.length, canAddCrit: f.crit.length < 10, critFull: f.crit.length >= 10, addCrit: () => this.addCrit(),
       on: { title: (e) => this.setF('title', e.target.value), desc: (e) => this.setF('desc', e.target.value), years: (e) => this.setF('years', e.target.value), max: (e) => this.setF('max', e.target.value) },
