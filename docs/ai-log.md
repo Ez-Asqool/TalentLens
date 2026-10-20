@@ -127,6 +127,46 @@ How AI was used to build this project, and where human judgment changed the resu
 - **Result:** commits `14e4754` (design), `c356994` (Stage A), `0bd513e` (Stage B). Spec 2 is at v1.5. 21 of 29 Spec 2 criteria are ticked. The rest need Spec 3 (candidates and the closed page) or Spec 5
 - **Lesson:** Real data cannot produce every state (a Full role, a role with 38 candidates), so the smoke test used a mocked API for those and said which states were real and which mocked. A short list of steps I run by hand on my own account still found nothing the tests had missed, but it is the only check that uses real credentials
 
+### Day 10: Spec 3 design, the public application page (2026-10-20)
+- **Tool:** Claude chat, Claude Design
+- **Goal:** the public page `/apply/[token]` (S3-AC18, S3-AC25, S3-AC26), and a help line under the Description field of the Role form
+- **Prompt:** "Spec 3 design" (Claude Design; not archived word for word, see the follow-ups), "Role form, Description help line" and "accented letters in names" (see the archive)
+- **AI produced:** The Public Application Form and Screens files: every state (loading, form, errors, rate limited, success, closed), the copy table, the assumptions, then a second round that improved the part showing the role's information (title block, "About this role", plain-text description with paragraphs and bullets, "Apply now" on narrow screens, a very long description with a sticky form)
+- **I checked:** The zip file by file: only two new files were copied (the zip also held older files that would have overwritten fixed ones); no old `/r/` link, no raw colors, the refinement items present; the design against the spec (S3-AC24 says "José" is accepted, but the design's name check refused accented letters)
+- **I changed or rejected:** The name rule in the design was wrong, so Claude Design was asked to fix it; the description formatting rules were recorded as D-50 so the Role form hint, the public page and the tests use one rule
+- **Result:** commits `e77a885` (delete-dialog line in the design files) and `9c02a15` (Spec 3 design and the hint line); the name-rule correction is still to be copied into the repository
+- **Lesson:** When one screen shows text typed on another (the role description), write the rule once in the spec and a decision, before designing either screen
+
+### Day 10: Spec 2 follow-up, the Description hint, specs v1.6 (2026-10-20)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** S2-B17, S2-AC30, S3-B11, S3-B12, D-50
+- **Prompt:** "Spec 2 follow-up, version 1.6" (see the archive)
+- **AI produced:** The new spec items, D-50, the hint line under the Description field (with its `aria-describedby`), 4 new tests (298 in total), clean lint and build
+- **I checked:** Its plan before saying yes; the six files with `git status` before the commit
+- **I changed or rejected:** Claude Code asked for the Day number and a Trade-off sentence; it also noted that the code uses a different color variable for helper text than the design, and kept the code's, which is correct because the other helpers already use it
+- **Result:** commit `f35b4b4`. Spec at v1.6
+
+### Day 10: Spec 3, Stage A, the backend (2026-10-20)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** S3-B1 to S3-B9, S3-E1 to S3-E26, and the parts of Spec 2 that needed candidates (S2-AC12, AC13, AC15, AC29)
+- **Prompt:** "Spec 3 Stage A" and "Stage A, my decisions after the plan" (see the archive)
+- **AI produced:** Migration 0002 (candidates, file_cleanup), PDF checks in a child process that is killed on timeout, a local English check, private CV storage through plain HTTP calls, the cleaner for orphan files, an in-memory rate limiter, the two public endpoints, 82 new tests (207 in total), and a real check on the development project
+- **I checked:** Its plan stopped on two contradictions in my own documents, which I decided; the list of ticked and unticked criteria; `git status` before the commit
+- **I changed or rejected:** A failure of the language detector gives the generic error, never the English-only message (S3-E26, D-51); the name rule is strict and HTML in a name is rejected, so S3-AC17 was corrected (D-51); pymupdf 2.0 was not taken, one day after its release; four criteria that need Spec 4 (a delete action for candidates) stay unticked
+- **Result:** commit `5587376`. Spec at v1.7
+- **Lesson:** The AI found two contradictions between my brief and my own documents before writing any code. The full test suite now takes about 20 minutes because every test goes through the network to the database: a fast and a slow group are needed
+
+### Day 10: Spec 3, Stage B, the frontend (2026-10-20)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** the public page built from the design, with the rules of S3-B11 and S3-B12, and S3-AC2, AC9, AC17, AC18, AC24 to AC28
+- **Prompt:** "Spec 3 Stage B" and "Stage B, my decisions after the plan" (see the archive)
+- **AI produced:** The route outside the sign-in guard, the form, the description renderer that uses only text nodes, the error mapping, 90 new tests (388 in total), four new app-only tokens, and a smoke test in a real browser at 1280, 834 and 390 with generated PDFs
+- **I checked:** Its plan and three disagreements; then I ran its manual list myself with fake test PDFs I had generated (English, Arabic, over 5 MB, a text file named .pdf): all steps passed, and a screen reader (Narrator) read every field and error. The phone test waits until the app is deployed
+- **I changed or rejected:** The spec decides where the design differs (a bullet line must start with "- ", no leading spaces; the email shape follows the backend); a state the spec did not define (the role information failing to load) was added to the spec (v1.8); my instruction that the honeypot is always sent empty was wrong, and Claude Code kept the real value so a bot that fills it is caught
+- **Result:** commit `89a026c`. Spec at v1.8. Not ticked: S3-AC12, AC16 and the display part of AC17 (they need Spec 4), S3-B10, S3-E17, S3-E18 (Spec 5)
+- **Lesson:** A successful submission took about 21 seconds from my machine, against the 5-second target (NFR-7). The cause looks like network round trips to the remote database, so it must be measured on Render
+
+
 ---
 
 ## Corrections
@@ -180,6 +220,13 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 9 | Claude Code | The smoke test found that the Delete dialog's grey overlay covered only the content area, the Role page was 1120 px wide instead of 1200 px, "Minimum experience" wrapped onto two lines, and a new custom criterion did not receive focus | design | The browser smoke test and the component tests | All four fixed; the label column is now 136 px (approved) |
 | 9 | Claude Code | To check that the two servers pointed at each other it parsed `backend/.env` and printed true or false for one variable, which my rule forbids | security | Its own disclosure | No value was shown; the rule was repeated in the next prompt |
 | 9 | Me | I called Claude Code's browser check a "manual check". Claude Code can open a real browser, look at the screens and compare them with the design, which is a different check from the one I do with my own account | process | I pointed out the difference | Both are done: a visual smoke test with one throwaway user, and a manual list for me |
+| 10 | Claude Design | The public page prototype refused accented letters in names ("José" would fail), but S3-AC24 and S3-E13 accept them | spec mismatch | Claude Code's plan for the backend rules, then my comparison with the spec | The spec wins in the code; Claude Design was asked to correct both files; the corrected files still need copying into the repository |
+| 10 | Chat | My Stage A brief said a language-detector error gives the English-only message, but D-34 and `architecture.md` section 7 say it gives the generic error. It also said the name rule allows only Latin letters, which contradicts S3-AC17 ("a name containing HTML is stored as given") | spec mismatch | Claude Code stopped and asked before coding | D-34 followed (S3-E26 added); strict name rule, S3-AC17 corrected (D-51) |
+| 10 | Chat | I swapped the labels of the two `TODO` markers left by Spec 2 (the candidate count and the file cleanup) | my own mistake | Claude Code's plan | It replaced both; nothing else changed |
+| 10 | Chat | I told Claude Code the honeypot field must always be sent empty. That would let a bot that fills the field pass as a person | my own mistake | Claude Code's report | The real value of the hidden field is sent; the server treats a filled one as a bot |
+| 10 | Claude Code | The real-environment check used the Supabase service key and the database connection through the settings loader, and deleted the role through a service function instead of over HTTP, which my rules did not allow. No value was printed | security | Its own report | Rule repeated in the next prompt: those scripts never use the secret key or DATABASE_URL |
+| 10 | Claude Code | The rate limiter does not count an attempt that it refuses itself, while S3-B1 says every attempt counts. It changed the wording in `architecture.md` section 9 | spec mismatch | Its report | Accepted: an IP is blocked for an hour after its last counted attempt; the wording in section 9 matches the code |
+| 10 | Claude Design | The design has no state for the role information failing to load, and its prototype treats a bullet line with leading spaces as a bullet, while S3-B11 says the line must start with "- " | spec mismatch | Claude Code's plan for Stage B | The spec decides; the new state was added to Spec 3 (v1.8); the design still has no frame for it |
 
 ---
 
@@ -199,6 +246,9 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - **Say which states were real and which were mocked.** A browser smoke test with a throwaway user covers real data; states that real data cannot produce yet (a Full role, 38 candidates) use a mocked API, and the report names each one.
 - **Give the AI a real-browser look at its own screens.** A visual smoke test at 1280, 834 and 390 found four layout and focus bugs that 294 component tests passed over.
 - **Read the dialog on screen.** I read the Delete dialog by hand and saw that it did not state the candidate count, which the spec requires.
+- **Let the AI list contradictions before it codes.** "If documents disagree, stop and report it." Claude Code stopped on two contradictions in my own brief (detector failure message, the name rule against S3-AC17) that I would not have seen in its code.
+- **Make test files for the manual check.** I generated fake files (an English PDF, an Arabic PDF, a PDF over 5 MB, a text file named .pdf) so the manual list could be run without using real CVs.
+- **Ask what a real-environment check could not prove.** The report said the first run of the check stopped and which part was done with a second script, and which line of output was lost. That made the ticks honest.
 
 ## Rejected or postponed AI suggestions
 
@@ -224,6 +274,14 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 9 | Turning the statement cache on for the database connection (about 3 times faster tests) | Postponed | It breaks if the URL ever switches to the transaction pooler; the pooler mode is chosen when the production project is created |
 | 9 | Role titles must be unique per recruiter | Rejected (D-47, S2-E6) | The spec allows two roles with the same title |
 | 9 | End-to-end tests of whole flows | Postponed | Useful before delivery; unit, component and smoke tests cover Spec 2 |
+| 10 | A detector error gives the English-only message | Rejected (D-51, S3-E26) | A crash is not the same as "this CV is not English"; it gives the generic error and never accepts |
+| 10 | Markdown rendering for the role description | Rejected (D-50) | It adds an XSS risk and a dependency; three plain rules are enough for V1 |
+| 10 | Relax the name rule to "letters only" like the role text | Rejected (D-51) | The spec's table is stricter for names, and HTML in a name has no use |
+| 10 | Starlette's `UploadFile` for the CV upload | Rejected by Claude Code | It writes files over 1 MB to disk, which breaks "never on disk"; a streaming parser in memory is used |
+| 10 | pymupdf 2.0 | Postponed | Released one day earlier as a new major version; 1.28.2 is used |
+| 10 | Lingua's low-accuracy mode | Postponed (note only) | Measured memory is small; kept as a fallback if Render's 512 MB is too tight |
+| 10 | A phone test on a real device now | Postponed to the deployment | The app only runs on my computer; the 390 px browser view was checked instead |
+| 10 | Splitting the backend tests into a fast and a slow group | Postponed | Needed (the suite takes about 20 minutes), but it is a separate small task after Spec 3 |
 
 ## Open questions and follow-ups
 
@@ -231,15 +289,19 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Items to verify when the services are set up: `architecture.md`, last section (among them the Render region next to Supabase in Sydney, the Supabase pooler mode for production, and the production deployment steps in item 15)
 - Fill in Days 1 and 2
 - Add to the prompt archive the verbatim Spec 1 prompt and my nine answers to Claude Code's Stage A plan (the later prompts are archived below)
-- Uvicorn's access log prints client IPs, which D-37 forbids: handle it in Spec 3 (for example `--no-access-log`)
+- Uvicorn's access log: done in Spec 3 (turned off in code and with `--no-access-log` in the start command)
 - Not done yet: turning the Supabase Data API off completely, and a review of the Auth rate-limit settings
 - Check the Sign up checklist with a screen reader (the automated tests cover the logic only)
 - Delete the test accounts in the Supabase dashboard when they are no longer needed, including the smoke-test user of Day 9 (`tl-smoke-c1c4bd83@example.com`) if it is not deleted yet
-- Spec 2 criteria still open: S2-AC8 (needs Spec 5), S2-AC12, S2-AC13, S2-AC15 to S2-AC18 and S2-AC29 (need Spec 3: candidates and the closed page). S1-AC10 (candidate and file parts) and S1-AC13 (a signed-in user's token, and the storage bucket in Spec 3) stay unticked with notes
-- Ask Claude Design to add "No candidates have applied to this role." to the 0-candidate Delete dialog in `Roles and Criteria Screens.dc.html` (copy table) and `Role Page.dc.html`, so the design files match the code
+- Criteria still open after Spec 3: S2-AC8 and S2-AC18 (evaluations, Spec 5); S2-AC16, S2-AC17 and S3-AC12 (they need the candidate delete action of Spec 4); S3-AC16 (another recruiter) and the display part of S3-AC17 (Spec 4); S3-B10, S3-E17, S3-E18 (Spec 5); S1-AC10 (candidate and file parts) and S1-AC13 (a signed-in user's token)
+- Copy the two corrected Claude Design files (name rule: accented letters) into `docs/design` and commit them
+- Ask Claude Design for a frame of the state "the role information could not be loaded" and to change its prototype so a bullet line must start with "- " or "• " with no leading spaces (S3-B11)
+- Add to the prompt archive the verbatim Claude Design prompts for Spec 3 (the first design prompt and the refinement round); only the two small ones are archived below
+- Measure the speed of an application and of loading the role on Render (NFR-7: 5 seconds); from my machine a submission took about 21 seconds. Check on Render too: the forwarded IP header (item 9), the memory use of lingua and PyMuPDF (item 6), and the real phone test of the public page
+- Split the backend tests into a fast group and a slow group (the full suite takes about 20 minutes)
 - Add to the prompt archive the verbatim Claude Design prompts for Spec 2 (the first design prompt and the eight revisions); only the Claude Code prompts and the link fix are archived below
 - Known limit: the leave-without-saving dialog cannot catch the browser Back button (S2-E21 is partly covered)
-- Check the Role form and the dialogs with a screen reader (the tests cover ARIA attributes and live regions only)
+- Check the Role form and the dialogs with a screen reader (the tests cover ARIA attributes and live regions only). The public application page was checked with Narrator on 2026-10-20
 - Case study (Day 27): use the Corrections table as its "human corrections" section
 
 ---
@@ -713,4 +775,206 @@ Also: tick the Spec 2 criteria I verified by hand and add a "(manual, checked 20
 Reminder of the rule: do not open or parse backend/.env beyond what the settings loader does, not even to print true/false.
 
 Report briefly when done.
+
+
+Day 10: Role form, Description help line (Claude Design):
+
+Small copy addition to the Role form (create and edit), under the Description field only.
+
+Under the existing helper text of the Description field ("20 to 5,000 characters."), add a second helper line in the same helper style: "A blank line starts a new paragraph. Start a line with “- ” for a bullet." Keep the existing note ("Shown publicly on the application page.") and the counter (from 4,500) exactly as they are. Do not change any other field, state or file.
+
+Apply it in both places:
+1. Role Form.dc.html: the Description field in every state (empty, filled, error, create and edit).
+2. Roles and Criteria Screens.dc.html: the Copy table row "Role form / Description" (add the new helper line) and the assumptions list (one line: the two helper lines are separate lines so the character-count helper stays short).
+
+Check on screen at 1280 and 390 that the helper lines wrap well and the error message and the counter still read clearly together. Re-export the same files. Do not touch the Public Application files.
+
+
+
+
+Day 10: Spec 2 follow-up, version 1.6 (Claude Code):
+
+Task: Spec 2 follow-up, version 1.6. Small change: a formatting hint under the Description field of the Role form, plus the rule that defines how the public page will show the description (built later, in Spec 3).
+
+Read first: CLAUDE.md, docs/specs.md (Spec 2, Spec 3, Conventions), docs/decisions.md, docs/design/Role Form.dc.html (the Description field, element id descFormat), and the Copy row "Role form / Description" in docs/design/Roles and Criteria Screens.dc.html.
+
+Before changing anything, restate your plan in a short list and wait for my "yes".
+
+PART 1 - docs (append only, never renumber):
+1. docs/specs.md header: Version 1.6, Date 2026-10-20, and put 1.5 into "Previous" with a one-line summary of 1.6 (Spec 2: Description formatting hint, S2-B17, S2-AC30; Spec 3: how the description is shown, S3-B11, S3-B12, S3-AC27, S3-AC28; D-50).
+2. Spec 2, Behavior: add S2-B17 after S2-B16:
+   "The role form shows a formatting hint under the Description field, below its length helper: 'A blank line starts a new paragraph. Start a line with “- ” for a bullet.' The description is stored exactly as typed. S3-B11 defines how the public page shows it."
+3. Spec 2, Acceptance criteria: add S2-AC30 (unchecked):
+   "The Description field of the role form (create and edit) shows the formatting hint as a separate line under its length helper, and the hint stays visible when the field has an error or the character counter is shown"
+4. Spec 3, Behavior: add after S3-B10:
+   "S3-B11 The public page shows the role description as plain text, never as HTML or markdown. A blank line starts a new paragraph. A line that starts with '- ' or '• ' is a bullet item, and consecutive bullet lines form one list. Every other line break is kept. No headings, bold, links, or numbering are detected, and tags or markdown typed by the recruiter appear as literal characters."
+   "S3-B12 Layout of the public page: on desktop the description and the form are side by side and the form stays in view while a long description scrolls. On tablet and mobile the form comes after the description, and an 'Apply now' button near the title moves focus to the form."
+5. Spec 3, Acceptance criteria: add (unchecked)
+   "S3-AC27 A description with paragraphs, '- ' bullet lines, '• ' bullet lines, and single line breaks is shown as separate paragraphs, one bullet list per run of bullet lines, and kept line breaks. A description containing '<b>x</b>' and '**x**' shows those characters literally"
+   "S3-AC28 A description of the maximum length (ROLE_DESCRIPTION_MAX_LENGTH) is shown in full; on desktop the form stays in view while scrolling, and on tablet and mobile the 'Apply now' button moves focus to the form"
+6. docs/decisions.md: add D-50 "The role description is plain text with three simple rules (blank line = paragraph, '- ' or '• ' = bullet, other line breaks kept); no markdown or HTML. Reason: the recruiter needs basic structure for a readable public page, and a markup renderer would add XSS risk and a dependency for no V1 value (S3-AC17). Rejected: markdown rendering; plain text with all line breaks collapsed." Follow the file's existing D-entry format exactly.
+7. Traceability table: add the new IDs to the matching existing rows (S2-B17/S2-AC30 with the role create/edit row; S3-B11, S3-B12, S3-AC27, S3-AC28 with the public application page rows). Do not create new rows unless no row fits; tell me which rows you touched.
+8. Do not touch docs/ai-log.md.
+
+PART 2 - code (frontend only):
+- Add the hint to the Description field of the Role form (create and edit), matching Role Form.dc.html: a separate muted helper line (id descFormat) below the existing length helper, text exactly: A blank line starts a new paragraph. Start a line with “- ” for a bullet.  (use the curly quotes as written)
+- Add its id to the field's aria-describedby. It must stay visible with the error state and with the counter (from 4,500).
+- Put the text in the existing copy/constants place used for the other helper texts; no new design tokens expected. If you need a value that is not a token, stop and tell me.
+- Add or update tests (S2-AC30): hint shown in create and edit, linked by aria-describedby, still shown when the field has an error and when the counter shows.
+- No backend change.
+
+Checks: frontend tests, lint, build must pass. Tick S2-AC30 in docs/specs.md only after the test proves it; S3 criteria stay unchecked.
+
+Rules (unchanged): never print, log or copy values from backend/.env or frontend/.env.local, and do not open them. Do not commit; I commit from the repo root. Do not kill processes by name.
+
+Final report: files changed, tests run with counts, which IDs are covered and which are not (S2-AC30 covered; S2-B17 covered; S3 IDs belong to Spec 3), and the traceability rows touched.
+
+My answer to its plan: yes. Use Day 10 and your Trade-off sentence. Go ahead.
+
+
+
+
+Day 10: Spec 3 Stage A, backend (Claude Code):
+
+Task: Spec 3 (Public application form), Stage A: backend only. Stage B (frontend) comes in a separate prompt after I approve Stage A.
+
+Read first, in this order: CLAUDE.md, docs/specs.md (Spec 3 in full, Shared rules/Constants/Conventions, Spec 2 B9/B10/B16, NFR section), docs/architecture.md (Sections 3, 5, 6, 7, 9, 10, and the checklist at the end), docs/decisions.md (at least D-10, D-13, D-15, D-21, D-31 to D-38, D-44, D-47, D-48, D-50). Then look at how backend/app/roles/ is built and follow the same five-file pattern, error body, test setup and migration style. Find the TODO(S3-B7) and TODO(S3-B8) markers left by Spec 2.
+
+Before changing anything, restate your plan as a short list, including: the endpoints you will add (paths, methods, request and response shapes, error codes), the migration, the new dependencies, and anything the specs or architecture leave open. Then wait for my "yes". If you find a contradiction between documents, stop and tell me instead of choosing.
+
+SCOPE (Stage A)
+1. Migration 0002 (Alembic): table candidates exactly as in architecture Section 5 (including its queue columns, so Spec 5 does not have to alter this table; status starts as processing), and the file_cleanup table. Unique (role_id, normalized email). Cascade from roles to candidates. RLS on, no policies, like migration 0001. The evaluations table belongs to Spec 5, not here.
+2. integrations/pdf_reader.py: PyMuPDF inside a short-lived child process that the backend kills when PDF_PROCESSING_TIMEOUT_SECONDS runs out; MAX_CONCURRENT_PDF_JOBS limit; the check order, text cleaning and null/control character removal of architecture Section 7. Never load the PDF in the main process.
+3. integrations/language.py: lingua-py, detector built at start-up, English accepted only at MIN_ENGLISH_CONFIDENCE or higher; a detector error rejects with the English-only message (S3-E25).
+4. integrations/storage.py: private bucket cvs, path <role_id>/<uuid4>.pdf generated by the backend, upload, delete. Use the privileged key only from settings.
+5. core/file_cleanup.py and the cleaner: file_cleanup rows for new uploads (delete_after about 10 minutes ahead), copy-before-delete when a candidate or role is deleted, immediate delete attempt after commit, retry at start-up and every FILE_CLEANUP_INTERVAL_MINUTES (Section 6). Wire the role delete of Spec 2 to it: replace TODO(S3-B8) so deleting a role removes its candidates and queues their CV files.
+6. applications/: rate_limit.py (in-memory, per IP, APPLICATIONS_PER_IP_PER_HOUR in the last hour, atomic check-and-count, MAX_TRACKED_IPS, sweep, nothing stored or logged), IP taken from the forwarded header only from the entry added by Render's proxy (implement it behind one small function and a setting, and add a line to the architecture checklist item for Render as "to verify at first deploy"). Public endpoints with no login: (a) get role info by token (title and description only, never criteria, never anything else), (b) submit application (multipart: name, email, consent, honeypot, one file). Follow the order of checks in Section 9 exactly. Closed page: unknown/malformed token, disabled, full, deleted, regenerated link must give the same status and body, with no role title. Honeypot filled: success answer, nothing stored, counted by the rate limit. Duplicate email: success answer, nothing stored. Read the upload in chunks and stop at MAX_CV_SIZE_MB; more than one file is rejected as a whole with the exact message in S3-E9; the file is never written to disk; the original file name is never used or returned. The final step is one transaction that locks the role row, re-checks open and not full (count includes every candidate in any status, S2-B16), re-checks the email, inserts the candidate (name, normalized lowercase email, consent_at, consent text version, cv_path, extracted text), and removes the file_cleanup row; if the re-check fails, remove the file and answer as closed or as success-duplicate. Name rule: Latin letters, accented allowed, spaces, hyphens, apostrophes, periods (reuse core/latin_script.py). Response is sent right away; do not start any evaluation (Spec 5 is not built, candidates stay processing).
+7. Replace TODO(S3-B7) so the candidate count used by the dashboard, role page and delete confirmation is the real count (any status).
+8. Errors: use the existing error body {"error": {"code", "message"}}, plus the optional "fields" list on 422 (rule codes only, never the submitted value). Use distinct error codes for each CV problem so the frontend can show the exact messages of the design (docs/design/Public Application Screens.dc.html, Copy table): missing, more than one file, too large, not a PDF, not English, too many pages, password-protected or damaged, too little text, timed out. Server messages must be the spec's exact English texts where the spec gives them. Never put a file name, stack trace or provider text in an answer.
+9. uvicorn must run with access logs off (D-37) and no IP, email, name or CV text may reach any log (NFR-27). Check the logging setup and the start command / docs.
+
+DEPENDENCIES
+Python 3.13: check that pymupdf and lingua-language-detector (and python-multipart, and a Supabase Storage client or plain httpx calls) install and work on 3.13 before using them. Propose each new dependency with its reason and wait for my approval inside your plan. Tell me the memory impact of lingua on Render (512 MB) if you can measure it, and propose the low-accuracy fallback only as a note.
+
+TESTS (all against the development Supabase project, D-48: APP_ENV=development required; random fake user ids; each test deletes only its own rows and its own storage files)
+- Generate test PDFs in the tests (English, Arabic, French, English with "Arabic (native)" line, scanned/image-only, encrypted, damaged, 11 pages, tiny text, oversize, renamed non-PDF, 0 bytes, slow file via a test hook for the timeout).
+- Cover every Spec 3 acceptance criterion that can be proven at API level, plus S3-E1 to S3-E25 where backend-testable. Concurrency tests for S3-AC14 and S3-AC15 with real simultaneous requests. S3-AC16: no row or endpoint reveals a storage address without the owning recruiter; stored path has the system-generated shape. S3-AC17: HTML/script in name, email and CV text stored as given.
+- Role delete removes candidates and queues/removes CV files; full role accepts again after a candidate is deleted; regenerated link closes the old one.
+- At least one real upload + cleanup test against the real cvs bucket, and fakes elsewhere to keep the suite fast.
+- Existing 125 backend tests must still pass.
+
+REAL-ENVIRONMENT CHECK (like Spec 2): one throwaway script in the OS temp folder, outside the repo, reading only frontend/.env.local, using at most 1 throwaway user (never my account, never ask for my password or tokens). It creates a role through the API, enables applications, submits one valid generated PDF over HTTP to the public endpoint, checks the database count and that a file exists in the bucket (counts and status codes only), then deletes the role through the API and checks the file is gone. It prints only status codes, error codes, counts and true/false, and is deleted afterwards. I delete the throwaway user in the Supabase dashboard.
+
+DOCS
+- Update docs/specs.md checkboxes only for criteria whose ENTIRE text you proved by a passing test (or the real check). Leave the rest and list what remains. Spec 3 criteria that are about the page itself (S3-AC2, AC18, AC25, AC26, AC27, AC28, parts of AC9) belong to Stage B. S3-B10, S3-E17, S3-E18 depend on Spec 5: do not build them, report them as not covered.
+- Also tick S2-AC12, AC13, AC15 to AC18 and AC29 only if fully proven, and say which parts need the UI.
+- If you add an architecture detail or a new setting, update docs/architecture.md and .env.example (names only, no values). Do not touch docs/ai-log.md.
+
+SECURITY RULES (unchanged and strict)
+- Never print, log, copy or open values from backend/.env or frontend/.env.local, except as the single allowed use above. Do not open or parse backend/.env beyond what the settings loader does (not even to print true/false). If a new variable is needed, add its name to the settings class and .env.example and tell me the NAME so I add the value myself.
+- Never put the Supabase secret key, DATABASE_URL, passwords or the OpenAI key anywhere except backend/.env. No secrets or candidate data in docs, tests, logs or commits.
+- Tests never run unless APP_ENV=development. Never touch production.
+- Do not commit; I commit from the repo root. Never kill processes by name (PID only).
+
+FINAL REPORT: files added/changed, migration summary, new dependencies and versions, tests run with counts, covered IDs and uncovered IDs (and why), the exact error codes and endpoint shapes Stage B needs, what the real check printed, and anything I must do (new variable names, bucket settings).
+
+
+
+
+Day 10: Spec 3 Stage A, my decisions after the plan:
+
+yes, with these decisions.
+
+C1: follow D-34. Low confidence gives cv_not_english. A detector exception gives the generic error (500). It never accepts. Add this as a new edge case S3-E26 in docs/specs.md.
+
+C2: option (a), the strict name rule. Allowed characters: Latin letters including accented ones (é, ü, ñ, ø, and so on; this is required by S3-AC24 and S3-E13, "José O'Brien-Smith" must be accepted), spaces, hyphens, the apostrophes ' and ’, and periods. At least one letter is required. Anything else (digits, <, >, symbols, non-Latin letters) gets the english_only rule and the message "Please enter your name using English letters." Note: the design copy note in Public Application Screens says accented letters are refused. That note is wrong. The spec is the source of truth; follow the spec and tell me in your report that the design note needs a fix.
+Because of this rule, correct S3-AC17 (a correction of the existing text, no renumbering) to: "An email or CV text containing HTML or script is stored as given and is never executed or rendered as markup. A name containing HTML characters is rejected by the name rule." Also keep S3-E14 and the validation table as they are.
+
+Docs work for these decisions (append only):
+- docs/specs.md version 1.7 (header: put 1.6 in "Previous" with its text, one-line summary of 1.7: S3-AC17 corrected, S3-E26 added, D-51), date 2026-10-20. Add S3-E26 after S3-E25: "The language detector itself fails (an internal error, not low confidence) | A generic error is shown, nothing is stored, and the CV is never accepted". Add S3-E26 to the traceability rows that already list S3-E25 or the English-only rows, and tell me which rows you touched.
+- docs/decisions.md: add D-51 in the existing format (Day 10): name rule is strict and HTML in a name is rejected rather than stored as given; S3-AC17 corrected; a language-detector failure gives the generic error and never accepts (clarifies D-34). Alternatives: relaxing the name rule to letters-only like S2-B14. Also the Case study candidates row, marked "No".
+
+Answers to your other questions:
+- The two TODO labels: replace both, as you said.
+- Dependencies: yes to pymupdf==1.28.2 (not 2.0), lingua-language-detector==2.2.0, python-multipart==0.0.32. No storage SDK, httpx only.
+- Settings: yes to FORWARDED_PROXY_HOPS, APPLICATION_FIELDS_MAX_BYTES, STORAGE_TIMEOUT_SECONDS, PDF_JOB_MEMORY_LIMIT_MB, plus the existing ones you listed. Add the new ones to docs/architecture.md (tuning tables) and to .env.example, names only. Keep the "to verify on Render" marks (checklist items 6 and 9). Add --no-access-log to the CLAUDE.md command and to checklist item 14 as you proposed.
+- CONSENT_TEXT_VERSION = "2026-10-20" is fine, backend-owned.
+- S2-AC16, S2-AC17 and S3-AC12: test them by deleting the row directly, but leave them unticked until Spec 4 provides the delete action. Say so in the report.
+- Streaming multipart parse and the over-cap answer order you described: approved.
+- SUPABASE_SERVICE_ROLE_KEY: I will check backend/.env myself for the variable name and tell you only if the name is different. Do not open the file. If the variable is missing at runtime, the settings loader error is enough; tell me the NAME only. The private bucket cvs exists (private, 5 MB limit, application/pdf, no policies).
+
+Go ahead with Stage A. All the security rules and the final report format from the first brief still apply.
+
+
+
+
+Day 10: Spec 3 Stage B, frontend (Claude Code):
+
+Task: Spec 3 (Public application form), Stage B: frontend. The backend (Stage A) is built, tested and committed. Do not change backend code, except to tell me if you find a real bug (stop and report it, do not fix it silently).
+
+Read first: CLAUDE.md, docs/specs.md (Spec 3 in full, versions 1.6 and 1.7 changes, Constants, Conventions, NFR sections on accessibility and privacy), docs/architecture.md (Sections 4 error codes, 9, 11 routes, 12 Flow 2, 13 components), docs/decisions.md (D-15, D-21, D-37, D-42, D-43, D-49, D-50, D-51), docs/design/Public Application Form.dc.html and docs/design/Public Application Screens.dc.html (every frame, the Copy table, the Assumptions, Not defined, and Non-token values lists), backend/app/applications/ (router.py, schemas.py, validation.py, form_reading.py) for the exact request and error shapes, and the existing frontend (routes, features/roles, lib/api, lib/latinScript.ts, lib/useLoader.ts, components, tokens, the constants test that reads the Constants table of docs/specs.md).
+
+Before changing anything, restate your plan in a short list and wait for my "yes". If the design, the spec and the backend disagree, stop and tell me instead of choosing.
+
+BACKEND CONTRACT (from Stage A, verify against the code)
+- GET /public/roles/{token} -> 200 {"title","description"}. 404 role_closed = the closed page. URL-encode the token.
+- POST /public/roles/{token}/applications, multipart with this exact field order: name, email, consent ("true"), website (honeypot, always sent empty), then one file field cv. Text fields MUST come before the file. 202 {"status":"received"} is the same for a real success, a duplicate email and a honeypot hit.
+- Errors (body {"error":{"code","message"}}): 429 rate_limited; 404 role_closed; 422 validation_failed with "fields" (name: required/english_only/too_short/too_long; email: required/invalid/too_long; consent: required; body: invalid); 422 cv_missing, cv_too_many_files, cv_not_pdf, cv_protected_or_damaged, cv_too_many_pages, cv_too_little_text, cv_unreadable, cv_not_english; 413 cv_too_large; 500 internal_error; 503 service_unavailable.
+- The browser sends the form directly to the FastAPI address (the existing API base URL variable), never through a Next.js route or the Vercel proxy (architecture Section 6). No auth header, no cookies. Check CORS for the public endpoints with the local frontend origin; if it is wrong, tell me.
+
+SCOPE
+1. Route /apply/[token] on the app's own domain, outside the recruiter shell and outside the signed-in route guard. It has its own header (wordmark "TalentLens", not a link), as in the design. Browser tab title is "Apply" in every state, including the closed page; the role title is never in the tab or in metadata. Keep the page metadata neutral. Propose in your plan whether to add noindex (my suggestion: yes).
+2. States exactly as in the design: loading skeleton, closed page, apply (title, About this role, description, form), field errors with the summary that takes focus, every CV error, submitting, rate limited (brass notice, not red), unexpected error with Try again, success. Success and closed replace the whole page below the wordmark; focus moves to the heading. If the role closes while the candidate is filling the form, the POST answer 404 role_closed shows the closed page and the entered data is discarded. Success text: "Application received" and "Thank you for applying for {role title}. You can close this page." where the title comes from the earlier GET.
+3. Description display (S3-B11, D-50): a small pure function turns the text into blocks (blank line = new paragraph; a line starting with "- " or "• " = bullet; consecutive bullet lines = one list; every other line break kept; no headings, bold, links or numbering). Render only as React text nodes: never dangerouslySetInnerHTML, never a markdown library. <b>x</b> and **x** appear as literal characters (S3-AC17, S3-AC27). Layout per S3-B12 and the design: desktop 12 columns (text 6, one empty, form 5), sticky form card, tablet and mobile single column with the "Apply now" button that moves focus to the form heading "Apply for this role", and the "Ready to apply?" lead-in. Long description frame A06 must work.
+4. Form: Full name, Email, CV, consent checkbox, honeypot, Submit. Copy exactly from the design Copy table (all messages, including "Submit application" and "Submitting"). Consent text exactly as in the design (S3-AC26: AI processing, the recruiter decides, data kept until the recruiter deletes it). Desktop drop area, Choose PDF button on tablet and mobile, drag highlight, chosen file row with Remove, file name wraps, red outline when the server refused the file; choose-time errors clear the file, server CV errors keep the file row. Browser checks at choose or drop time: more than one file, not a PDF (.pdf or application/pdf), larger than MAX_CV_SIZE_MB (read it from the constants like the other limits). Everything else is decided by the server.
+5. Client-side validation mirrors the backend (read backend/app/applications/validation.py and mirror its exact rules, as you did for roles): name 2 to 100, Latin letters INCLUDING ACCENTED letters, spaces, hyphens, apostrophes (' and ’) and periods, at least one letter. "José O'Brien-Smith" must be accepted (S3-AC24, S3-E13). The design prototype's regex refuses accented letters; that is a known design mistake, the spec wins. Email basic shape. Consent required. Errors show after the first Submit, then update live. Map server codes to the design messages: email too_long maps to "Enter a valid email address, like name@example.com."; cv_too_large shows the size message with the file name from the browser state (the server never returns a file name); network failure or 500/503 shows the unexpected-error notice with Try again, which resubmits the same data.
+6. Honeypot: field name "website", invisible to people and to screen readers (off-screen, aria-hidden, tabIndex -1, autoComplete="off", no label), always sent empty, so autofill must not fill it.
+7. Accessibility: labels, aria-describedby for helpers and errors, aria-invalid, role=checkbox semantics as in the design, polite live announcements ("{file name} chosen." and so on), summary with role=alert that takes focus, focus visible, reduced motion respected, only transform and opacity animations, touch targets at 48px on tablet and mobile.
+8. Design system: tokens only (--tl-*). Non-token values from the design's list that really need a value (checkbox 18px, 20px mobile margin, 27em measure, and so on): if the app already has an app-only token for the same idea, reuse it; otherwise add the smallest set of new app-only tokens in the same way as --tl-width-dialog, and list them in your report. Reuse existing components (Toast not needed here; Dialog not needed). Do not touch docs/design/.
+9. Public link: confirm that the link shown on the role page matches this route and the real app origin variable.
+
+TESTS (frontend)
+- Pure functions: description to blocks (all rules, plus literal tags), name and email validation (including accented names, Arabic name rejected, digits and "<" rejected), error-code to message mapping, browser file checks.
+- Component tests for every state of the design, field and CV errors with aria-describedby and aria-invalid, summary focus, honeypot attributes and that it is sent empty, FormData field order (text fields before cv), no request goes through a Next.js route, success after 202, closed page after 404 on POST, rate limited notice, retry.
+- The existing 298 frontend tests must still pass. Run lint and build.
+
+BROWSER SMOKE TEST (you do this, with the real running app, a visual check)
+- Use at most ONE throwaway user, created through the normal sign-up flow with a clearly fake email; never my account, never ask for my password or tokens. Do not use the Supabase secret key or DATABASE_URL anywhere in the check, and do not read backend/.env. Throwaway scripts (for example to generate test PDFs with PyMuPDF from the backend environment) live in the OS temp folder, outside the repo, print only status codes, error codes, counts and true/false, and are deleted afterwards.
+- Create a role in the UI, turn applications on, open the public link (signed out, in a clean state) at 1280, 834 and 390 wide. Check: layout against the design (title block, About this role, description rules, sticky form, Apply now on narrow screens, long description), every client-side error, an English PDF success, an Arabic PDF refused with "Only English CVs are accepted. Please upload your CV in English.", a PDF over 5 MB, a renamed non-PDF, two files, a closed link (disabled role and a regenerated link), the rate-limited notice (this uses attempts from this machine; if you hit the limit, say so), and the unexpected error (for example with the backend stopped). Then delete the role through the app UI and check the public link now shows the closed page.
+- Report this as a smoke test, separate from the manual checklist for me.
+
+DOCS
+- Tick in docs/specs.md only criteria whose ENTIRE text you proved: candidates are S3-AC2, AC9, AC17 (UI part), AC18, AC24 (visible message), AC25, AC26, AC27, AC28, and S1-AC11 if the public page part is proven. Leave the rest and say what remains. S3-AC16 (another recruiter) and S3-AC12 wait for Spec 4. S3-B10, S3-E17, S3-E18 depend on Spec 5: report as not covered.
+- Update docs/architecture.md only if you add something (a new token, a new component). Do not touch docs/ai-log.md or docs/design/.
+
+SECURITY RULES (unchanged and strict)
+- Never print, log, copy or open values from backend/.env or frontend/.env.local, except that throwaway scripts may read frontend/.env.local for the public keys only. No secrets, emails, names or CV content in logs, tests, docs or commits.
+- NEXT_PUBLIC_ variables never hold secrets.
+- Do not commit; I commit from the repo root. Never kill processes by name (PID only).
+
+FINAL REPORT: files added and changed; tests run with counts; lint and build result; covered IDs and uncovered IDs with the reason; new tokens or components; the smoke test results (what you saw at each width); any design mismatch you found; and a manual checklist for me (about 10 short steps, including one screen-reader pass and one phone check).
+
+
+
+
+Day 10: Spec 3 Stage B, my decisions after the plan:
+
+yes. Decisions:
+1. Email shape: mirror the backend regex, as you proposed.
+2. Bullet lines: follow the spec (S3-B11): the line must start with "- " or "• ", no leading whitespace. Add a test that "  - x" stays plain text. I will note the design prototype difference myself.
+3. First GET fails (network, 500, 503): approved, a centered block below the wordmark with "Something went wrong" and "Try again" that reloads the role; tab title stays "Apply". Because this state is not in the spec, add one row to the UI states table of Spec 3 in docs/specs.md ("Role info could not be loaded | A generic error block with a retry button; no role title"), bump the header to version 1.8 with a one-line summary, and tell me that the design has no frame for it.
+Everything else in your plan is approved, including the four new app-only tokens, noindex, and the lib/api changes. Go ahead. All security rules and the final report format of the brief still apply.
+
+
+
+
+Day 10: accented letters in names (Claude Design):
+
+Small correction in Public Application Screens.dc.html and Public Application Form.dc.html. Names must accept accented Latin letters (for example José, Zoë, Müller, Núñez, Łucja). Do not change any other file or any other text.
+
+1. Public Application Screens: in Assumptions, replace the item that says accented letters are refused with: "English letters for names: Latin letters including accented ones (for example é, ü, ñ), spaces, hyphens, apostrophes and full stops, with at least one letter. Letters from other scripts, digits and other symbols are refused with “Please enter your name using English letters.”"
+2. Public Application Form: update the name check in the prototype logic so accented Latin letters pass, and so state "nameEnglish" (E02) shows an Arabic name (for example محمد أحمد) instead of "Łucja Wiśniewska", because Łucja is now valid.
+3. Keep the helper "2 to 100 characters, English letters." and every message exactly as it is.
+
+Re-export both files. Do not touch any other file.
 ````
