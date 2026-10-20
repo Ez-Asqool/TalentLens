@@ -212,6 +212,9 @@ a:hover{color:var(--tl-accent-hover)}
               </sc-for>
             </ul>
           </div>
+          <sc-if value="{{ delNone }}" hint-placeholder-val="{{ false }}">
+            <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">No candidates have applied to this role.</p>
+          </sc-if>
           <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">This can’t be undone.</p>
         </div>
         <div style="display:flex;flex-direction:{{ dlgBtnDir }};justify-content:flex-end;gap:var(--tl-space-1);padding-top:var(--tl-space-1_5)">
@@ -399,6 +402,7 @@ class Component extends DCLogic {
       dlgPad: mobile ? 'var(--tl-space-3)' : 'var(--tl-space-4)', dlgPadX: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
       dlgBtnDir: mobile ? 'column-reverse' : 'row', dlgBusy: S.dlgBusy, onDlgKey: this.onDlgKey, closeDlg: this.closeDlg,
       delLead: n ? `This permanently deletes the role and ${cand}.` : 'This permanently deletes the role.',
+      delNone: !n,
       delItems: ['The role and its public link', S.versions === 1 ? '1 criteria version' : `All ${S.versions} criteria versions`, ...(n ? [cand, 'Their evaluations', 'Their CV files'] : [])],
       delCta: S.dlgBusy ? 'Deleting…' : (n ? `Delete role and ${cand}` : 'Delete role'),
       confirmDelete: () => { this.setState({ dlgBusy: true }); this.busyT = setTimeout(() => this.closeDlg(() => { this.setState({ view: 'notFound' }); this.toast('Role deleted', n ? `Senior Backend Engineer and ${cand} were deleted.` : 'Senior Backend Engineer was deleted.'); }), 1200); },
