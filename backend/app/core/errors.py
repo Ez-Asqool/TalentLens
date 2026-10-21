@@ -185,6 +185,18 @@ class CvNotEnglishError(CvError):
     message = "Only English CVs are accepted. Please upload your CV in English."
 
 
+# --- Spec 4: candidates (recruiter view) ---------------------------------------------
+
+
+class CvUnavailableError(ApiError):
+    """The candidate exists and is the user's, but the CV file is not in storage
+    (S4-E4). Only reached after the ownership check, so it reveals nothing."""
+
+    status_code = status.HTTP_404_NOT_FOUND
+    code = "cv_unavailable"
+    message = "The CV file is unavailable."
+
+
 # FastAPI's error type for a missing value; every other type is reported as "invalid".
 MISSING_VALUE_TYPE = "missing"
 

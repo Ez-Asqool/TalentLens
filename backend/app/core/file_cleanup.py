@@ -67,6 +67,22 @@ async def queue_role_files(session: AsyncSession, role_id: UUID) -> list[str]:
     return list(result.scalars())
 
 
+# The same copy for one candidate, before its row is deleted (S4-B9, S4-E5).
+QUEUE_CANDIDATE_FILE = text(
+    """
+    INSERT INTO file_cleanup (path, delete_after)
+    SELECT cv_path, now() FROM candidates WHERE id = :candidate_id
+    ON CONFLICT (path) DO UPDATE SET delete_after = now()
+    RETURNING path
+    """
+)
+
+
+async def queue_candidate_file(session: AsyncSession, candidate_id: UUID) -> list[str]:
+    result = await session.execute(QUEUE_CANDIDATE_FILE, {"candidate_id": candidate_id})
+    return list(result.scalars())
+
+
 async def remove_files_now(
     session: AsyncSession, storage: CvStorage, paths: Sequence[str]
 ) -> bool:

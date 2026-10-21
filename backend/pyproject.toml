@@ -42,6 +42,9 @@ include = ["app*"]
 testpaths = ["tests"]
 # Lets tests import shared helpers as tests.<folder>.<module>.
 pythonpath = ["."]
+markers = [
+    "slow: waits on real time or the real bucket; deselect with -m 'not slow'",
+]
 
 [tool.ruff]
 target-version = "py313"

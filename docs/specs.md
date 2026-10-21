@@ -1,7 +1,7 @@
 # Feature Specs: TalentLens
 
-- **Version:** 1.9 (Spec 3: the consent text no longer states how long data is kept; S3-AC26 and NFR-12 corrected; D-52)
-- **Previous:** 1.8 (Spec 3: UI state for role info that could not be loaded); 1.7 (Spec 3: S3-AC17 corrected for the strict name rule; a language detector failure gives the generic error, S3-E26; D-51); 1.6 (Spec 2: Description formatting hint, S2-B17, S2-AC30; Spec 3: how the description is shown, S3-B11, S3-B12, S3-AC27, S3-AC28; D-50); 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47); 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
+- **Version:** 2.0 (Spec 4: the details page shows the CV PDF in an embedded viewer with an "Extracted text" tab; signed links on demand, mobile file card, file unavailable state; S4-B4 amended, S4-B23 to S4-B26, S4-AC32 to S4-AC39, S4-E20 to S4-E23; D-53)
+- **Previous:** 1.9 (Spec 3: the consent text no longer states how long data is kept; S3-AC26 and NFR-12 corrected; D-52); 1.8 (Spec 3: UI state for role info that could not be loaded); 1.7 (Spec 3: S3-AC17 corrected for the strict name rule; a language detector failure gives the generic error, S3-E26; D-51); 1.6 (Spec 2: Description formatting hint, S2-B17, S2-AC30; Spec 3: how the description is shown, S3-B11, S3-B12, S3-AC27, S3-AC28; D-50); 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47); 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
 - **Date:** 2026-10-21
 - **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md`.
 
@@ -86,7 +86,7 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 | `PDF_PROCESSING_TIMEOUT_SECONDS` | 10 | Spec 3 | Proposed default. Maximum time to inspect and extract text from one PDF |
 | `CANDIDATES_PAGE_SIZE` | 10 | Specs 4, 6 | Proposed default. Candidates per page in the list |
 | `STATUS_REFRESH_INTERVAL_SECONDS` | 5 | Spec 4 | Proposed default. How often the candidate list refreshes while at least one candidate is `processing` |
-| `CV_LINK_EXPIRY_MINUTES` | 5 | Spec 4 | Proposed default. How long a CV download link stays valid |
+| `CV_LINK_EXPIRY_MINUTES` | 5 | Spec 4 | Proposed default. How long a CV link (viewer, open in a new tab, download) stays valid |
 | `MIN_SCORE` | 0 | Specs 4, 5 | Lowest fit score |
 | `MAX_SCORE` | 100 | Specs 4, 5 | Highest fit score |
 | `FIT_STRONG_MIN_SCORE` | 75 | Specs 4, 5 | Proposed default. Score at or above this is "Strong match" |
@@ -178,7 +178,7 @@ All rules are enforced on the backend as well as the frontend. For the password,
 - [x] **S1-AC7** Opening a protected page while logged out redirects to login, then returns to that page after login
 - [x] **S1-AC8** A logged-in user who opens the login or sign up page is redirected to the dashboard
 - [x] **S1-AC9** A recruiter-side endpoint called without a valid session is rejected
-- [ ] **S1-AC10** User B requesting a role, candidate, or file that belongs to user A gets the not found page (role part proven in Spec 2: backend tests give the same 404 for another user's role and a missing one, and the role page shows the Not found page, checked by test and by hand on 2026-10-19; the candidate and file parts need Spec 4)
+- [ ] **S1-AC10** User B requesting a role, candidate, or file that belongs to user A gets the not found page (role part proven in Spec 2: backend tests give the same 404 for another user's role and a missing one, and the role page shows the Not found page, checked by test and by hand on 2026-10-19; the candidate and file parts: backend proven with Spec 4 on 2026-10-21, the same 404 for another user's and a missing candidate on the list, details, CV link, and delete; the Not found page for them is checked with the Spec 4 frontend)
 - [x] **S1-AC11** The public application page works without logging in (browser smoke test, signed out, checked 2026-10-20)
 - [x] **S1-AC12** After a sign up and a login, no application log, stored record, or API response contains the password
 - [ ] **S1-AC13** A direct request to the database or file storage using only the credentials available in the browser returns no data (database part with the public key proven on 2026-10-19: a REST request to `roles` and `role_versions` with the public key and no user token returned 200 with 0 rows while the development project held at least one role. Still open: the same request with a signed-in user's token, which needs a user's credentials, and the file storage part, which needs the CV bucket of Spec 3)
@@ -311,8 +311,8 @@ All rules are enforced on the backend as well as the frontend.
 - [x] **S2-AC13** Regenerating the link makes the old link show the closed page and the new link work
 - [x] **S2-AC14** A maximum applications value outside 1 to `MAX_APPLICATIONS_LIMIT` is rejected
 - [x] **S2-AC15** Lowering the maximum applications below the current count makes the role Full and deletes nothing
-- [ ] **S2-AC16** The application counter reflects stored candidates and drops when a candidate is deleted
-- [ ] **S2-AC17** A Full, enabled role accepts applications again when a candidate is deleted
+- [x] **S2-AC16** The application counter reflects stored candidates and drops when a candidate is deleted (backend test with Spec 4, 2026-10-21)
+- [x] **S2-AC17** A Full, enabled role accepts applications again when a candidate is deleted (backend test with Spec 4, 2026-10-21)
 - [ ] **S2-AC18** Deleting a role (after confirmation) removes its versions, candidates, evaluations, and CV files, and its public link shows the closed page
 - [x] **S2-AC19** User B cannot view, edit, or delete user A's role (gets the not found page) (manual, checked 2026-10-19)
 - [x] **S2-AC20** A duplicate skill (different letter case) in a list is rejected, and a skill in both lists is rejected
@@ -444,11 +444,11 @@ All rules are enforced on the backend as well as the frontend.
 - [x] **S3-AC9** Submitting without consent is blocked
 - [x] **S3-AC10** A second application with the same email to the same role creates no second candidate and shows the same confirmation as a success
 - [x] **S3-AC11** A disabled role, unknown token, full role, deleted role, or old (regenerated) link shows the closed page and stores nothing
-- [ ] **S3-AC12** A full role shows the closed page, and accepts applications again after a candidate is deleted
+- [x] **S3-AC12** A full role shows the closed page, and accepts applications again after a candidate is deleted (backend test with Spec 4, 2026-10-21)
 - [x] **S3-AC13** More than `APPLICATIONS_PER_IP_PER_HOUR` submission attempts from one IP within an hour are rejected, before the file is processed
 - [x] **S3-AC14** Two simultaneous submissions with the same email create one candidate
 - [x] **S3-AC15** Two simultaneous submissions when only one slot remains create one candidate
-- [ ] **S3-AC16** Requesting a stored CV file's storage address without the owning recruiter's authorization returns nothing, and stored files have system-generated names
+- [x] **S3-AC16** Requesting a stored CV file's storage address without the owning recruiter's authorization returns nothing, and stored files have system-generated names (real-bucket tests, 2026-10-20 and 2026-10-21: no public or anonymous read, and another user gets Not found and no link)
 - [ ] **S3-AC17** An email or CV text containing HTML or script is stored as given and is never executed or rendered as markup. A name containing HTML characters is rejected by the name rule
 - [x] **S3-AC18** The public application page shows the role title and description only; criteria are never shown
 - [x] **S3-AC19** A submission with the hidden honeypot field filled shows the success confirmation and stores nothing
@@ -542,7 +542,7 @@ All rules are enforced on the backend as well as the frontend.
 - **S4-B1** The candidate list is reached from a role. It shows only the candidates of that role. The default order is newest application first (see S4-B20 for other orders).
 - **S4-B2** Each list row shows: name, email, application date, status label (`processing`, `evaluated`, `failed`), and, when the status is `evaluated` (Spec 5), the fit score, the fit label, and the AI-estimated years of experience from the latest evaluation.
 - **S4-B3** The role page shows the number of candidates, consistent with the counter in Spec 2.
-- **S4-B4** The candidate details page shows: name, email, application date, status, consent time and consent text version, the extracted CV text (plain text, never HTML), and a "Download CV" action. The latest evaluation result and the "Re-evaluate" action are shown here as defined in Spec 5, and the list of all the candidate's evaluations as defined in Spec 6.
+- **S4-B4** The candidate details page shows: name, email, application date, status, consent time and consent text version, the CV file itself in an embedded PDF viewer (the primary panel), a second tab "Extracted text" with the extracted CV text (plain text, never HTML), and the actions "Download CV" and "Open in new tab". The download is saved under a name built from the candidate's name ("CV - Jane Doe.pdf"), never the name of the uploaded file. The latest evaluation result and the "Re-evaluate" action are shown here as defined in Spec 5, and the list of all the candidate's evaluations as defined in Spec 6. (Amended in v2.0, D-53; before, the page showed the extracted text and "Download CV" only.)
 - **S4-B5** "Download CV" gives a link that expires after `CV_LINK_EXPIRY_MINUTES`. The link is created only for the owner of the role. The file is never publicly accessible.
 - **S4-B6** While at least one candidate in the list is `processing`, the list refreshes automatically every `STATUS_REFRESH_INTERVAL_SECONDS` seconds. It stops refreshing when none is `processing`. The recruiter can also refresh manually.
 - **S4-B7** The status of a candidate changes only as defined in Spec 3 (created as `processing`) and Spec 5 (`evaluated`, `failed`). Nothing in this spec changes a status.
@@ -566,6 +566,10 @@ All rules are enforced on the backend as well as the frontend.
 - **S4-B20** The recruiter can sort the list by: Newest first (default), Highest score first, or Lowest score first. Candidates without a score (`processing`, `failed`) always come last in both score orders. Candidates with equal sort values are ordered by newest application, so pages are stable and no candidate is missed or repeated.
 - **S4-B21** The status filter matches the candidate's current status. Combining a `processing` or `failed` status with a score, fit label, or experience filter is allowed and returns no candidates (these candidates have no score, fit label, or years), which shows the "No candidates match" state.
 - **S4-B22** Changing the sort returns to page 1 and is kept in the page URL with the filters. "Clear filters" resets filters but keeps the selected sort.
+- **S4-B23** The viewer, "Open in new tab", and "Download CV" each use a signed link to the file, created on demand after the ownership check, only for the owner of the role, and valid for `CV_LINK_EXPIRY_MINUTES` (S4-B5 still applies). A link is never stored or written to a log. The viewer and "Open in new tab" show the file in the browser; "Download CV" saves it (D-53).
+- **S4-B24** If a link has expired while the page is open, the next action ("Open in new tab", "Download CV", or loading the viewer again) asks for a new link. The recruiter sees no error for an expired link. A PDF already shown in the viewer stays visible.
+- **S4-B25** On narrow screens (the mobile layout) there is no embedded viewer: the page shows a file card with the file name and "Open PDF" (which opens the file as "Open in new tab" does), followed by the extracted text.
+- **S4-B26** When the CV file is missing from storage (S4-E4), the page still opens. The viewer, "Open in new tab", and both Download buttons are hidden, a "File unavailable" message is shown in their place, and a "View extracted text" action opens the Extracted text tab. On mobile the file card shows the message instead of "Open PDF".
 
 ### Acceptance criteria
 - [ ] **S4-AC1** The list of a role shows only that role's candidates, newest first
@@ -574,11 +578,11 @@ All rules are enforced on the backend as well as the frontend.
 - [ ] **S4-AC4** The automatic refresh stops when no candidate is `processing`
 - [ ] **S4-AC5** The details page shows the extracted text as plain text; HTML in the text is displayed literally and never executed
 - [ ] **S4-AC6** "Download CV" returns the original PDF for the owner
-- [ ] **S4-AC7** The CV link stops working after `CV_LINK_EXPIRY_MINUTES`
+- [x] **S4-AC7** The CV link stops working after `CV_LINK_EXPIRY_MINUTES` (backend tests, 2026-10-21: every link is created with exactly `CV_LINK_EXPIRY_MINUTES`, and against the real bucket a link stops working once its lifetime has passed)
 - [ ] **S4-AC8** A user who does not own the role gets the Not found page for the list, the details, and the CV download, and no file is returned
 - [ ] **S4-AC9** Deleting requires confirmation; cancelling deletes nothing
 - [ ] **S4-AC10** After deletion the candidate no longer appears, the CV file is no longer retrievable, and the candidate's evaluations are gone
-- [ ] **S4-AC11** After deletion the role counter decreases by one, and a Full enabled role accepts applications again
+- [x] **S4-AC11** After deletion the role counter decreases by one, and a Full enabled role accepts applications again (backend test, 2026-10-21: Full at 1 / 1, delete, then Accepting at 0 / 1 and a new application is received)
 - [ ] **S4-AC12** Deleting a `processing` candidate leaves no candidate or evaluation behind, even after the background work finishes
 - [ ] **S4-AC13** The candidate's name and email cannot be edited
 - [ ] **S4-AC14** A role with no candidates shows an empty state that explains how to get applications (share the public link)
@@ -599,6 +603,14 @@ All rules are enforced on the backend as well as the frontend.
 - [ ] **S4-AC29** The status, fit label, score, and experience filters can be combined with any sort
 - [ ] **S4-AC30** The fit label filter shows only evaluated candidates whose latest score falls in that label's range (at the boundary values 49, 50, 74, 75 using the default thresholds)
 - [ ] **S4-AC31** The fit label filter combines with the score range filter using AND; a combination with no overlap shows the "No candidates match" state
+- [ ] **S4-AC32** On a desktop or tablet screen the details page shows the CV PDF in an embedded viewer as the primary panel, and the "Extracted text" tab shows the extracted text as plain text
+- [ ] **S4-AC33** "Open in new tab" opens the PDF in a new browser tab, and "Download CV" saves the PDF under the name "CV - {candidate name}.pdf" (accents folded to plain letters)
+- [ ] **S4-AC34** The viewer, "Open in new tab", and "Download CV" each get a new signed link created after the ownership check; another user gets the Not found page and no link
+- [ ] **S4-AC35** After a link has expired with the page still open, "Open in new tab" and "Download CV" still work (a new link is requested) and no error is shown
+- [ ] **S4-AC36** On a narrow screen there is no embedded viewer: a file card with "Open PDF" comes first, then the extracted text
+- [ ] **S4-AC37** When the CV file is missing, the details page opens, shows "File unavailable", hides the viewer, "Open in new tab", and both Download buttons, and "View extracted text" opens the Extracted text tab
+- [ ] **S4-AC38** When storage cannot be reached, a CV action shows a generic error with a retry option, distinct from "File unavailable", and the extracted text stays available
+- [ ] **S4-AC39** In a browser without a built-in PDF viewer, the page opens on the Extracted text tab and "Open in new tab" and "Download CV" stay available
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -622,6 +634,10 @@ All rules are enforced on the backend as well as the frontend.
 | S4-E17 | Candidate's experience could not be estimated | Shown as "Not estimated"; excluded while an experience filter is active |
 | S4-E18 | Candidate becomes `evaluated` or is re-evaluated while a filter is active | Appears, moves, or disappears on the next refresh according to the new values |
 | S4-E19 | Status filter is `processing` and a candidate finishes evaluating | On the next refresh the candidate leaves the list (it no longer matches) |
+| S4-E20 | A link expires while the viewer is open | The PDF already shown stays visible; the next action asks for a new link (S4-B24) |
+| S4-E21 | The browser has no built-in PDF viewer, or it is turned off | The page opens on the Extracted text tab; "Open in new tab" and "Download CV" stay available |
+| S4-E22 | Storage cannot be reached when a link is requested | A generic error with a retry option; not "File unavailable". The rest of the page works |
+| S4-E23 | The candidate was deleted in another tab, then "Open in new tab" or "Download CV" is used | The Not found page |
 
 ### UI states
 | Screen | State | What the recruiter sees |
@@ -633,7 +649,12 @@ All rules are enforced on the backend as well as the frontend.
 | Candidate list | Loaded | Rows with name, email, date, status, score and fit label, years of experience (AI estimate); a `processing` row shows a progress indicator |
 | Candidate list | Error | Error message with a retry button |
 | Candidate details | Loading | Skeleton |
-| Candidate details | Loaded | Info, extracted text, evaluation area (Spec 5), evaluations list (Spec 6), Download CV, Delete |
+| Candidate details | Loaded | Info and consent record, the PDF viewer with the CV and Extracted text tabs, Open in new tab, Download CV, Delete, evaluation area (Spec 5), evaluations list (Spec 6) |
+| Candidate details | PDF loading | The page is ready; the viewer shows "Loading PDF…" over a page skeleton, and its toolbar actions are disabled |
+| Candidate details | Preparing download | "Download CV" is busy with a progress indicator; the toolbar Download is disabled |
+| Candidate details | File unavailable | "File unavailable" in place of the viewer, with "View extracted text"; no Open in new tab, no Download buttons (S4-B26) |
+| Candidate details | Mobile file card | No viewer: a file card with the file name and "Open PDF" (or the File unavailable message), then the extracted text (S4-B25) |
+| Candidate details | CV action error | Generic error with a retry option (S4-E22) |
 | Candidate details | Not found | The Not found page |
 | Delete dialog | Confirm | Candidate name, a warning that the action is permanent, Cancel and Delete buttons |
 | Delete dialog | Deleting | Buttons disabled with a progress indicator |
@@ -1032,11 +1053,11 @@ Every in-scope feature of `v1-scope.md` and the requirements that cover it. If a
 | Candidates and evaluation | An evaluation stuck in processing is marked failed after a timeout | S5-B9 | S5-AC8 |
 | Candidates and evaluation | Structured evaluation result | Spec 5 output table, S5-B3 to S5-B5, S5-B16, S5-B17 | S5-AC2 to S5-AC4, S5-AC11, S5-AC20, S5-AC21, S5-AC23, S5-AC24, S5-AC25, S5-AC27, S5-AC28 |
 | Candidates and evaluation | Candidate list with pagination, filters, and sorting | S4-B1 to S4-B3, S4-B13 to S4-B22 | S4-AC1, S4-AC2, S4-AC14 to S4-AC31 |
-| Candidates and evaluation | View details | S4-B4, S4-B12, S5-B16 | S4-AC5, S4-AC13 |
+| Candidates and evaluation | View details | S4-B4, S4-B12, S4-B25, S4-B26, S5-B16 | S4-AC5, S4-AC13, S4-AC32, S4-AC36 to S4-AC39 |
 | Candidates and evaluation | Re-evaluate | S5-B11 to S5-B15 | S5-AC13 to S5-AC19 |
 | Candidates and evaluation | Delete a candidate | S4-B8 to S4-B10, S5-B18, S6-B16 | S4-AC9 to S4-AC12, S5-AC22, S6-AC18 |
 | Candidates and evaluation | Candidates never see their evaluation | S3-B9, S5-B1 | S3-AC2, S5-AC1 |
-| Candidates and evaluation | CV files are private; download through a short-lived link | S3-B7, S4-B5 | S3-AC16, S4-AC6, S4-AC7 |
+| Candidates and evaluation | CV files are private; download through a short-lived link | S3-B7, S4-B5, S4-B23, S4-B24 | S3-AC16, S4-AC6, S4-AC7, S4-AC33 to S4-AC35 |
 | Comparison | Compare 2 to 4 candidates in a popup, within one criteria version | S7-B1 to S7-B13 | S7-AC1 to S7-AC17 |
 | History | Evaluations saved and linked to candidate and role | S5-B7 | S5-AC14, S6-AC8, S6-AC9 |
 | History | Each evaluation records its criteria version | S5-B2, Spec 5 output table | S5-AC12 |

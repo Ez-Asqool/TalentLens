@@ -1,7 +1,7 @@
 # Architecture: TalentLens
 
-- **Version:** 1.12 (Spec 2 frontend: data loading decided, D-49; design values without a token, Section 10)
-- **Previous:** 1.11 (Spec 2 backend: Section 2 production deployment steps and `APP_ENV`; Section 4 optional `fields` in the error body and the Spec 2 error codes; Section 5 public token size and the role-creation lock; Section 10 test database, D-48; checklist item 15); 1.10 (Section 4 and checklist item 3: symbol set and 72/73-byte limit verified against the project, D-46); 1.9 (Section 4: password requirements in the Supabase project, D-46; checklist item 3 updated); 1.8 (Section 4: `iat` is not checked, clocks can differ, D-44); 1.7 (Section 10: form and test tools decided, D-45); 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated); 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
+- **Version:** 1.13 (Spec 4 backend: Section 4 endpoints and error codes of Spec 4; Section 5 the `evaluations` table created by migration 0003; Section 6 view and download links and the embedded viewer; Section 3 deleting a candidate during an evaluation; Sections 11 and 13 screen 10; checklist item 11, D-53)
+- **Previous:** 1.12 (Spec 2 frontend: data loading decided, D-49; design values without a token, Section 10); 1.11 (Spec 2 backend: Section 2 production deployment steps and `APP_ENV`; Section 4 optional `fields` in the error body and the Spec 2 error codes; Section 5 public token size and the role-creation lock; Section 10 test database, D-48; checklist item 15); 1.10 (Section 4 and checklist item 3: symbol set and 72/73-byte limit verified against the project, D-46); 1.9 (Section 4: password requirements in the Supabase project, D-46; checklist item 3 updated); 1.8 (Section 4: `iat` is not checked, clocks can differ, D-44); 1.7 (Section 10: form and test tools decided, D-45); 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated); 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
 - **Date:** 2026-10-19
 
 This document describes how TalentLens is built: which parts exist, where they run, and how they talk to each other. `specs.md` says what the product does; this file says how. Every section names the requirements it serves, so a change here can be traced back to a spec.
@@ -149,6 +149,7 @@ This is checklist item 15 (**To verify** at deployment).
 | Lease | A claim older than `CLAIM_LEASE_SECONDS` without a result is treated as abandoned and can be claimed again, as long as the candidate is inside the stuck window | S5-B9, S5-E10 |
 | Stuck check | A candidate `processing` for more than `PROCESSING_STUCK_AFTER_MINUTES` since it started waiting is marked failed (or returned to `evaluated`, per S5-B12) with the reason "Timed out" | S5-B9, S5-AC8 |
 | Where the stuck check runs | When the backend starts, on every worker poll, and when candidate data is read. There is no cron on the free hosting | S5-B9 |
+| Candidate deleted during an evaluation | Deleting a candidate (Spec 4) locks its row and deletes it in one transaction. The worker's guarded final write then finds no row and changes nothing, and the foreign key of `evaluations.candidate_id` refuses an insert for the deleted candidate. An evaluation committed just before the delete is removed by the cascade. Nothing is left behind in either order | S4-B10, S4-AC12, S5-B18 |
 | Re-evaluate request | One conditional update: only when the status is `evaluated` or `failed`, and the number of evaluation records is below `MAX_EVALUATIONS_PER_CANDIDATE`. A second click finds the status already `processing` and changes nothing | S5-B13, S5-B14, S5-AC17 |
 | Shutdown | On a stop signal the worker stops claiming. An evaluation in progress may finish; whatever is left is picked up after the next start | S5-E10 |
 | Status for the UI | The recruiter pages read the status from the database; the frontend polls every `STATUS_REFRESH_INTERVAL_SECONDS` | S4-B6 |
@@ -247,6 +248,17 @@ The path names the field of the request, with a list position where it applies (
 Codes added by Spec 2: `not_found` (404, a missing role and someone else's role alike), `validation_failed` (422), `edit_conflict` (409, S2-B12), `role_limit_reached` (409, S2-B3).
 
 Codes added by Spec 3: `rate_limited` (429, S3-B1), `role_closed` (404, the closed page, one body for every case, S3-B3), and one code per CV problem: `cv_missing`, `cv_too_many_files`, `cv_not_pdf`, `cv_protected_or_damaged`, `cv_too_many_pages`, `cv_too_little_text`, `cv_unreadable` (timeout), `cv_not_english` (all 422), and `cv_too_large` (413). The field rules of the form come as `validation_failed` with `fields` (`name`: `required`, `english_only`, `too_short`, `too_long`; `email`: `required`, `invalid`, `too_long`; `consent`: `required`). A failure of the language detector and a failed candidate insert give `internal_error` (500), a failed upload `service_unavailable` (503).
+
+Codes added by Spec 4: `cv_unavailable` (404, the CV file is missing from storage, S4-E4; given only after the ownership check, so it reveals nothing to another user). A missing or someone else's role or candidate gives `not_found`; storage that cannot be reached gives `service_unavailable` (503, S4-E22). The filter rules of the candidate list come as `validation_failed` with `fields` (`score_min`, `score_max`, `years_min`, `years_max`: `not_whole_number`, `out_of_range`, `min_above_max` on the minimum field; `status`, `fit`, `sort`: `invalid`). A bad page number is not an error: it gives page 1 (S4-E16).
+
+**Endpoints of Spec 4** (all recruiter-side; the role is checked with the shared ownership check, then the candidate is looked up inside that role):
+
+| Method and path | Answer |
+|---|---|
+| `GET /roles/{role_id}/candidates` with `status`, `fit`, `score_min`, `score_max`, `years_min`, `years_max`, `sort` (`newest`, `score_desc`, `score_asc`), `page` | One page of rows (name, email, applied date, status, score, fit label, estimated years; the last three only when `evaluated`), the page shown, the page count and size, the number of matching candidates, and the role's total (the Spec 2 counter) |
+| `GET /roles/{role_id}/candidates/{candidate_id}` | Details: name, email, applied date, status, consent time and text version, extracted text, role title, and the download file name |
+| `POST /roles/{role_id}/candidates/{candidate_id}/cv-link` with `{"purpose": "view" \| "download"}` | `{url, expires_at}`: a new signed link (Section 6) |
+| `DELETE /roles/{role_id}/candidates/{candidate_id}` | 204; a second delete gives `not_found` |
 
 ### Settings to check in the Supabase project
 
@@ -398,7 +410,7 @@ No IP address and no technical error text is stored here (NFR-11, S5-B8).
 | `model`, `prompt_version` | Internal only; never returned by any recruiter-facing endpoint | S5-B17 |
 | `created_at` | | S5-B7 |
 
-Records are never updated. There is no `fit_label` column: the label is computed from `score` with `FIT_STRONG_MIN_SCORE` and `FIT_POSSIBLE_MIN_SCORE`, and a filter on the label becomes a filter on score ranges. There is no column for failed evaluations (S5-B8, D-25). List lengths and text lengths (`EVALUATION_LIST_MAX_ITEMS`, `EVALUATION_ITEM_MAX_LENGTH`, `EVALUATION_SUMMARY_MAX_LENGTH`) are validated in the backend before the insert (S5-B5).
+The table is created by migration 0003 with Spec 4 (D-53), so the candidate list can read the latest evaluation; Spec 5 only adds the code that writes it. The three lists are JSONB arrays of text, read and written as a block. Both foreign keys use `ON DELETE CASCADE`. The checks on `score` and `estimated_years` are written with the values of `MIN_SCORE`, `MAX_SCORE`, and `MAX_EXPERIENCE_YEARS` at that time; changing those constants needs a new migration. Records are never updated. There is no `fit_label` column: the label is computed from `score` with `FIT_STRONG_MIN_SCORE` and `FIT_POSSIBLE_MIN_SCORE`, and a filter on the label becomes a filter on score ranges. There is no column for failed evaluations (S5-B8, D-25). List lengths and text lengths (`EVALUATION_LIST_MAX_ITEMS`, `EVALUATION_ITEM_MAX_LENGTH`, `EVALUATION_SUMMARY_MAX_LENGTH`) are validated in the backend before the insert (S5-B5).
 
 **`file_cleanup`** (helper list, explained in Section 6)
 
@@ -478,12 +490,17 @@ Sized for the V1 volume (at most `MAX_ROLES_PER_USER` roles per user, `MAX_APPLI
 
 If the server stops between steps 4 and 5, the `file_cleanup` row stays and the cleaner (below) removes the unused file once its time has passed. The delay prevents the cleaner from deleting a file whose upload is still in progress.
 
-### Download (recruiter, Spec 4)
+### Viewing and downloading (recruiter, Spec 4, D-53)
 
-1. The recruiter asks for the CV of a candidate. The backend checks ownership through the candidate's role (Section 4); a candidate of someone else gives the Not found page.
-2. The backend asks Storage for a **signed link** to that one file, valid for `CV_LINK_EXPIRY_MINUTES` (S4-B5, D-27), and returns it. The link is created on every click and never saved.
-3. The browser opens the link. The suggested file name is built from the candidate's name (Latin letters, sanitized), for example "CV - Jane Doe.pdf", not from anything stored with the file.
-4. If the file is missing in storage, the backend answers with "File unavailable"; the details page keeps working (S4-E4).
+1. The recruiter's page asks for a link to the CV of a candidate, with a purpose: `view` (the embedded viewer, "Open in new tab", and "Open PDF" on mobile) or `download`. The backend checks ownership through the candidate's role (Section 4); a candidate of someone else gives the Not found page.
+2. The backend asks Storage for a **signed link** to that one file, valid for `CV_LINK_EXPIRY_MINUTES` (S4-B5, D-27), and returns it with its expiry time. The link is created on every request and never saved or logged. A link that expired while the page was open is simply requested again by the next action (S4-B24).
+3. For `download`, the link asks Storage to send the file as an attachment (`download=<name>` on the signed link), because browsers ignore the `download` attribute for a link to another origin. The name is built from the candidate's name, for example "CV - Jane Doe.pdf": accents folded to plain letters (also ø, ł, ß, and similar), only letters, spaces, and hyphens kept, and never anything stored with the file.
+4. For `view`, the page shows the link in an `<iframe>` with no `sandbox` attribute and `referrerpolicy="no-referrer"`. The file comes from the storage origin, so it cannot reach the app's page. Checked against the development bucket (automated test, 2026-10-21): the view link answers with `Content-Type: application/pdf`, no `X-Frame-Options`, no CSP `frame-ancestors`, and no attachment disposition; the download link answers with `Content-Disposition: attachment` and the name. **To verify** with the frontend in each supported browser: the built-in viewer shows the framed link, and a PDF loaded in parts still works after the link expires (if not, the fallback is to fetch the file with the link and show it from a `blob:` address).
+5. If the file is missing in storage (recognized from the Storage API's not-found answer: HTTP 404, or HTTP 400 with the status code "404" in the body; checked by the same test), the backend answers `cv_unavailable`; the details page keeps working and shows "File unavailable" (S4-E4, S4-B26).
+
+### Deleting a candidate (Spec 4)
+
+One transaction locks the candidate row inside the owner's role, copies its `cv_path` into `file_cleanup` (the explicit SQL statement of Section 10, for one candidate), and deletes the row; the cascade removes its evaluations. After the commit the file is removed right away, as in "Deleting files" below (S4-B9, S4-E5).
 
 ### Deleting files
 
@@ -1030,7 +1047,7 @@ These are all the screens of V1, taken from the specs. A screen is a page the us
 | 7 | Edit role | `/roles/[roleId]/edit` | 2 | The same form with the current values. Edit conflict message if the role changed meanwhile |
 | 8 | Role page | `/roles/[roleId]` | 2 | Title, description, current criteria and version number, the public link with status and copy button, enable or disable, regenerate link, counter, links to Candidates and History, edit and delete |
 | 9 | Candidate list | `/roles/[roleId]/candidates` | 4 | Paginated candidates with status, score, fit label, years (AI estimate); filters, sort, total count. Rows in `processing` show progress |
-| 10 | Candidate details | `/roles/[roleId]/candidates/[candidateId]` | 4, 5, 6 | Name, email, date, consent record, extracted CV text, Download CV, delete; the evaluation area with Re-evaluate (Spec 5); the list of all the candidate's evaluations (Spec 6) |
+| 10 | Candidate details | `/roles/[roleId]/candidates/[candidateId]` | 4, 5, 6 | Name, email, date, consent record; the CV PDF in an embedded viewer with CV and Extracted text tabs, Open in new tab, Download CV (on mobile a file card with Open PDF, then the extracted text; "File unavailable" when the file is missing); delete; the evaluation area with Re-evaluate (Spec 5); the list of all the candidate's evaluations (Spec 6) |
 | 11 | Evaluation page | `/roles/[roleId]/candidates/[candidateId]/evaluations/[evaluationId]` | 6 | One stored evaluation in full, its metadata and notes, links to the candidate and to the criteria version it used |
 | 12 | History (versions list) | `/roles/[roleId]/history` | 6 | The role's criteria versions, newest first, with date, "Current" label, and candidate count |
 | 13 | Version details | `/roles/[roleId]/history/[versionNumber]` | 6, 7 | The version's description and criteria (read only), version selector, and the candidates evaluated with it (filters, sort, pagination, selection checkboxes, "N selected", Compare) |
@@ -1165,7 +1182,7 @@ The frontend has three kinds of components. Where they live follows the import r
 | `auth` | Login form, sign-up form, session check on load |
 | `roles` | Role form, criteria editors (skill lists, custom criteria), role row for the dashboard, link panel (copy, enable or disable, regenerate), role details, delete-role dialog content |
 | `applications` | Application form, PDF file field, consent text, closed notice, confirmation message |
-| `candidates` | Candidate list and rows, candidate details, delete-candidate dialog content, Download CV button |
+| `candidates` | Candidate list and rows, candidate details, CV viewer (tabs CV and Extracted text, toolbar with Open in new tab and Download, PDF loading and File unavailable states), mobile file card, delete-candidate dialog content, Download CV button |
 | `evaluations` | Evaluation panel for the details page, with the Re-evaluate button and the refresh while a candidate is `processing` |
 | `history` | Versions list, version details, version selector, version candidate list, the candidate's evaluations list |
 | `compare` | Selection bar ("N selected", Compare, Clear selection), comparison dialog content |
@@ -1213,7 +1230,7 @@ Collected from the sections above, so none is forgotten. Each item names the sec
 | 8 | OpenAI model names and prices still current | 8 | Before sharing the public link |
 | 9 | Render: which forwarded header carries the visitor's address. The backend reads `X-Forwarded-For` and takes the entry `FORWARDED_PROXY_HOPS` (default 1) places from the right; to verify at first deploy that this is the entry Render's proxy adds, and set the value if not | 9 | First deploy |
 | 10 | PyMuPDF license terms if the project ever becomes commercial | 7 | If that happens |
-| 11 | Content security policy for the frontend | 10 | At deployment |
+| 11 | Content security policy for the frontend. It must allow the CV viewer: `frame-src` with the Supabase project address (D-53), and `blob:` if the blob fallback of Section 6 is used | 6, 10 | At deployment |
 | 12 | Monthly spending cap on the AI account | D-11, NFR-19 | Before sharing the public link |
 | 13 | Supabase free projects pause after a period of inactivity (D-02): open the project and the public link before sharing, and decide how it stays awake | 2 | Before sharing the public link |
 | 14 | Render: the start command must make uvicorn listen on all addresses and on the host's port and turn its access log off (`--host 0.0.0.0 --port $PORT --no-access-log`; the access log prints visitor IPs, D-37; the app also switches it off itself); how to pin the Python version (3.13) on Render; the working folder is `backend/` | 2, 10 | When creating the Render service |

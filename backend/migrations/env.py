@@ -11,6 +11,7 @@ from app.applications import models as applications_models  # noqa: F401
 from app.core import file_cleanup  # noqa: F401  (registers the file_cleanup table)
 from app.core.config import get_settings
 from app.core.db import Base, create_database_engine
+from app.evaluations import models as evaluations_models  # noqa: F401
 from app.roles import models as roles_models  # noqa: F401  (registers the tables)
 
 config = context.config

@@ -36,3 +36,11 @@ PDF_PROCESSING_TIMEOUT_SECONDS = 10
 
 # 1 MB = 1024 x 1024 bytes (Constants table, MAX_CV_SIZE_MB).
 MAX_CV_SIZE_BYTES = MAX_CV_SIZE_MB * 1024 * 1024
+
+# Spec 4. Candidates (recruiter view); the score values are shared with Spec 5.
+CANDIDATES_PAGE_SIZE = 10
+CV_LINK_EXPIRY_MINUTES = 5
+MIN_SCORE = 0
+MAX_SCORE = 100
+FIT_STRONG_MIN_SCORE = 75
+FIT_POSSIBLE_MIN_SCORE = 50
