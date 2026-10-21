@@ -166,7 +166,7 @@ a:hover{color:var(--tl-accent-hover)}
                 <span style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center">
                   <button type="button" role="checkbox" aria-checked="{{ c.aria }}" aria-required="true" aria-invalid="{{ c.inv }}" aria-labelledby="{{ ids.consent }}" aria-describedby="{{ c.desc }}" disabled="{{ busy }}" style="width:18px;height:18px;padding:0;border-radius:var(--tl-radius-xs);border:1.5px solid {{ c.border }};background:{{ c.bg }};color:var(--tl-text-on-accent);display:flex;align-items:center;justify-content:center;cursor:inherit;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),border-color var(--tl-dur-micro) var(--tl-ease-snappy)"><span aria-hidden="true" style="display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;opacity:{{ c.checkOp }};transform:{{ c.checkTf }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out),transform var(--tl-dur-micro) var(--tl-ease-out)"></span></button>
                 </span>
-                <span id="{{ ids.consent }}" style="font-size:var(--tl-small-size);line-height:var(--tl-body-lh);color:var(--tl-ink);text-wrap:pretty">I agree that my application, including my CV, is processed by an AI system to help the recruiter review it. The recruiter makes the final decision. My data is kept until the recruiter deletes it.</span>
+                <span id="{{ ids.consent }}" style="font-size:var(--tl-small-size);line-height:var(--tl-body-lh);color:var(--tl-ink);text-wrap:pretty">I agree that my application, including my CV, is processed by an AI system to help the recruiter review it. The recruiter makes the final decision.</span>
               </div>
               <sc-if value="{{ c.has }}" hint-placeholder-val="{{ false }}"><span id="{{ ids.consentMsg }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ c.err }}</span></sc-if>
             </div>
@@ -260,7 +260,7 @@ class Component extends DCLogic {
     if (st === 'rateLimited') p.banner = 'rate';
     if (st === 'unexpected') p.banner = 'error';
     if (st === 'closingFilled') p.closeOnSubmit = true;
-    if (st === 'nameEnglish') { p.name = 'Łucja Wiśniewska'; p.email = 'lucja.w@example.com'; p.file = { name: 'Lucja_Wisniewska_CV.pdf', size: 312 * 1024 }; p.submitted = true; }
+    if (st === 'nameEnglish') { p.name = 'محمد أحمد'; p.email = 'mohammed.ahmed@example.com'; p.file = { name: 'Mohammed_Ahmed_CV.pdf', size: 312 * 1024 }; p.submitted = true; }
     if (st === 'fieldErrors') Object.assign(p, { name: '', email: 'maya.lindqvist@example', file: { ...FILLED.file }, consent: false, submitted: true });
     const fe = { fileMultiple: 'multiple', fileSize: 'size', fileType: 'type', fileEnglish: 'english', filePages: 'pages', fileLocked: 'locked', fileText: 'text', fileTimeout: 'timeout' }[st];
     if (fe) {
@@ -296,7 +296,7 @@ class Component extends DCLogic {
     const out = {};
     const nm = S.name.trim();
     if (!nm) out.name = 'Enter your full name.';
-    else if (/[^A-Za-z \-'’.]/.test(nm) || !/[A-Za-z]/.test(nm)) out.name = 'Please enter your name using English letters.';
+    else if (/[^A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F\u1E00-\u1EFF \-'’.]/.test(nm.normalize('NFC')) || !/[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F\u1E00-\u1EFF]/.test(nm.normalize('NFC'))) out.name = 'Please enter your name using English letters.';
     else if (nm.length < 2) out.name = 'Your name must be at least 2 characters.';
     else if (nm.length > 100) out.name = 'Your name must be 100 characters or fewer.';
     const em = S.email.trim();
