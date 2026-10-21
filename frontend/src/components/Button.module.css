@@ -61,6 +61,35 @@
   border-color: var(--tl-error-hover);
 }
 
+.dangerOutline,
+.dangerOutline:hover {
+  background: var(--tl-surface);
+  border-color: var(--tl-error);
+}
+
+.dangerOutline {
+  color: var(--tl-error);
+}
+
+.dangerOutline:hover {
+  background: var(--tl-error-tint);
+  color: var(--tl-error-hover);
+}
+
+.accentOutline,
+.accentOutline:hover {
+  border-color: var(--tl-accent);
+  color: var(--tl-accent);
+}
+
+.accentOutline {
+  background: var(--tl-surface);
+}
+
+.accentOutline:hover {
+  background: var(--tl-accent-tint);
+}
+
 .small {
   font-size: var(--tl-small-size);
 }
@@ -84,6 +113,12 @@
 
 .fullWidth {
   width: 100%;
+}
+
+@media (max-width: 959px) {
+  .tabletTouch {
+    height: var(--tl-control-h-lg);
+  }
 }
 
 /* Mobile: full-width buttons with the 48px touch target. */

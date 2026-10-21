@@ -1,0 +1,418 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ToastProvider } from "@/components/Toast";
+import { ApiError } from "@/lib/api/errors";
+import {
+  candidatePage,
+  candidateRow,
+  processingRow,
+  resetScreenWidth,
+  roleContext,
+  setScreenWidth,
+} from "@/test/candidates";
+import { CandidateListPage } from "./CandidateListPage";
+
+const LIST_PATH = "/roles/role-1/candidates";
+
+const navigation = vi.hoisted(() => ({
+  search: "",
+  router: { push: vi.fn(), replace: vi.fn() },
+}));
+const api = vi.hoisted(() => ({ getRoleContext: vi.fn(), listCandidates: vi.fn() }));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => navigation.router,
+  usePathname: () => LIST_PATH,
+  useSearchParams: () => new URLSearchParams(navigation.search),
+}));
+vi.mock("../../api", () => api);
+
+const clipboard = { writeText: vi.fn() };
+
+beforeEach(() => {
+  navigation.search = "";
+  api.getRoleContext.mockResolvedValue(roleContext());
+  Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  resetScreenWidth();
+});
+
+function page() {
+  return (
+    <ToastProvider>
+      <CandidateListPage roleId="role-1" />
+    </ToastProvider>
+  );
+}
+
+function renderList(search = "") {
+  navigation.search = search;
+  return render(page());
+}
+
+// The router changed the address: show the page for it, as Next.js would.
+function navigateTo(rerender: (ui: React.ReactElement) => void, address: string) {
+  navigation.search = address.split("?")[1] ?? "";
+  rerender(page());
+}
+
+async function flushWithFakeTimers() {
+  await act(() => vi.advanceTimersByTimeAsync(0));
+}
+
+const threeRows = [
+  candidateRow({ id: "c-1", name: "Mei Tanaka" }),
+  processingRow({ id: "c-2", name: "Jonah Whitfield" }),
+  candidateRow({ id: "c-3", name: "Sofia Lindqvist", status: "failed", score: null, fitLabel: null, estimatedYears: null }),
+];
+
+describe("CandidateListPage states", () => {
+  it("shows skeleton rows while loading", () => {
+    api.listCandidates.mockReturnValue(new Promise(() => {}));
+    renderList();
+    expect(screen.getByRole("status").textContent).toBe("Loading candidates");
+  });
+
+  it("shows each row with name, email, date, status, and the evaluation values (S4-AC2, S4-B2, S4-B16)", async () => {
+    api.listCandidates.mockResolvedValue(
+      candidatePage([...threeRows, candidateRow({ id: "c-4", name: "Amélie Durand", score: 63, fitLabel: "possible", estimatedYears: null })]),
+    );
+    renderList();
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Senior Backend Engineer" })).toBeTruthy();
+    expect(screen.getByText("4 candidates")).toBeTruthy();
+    const rows = screen.getAllByRole("row").slice(1);
+    const [mei, jonah, sofia, amelie] = rows.map((row) => within(row));
+
+    expect(mei.getByRole("link", { name: "Mei Tanaka" }).getAttribute("href")).toBe(`${LIST_PATH}/c-1`);
+    expect(mei.getByText("mei.tanaka@mail.com")).toBeTruthy();
+    expect(mei.getByText("20 Oct 2026")).toBeTruthy();
+    expect(mei.getByText("Evaluated")).toBeTruthy();
+    expect(mei.getByText("86")).toBeTruthy();
+    expect(mei.getByText("Strong match")).toBeTruthy();
+    expect(mei.getByText("10 years")).toBeTruthy();
+    expect(mei.getByText("AI estimate")).toBeTruthy();
+
+    expect(jonah.getByText("Processing")).toBeTruthy();
+    expect(jonah.getByRole("img", { name: "Score pending" })).toBeTruthy();
+    expect(jonah.getByText("No fit label")).toBeTruthy();
+
+    expect(sofia.getByText("Failed")).toBeTruthy();
+    expect(sofia.getByText("No score")).toBeTruthy();
+    expect(sofia.getByText("No estimate")).toBeTruthy();
+
+    expect(amelie.getByText("Possible match")).toBeTruthy();
+    expect(amelie.getByText("Not estimated")).toBeTruthy();
+  });
+
+  it("shows a name with HTML as plain text (S4-E10)", async () => {
+    const name = '<img src=x onerror="alert(1)">';
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow({ name })]));
+    const { container } = renderList();
+
+    expect(await screen.findByRole("link", { name })).toBeTruthy();
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("shows the empty state with the public link and Copy when the role accepts applications (S4-E1, S4-AC14)", async () => {
+    clipboard.writeText.mockResolvedValue(undefined);
+    api.listCandidates.mockResolvedValue(candidatePage([]));
+    renderList();
+
+    expect(await screen.findByRole("heading", { name: "No candidates yet" })).toBeTruthy();
+    const link = `${window.location.origin}/apply/k7Q2mX9pR4`;
+    expect(screen.getByText(link)).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Filter and sort" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Refresh/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+    expect(clipboard.writeText).toHaveBeenCalledWith(link);
+  });
+
+  it("shows the applications-off empty state with no link to copy (S4-E1)", async () => {
+    api.getRoleContext.mockResolvedValue(roleContext({ acceptingApplications: false }));
+    api.listCandidates.mockResolvedValue(candidatePage([]));
+    renderList();
+
+    expect(await screen.findByText(/Applications are turned off for this role/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Go to role page" }).getAttribute("href")).toBe("/roles/role-1");
+    expect(screen.queryByRole("button", { name: "Copy link" })).toBeNull();
+  });
+
+  it("shows No candidates match, distinct from the empty state, and Clear filters keeps the sort (S4-E14, S4-AC23, S4-B22)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([], { totalCount: 12, matchingCount: 0 }));
+    renderList("fit=strong&score_min=90&sort=score_desc&page=2");
+
+    expect(await screen.findByRole("heading", { name: "No candidates match" })).toBeTruthy();
+    expect(screen.getByText(/None of the 12 candidates match these filters/)).toBeTruthy();
+    expect(screen.queryByText("No candidates yet")).toBeNull();
+
+    fireEvent.click(within(screen.getByRole("heading", { name: "No candidates match" }).parentElement!).getByRole("button", { name: "Clear filters" }));
+    expect(navigation.router.push).toHaveBeenCalledWith(`${LIST_PATH}?sort=score_desc`, { scroll: false });
+  });
+
+  it("shows the error state and loads again on Retry", async () => {
+    api.listCandidates.mockRejectedValueOnce(new ApiError("network"));
+    renderList();
+
+    expect(await screen.findByRole("heading", { name: "Candidates couldn’t be loaded" })).toBeTruthy();
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("link", { name: "Mei Tanaka" })).toBeTruthy();
+  });
+
+  it("shows Role not found for a missing or someone else's role (S4-AC8)", async () => {
+    api.getRoleContext.mockRejectedValue(new ApiError("not_found"));
+    api.listCandidates.mockRejectedValue(new ApiError("not_found"));
+    renderList();
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Role not found" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Back to roles" }).getAttribute("href")).toBe("/roles");
+  });
+
+  it("shows cards and a Filters toggle on mobile (390)", async () => {
+    setScreenWidth(390);
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList("status=evaluated&sort=score_asc");
+
+    const cards = await screen.findByRole("list", { name: "Candidates" });
+    expect(within(cards).getByRole("link").getAttribute("href")).toBe(`${LIST_PATH}/cand-1?status=evaluated&sort=score_asc`);
+    expect(screen.queryByRole("table")).toBeNull();
+    const toggle = screen.getByRole("button", { name: /Filters/ });
+    expect(toggle.textContent).toContain("1 active");
+    expect(toggle.textContent).toContain("Lowest score first");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByLabelText("Status")).toBeTruthy();
+  });
+
+  it("folds the date under the name on tablet (834)", async () => {
+    setScreenWidth(834);
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    expect(screen.queryByRole("columnheader", { name: "Applied" })).toBeNull();
+    expect(screen.getByText("Applied 20 Oct 2026")).toBeTruthy();
+  });
+});
+
+describe("filters, sort, and page in the address (S4-B18, S4-B22, S4-AC21, S4-AC28)", () => {
+  it("loads the list with the filters, sort, and page of the address and links rows with it", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()], { page: 2, pageCount: 2, matchingCount: 11, totalCount: 30 }));
+    renderList("status=evaluated&score_min=60&sort=score_desc&page=2");
+
+    const link = await screen.findByRole("link", { name: "Mei Tanaka" });
+    expect(api.listCandidates).toHaveBeenCalledWith("role-1", {
+      filters: { status: "evaluated", fit: "all", scoreMin: "60", scoreMax: "", yearsMin: "", yearsMax: "" },
+      sort: "score_desc",
+      page: 2,
+    });
+    expect(link.getAttribute("href")).toBe(`${LIST_PATH}/cand-1?status=evaluated&score_min=60&sort=score_desc&page=2`);
+    expect((screen.getByLabelText("Status") as HTMLSelectElement).value).toBe("evaluated");
+    expect((screen.getByLabelText("Sort") as HTMLSelectElement).value).toBe("score_desc");
+    expect(screen.getByRole("navigation", { name: "Pagination" }).textContent).toContain("Showing page 2 of 2 · 11 of 30 candidates match");
+  });
+
+  it("applies filters and sort on Apply and returns to page 1", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList("page=3");
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+
+    fireEvent.change(screen.getByLabelText("Fit label"), { target: { value: "possible" } });
+    fireEvent.change(screen.getAllByLabelText("Min")[0], { target: { value: "50" } });
+    fireEvent.change(screen.getAllByLabelText("Max")[1], { target: { value: "8" } });
+    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "score_asc" } });
+    expect(navigation.router.push).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(navigation.router.push).toHaveBeenCalledWith(`${LIST_PATH}?fit=possible&score_min=50&years_max=8&sort=score_asc`, {
+      scroll: false,
+    });
+  });
+
+  it("goes to the next page with the same filters and sort, and back", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()], { pageCount: 2, totalCount: 12, matchingCount: 12 }));
+    const { rerender } = renderList("sort=score_desc");
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+
+    expect((screen.getByRole("button", { name: "Previous" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(navigation.router.push).toHaveBeenLastCalledWith(`${LIST_PATH}?sort=score_desc&page=2`, { scroll: false });
+
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow({ name: "Oliver Grant" })], { page: 2, pageCount: 2 }));
+    navigateTo(rerender, `${LIST_PATH}?sort=score_desc&page=2`);
+    expect(await screen.findByRole("link", { name: "Oliver Grant" })).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("shows the page the backend shows when the address asks beyond the last (S4-E15, S4-E16)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()], { page: 3, pageCount: 3 }));
+    const { rerender } = renderList("fit=weak&page=4");
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+
+    expect(navigation.router.replace).toHaveBeenCalledWith(`${LIST_PATH}?fit=weak&page=3`, { scroll: false });
+    navigateTo(rerender, `${LIST_PATH}?fit=weak&page=3`);
+    expect(api.listCandidates).toHaveBeenCalledTimes(1);
+  });
+
+  it("rewrites an address with an unknown sort or a bad page to the defaults (S4-E16)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList("sort=name&page=abc&status=failed");
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+
+    expect(navigation.router.replace).toHaveBeenCalledWith(`${LIST_PATH}?status=failed`, { scroll: false });
+    expect(api.listCandidates.mock.calls[0][1]).toMatchObject({ sort: "newest", page: 1 });
+  });
+});
+
+describe("filter validation in the panel (S4-B17, S4-AC22)", () => {
+  it("rejects invalid input inline, links each message, moves focus, and does not change the list", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    const [scoreMin, yearsMin] = screen.getAllByLabelText("Min");
+    const [scoreMax] = screen.getAllByLabelText("Max");
+
+    fireEvent.change(scoreMin, { target: { value: "4.5" } });
+    fireEvent.change(scoreMax, { target: { value: "120" } });
+    fireEvent.change(yearsMin, { target: { value: "75" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(navigation.router.push).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(scoreMin);
+    expect(scoreMin.getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById(scoreMin.getAttribute("aria-describedby")!)?.textContent).toBe("Min: Enter a whole number.");
+    expect(document.getElementById(scoreMax.getAttribute("aria-describedby")!)?.textContent).toBe("Max: Enter a score from 0 to 100.");
+    expect(document.getElementById(yearsMin.getAttribute("aria-describedby")!)?.textContent).toBe("Min: Enter years from 0 to 60.");
+    expect(screen.getByRole("alert").textContent).toBe("3 filters need a fix before they can be applied.");
+    expect(api.listCandidates).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows minimum above maximum on the minimum field, and follows the typing after Apply", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    const [scoreMin] = screen.getAllByLabelText("Min");
+    const [scoreMax] = screen.getAllByLabelText("Max");
+
+    fireEvent.change(scoreMin, { target: { value: "80" } });
+    fireEvent.change(scoreMax, { target: { value: "60" } });
+    expect(screen.queryByText(/Minimum must not be more than maximum/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(screen.getByText("Min: Minimum must not be more than maximum.")).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toBe("1 filter needs a fix before it can be applied.");
+
+    fireEvent.change(scoreMax, { target: { value: "90" } });
+    expect(screen.queryByText(/Minimum must not be more than maximum/)).toBeNull();
+    expect(scoreMin.getAttribute("aria-invalid")).toBeNull();
+  });
+
+  it("shows invalid filters from the address with their messages and asks for no list", async () => {
+    renderList("score_min=abc&years_min=10&years_max=5");
+
+    expect(await screen.findByText("Min: Enter a whole number.")).toBeTruthy();
+    expect(screen.getByText("Min: Minimum must not be more than maximum.")).toBeTruthy();
+    expect(api.listCandidates).not.toHaveBeenCalled();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("maps the backend's rule codes to the messages when the two sides disagree", async () => {
+    api.listCandidates.mockRejectedValue(new ApiError("validation_failed", [{ field: "years_max", rule: "out_of_range" }]));
+    renderList("years_max=7");
+
+    expect(await screen.findByText("Max: Enter years from 0 to 60.")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Candidates couldn’t be loaded" })).toBeNull();
+  });
+});
+
+describe("automatic and manual refresh (S4-B6, S4-B19, S4-E13, S4-AC3, S4-AC4)", () => {
+  it("refreshes every STATUS_REFRESH_INTERVAL_SECONDS while a row is processing, then stops", async () => {
+    vi.useFakeTimers();
+    api.listCandidates
+      .mockResolvedValueOnce(candidatePage([processingRow()]))
+      .mockResolvedValueOnce(candidatePage([processingRow()]))
+      .mockResolvedValue(candidatePage([processingRow({ status: "evaluated", score: 72, fitLabel: "possible", estimatedYears: 6 })]));
+    renderList("sort=score_desc&page=1");
+    await flushWithFakeTimers();
+    expect(screen.getByText("Updating automatically while candidates are processing")).toBeTruthy();
+
+    await act(() => vi.advanceTimersByTimeAsync(4900));
+    expect(api.listCandidates).toHaveBeenCalledTimes(1);
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(api.listCandidates).toHaveBeenCalledTimes(2);
+    expect(api.listCandidates.mock.calls[1][1]).toMatchObject({ sort: "score_desc", page: 1 });
+
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(api.listCandidates).toHaveBeenCalledTimes(3);
+    expect(within(screen.getByRole("table")).getByText("Evaluated")).toBeTruthy();
+    expect(within(screen.getByRole("table")).getByText("72")).toBeTruthy();
+    expect(screen.queryByText("Updating automatically while candidates are processing")).toBeNull();
+
+    await act(() => vi.advanceTimersByTimeAsync(30000));
+    expect(api.listCandidates).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not refresh by itself when no row is processing", async () => {
+    vi.useFakeTimers();
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await flushWithFakeTimers();
+
+    await act(() => vi.advanceTimersByTimeAsync(30000));
+    expect(api.listCandidates).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the last list on a failed refresh, says so, and retries", async () => {
+    vi.useFakeTimers();
+    api.listCandidates
+      .mockResolvedValueOnce(candidatePage([processingRow()]))
+      .mockRejectedValueOnce(new ApiError("network"))
+      .mockResolvedValue(candidatePage([processingRow({ status: "failed" })]));
+    renderList();
+    await flushWithFakeTimers();
+
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(screen.getByRole("alert").textContent).toContain("Could not refresh. The list may be out of date.");
+    expect(screen.getByText("Jonah Whitfield")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await flushWithFakeTimers();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(within(screen.getByRole("table")).getByText("Failed")).toBeTruthy();
+  });
+
+  it("refreshes by hand, says Refreshing… meanwhile, and announces the update", async () => {
+    vi.useFakeTimers();
+    let finishRefresh: (value: unknown) => void = () => {};
+    api.listCandidates
+      .mockResolvedValueOnce(candidatePage([candidateRow()]))
+      .mockReturnValueOnce(new Promise((resolve) => (finishRefresh = resolve)));
+    renderList();
+    await flushWithFakeTimers();
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    expect(screen.getByRole("button", { name: "Refreshing…" })).toBeTruthy();
+    finishRefresh(candidatePage([candidateRow({ name: "Mei Tanaka-Ito" })]));
+    // The announcement is filled on the next animation frame.
+    await act(() => vi.advanceTimersByTimeAsync(50));
+
+    expect(screen.getByText("Mei Tanaka-Ito")).toBeTruthy();
+    expect(screen.getByText("List updated.")).toBeTruthy();
+  });
+
+  it("shows Role not found when the role was deleted during a refresh (S4-E9)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates.mockResolvedValueOnce(candidatePage([processingRow()])).mockRejectedValue(new ApiError("not_found"));
+    renderList();
+    await flushWithFakeTimers();
+
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(screen.getByRole("heading", { level: 1, name: "Role not found" })).toBeTruthy();
+  });
+});

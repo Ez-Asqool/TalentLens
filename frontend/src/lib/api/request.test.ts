@@ -168,4 +168,10 @@ describe("apiRequest", () => {
     expect(init?.body).toBe(JSON.stringify({ title: "Data Analyst" }));
     expect((init?.headers as Record<string, string>)["Content-Type"]).toBe("application/json");
   });
+
+  it("accepts an answer with no content, such as a delete (204)", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    await expect(apiRequest("/roles/r-1/candidates/c-1", { method: "DELETE" })).resolves.toBeUndefined();
+  });
 });

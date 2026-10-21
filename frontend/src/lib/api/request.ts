@@ -6,6 +6,7 @@ import { ApiError, SessionExpiredError, apiErrorFromResponse } from "./errors";
 // The only code that calls the FastAPI backend (D-40). Components never call fetch directly.
 
 const HTTP_UNAUTHORIZED = 401;
+const HTTP_NO_CONTENT = 204;
 
 type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -28,6 +29,8 @@ export async function apiRequest<Result>(path: string, options: RequestOptions =
   }
 
   if (!response.ok) throw await apiErrorFromResponse(response);
+  // A delete answers 204 with no body (Spec 4); the caller's Result is then void.
+  if (response.status === HTTP_NO_CONTENT) return undefined as Result;
   return (await response.json()) as Result;
 }
 

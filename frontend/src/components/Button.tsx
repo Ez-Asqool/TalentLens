@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import styles from "./Button.module.css";
 
 type ButtonProps = {
-  variant: "primary" | "secondary" | "danger";
+  // "dangerOutline": a destructive action that opens a confirmation (Delete candidate, Spec 4).
+  // "accentOutline": a second accent action next to a filled one (Open PDF on mobile, Spec 4).
+  variant: "primary" | "secondary" | "danger" | "dangerOutline" | "accentOutline";
   icon?: LucideIcon;
   children: ReactNode;
   href?: string;
@@ -18,6 +20,10 @@ type ButtonProps = {
   isFullWidth?: boolean;
   // Small text, for actions inside a page or card (Spec 2 designs).
   isSmall?: boolean;
+  // The 48px touch target from tablet down (below 960px), not only on mobile (Spec 4 designs).
+  hasTabletTouchTarget?: boolean;
+  // Names the button for screen readers when its text alone is not enough.
+  ariaLabel?: string;
   // The button a dialog focuses first (components/Dialog.tsx).
   isInitialFocus?: boolean;
   // Shows the button as unavailable. It stays focusable (aria-disabled, not disabled) so keyboard
@@ -38,6 +44,8 @@ export function Button({
   isDisabled = false,
   isFullWidth = false,
   isSmall = false,
+  hasTabletTouchTarget = false,
+  ariaLabel,
   isInitialFocus = false,
   unavailableReasonId,
   describedById,
@@ -51,7 +59,9 @@ export function Button({
       {children}
     </>
   );
-  const sizeClasses = `${isFullWidth ? styles.fullWidth : ""} ${isSmall ? styles.small : ""}`;
+  const sizeClasses = `${isFullWidth ? styles.fullWidth : ""} ${isSmall ? styles.small : ""} ${
+    hasTabletTouchTarget ? styles.tabletTouch : ""
+  }`;
   const initialFocus = isInitialFocus ? { "data-autofocus": "" } : {};
 
   if (unavailableReasonId) {
@@ -72,7 +82,7 @@ export function Button({
 
   if (href) {
     return (
-      <Link href={href} className={className} aria-describedby={describedById}>
+      <Link href={href} className={className} aria-describedby={describedById} aria-label={ariaLabel}>
         {content}
       </Link>
     );
@@ -84,6 +94,7 @@ export function Button({
       onClick={onClick}
       disabled={isBusy || isDisabled}
       aria-describedby={describedById}
+      aria-label={ariaLabel}
       className={className}
       {...initialFocus}
     >

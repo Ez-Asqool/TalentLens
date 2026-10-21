@@ -45,7 +45,8 @@ export function RoleHeader({ role, onDelete }: RoleHeaderProps) {
         <Link href={`/roles/${role.id}/candidates`} className={styles.sectionLink}>
           <Users aria-hidden="true" size={16} className={styles.mutedIcon} />
           Candidates
-          <span className={styles.sectionCount}>{role.candidateCount}</span>
+          {/* "Candidates ({n})": the Spec 2 counter, processing candidates included (S4-B3). */}
+          <span className={styles.sectionCount}>({role.candidateCount})</span>
           <ArrowRight aria-hidden="true" size={12} className={styles.mutedIcon} />
         </Link>
         <Link href={`/roles/${role.id}/history`} className={styles.sectionLink}>

@@ -8,7 +8,9 @@
    - --tl-width-dialog, --tl-width-toast and --tl-focus-halo-error were added to the app copy for
      the Spec 2 screens (owner decision, Day 9; architecture.md section 10).
    - --tl-checkbox-size, --tl-checkbox-border, --tl-page-margin-sm and --tl-width-measure were
-     added to the app copy for the Spec 3 public page (owner decision, Day 10). */
+     added to the app copy for the Spec 3 public page (owner decision, Day 10).
+   - --tl-height-viewer, --tl-height-viewer-md, --tl-height-text-sm, --tl-size-pulse-dot and
+     --tl-dur-pulse were added to the app copy for the Spec 4 candidate screens (Day 11). */
 
 :root {
   /* ── Color: base ─────────────────────────────── */
@@ -110,6 +112,10 @@
   --tl-page-margin-sm: 20px; /* page side margin below 600px (grid comment below) */
   --tl-checkbox-size: 18px; /* checkbox box (Design System checkbox) */
   --tl-checkbox-border: 1.5px; /* checkbox outline width */
+  --tl-height-viewer: 680px;    /* CV viewer and extracted text panel, desktop (Spec 4) */
+  --tl-height-viewer-md: 600px; /* the same panels on tablet (Spec 4) */
+  --tl-height-text-sm: 360px;   /* extracted text on mobile, before it scrolls (Spec 4) */
+  --tl-size-pulse-dot: 7px;     /* the dot of the Processing label (Spec 4) */
   --tl-grid-cols: 12;  --tl-grid-gutter: 24px; --tl-grid-margin: 40px;   /* ≥ 1280 */
   /* 960–1279: 12 cols / 24 gutter / 32 margin · 600–959: 8 / 16 / 24 · < 600: 4 / 16 / 20 */
   --tl-bp-sm: 600px; --tl-bp-md: 960px; --tl-bp-lg: 1280px;
@@ -135,6 +141,7 @@
   --tl-dur-success: 600ms;
   --tl-dur-shimmer: 1400ms;
   --tl-dur-spin: 900ms;     /* one turn of a loading spinner */
+  --tl-dur-pulse: 1600ms;   /* one beat of the Processing dot (Spec 4) */
   --tl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* entrances, movement */
   --tl-ease-snappy: cubic-bezier(0.4, 0, 0.2, 1);     /* hover, press, exits */
   --tl-ease-success: cubic-bezier(0.34, 1.2, 0.64, 1);/* success check only — ~2% overshoot */

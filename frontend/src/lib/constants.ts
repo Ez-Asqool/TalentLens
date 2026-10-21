@@ -37,3 +37,9 @@ export const MAX_CV_SIZE_MB = 5;
 export const MAX_CV_PAGES = 10;
 export const NAME_MIN_LENGTH = 2;
 export const NAME_MAX_LENGTH = 100;
+
+// Spec 4. Candidates (recruiter view).
+export const STATUS_REFRESH_INTERVAL_SECONDS = 5;
+export const CV_LINK_EXPIRY_MINUTES = 5;
+export const MIN_SCORE = 0;
+export const MAX_SCORE = 100;

@@ -28,6 +28,21 @@
   color: var(--tl-text-secondary);
 }
 
+.error {
+  background: var(--tl-status-failed-bg);
+  border-color: var(--tl-status-failed-bg);
+  color: var(--tl-status-failed-fg);
+}
+
+.pulse {
+  flex: none;
+  width: var(--tl-size-pulse-dot);
+  height: var(--tl-size-pulse-dot);
+  border-radius: 50%;
+  background: var(--tl-accent);
+  animation: tl-pulse var(--tl-dur-pulse) var(--tl-ease-snappy) infinite;
+}
+
 /* No border: the tint, icon, and word are enough (owner decision, Day 6). */
 .brass {
   background: var(--tl-brass-tint);

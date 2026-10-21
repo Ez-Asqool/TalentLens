@@ -1,0 +1,185 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
+import { SORT_WORDS, candidatesText } from "../../labels";
+import {
+  DEFAULT_FILTERS,
+  FIRST_PAGE,
+  activeFilterCount,
+  listQueryToSearch,
+  parseListQuery,
+  type ListFilters,
+  type ListQuery,
+} from "../../listQuery";
+import type { SortOrder } from "../../types";
+import { useCandidateList, type ListData } from "../../useCandidateList";
+import { useScreenLayout } from "../../useScreenLayout";
+import { CandidateRows } from "./CandidateRows";
+import { FilterPanel } from "./FilterPanel";
+import { ListHeader } from "./ListHeader";
+import { EmptyList, ListLoadError, ListRoleNotFound, ListSkeleton, NoMatches } from "./ListStates";
+import { Pagination } from "./Pagination";
+import styles from "./CandidateList.module.css";
+
+// What a finished action announces once its page has arrived (design copy).
+type PendingAnnouncement = "apply" | "clear" | "page" | null;
+
+// The candidate list of one role (screen 9, Spec 4). The address holds the filters, sort, and
+// page (S4-B18, S4-B22), so reload and Back keep them; every change pushes a new address.
+export function CandidateListPage({ roleId }: { roleId: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const parsed = useMemo(() => parseListQuery(new URLSearchParams(searchParams.toString())), [searchParams]);
+  const search = listQueryToSearch(parsed.query);
+  const [announcement, announce] = usePoliteAnnouncement();
+  const pendingAnnouncementRef = useRef<PendingAnnouncement>(null);
+
+  const addressFor = useCallback((nextSearch: string) => (nextSearch ? `${pathname}?${nextSearch}` : pathname), [pathname]);
+  const replaceSearch = useCallback(
+    (nextSearch: string) => router.replace(addressFor(nextSearch), { scroll: false }),
+    [router, addressFor],
+  );
+  const list = useCandidateList(roleId, search, replaceSearch);
+
+  // An unknown status, fit, or sort, or a bad page, was replaced by its default: show that in
+  // the address too (S4-E16).
+  useEffect(() => {
+    if (parsed.needsRewrite) replaceSearch(search);
+  }, [parsed.needsRewrite, replaceSearch, search]);
+
+  const loadedData = list.view.kind === "loaded" ? list.view.data : null;
+  useEffect(() => {
+    const pending = pendingAnnouncementRef.current;
+    if (!pending || !loadedData || loadedData.search !== search) return;
+    pendingAnnouncementRef.current = null;
+    announce(announcementFor(pending, loadedData));
+  }, [loadedData, search, announce]);
+
+  function goTo(query: ListQuery, pending: PendingAnnouncement) {
+    pendingAnnouncementRef.current = pending;
+    router.push(addressFor(listQueryToSearch(query)), { scroll: false });
+  }
+
+  // Applying, clearing, and changing the sort return to page 1 (S4-B18, S4-B22).
+  const apply = (filters: ListFilters, sort: SortOrder) => goTo({ filters, sort, page: FIRST_PAGE }, "apply");
+  // Clear filters keeps the applied sort (S4-B22).
+  const clear = () => goTo({ filters: DEFAULT_FILTERS, sort: parsed.query.sort, page: FIRST_PAGE }, "clear");
+  const showPage = (page: number) => goTo({ ...parsed.query, page }, "page");
+
+  function refreshByHand() {
+    void list.refresh().then((isUpdated) => {
+      if (isUpdated) announce("List updated.");
+    });
+  }
+
+  return (
+    <div className={styles.page}>
+      <p aria-live="polite" className="visually-hidden">
+        {announcement}
+      </p>
+      {list.view.kind === "loading" && <ListSkeleton />}
+      {list.view.kind === "error" && <ListLoadError onRetry={list.retry} />}
+      {list.view.kind === "notFound" && <ListRoleNotFound />}
+      {loadedData && (
+        <LoadedList
+          data={loadedData}
+          query={parsed.query}
+          search={search}
+          roleId={roleId}
+          isUpdating={list.isUpdating}
+          isRefreshing={list.isRefreshing}
+          hasRefreshFailed={list.hasRefreshFailed}
+          onRefresh={refreshByHand}
+          onApply={apply}
+          onClear={clear}
+          onPage={showPage}
+        />
+      )}
+    </div>
+  );
+}
+
+type LoadedListProps = {
+  data: ListData;
+  query: ListQuery;
+  search: string;
+  roleId: string;
+  isUpdating: boolean;
+  isRefreshing: boolean;
+  hasRefreshFailed: boolean;
+  onRefresh: () => void;
+  onApply: (filters: ListFilters, sort: SortOrder) => void;
+  onClear: () => void;
+  onPage: (page: number) => void;
+};
+
+function LoadedList({
+  data,
+  query,
+  search,
+  roleId,
+  isUpdating,
+  isRefreshing,
+  hasRefreshFailed,
+  onRefresh,
+  onApply,
+  onClear,
+  onPage,
+}: LoadedListProps) {
+  const layout = useScreenLayout();
+  const { role, result } = data;
+  const hasCandidates = result !== null && result.totalCount > 0;
+  const hasRows = result !== null && result.candidates.length > 0;
+  const isAutoUpdating = result?.candidates.some((row) => row.status === "processing") ?? false;
+  const detailsHref = (candidateId: string) =>
+    `/roles/${roleId}/candidates/${candidateId}${search ? `?${search}` : ""}`;
+
+  return (
+    <div className={`tl-enter ${styles.loaded}`}>
+      <ListHeader
+        role={role}
+        totalCount={result?.totalCount ?? null}
+        showRefresh={hasCandidates}
+        isAutoUpdating={isAutoUpdating}
+        isRefreshing={isRefreshing}
+        hasRefreshFailed={hasRefreshFailed}
+        onRefresh={onRefresh}
+      />
+      {(result === null || hasCandidates) && (
+        <FilterPanel
+          key={search}
+          applied={query}
+          addressErrors={data.filterErrors}
+          isMobile={layout === "mobile"}
+          onApply={onApply}
+          onClear={onClear}
+        />
+      )}
+      <div aria-busy={isUpdating} className={isUpdating ? styles.updating : undefined}>
+        {result !== null && result.totalCount === 0 && <EmptyList role={role} />}
+        {hasCandidates && !hasRows && <NoMatches totalCount={result.totalCount} onClear={onClear} />}
+        {hasRows && (
+          <div className={layout === "mobile" ? styles.mobileList : styles.tableCard}>
+            <CandidateRows
+              rows={result.candidates}
+              layout={layout}
+              caption={`Candidates for ${role.title}, ${SORT_WORDS[query.sort].toLowerCase()}`}
+              detailsHref={detailsHref}
+            />
+            <Pagination result={result} hasActiveFilters={activeFilterCount(query.filters) > 0} onPage={onPage} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function announcementFor(pending: Exclude<PendingAnnouncement, null>, data: ListData): string {
+  if (pending === "clear") return "Filters cleared.";
+  if (!data.result) return "";
+  if (pending === "page") return `Page ${data.result.page} of ${data.result.pageCount}.`;
+  return data.result.matchingCount > 0 ? `${candidatesText(data.result.matchingCount)} shown.` : "No candidates match.";
+}

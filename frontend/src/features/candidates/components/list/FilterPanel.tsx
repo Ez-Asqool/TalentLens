@@ -1,0 +1,280 @@
+"use client";
+
+import { ChevronDown, CircleAlert, SlidersHorizontal } from "lucide-react";
+import { useState, type ChangeEvent } from "react";
+import { MAX_EXPERIENCE_YEARS, MAX_SCORE, MIN_SCORE } from "@/lib/constants";
+import { FIT_WORDS, SORT_WORDS, STATUS_WORDS } from "../../labels";
+import {
+  ALL,
+  MIN_YEARS,
+  SORT_ORDERS,
+  activeFilterCount,
+  filterErrorMessage,
+  filterErrorSummary,
+  rangeValue,
+  validateFilters,
+  withRangeValue,
+  type FilterErrors,
+  type ListFilters,
+  type ListQuery,
+  type RangeField,
+} from "../../listQuery";
+import type { CandidateStatus, FitLabel, SortOrder } from "../../types";
+import styles from "./FilterPanel.module.css";
+
+type FilterPanelProps = {
+  applied: ListQuery;
+  // Errors of the filters in the address (an edited address, or a backend that disagreed).
+  addressErrors: FilterErrors;
+  isMobile: boolean;
+  onApply: (filters: ListFilters, sort: SortOrder) => void;
+  onClear: () => void;
+};
+
+const PANEL_ID = "candidate-filters";
+const FIELD_ORDER: readonly RangeField[] = ["score_min", "score_max", "years_min", "years_max"];
+
+function fieldId(field: RangeField): string {
+  return `filter-${field}`;
+}
+
+function errorId(field: RangeField): string {
+  return `filter-${field}-error`;
+}
+
+// Status, fit label, score range, years range, sort, Apply, and Clear filters (S4-B14 to S4-B22).
+// Nothing changes the list until Apply. Errors appear on Apply, then follow the typing (design
+// assumption), and focus moves to the first invalid field. The parent remounts the panel when the
+// address changes, so it always starts from the applied values.
+export function FilterPanel({ applied, addressErrors, isMobile, onApply, onClear }: FilterPanelProps) {
+  const [draft, setDraft] = useState<ListFilters>(applied.filters);
+  const [sort, setSort] = useState<SortOrder>(applied.sort);
+  const [showErrors, setShowErrors] = useState(Object.keys(addressErrors).length > 0);
+  // The backend's errors stay until the recruiter changes a value.
+  const [backendErrors, setBackendErrors] = useState<FilterErrors>(addressErrors);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const errors: FilterErrors = showErrors ? { ...backendErrors, ...validateFilters(draft) } : {};
+  const errorCount = Object.keys(errors).length;
+
+  function changeDraft(next: ListFilters) {
+    setDraft(next);
+    setBackendErrors({});
+  }
+
+  function apply() {
+    const found = validateFilters(draft);
+    const firstInvalid = FIELD_ORDER.find((field) => found[field]);
+    if (firstInvalid) {
+      setShowErrors(true);
+      document.getElementById(fieldId(firstInvalid))?.focus();
+      return;
+    }
+    onApply(draft, sort);
+  }
+
+  const isPanelShown = !isMobile || isOpen;
+
+  return (
+    <section aria-label="Filter and sort" className={styles.section}>
+      {isMobile && (
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={PANEL_ID}
+          onClick={() => setIsOpen((current) => !current)}
+          className={styles.toggle}
+        >
+          <SlidersHorizontal aria-hidden="true" size={16} />
+          Filters
+          {activeFilterCount(applied.filters) > 0 && (
+            <span className={styles.activeCount}>{activeFilterCount(applied.filters)} active</span>
+          )}
+          <span className={styles.toggleSpacer} />
+          <span className={styles.toggleSort}>{SORT_WORDS[applied.sort]}</span>
+          <ChevronDown aria-hidden="true" size={16} className={isOpen ? styles.chevronOpen : styles.chevron} />
+        </button>
+      )}
+      <div id={PANEL_ID} hidden={!isPanelShown} className={styles.panel}>
+        <div className={styles.groups}>
+          <div role="group" aria-labelledby="filter-group-status" className={styles.group}>
+            <span id="filter-group-status" className={styles.groupLabel}>
+              Status and fit
+            </span>
+            <div className={styles.selectPair}>
+              <SelectField
+                id="filter-status"
+                label="Status"
+                value={draft.status}
+                options={[[ALL, "All"], ...entries(STATUS_WORDS)]}
+                onChange={(value) => changeDraft({ ...draft, status: value as CandidateStatus | typeof ALL })}
+              />
+              <SelectField
+                id="filter-fit"
+                label="Fit label"
+                value={draft.fit}
+                options={[[ALL, "All"], ...entries(FIT_WORDS)]}
+                onChange={(value) => changeDraft({ ...draft, fit: value as FitLabel | typeof ALL })}
+              />
+            </div>
+          </div>
+          <RangeGroup
+            name="score"
+            legend="Score"
+            minField="score_min"
+            maxField="score_max"
+            draft={draft}
+            errors={errors}
+            onChange={changeDraft}
+          />
+          <RangeGroup
+            name="years"
+            legend="Years of experience · AI estimate"
+            minField="years_min"
+            maxField="years_max"
+            draft={draft}
+            errors={errors}
+            onChange={changeDraft}
+          />
+          <div className={styles.group}>
+            <label htmlFor="filter-sort" className={styles.groupLabel}>
+              Sort
+            </label>
+            <SelectField
+              id="filter-sort"
+              label="Order"
+              labelIsDecoration
+              value={sort}
+              options={SORT_ORDERS.map((order) => [order, SORT_WORDS[order]])}
+              onChange={(value) => setSort(value as SortOrder)}
+            />
+          </div>
+        </div>
+        <div className={styles.footer}>
+          <button type="button" onClick={apply} className={`tl-press ${styles.applyButton}`}>
+            Apply
+          </button>
+          <button type="button" onClick={onClear} className={`tl-press ${styles.clearButton}`}>
+            Clear filters
+          </button>
+          {errorCount > 0 && (
+            <span role="alert" className={styles.summary}>
+              <CircleAlert aria-hidden="true" size={16} />
+              {filterErrorSummary(errorCount)}
+            </span>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function entries(words: Record<string, string>): [string, string][] {
+  return Object.entries(words);
+}
+
+type SelectFieldProps = {
+  id: string;
+  label: string;
+  value: string;
+  options: [string, string][];
+  onChange: (value: string) => void;
+  // The Sort group's own heading is the label; "Order" only lines the field up with the others.
+  labelIsDecoration?: boolean;
+};
+
+function SelectField({ id, label, value, options, onChange, labelIsDecoration = false }: SelectFieldProps) {
+  return (
+    <div className={styles.field}>
+      {labelIsDecoration ? (
+        <span aria-hidden="true" className={styles.fieldLabel}>
+          {label}
+        </span>
+      ) : (
+        <label htmlFor={id} className={styles.fieldLabel}>
+          {label}
+        </label>
+      )}
+      <div className={styles.selectBox}>
+        <select
+          id={id}
+          value={value}
+          onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange(event.target.value)}
+          className={styles.select}
+        >
+          {options.map(([optionValue, optionLabel]) => (
+            <option key={optionValue} value={optionValue}>
+              {optionLabel}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden="true" size={16} className={styles.selectChevron} />
+      </div>
+    </div>
+  );
+}
+
+type RangeGroupProps = {
+  name: string;
+  legend: string;
+  minField: RangeField;
+  maxField: RangeField;
+  draft: ListFilters;
+  errors: FilterErrors;
+  onChange: (filters: ListFilters) => void;
+};
+
+function RangeGroup({ name, legend, minField, maxField, draft, errors, onChange }: RangeGroupProps) {
+  const legendId = `filter-group-${name}`;
+  const fields: [RangeField, "Min" | "Max"][] = [
+    [minField, "Min"],
+    [maxField, "Max"],
+  ];
+  return (
+    <div role="group" aria-labelledby={legendId} className={`${styles.group} ${styles.dividedGroup}`}>
+      <span id={legendId} className={styles.groupLabel}>
+        {legend}
+      </span>
+      <div className={styles.inputPair}>
+        {fields.map(([field, label]) => (
+          <div key={field} className={styles.field}>
+            <label htmlFor={fieldId(field)} className={styles.fieldLabel}>
+              {label}
+            </label>
+            <input
+              id={fieldId(field)}
+              inputMode="numeric"
+              autoComplete="off"
+              value={rangeValue(draft, field)}
+              placeholder={String(rangeBound(field))}
+              onChange={(event) => onChange(withRangeValue(draft, field, event.target.value))}
+              aria-invalid={errors[field] ? true : undefined}
+              aria-describedby={errors[field] ? errorId(field) : undefined}
+              className={styles.input}
+            />
+          </div>
+        ))}
+      </div>
+      {fields.map(([field, label]) => {
+        const rule = errors[field];
+        if (!rule) return null;
+        return (
+          <p key={field} id={errorId(field)} className={`tl-fade-in ${styles.error}`}>
+            <span className={styles.errorIconBox}>
+              <CircleAlert aria-hidden="true" size={16} />
+            </span>
+            {label}: {filterErrorMessage(field, rule)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+// The placeholder shows the end of the allowed range: the lowest for Min, the highest for Max.
+function rangeBound(field: RangeField): number {
+  if (field === "score_min") return MIN_SCORE;
+  if (field === "score_max") return MAX_SCORE;
+  if (field === "years_min") return MIN_YEARS;
+  return MAX_EXPERIENCE_YEARS;
+}

@@ -21,6 +21,11 @@
   to { transform: rotate(360deg); }
 }
 
+/* "Still working" beat of a small dot (the Processing status, Spec 4). */
+@keyframes tl-pulse {
+  50% { opacity: 0.35; transform: scale(0.72); }
+}
+
 /* Grows from nothing to the element's own transform, so a component sets the final scaleX. */
 @keyframes tl-grow-x {
   from { transform: scaleX(0); }

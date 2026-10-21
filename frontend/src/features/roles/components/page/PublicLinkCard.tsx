@@ -5,6 +5,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Button } from "@/components/Button";
 import { Switch } from "@/components/Switch";
 import { ROLE_NEARLY_FULL_REMAINING } from "@/lib/constants";
+import { publicLinkFor } from "@/lib/publicLink";
 import { applicationsFillRatio, isAtMaximum } from "../../roleStatus";
 import type { RoleDetail } from "../../types";
 import { RoleStatusLabel } from "../RoleStatusLabel";
@@ -16,11 +17,6 @@ const COPIED_VISIBLE_MILLISECONDS = 2400;
 const LINK_ID = "role-public-link";
 const SWITCH_LABEL_ID = "role-switch-label";
 const SWITCH_DESCRIPTION_ID = "role-switch-description";
-
-// The public link candidates open (S2-B6). The app's own origin, so it works on every host.
-export function publicLinkFor(token: string): string {
-  return `${window.location.origin}/apply/${token}`;
-}
 
 // Status text of the Copy table. Full is N >= max (S2-B9, S2-E12), so "reached" covers a count
 // above a lowered maximum too.

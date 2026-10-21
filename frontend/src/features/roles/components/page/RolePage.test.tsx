@@ -65,7 +65,9 @@ describe("RolePage states", () => {
     expect(screen.getByText("5 years")).toBeTruthy();
     expect(screen.getByText("Production ownership")).toBeTruthy();
     expect(within(linkCard()).getByLabelText("38 of 50 applications")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Candidates/ }).getAttribute("href")).toBe("/roles/role-1/candidates");
+    const candidatesLink = screen.getByRole("link", { name: /Candidates/ });
+    expect(candidatesLink.getAttribute("href")).toBe("/roles/role-1/candidates");
+    expect(candidatesLink.textContent).toBe("Candidates(38)");
     expect(screen.getByRole("link", { name: /History/ }).textContent).toContain("2 versions");
     expect(screen.getByRole("link", { name: /Edit/ }).getAttribute("href")).toBe("/roles/role-1/edit");
   });
