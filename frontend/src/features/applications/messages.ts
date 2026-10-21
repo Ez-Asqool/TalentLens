@@ -23,9 +23,9 @@ export const COPY = {
   dropAreaDragging: "Release to add your CV",
   choosePdf: "Choose PDF",
   remove: "Remove",
-  // S3-AC26: AI processing, the recruiter decides, data kept until the recruiter deletes it.
+  // S3-AC26: AI processing, the recruiter decides.
   consent:
-    "I agree that my application, including my CV, is processed by an AI system to help the recruiter review it. The recruiter makes the final decision. My data is kept until the recruiter deletes it.",
+    "I agree that my application, including my CV, is processed by an AI system to help the recruiter review it. The recruiter makes the final decision.",
   submit: "Submit application",
   submitting: "Submitting",
   submittingForScreenReaders: "Submitting application",

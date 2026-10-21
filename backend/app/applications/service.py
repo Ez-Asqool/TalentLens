@@ -62,7 +62,7 @@ logger = logging.getLogger(__name__)
 
 # The consent text the form shows; change this whenever that text changes (Terms,
 # "Consent text version"). Owned by the backend: the request never sets it.
-CONSENT_TEXT_VERSION = "2026-10-20"
+CONSENT_TEXT_VERSION = "2026-10-21"
 # The hidden field people never see or fill (S3-B2); a neutral name.
 HONEYPOT_FIELD = "website"
 

@@ -214,11 +214,18 @@ describe("Form rules", () => {
     expect(checkbox.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(checkbox);
     expect(checkbox.getAttribute("aria-checked")).toBe("false");
-    // The consent text states the three points of the Notes (S3-AC26).
+    // The consent text states the two points of the Notes (S3-AC26).
     expect(descriptionOf(checkbox)).toBe("");
-    expect(screen.getByText(/processed by an AI system/).textContent).toContain(
-      "The recruiter makes the final decision. My data is kept until the recruiter deletes it.",
+    expect(screen.getByText(/processed by an AI system/).textContent).toBe(
+      "I agree that my application, including my CV, is processed by an AI system to help the " +
+        "recruiter review it. The recruiter makes the final decision.",
     );
+  });
+
+  it("does not state how long the data is kept in the consent text (D-52)", async () => {
+    await renderOpenRole();
+
+    expect(screen.getByText(/processed by an AI system/).textContent).not.toContain("kept until");
   });
 
   it("has a honeypot that people and screen readers never reach", async () => {

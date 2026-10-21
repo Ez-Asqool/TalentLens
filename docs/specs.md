@@ -1,8 +1,8 @@
 # Feature Specs: TalentLens
 
-- **Version:** 1.8 (Spec 3: UI state for role info that could not be loaded)
-- **Previous:** 1.7 (Spec 3: S3-AC17 corrected for the strict name rule; a language detector failure gives the generic error, S3-E26; D-51); 1.6 (Spec 2: Description formatting hint, S2-B17, S2-AC30; Spec 3: how the description is shown, S3-B11, S3-B12, S3-AC27, S3-AC28; D-50); 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47); 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
-- **Date:** 2026-10-20
+- **Version:** 1.9 (Spec 3: the consent text no longer states how long data is kept; S3-AC26 and NFR-12 corrected; D-52)
+- **Previous:** 1.8 (Spec 3: UI state for role info that could not be loaded); 1.7 (Spec 3: S3-AC17 corrected for the strict name rule; a language detector failure gives the generic error, S3-E26; D-51); 1.6 (Spec 2: Description formatting hint, S2-B17, S2-AC30; Spec 3: how the description is shown, S3-B11, S3-B12, S3-AC27, S3-AC28; D-50); 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47); 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
+- **Date:** 2026-10-21
 - **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md`.
 
 This document describes what each V1 feature does, in enough detail to build and test it without guessing. It describes behavior, not implementation: how things are built belongs in `architecture.md`.
@@ -458,7 +458,7 @@ All rules are enforced on the backend as well as the frontend.
 - [x] **S3-AC23** An English CV that lists a language skill such as "Arabic (native)" or contains a few non-English words is accepted
 - [x] **S3-AC24** A name written in Arabic or another non-Latin script is rejected with the message "Please enter your name using English letters."; a name such as "José O'Brien-Smith" is accepted
 - [x] **S3-AC25** All messages and labels on the public page are in English
-- [x] **S3-AC26** The consent text next to the checkbox states the three points in the Notes (AI processing, the recruiter decides, data kept until the recruiter deletes it)
+- [x] **S3-AC26** The consent text next to the checkbox states the two points in the Notes (AI processing, the recruiter decides)
 - [x] **S3-AC27** A description with paragraphs, "- " bullet lines, "• " bullet lines, and single line breaks is shown as separate paragraphs, one bullet list per run of bullet lines, and kept line breaks. A description containing "<b>x</b>" and "\*\*x\*\*" shows those characters literally
 - [x] **S3-AC28** A description of the maximum length (`ROLE_DESCRIPTION_MAX_LENGTH`) is shown in full; on desktop the form stays in view while scrolling, and on tablet and mobile the "Apply now" button moves focus to the form
 
@@ -507,7 +507,7 @@ All rules are enforced on the backend as well as the frontend.
 | Role info could not be loaded | A generic error block with a retry button; no role title |
 
 ### Notes
-- The consent text states that the application is processed by an AI system to assist the recruiter, that the recruiter makes the decision, and that the data is kept until the recruiter deletes it (NFR-12).
+- The consent text states that the application is processed by an AI system to assist the recruiter and that the recruiter makes the decision.
 - The public page shows the role title and description. The description is therefore public (Spec 2 tells the recruiter so). Criteria are never shown.
 - IP addresses are used for rate limiting only and are not stored with the candidate.
 
@@ -983,7 +983,7 @@ These rules apply to the whole product. They are checked by hand in V1 unless a 
 
 ### Privacy and data
 - **NFR-11** Personal data collected from a candidate is limited to name, email, the CV file and its text, and the consent record. The IP address is used for rate limiting only and is never stored with the candidate (Spec 3).
-- **NFR-12** Candidate data is kept until the recruiter deletes the candidate or the role. There is no automatic expiry in V1. The consent text says so.
+- **NFR-12** Candidate data is kept until the recruiter deletes the candidate or the role. There is no automatic expiry in V1.
 - **NFR-13** The AI provider receives only the role information and the CV text (S5-B3, S5-AC11). No candidate email or consent data is sent.
 - **NFR-14** The product uses no analytics, advertising, or tracking cookies. Cookies or storage are used only for the signed-in session.
 - **NFR-15** Logs never contain passwords, tokens, CV text, or candidate emails.

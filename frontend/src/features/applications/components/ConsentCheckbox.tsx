@@ -11,7 +11,7 @@ type ConsentCheckboxProps = {
   onToggle: () => void;
 };
 
-// The consent checkbox (S3-AC26, NFR-12). The whole row is the click target; the box is a button
+// The consent checkbox (S3-AC26). The whole row is the click target; the box is a button
 // with checkbox semantics, labelled by the consent text (design).
 export function ConsentCheckbox({ isChecked, error, isBusy, onToggle }: ConsentCheckboxProps) {
   const id = useId();

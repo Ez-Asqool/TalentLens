@@ -52,6 +52,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-49 | Frontend data loading with plain effects through `lib/api`, no data library | No |
 | D-50 | Role description is plain text with three simple formatting rules; no markdown or HTML | No |
 | D-51 | Strict candidate name rule (HTML in a name is rejected); a language detector failure gives the generic error | No |
+| D-52 | The consent text states two points; retention is not stated on the page | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -475,6 +476,14 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: Relaxing the name rule to letters only, like S2-B14 for role text, so that symbols and HTML in a name would be stored as given.
 - Why: The validation table of Spec 3 already lists the allowed characters, and the form's error copy has one message for every broken character rule. A detector crash says nothing about the CV's language, so it must not be reported to the candidate as a language problem, and it must never let a CV through.
 - Trade-off: A name with a digit or a symbol (for example a suffix written as "III" is fine, but "Jane2" is not) cannot be submitted. A candidate whose CV meets a detector failure sees a generic error and has to try again.
+
+## D-52: The consent text states two points; retention is not stated on the page
+- Day: 10
+- Status: Decided
+- Decision: The consent text next to the checkbox states two points: the application, including the CV, is processed by an AI system to help the recruiter review it, and the recruiter makes the final decision. It no longer states how long the data is kept, and the page does not state it elsewhere. The retention rule itself is unchanged (NFR-12: kept until the recruiter deletes the candidate or the role, no automatic expiry in V1). The consent text version changes with the text, and existing candidates keep the version they saw (S3-AC20).
+- Alternatives: Keep all three points in the checkbox text; keep the retention sentence as a plain line under the checkbox.
+- Why: The product owner wants a shorter consent text.
+- Trade-off: The candidate is no longer told how long the data is kept. D-15 listed "keep the data handling statement in the consent text" as one of its mitigations, so that mitigation is weaker now; the demo is still disclosed by the owner when the link is shared.
 
 ---
 
