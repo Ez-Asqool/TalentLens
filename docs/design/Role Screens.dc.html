@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<title>TalentLens — Role form, Role page &amp; dialogs</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:var(--tl-surface-alt);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+</style>
+</helmet>
+<section id="spec2" style="padding:var(--tl-space-12);display:flex;flex-direction:column;gap:var(--tl-space-8)">
+  <header style="display:flex;align-items:flex-end;justify-content:space-between;gap:var(--tl-space-3);flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-prose)">
+      <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Ivory &amp; Emerald · Spec 2 · Roles and criteria</span>
+      <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Role form, Role page &amp; dialogs</h1>
+      <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Rows are states. Columns: Desktop 1280, Tablet 834, Mobile 390. Every frame is interactive: type, add and remove skills or criteria, submit, copy the link, flip the switch, open and close dialogs.</p>
+      <nav style="display:flex;gap:var(--tl-space-2);flex-wrap:wrap;font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight)"><a href="#form">1 · Role form</a><a href="#page">2 · Role page</a><a href="#dialogs">3 · Dialogs</a><a href="#copy">Copy</a><a href="#notes">Assumptions &amp; open points</a></nav>
+    </div>
+    <button type="button" onClick="{{ replayAll }}" style="display:inline-flex;align-items:center;gap:var(--tl-space-1);height:var(--tl-space-5);padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer" style-hover="background:var(--tl-canvas)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/rotate-ccw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/rotate-ccw.svg) center/contain no-repeat"></span>Replay entrance</button>
+  </header>
+
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div id="{{ g.anchor }}" style="display:flex;flex-direction:column;gap:var(--tl-space-6)">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-prose);padding-top:var(--tl-space-4);border-top:1px solid var(--tl-border-control)">
+        <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">{{ g.over }}</span>
+        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">{{ g.title }}</h2>
+        <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ g.desc }}</p>
+      </div>
+      <sc-for list="{{ g.rows }}" as="row" hint-placeholder-count="4">
+        <div style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+          <div style="display:flex;align-items:baseline;gap:var(--tl-space-1_5);border-bottom:1px solid var(--tl-border);padding-bottom:var(--tl-space-1_5)">
+            <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);color:var(--tl-brass-text)">{{ row.num }}</span>
+            <h3 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ row.title }}</h3>
+            <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">{{ row.note }}</span>
+          </div>
+          <div style="display:flex;gap:var(--tl-space-6);align-items:flex-start">
+            <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                <span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted)">{{ c.caption }}</span>
+                <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-border);border-radius:var(--tl-radius-lg);overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+                  <sc-if value="{{ c.isForm }}" hint-placeholder-val="{{ true }}">
+                    <dc-import name="Role Form" mode="{{ c.mode }}" state="{{ c.state }}" device="{{ c.device }}" dialog="{{ c.dialog }}" replay="{{ replay }}" hint-size="100%,900px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                  </sc-if>
+                  <sc-if value="{{ c.isPage }}" hint-placeholder-val="{{ false }}">
+                    <dc-import name="Role Page" state="{{ c.state }}" device="{{ c.device }}" dialog="{{ c.dialog }}" replay="{{ replay }}" hint-size="100%,900px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-for>
+
+  <div id="copy" style="max-width:var(--tl-width-content);display:flex;flex-direction:column;gap:var(--tl-space-3);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);padding:var(--tl-space-5)">
+    <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+      <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">Copy</h2>
+      <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">Every text, label and message on these screens. {n} = live value. Limits match Spec 2 exactly.</p>
+    </div>
+    <sc-for list="{{ copy }}" as="grp" hint-placeholder-count="5">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
+        <h3 style="margin:var(--tl-space-2) 0 0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ grp.title }}</h3>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--tl-space-1) var(--tl-space-4)">
+          <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Element</span>
+          <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Text</span>
+          <sc-for list="{{ grp.items }}" as="k" hint-placeholder-count="8">
+            <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border)">{{ k.el }}</span>
+            <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border);text-wrap:pretty">{{ k.text }}</span>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div id="notes" style="max-width:var(--tl-width-content);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--tl-space-3)">
+    <sc-for list="{{ notes }}" as="nb" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);padding:var(--tl-space-4)">
+        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ nb.title }}</h2>
+        <ol style="margin:0;padding:0 0 0 var(--tl-space-2);display:flex;flex-direction:column;gap:var(--tl-space-1)">
+          <sc-for list="{{ nb.items }}" as="it" hint-placeholder-count="6"><li style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);text-wrap:pretty">{{ it }}</li></sc-for>
+        </ol>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { replay: 0 };
+  renderVals() {
+    const devs = [['desktop', 'Desktop 1280', '1280px', '800px'], ['tablet', 'Tablet 834', '834px', '1112px'], ['mobile', 'Mobile 390', '390px', '844px']];
+    const mk = (kind, num, title, note, opts) => ({ num, title, note, cells: devs.map(([device, cap, w, h]) => ({
+      device, caption: cap, label: `${num} ${title} · ${cap}`, isForm: kind === 'form', isPage: kind === 'page',
+      mode: opts.mode || 'create', state: opts.state, dialog: opts.dialog || 'none',
+      w, h: opts.dialog && opts.dialog !== 'none' ? h : 'auto', ih: opts.dialog && opts.dialog !== 'none' ? '100%' : 'auto' })) });
+    const groups = [
+      { anchor: 'form', over: '1 · Create and edit', title: 'Role form', desc: 'One screen for both modes. Sections: Basics, Criteria, Applications. In the product the save bar sticks to the bottom of the viewport; here frames show the full page height.',
+        rows: [
+          mk('form', 'F1', 'Create · empty', 'Default max 50; nothing else prefilled', { state: 'empty' }),
+          mk('form', 'F2', 'Create · filled, valid', 'Save bar idle', { state: 'filled' }),
+          mk('form', 'F3', 'Create · saving', 'Fields read-only, both buttons disabled, spinner', { state: 'saving' }),
+          mk('form', 'F4', 'Edit · criteria changed', 'Note: “Saving will create version 3”', { mode: 'edit', state: 'filled' }),
+          mk('form', 'F5', 'Edit · only title and maximum changed', 'Note: version stays 2', { mode: 'edit', state: 'titleOnly' }),
+          mk('form', 'F6', 'Edit · saving', '', { mode: 'edit', state: 'saving' }),
+          mk('form', 'F7', 'Field errors', 'Too short, too long with length, duplicate, both lists, criterion name and description, ranges, English only', { state: 'errors' }),
+          mk('form', 'F8', 'Network failure', 'Input kept; save again', { mode: 'edit', state: 'network' }),
+          mk('form', 'F9', 'Edit conflict', 'S2-B12 · Save blocked until reload', { mode: 'edit', state: 'conflict' })
+        ] },
+      { anchor: 'page', over: '2 · Read-only', title: 'Role page', desc: 'Status = Disabled when applications are off (even if full), otherwise Full when N = max, otherwise Accepting. Description is public; criteria never are (S2-B13).',
+        rows: [
+          mk('page', 'P1', 'Loading', 'Skeleton', { state: 'loading' }),
+          mk('page', 'P2', 'Accepting', '38 / 50', { state: 'accepting' }),
+          mk('page', 'P3', 'Link copied', 'Inline confirmation for 2 s, announced politely', { state: 'copied' }),
+          mk('page', 'P4', 'Disabled', 'Link still shown, label Disabled', { state: 'disabled' }),
+          mk('page', 'P5', 'Full', '50 / 50, label Full', { state: 'full' }),
+          mk('page', 'P6', 'Disabled and full', 'Shows Disabled', { state: 'disabledFull' }),
+          mk('page', 'P7', 'Error', 'Try again', { state: 'error' }),
+          mk('page', 'P8', 'Not found', 'Same page for a missing role and someone else’s role', { state: 'notFound' })
+        ] },
+      { anchor: 'dialogs', over: '3 · Focus trapped, Esc closes, focus returns to trigger', title: 'Dialogs', desc: 'Max 480px, scrim, elevation 3. On mobile the dialog sits at the bottom with full-width buttons, primary on top. Safe action gets first focus.',
+        rows: [
+          mk('page', 'D1', 'Delete role', 'Exact candidate count; destructive confirm', { state: 'accepting', dialog: 'delete' }),
+          mk('page', 'D2', 'Regenerate link', 'Assumption: Spec 2 does not say whether this asks for confirmation', { state: 'accepting', dialog: 'regenerate' }),
+          mk('form', 'D3', 'Leave with unsaved changes', 'S2-E21', { mode: 'edit', state: 'filled', dialog: 'leave' })
+        ] }
+    ];
+    const copy = [
+      { title: 'Shared', items: [
+        { el: 'Top bar', text: 'TalentLens · Roles · recruiter@example.com' },
+        { el: 'Breadcrumb', text: 'Roles / Create role · Roles / Senior Backend Engineer / Edit · Roles / Senior Backend Engineer' },
+        { el: 'English-only error (any text field or skill)', text: 'Only English is supported. Please write this field in English.' } ] },
+      { title: 'Role form', items: [
+        { el: 'Page heading', text: 'Create role · Edit role' },
+        { el: 'Subheading', text: 'Create: Set the criteria every application for this role is evaluated against. · Edit: Senior Backend Engineer · Criteria version 2' },
+        { el: 'Section · Basics', text: 'Basics — The title and description candidates see on the application page.' },
+        { el: 'Title', text: 'Label: Title · Placeholder: For example, Senior Backend Engineer · Helper: 2 to 250 characters.' },
+        { el: 'Title errors', text: 'Enter a title. · Title must be at least 2 characters. It has {n}. · Title must be 250 characters or fewer. It has {n}.' },
+        { el: 'Description', text: 'Label: Description · Placeholder: What the role involves, the team, and what success looks like. · Helper: Shown publicly on the application page. 20 to 5,000 characters.' },
+        { el: 'Description count (from 4,500)', text: '{n} / 5,000 (error tone above 5,000)' },
+        { el: 'Description errors', text: 'Enter a description. · Description must be at least 20 characters. It has {n}. · Description must be 5,000 characters or fewer. It has {n}.' },
+        { el: 'Section · Criteria', text: 'Criteria — Never shown to candidates. Every application is evaluated against these criteria.' },
+        { el: 'Required skills', text: 'Label: Required skills · Counter: {n} / 20 · Placeholder: For example, PostgreSQL / Add another skill · Helper: 1 to 20 skills, up to 150 characters each. Press Enter to add a skill.' },
+        { el: 'Preferred skills', text: 'Label: Preferred skills (optional) · Counter: {n} / 20 · Placeholder: For example, Kubernetes / Add another skill · Helper: Up to 20 skills, up to 150 characters each. A skill can be in one list only.' },
+        { el: 'Skill errors', text: 'Add at least one required skill. · A skill can be up to 150 characters. This one has {n}. · “{skill}” is already in this list. · “{skill}” is already in required skills. A skill can be in one list only. · “{skill}” is already in preferred skills. A skill can be in one list only. · You can add up to 20 skills in this list.' },
+        { el: 'Chip remove (screen readers)', text: 'Remove {skill} · Announced: {skill} added. / {skill} removed.' },
+        { el: 'Minimum years', text: 'Label: Minimum years of experience (optional) · Placeholder: None · Helper: A whole number from 0 to 60. Leave empty for no minimum. · Steppers: Decrease minimum years / Increase minimum years' },
+        { el: 'Minimum years error', text: 'Enter a whole number from 0 to 60.' },
+        { el: 'Custom criteria', text: 'Legend: Custom criteria (optional) · Counter: {n} / 10 · Helper: Up to 10. Each needs a unique name and a description. · Row: Criterion {n} · Remove · Name / Placeholder: For example, System design depth / Helper: Up to 150 characters. · Description / Placeholder: What a strong candidate shows for this criterion. / Helper: Up to 550 characters. / Count from 495: {n} / 550' },
+        { el: 'Add criterion', text: 'Add criterion · At 10: You’ve added the maximum of 10 criteria.' },
+        { el: 'Custom criterion errors', text: 'Enter a name for this criterion. · Name must be 150 characters or fewer. It has {n}. · Another criterion already uses this name. Names must be unique. · Add a description for this criterion. · Description must be 550 characters or fewer. It has {n}.' },
+        { el: 'Section · Applications', text: 'Applications — How many applications this role accepts.' },
+        { el: 'Maximum applications', text: 'Label: Maximum applications · Default 50 · Helper: A whole number from 1 to 100. Default 50. When the role reaches this number, it shows as Full and stops accepting applications.' },
+        { el: 'Maximum error', text: 'Enter a whole number from 1 to 100.' },
+        { el: 'Error summary', text: '1 field needs attention before you can save. · {n} fields need attention before you can save. · Links: field names' },
+        { el: 'Version note (edit)', text: 'Unchanged: Criteria are on version 2. Changing the description or any criteria creates version 3 when you save. Changing only the title or maximum applications doesn’t. · Versioned change: Saving will create version 3. You changed the description or criteria. Changing only the title or maximum applications doesn’t create a new version. · Title/max only: Saving keeps version 2. You changed only the title or maximum applications, which doesn’t create a new version.' },
+        { el: 'Buttons', text: 'Create role / Creating… · Save changes / Saving… · Cancel · Spinner label: Creating role / Saving role' },
+        { el: 'Network failure', text: 'Create: The role couldn’t be created because the connection failed. Everything you entered is still here. Try again. · Edit: Your changes couldn’t be saved because the connection failed. Everything you entered is still here. Try saving again.' },
+        { el: 'Edit conflict', text: 'This role changed since you opened it. Reload to continue. · Button: Reload · Save disabled, described as: Reload the role before saving.' },
+        { el: 'Toasts', text: 'Role created — {title} is accepting applications. · Changes saved — Criteria are now on version 3. / Criteria stay on version 2. · Role reloaded — You’re editing the latest version. · Changes discarded' } ] },
+      { title: 'Role page', items: [
+        { el: 'Header', text: 'Senior Backend Engineer · Status label · Created 2 Oct 2026 · Edit · Delete' },
+        { el: 'Status labels', text: 'Accepting · Disabled · Full' },
+        { el: 'Description card', text: 'Description · Shown publicly on the application page' },
+        { el: 'Criteria card', text: 'Criteria · Version 2 · Never shown to candidates · Required skills · Preferred skills · Minimum experience: {n} years · Custom criteria' },
+        { el: 'Applications card', text: 'Applications · {n} / {max} · {n} left (from 90%) · Maximum reached · Candidates ({n}) · History 2 versions' },
+        { el: 'Public link card', text: 'Public link · {url} · Copy link → Copied · Accept applications · On / Off · Regenerate link · Creates a new link. The current one stops working.' },
+        { el: 'Link note', text: 'Accepting: Anyone with this link can apply. Share it in your job posts. · Disabled: Applications are turned off. The link shows a closed page until you turn them back on. · Full: This role has reached its maximum of {max} applications. The link shows a closed page.' },
+        { el: 'Announcements', text: 'Link copied to clipboard. · Applications turned on. The link accepts applications. · Applications turned on. The role is full, so the link still shows a closed page. · Applications turned off. The link shows a closed page. · New link created.' },
+        { el: 'Error', text: 'This role couldn’t be loaded · The connection was interrupted before the role arrived. Nothing has been lost. · Try again' },
+        { el: 'Not found (missing or someone else’s)', text: 'Role not found · This role doesn’t exist, or you don’t have access to it. · Back to roles' } ] },
+      { title: 'Dialogs', items: [
+        { el: 'Delete role', text: 'Delete Senior Backend Engineer? · This permanently deletes {n} candidates and everything below. (1: 1 candidate · 0: No candidates have applied yet. The following is deleted permanently:) · The role and its public link · All 2 criteria versions · {n} candidates · Their evaluations · Their CV files · This can’t be undone. · Cancel · Delete role / Deleting…' },
+        { el: 'Delete toast', text: 'Role deleted — Senior Backend Engineer and its {n} candidates were deleted.' },
+        { el: 'Regenerate link', text: 'Regenerate the public link? · The current link stops working immediately. Anyone who opens it sees the closed page. · Submitted applications are not affected. All {n} stay with this role. · Applications stay on. / Applications stay off. Regenerating doesn’t change whether the role accepts applications. · Cancel · Regenerate link' },
+        { el: 'Regenerate toast', text: 'New link created — The previous link now shows the closed page.' },
+        { el: 'Leave with unsaved changes', text: 'Leave without saving? · Your changes to this role haven’t been saved. If you leave now, they’ll be lost. · Stay · Leave' },
+        { el: 'Close button (screen readers)', text: 'Close' } ] }
+    ];
+    const notes = [
+      { title: 'Assumptions', items: [
+        'Regenerating the link asks for confirmation. Spec 2 does not say; a broken shared link is hard to undo.',
+        'Duplicate checks for custom criterion names are case-insensitive, like skills.',
+        '“English only” means no letters outside the Latin script; accented Latin letters, digits and punctuation pass.',
+        'Lengths are measured after trimming leading and trailing spaces.',
+        'Edit conflict blocks Save; Reload loads the latest version and discards the local edits.',
+        'Save stays enabled when nothing changed; field errors are checked on submit, then live.',
+        'During saving, Cancel and all fields are disabled.',
+        'Leave and Cancel with no changes go straight back (no dialog). The Leave button uses the destructive style; Stay is focused first.',
+        'Delete needs no typed confirmation. The count shown is the candidates at the moment the dialog opens.',
+        'Role page focus: 2 criteria versions and “Created” date are sample data. Candidates and History are links to screens not in this delivery.',
+        'Sample account recruiter@example.com replaces the name used in the dashboard mock.',
+        'The enable/disable switch takes effect immediately, with no save and no confirmation.'
+      ] },
+      { title: 'Not in Spec 2', items: [
+        'Whether regenerating the link needs confirmation (marked as assumption).',
+        'What a candidate sees on the closed page, and its wording.',
+        'Whether lowering maximum applications below the current count is allowed, and what happens to the status.',
+        'Whether a Full role can be switched back on (we allow it; the link stays closed).',
+        'Whether editing criteria re-evaluates existing candidates.',
+        'Link format and domain (shown as https://apply.example.com/r/…).',
+        'Behaviour when copying to the clipboard fails.',
+        'Whether skills are trimmed or case-normalised when saved.',
+        'Order of custom criteria (reordering not designed).',
+        'What happens when another tab deletes the role while it is being edited.'
+      ] },
+      { title: 'Non-token values', items: [
+        'Switch: new component built from tokens (track 40×24, thumb 16, 3px inset). Not in the design system yet.',
+        'From existing components, not tokenised: status label height 26px, chip height 28px, chip remove button 22px with 12px icon, toast icon 22px with 13px glyph, inline icons 14px.',
+        'Dialog max width 480px and toast width 360px (from the Dialog and Toast components).',
+        'Progress bar height 4px, radius 2px; nav underline 2px; bullet marks 6px.',
+        'Skeleton shimmer gradient rgba(255,255,255,0.6) and 1.4s loop; spinner 0.9s linear loop (as in Roles dashboard and Auth).',
+        'Copy icon swap scale 0.6; “Copied” shows for 2,000 ms; toasts stay 3,200 ms.',
+        'Simulated network delays in the mocks (1,200–1,400 ms) are prototype-only.'
+      ] }
+    ];
+    return { groups, copy, notes, replay: this.state.replay, replayAll: () => this.setState(s => ({ replay: s.replay + 1 })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>TalentLens — Candidate</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent);text-underline-offset:3px}
+a:hover{color:var(--tl-accent-hover)}
+:focus{outline:none}
+:focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
+@keyframes tl-spin{to{transform:rotate(360deg)}}
+@keyframes tl-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative;width:100%;height:{{ rootH }};background:var(--tl-canvas);overflow:hidden">
+<div style="height:{{ rootH }};overflow:{{ scrollOv }}">
+  <header style="position:sticky;top:0;z-index:20;height:var(--tl-topbar);background:var(--tl-canvas);border-bottom:1px solid var(--tl-border);display:flex;align-items:center;gap:var(--tl-space-4);padding:0 {{ padX }}">
+    <a href="/roles" onClick="{{ noNav }}" style="font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);font-weight:var(--tl-h3-weight);line-height:var(--tl-h3-lh);color:var(--tl-ink);text-decoration:none">TalentLens</a>
+    <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+      <nav aria-label="Primary" style="position:relative;align-self:stretch;display:flex">
+        <a href="/roles" onClick="{{ noNav }}" style="display:flex;align-items:center;font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);color:var(--tl-ink);text-decoration:none">Roles</a>
+        <span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--tl-accent)"></span>
+      </nav>
+      <div style="flex:1"></div>
+      <button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account: recruiter@example.com" style="display:inline-flex;align-items:center;gap:var(--tl-space-1);height:var(--tl-space-5);padding:0 var(--tl-space-1);border:1px solid transparent;border-radius:var(--tl-radius-sm);background:transparent;color:var(--tl-ink-muted);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);cursor:pointer" style-hover="background:var(--tl-surface-alt);border-color:var(--tl-border)">
+        <span aria-hidden="true" style="width:var(--tl-space-4);height:var(--tl-space-4);border-radius:50%;background:var(--tl-accent-tint);color:var(--tl-accent);display:flex;align-items:center;justify-content:center;font-size:var(--tl-caption-size);font-weight:700">R</span>
+        <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><span>recruiter@example.com</span></sc-if>
+        <span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat"></span>
+      </button>
+    </sc-if>
+    <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1"></div>
+      <button type="button" aria-label="Menu" aria-expanded="false" style="width:var(--tl-space-6);height:var(--tl-space-6);margin-right:calc(-1 * var(--tl-space-1_5));border:none;border-radius:var(--tl-radius-sm);background:transparent;color:var(--tl-ink);display:flex;align-items:center;justify-content:center;cursor:pointer" style-hover="background:var(--tl-surface-alt)"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/menu.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/menu.svg) center/contain no-repeat"></span></button>
+    </sc-if>
+  </header>
+
+  <main style="max-width:calc(var(--tl-width-content) + 2 * var(--tl-space-5));margin:0 auto;padding:{{ mainPad }}">
+    <span aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ announce }}</span>
+
+    <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+      <div aria-busy="true" aria-label="Loading candidate" style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+        <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5);padding-bottom:var(--tl-space-3);border-bottom:1px solid var(--tl-border)">
+          <sc-for list="{{ skelHead }}" as="s" hint-placeholder-count="3"><div style="position:relative;overflow:hidden;width:{{ s.w }};max-width:100%;height:{{ s.h }};border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></div></sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:{{ gridCols }};gap:var(--tl-grid-gutter);align-items:start">
+          <div style="grid-column:{{ mainCol }};display:flex;flex-direction:column;border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);background:var(--tl-surface);overflow:hidden">
+            <div style="height:{{ tabH }};border-bottom:1px solid var(--tl-border);display:flex;align-items:center;gap:var(--tl-space-3);padding:0 var(--tl-space-2)"><span style="width:40px;height:12px;border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"></span><span style="width:96px;height:12px;border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"></span></div>
+            <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+              <div style="height:48px;background:var(--tl-canvas);border-bottom:1px solid var(--tl-border)"></div>
+              <div style="height:{{ viewerSkelH }};background:var(--tl-surface-alt);padding:var(--tl-space-4) var(--tl-space-3);display:flex;justify-content:center;overflow:hidden">
+                <div style="position:relative;overflow:hidden;width:100%;max-width:560px;height:100%;background:var(--tl-surface);border-radius:2px"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(236,232,224,0.7),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}"><div style="height:160px;background:var(--tl-surface)"></div></sc-if>
+          </div>
+          <div style="grid-column:{{ asideCol }};grid-row:{{ asideRowSkel }};display:flex;flex-direction:column;gap:var(--tl-space-1_5);padding:var(--tl-space-3);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md)">
+            <sc-for list="{{ skelAside }}" as="l" hint-placeholder-count="6"><div style="position:relative;overflow:hidden;width:{{ l.w }};height:{{ l.h }};border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></div></sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isNotFound }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--tl-space-1_5);padding:{{ blockPad }}">
+        <span style="width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-md);background:var(--tl-surface-alt);color:var(--tl-ink-muted);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/search-x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/search-x.svg) center/contain no-repeat"></span></span>
+        <span aria-hidden="true" style="display:block;width:var(--tl-space-4);height:1px;background:var(--tl-brass);margin:var(--tl-space-0_5) 0"></span>
+        <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight)">Candidate not found</h1>
+        <p style="margin:0;max-width:42ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">This candidate doesn’t exist, or you don’t have access to it.</p>
+        <a href="/roles/senior-backend-engineer/candidates" onClick="{{ goList }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};width:{{ blockBtnW }};padding:0 var(--tl-space-3);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);text-decoration:none;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);color:var(--tl-text-on-accent)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-left.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-left.svg) center/contain no-repeat"></span>Back to candidates</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isLoaded }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:{{ sectionGap }}">
+        <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5);padding-bottom:var(--tl-space-3);border-bottom:1px solid var(--tl-border)">
+          <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--tl-space-2);min-height:{{ backH }}">
+              <span style="min-width:0;font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Senior Backend Engineer</span>
+              <a href="/roles/senior-backend-engineer/candidates" onClick="{{ goList }}" style="flex:none;display:inline-flex;align-items:center;gap:var(--tl-space-0_5);min-height:{{ backH }};padding:0 var(--tl-space-0_5);margin-right:calc(-1 * var(--tl-space-0_5));border-radius:var(--tl-radius-xs);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted);text-decoration:none" style-hover="color:var(--tl-accent)">Back to candidates<span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat"></span></a>
+            </div>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-1) var(--tl-space-2)">
+              <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:{{ h1Size }};line-height:{{ h1Lh }};font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Mei Tanaka</h1>
+              <span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:var(--tl-radius-xs);border:1px solid var(--tl-border);background:var(--tl-surface);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);color:var(--tl-ink)"><span aria-hidden="true" style="width:13px;height:13px;background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat"></span>Evaluated</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:{{ metaDir }};align-items:{{ metaAlign }};justify-content:space-between;gap:var(--tl-space-1_5) var(--tl-space-2)">
+            <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">Applied 20 Oct 2026 at 14:32 UTC</span>
+            <div role="group" aria-label="Candidate actions" style="display:flex;flex-direction:{{ actDir }};gap:var(--tl-space-1)">
+              <sc-if value="{{ fileOk }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ download }}" disabled="{{ dlBusy }}" style="flex:{{ actFlex }};display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};min-width:9.5em;padding:0 var(--tl-space-2);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:{{ dlCursor }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)" style-active="transform:scale(var(--tl-press-scale))">
+                  <sc-if value="{{ dlBusy }}" hint-placeholder-val="{{ false }}"><span role="progressbar" aria-label="Preparing CV download" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span></sc-if>
+                  <sc-if value="{{ dlIdle }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/download.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/download.svg) center/contain no-repeat"></span></sc-if>
+                  {{ dlLabel }}</button>
+              </sc-if>
+              <button type="button" onClick="{{ openDelete }}" style="flex:{{ actFlex }};display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-error);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-error);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-error-tint);color:var(--tl-error-hover)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/trash-2.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/trash-2.svg) center/contain no-repeat"></span>Delete candidate</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:{{ gridCols }};gap:var(--tl-grid-gutter);align-items:start">
+          <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+            <section aria-label="CV" style="grid-column:{{ mainCol }};grid-row:{{ viewerRow }};display:flex;flex-direction:column;min-width:0;background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-1);overflow:hidden">
+              <div role="tablist" aria-label="CV views" onKeyDown="{{ onTabKey }}" style="display:flex;align-items:stretch;gap:var(--tl-space-2);padding:0 var(--tl-space-2);border-bottom:1px solid var(--tl-border)">
+                <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2">
+                  <button type="button" role="tab" id="{{ t.id }}" aria-selected="{{ t.sel }}" aria-controls="{{ t.panel }}" tabindex="{{ t.tabIndex }}" onClick="{{ t.select }}" style="position:relative;display:inline-flex;align-items:center;gap:var(--tl-space-1);height:{{ tabH }};padding:0 var(--tl-space-0_5);border:none;background:transparent;color:{{ t.color }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="color:var(--tl-ink)">
+                    <span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:{{ t.icon }};-webkit-mask:{{ t.icon }}"></span>{{ t.label }}
+                    <span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:1px;background:{{ t.bar }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)"></span>
+                  </button>
+                </sc-for>
+              </div>
+
+              <sc-if value="{{ tabCv }}" hint-placeholder-val="{{ true }}">
+                <div role="tabpanel" id="{{ ids.pCv }}" aria-labelledby="{{ ids.tCv }}" style="display:flex;flex-direction:column">
+                  <div style="display:flex;align-items:center;gap:var(--tl-space-1_5);min-height:48px;padding:var(--tl-space-0_5) var(--tl-space-1) var(--tl-space-0_5) var(--tl-space-2);background:var(--tl-canvas);border-bottom:1px solid var(--tl-border)">
+                    <span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-text.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-text.svg) center/contain no-repeat"></span>
+                    <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)">Mei_Tanaka_CV.pdf</span>
+                    <sc-if value="{{ fileOk }}" hint-placeholder-val="{{ true }}">
+                      <span aria-hidden="true" style="flex:none;width:1px;height:var(--tl-space-2);background:var(--tl-border)"></span>
+                      <span aria-live="polite" style="flex:none;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric);white-space:nowrap">{{ pageText }}</span>
+                    </sc-if>
+                    <span style="flex:1"></span>
+                    <sc-if value="{{ fileOk }}" hint-placeholder-val="{{ true }}">
+                      <button type="button" onClick="{{ openTab }}" disabled="{{ pdfLoading }}" style="flex:none;display:inline-flex;align-items:center;gap:var(--tl-space-0_5);height:{{ toolH }};padding:0 var(--tl-space-1);border:1px solid transparent;border-radius:var(--tl-radius-sm);background:transparent;color:{{ toolColor }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;white-space:nowrap" style-hover="background:var(--tl-surface-alt)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/external-link.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/external-link.svg) center/contain no-repeat"></span>Open in new tab</button>
+                      <button type="button" onClick="{{ download }}" disabled="{{ toolDlDis }}" aria-label="{{ toolDlAria }}" style="flex:none;display:inline-flex;align-items:center;gap:var(--tl-space-0_5);height:{{ toolH }};padding:0 var(--tl-space-1);border:1px solid transparent;border-radius:var(--tl-radius-sm);background:transparent;color:{{ toolColor }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;white-space:nowrap" style-hover="background:var(--tl-surface-alt)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/download.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/download.svg) center/contain no-repeat"></span>Download</button>
+                    </sc-if>
+                  </div>
+
+                  <sc-if value="{{ showPages }}" hint-placeholder-val="{{ true }}">
+                    <div ref="{{ viewerRef }}" onScroll="{{ onViewerScroll }}" tabindex="0" role="document" aria-label="CV preview, Mei_Tanaka_CV.pdf" style="height:{{ viewerH }};overflow:auto;padding:var(--tl-space-4) {{ viewerPadX }};background:var(--tl-surface-alt);display:flex;flex-direction:column;align-items:center;gap:var(--tl-space-3)" style-focus="box-shadow:inset 0 0 0 2px var(--tl-accent)">
+                      <div data-page="1" style="flex:none;width:100%;max-width:560px;aspect-ratio:1 / 1.414;background:var(--tl-surface);border-radius:2px;box-shadow:var(--tl-shadow-2);padding:44px 48px;display:flex;flex-direction:column;gap:14px;color:#2A2926;font-family:var(--tl-font-sans);overflow:hidden">
+                        <div style="display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1.5px solid #2A2926">
+                          <span style="font-family:var(--tl-font-serif);font-size:28px;line-height:30px;font-weight:600;letter-spacing:-0.01em">Mei Tanaka</span>
+                          <span style="font-size:11px;line-height:15px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase">Backend engineer</span>
+                          <span style="font-size:9.5px;line-height:14px;color:#5F5A52">Osaka, Japan · mei.tanaka@mail.com · github.com/meitanaka-dev</span>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:4px">
+                          <span style="font-size:9px;line-height:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase">Summary</span>
+                          <p style="margin:0;font-size:9.5px;line-height:14px">Backend engineer with 10 years of experience building and running high-traffic services in Go and PostgreSQL. I like owning a service end to end, from design to on-call.</p>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:9px">
+                          <span style="font-size:9px;line-height:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase">Experience</span>
+                          <sc-for list="{{ cvJobs }}" as="j" hint-placeholder-count="3">
+                            <div style="display:flex;flex-direction:column;gap:2px">
+                              <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;line-height:14px"><span style="font-weight:700">{{ j.title }}</span><span style="color:#5F5A52;font-variant-numeric:tabular-nums;white-space:nowrap">{{ j.dates }}</span></div>
+                              <span style="font-size:9.5px;line-height:13px;font-style:italic;color:#5F5A52">{{ j.company }}</span>
+                              <ul style="margin:2px 0 0;padding-left:12px;display:flex;flex-direction:column;gap:1px">
+                                <sc-for list="{{ j.points }}" as="pt" hint-placeholder-count="2"><li style="font-size:9.5px;line-height:13.5px">{{ pt }}</li></sc-for>
+                              </ul>
+                            </div>
+                          </sc-for>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:4px">
+                          <span style="font-size:9px;line-height:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase">Skills</span>
+                          <p style="margin:0;font-size:9.5px;line-height:14px">Go, PostgreSQL, Kafka, gRPC, REST API design, Kubernetes, Terraform, distributed systems, observability (Prometheus, OpenTelemetry)</p>
+                        </div>
+                        <span style="margin-top:auto;align-self:flex-end;font-size:8.5px;color:#8A8378;font-variant-numeric:tabular-nums">1 / 2</span>
+                      </div>
+                      <div data-page="2" style="flex:none;width:100%;max-width:560px;aspect-ratio:1 / 1.414;background:var(--tl-surface);border-radius:2px;box-shadow:var(--tl-shadow-2);padding:44px 48px;display:flex;flex-direction:column;gap:14px;color:#2A2926;font-family:var(--tl-font-sans);overflow:hidden">
+                        <div style="display:flex;flex-direction:column;gap:4px">
+                          <span style="font-size:9px;line-height:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase">Education</span>
+                          <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;line-height:14px"><span style="font-weight:700">BSc Computer Science</span><span style="color:#5F5A52;font-variant-numeric:tabular-nums">2015</span></div>
+                          <span style="font-size:9.5px;line-height:13px;font-style:italic;color:#5F5A52">Kyoto University</span>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:4px">
+                          <span style="font-size:9px;line-height:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase">Languages</span>
+                          <p style="margin:0;font-size:9.5px;line-height:14px">Japanese (native), English (fluent)</p>
+                        </div>
+                        <span style="margin-top:auto;align-self:flex-end;font-size:8.5px;color:#8A8378;font-variant-numeric:tabular-nums">2 / 2</span>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ pdfLoading }}" hint-placeholder-val="{{ false }}">
+                    <div aria-busy="true" style="position:relative;height:{{ viewerH }};overflow:hidden;padding:var(--tl-space-4) {{ viewerPadX }};background:var(--tl-surface-alt);display:flex;justify-content:center">
+                      <div style="width:100%;max-width:560px;height:100%;background:var(--tl-surface);border-radius:2px;box-shadow:var(--tl-shadow-1);padding:44px 48px;display:flex;flex-direction:column;gap:12px">
+                        <sc-for list="{{ pdfSkel }}" as="l" hint-placeholder-count="8"><span style="position:relative;overflow:hidden;display:block;width:{{ l.w }};height:{{ l.h }};margin-top:{{ l.mt }};border-radius:2px;background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></span></sc-for>
+                      </div>
+                      <div role="status" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:var(--tl-space-1);padding:var(--tl-space-1) var(--tl-space-2);border-radius:var(--tl-radius-pill);background:var(--tl-surface);border:1px solid var(--tl-border);box-shadow:var(--tl-shadow-2);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);white-space:nowrap">
+                        <span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span>Loading PDF…
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ fileMissing }}" hint-placeholder-val="{{ false }}">
+                    <div role="alert" style="min-height:{{ missingH }};padding:var(--tl-space-5) var(--tl-space-3);background:var(--tl-canvas);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--tl-space-1_5)">
+                      <span style="width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-md);background:var(--tl-error-tint);color:var(--tl-error);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-x.svg) center/contain no-repeat"></span></span>
+                      <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">File unavailable</h2>
+                      <p style="margin:0;max-width:40ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">The CV file can’t be shown or downloaded right now. The extracted text is still available, and the rest of this page works as usual.</p>
+                      <button type="button" onClick="{{ showText }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/text.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/text.svg) center/contain no-repeat"></span>View extracted text</button>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ tabText }}" hint-placeholder-val="{{ false }}">
+                <div role="tabpanel" id="{{ ids.pText }}" aria-labelledby="{{ ids.tText }}" style="display:flex;flex-direction:column">
+                  <div style="display:flex;align-items:center;gap:var(--tl-space-1);min-height:48px;padding:var(--tl-space-0_5) var(--tl-space-2);background:var(--tl-canvas);border-bottom:1px solid var(--tl-border);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">
+                    <span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/info.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/info.svg) center/contain no-repeat"></span>
+                    The plain text the AI read from the PDF. Layout is not kept.
+                  </div>
+                  <div tabindex="0" role="region" aria-label="Extracted CV text" style="height:{{ viewerH }};overflow:auto;padding:var(--tl-space-3) var(--tl-space-4)" style-focus="box-shadow:inset 0 0 0 2px var(--tl-accent)">
+                    <p style="margin:0;max-width:var(--tl-width-prose);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink);white-space:pre-wrap;overflow-wrap:anywhere">{{ cvText }}</p>
+                  </div>
+                </div>
+              </sc-if>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+            <section aria-labelledby="{{ ids.mFile }}" style="grid-column:1 / -1;display:flex;flex-direction:column;gap:var(--tl-space-2);padding:var(--tl-space-2);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-1)">
+              <div style="display:flex;align-items:center;gap:var(--tl-space-1_5)">
+                <span style="flex:none;width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-sm);background:{{ mIconBg }};color:{{ mIconFg }};display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:{{ mIcon }};-webkit-mask:{{ mIcon }}"></span></span>
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                  <span id="{{ ids.mFile }}" style="font-size:var(--tl-body-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);overflow-wrap:anywhere">Mei_Tanaka_CV.pdf</span>
+                  <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">{{ mFileMeta }}</span>
+                </div>
+              </div>
+              <sc-if value="{{ fileOk }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ openTab }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);width:100%;height:var(--tl-space-6);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-accent);font-family:var(--tl-font-sans);font-size:var(--tl-body-lg-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-tint)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/external-link.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/external-link.svg) center/contain no-repeat"></span>Open PDF</button>
+              </sc-if>
+              <sc-if value="{{ fileMissing }}" hint-placeholder-val="{{ false }}">
+                <div role="alert" style="display:flex;gap:var(--tl-space-1);padding:var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:var(--tl-error-tint);color:var(--tl-error);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);text-wrap:pretty">
+                  <span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>
+                  <span><span style="font-weight:var(--tl-h4-weight)">File unavailable.</span> The CV file can’t be shown or downloaded right now. The extracted text below is still available.</span>
+                </div>
+              </sc-if>
+            </section>
+            <section aria-labelledby="{{ ids.mText }}" style="grid-column:1 / -1;display:flex;flex-direction:column;background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);overflow:hidden">
+              <div style="display:flex;flex-direction:column;gap:2px;padding:var(--tl-space-2);border-bottom:1px solid var(--tl-border)">
+                <h2 id="{{ ids.mText }}" style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">Extracted text</h2>
+                <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">The plain text the AI read from the PDF. Layout is not kept.</span>
+              </div>
+              <div tabindex="0" role="region" aria-labelledby="{{ ids.mText }}" style="max-height:360px;overflow:auto;padding:var(--tl-space-2);background:var(--tl-canvas)" style-focus="box-shadow:inset 0 0 0 2px var(--tl-accent)">
+                <p style="margin:0;font-family:var(--tl-font-sans);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink);white-space:pre-wrap;overflow-wrap:anywhere">{{ cvText }}</p>
+              </div>
+            </section>
+          </sc-if>
+
+          <aside aria-labelledby="{{ ids.info }}" style="grid-column:{{ asideCol }};grid-row:{{ asideRow }};display:flex;flex-direction:column;gap:var(--tl-space-2);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-1);padding:{{ cardPad }}">
+            <h2 id="{{ ids.info }}" style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">Candidate</h2>
+            <dl style="margin:0;display:flex;flex-direction:column">
+              <sc-for list="{{ info }}" as="f" hint-placeholder-count="3">
+                <div style="display:flex;flex-direction:column;gap:2px;padding:var(--tl-space-1_5) 0;border-top:1px solid var(--tl-stone-tint)">
+                  <dt style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">{{ f.k }}</dt>
+                  <dd style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-variant-numeric:var(--tl-numeric);overflow-wrap:anywhere">{{ f.v }}</dd>
+                </div>
+              </sc-for>
+            </dl>
+            <div role="group" aria-labelledby="{{ ids.consent }}" style="display:flex;flex-direction:column;gap:var(--tl-space-1_5);padding:var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface-hover)">
+              <span id="{{ ids.consent }}" style="display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/shield-check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/shield-check.svg) center/contain no-repeat"></span>Consent record</span>
+              <dl style="margin:0;display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                <sc-for list="{{ consent }}" as="f" hint-placeholder-count="2">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px var(--tl-space-1_5)">
+                    <dt style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">{{ f.k }}</dt>
+                    <dd style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-caption-weight);font-variant-numeric:var(--tl-numeric)">{{ f.v }}</dd>
+                  </div>
+                </sc-for>
+              </dl>
+            </div>
+          </aside>
+
+          <section aria-label="Evaluation (defined in Spec 5)" style="grid-column:{{ mainCol }};grid-row:{{ evalRow }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:160px;padding:var(--tl-space-3);border:1px dashed var(--tl-border-control);border-radius:var(--tl-radius-md);text-align:center">
+            <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Placeholder</span>
+            <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink-muted)">Evaluation (defined in Spec 5)</span>
+          </section>
+          <section aria-label="All evaluations (defined in Spec 6)" style="grid-column:{{ mainCol }};grid-row:{{ allRow }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:120px;padding:var(--tl-space-3);border:1px dashed var(--tl-border-control);border-radius:var(--tl-radius-md);text-align:center">
+            <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Placeholder</span>
+            <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink-muted)">All evaluations (defined in Spec 6)</span>
+          </section>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+</div>
+
+<sc-if value="{{ dlgOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;z-index:50;display:flex;align-items:{{ dlgAlign }};justify-content:center;padding:var(--tl-space-3) {{ dlgPadX }}">
+    <div onClick="{{ closeDlg }}" style="position:absolute;inset:0;background:var(--tl-scrim);opacity:{{ dlg.scrimOp }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out)"></div>
+    <div ref="{{ dialogRef }}" role="alertdialog" aria-modal="true" aria-labelledby="{{ ids.dlgTitle }}" aria-describedby="{{ ids.dlgDesc }}" onKeyDown="{{ onDlgKey }}" style="position:relative;width:100%;max-width:480px;max-height:100%;overflow:auto;background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-lg);box-shadow:var(--tl-shadow-3);padding:{{ dlgPad }};display:flex;flex-direction:column;gap:var(--tl-space-1_5);opacity:{{ dlg.op }};transform:{{ dlg.tf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+      <button type="button" aria-label="Close" onClick="{{ closeDlg }}" disabled="{{ dlgBusy }}" style="position:absolute;top:var(--tl-space-1_5);right:var(--tl-space-1_5);width:{{ closeSz }};height:{{ closeSz }};border:none;border-radius:var(--tl-radius-sm);background:transparent;color:var(--tl-ink-muted);display:flex;align-items:center;justify-content:center;cursor:pointer" style-hover="background:var(--tl-surface-alt);color:var(--tl-ink)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat"></span></button>
+      <h2 id="{{ ids.dlgTitle }}" style="margin:0;padding-right:var(--tl-space-5);font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">Delete this candidate?</h2>
+      <div id="{{ ids.dlgDesc }}" style="display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
+        <div style="display:flex;flex-direction:column;gap:2px;padding:var(--tl-space-1_5) var(--tl-space-2);border-radius:var(--tl-radius-sm);background:var(--tl-surface-alt)">
+          <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight)">Mei Tanaka</span>
+          <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);overflow-wrap:anywhere">mei.tanaka@mail.com · Senior Backend Engineer</span>
+        </div>
+        <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);text-wrap:pretty">This permanently removes the candidate’s CV file and all evaluations of this candidate. This can’t be undone.</p>
+      </div>
+      <sc-if value="{{ dlgErr }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="display:flex;gap:var(--tl-space-1);padding:var(--tl-space-1) var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:var(--tl-error-tint);color:var(--tl-error);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);text-wrap:pretty">
+          <span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>
+          <span>The candidate couldn’t be deleted because the connection failed. Nothing was removed. Try again.</span>
+        </div>
+      </sc-if>
+      <div style="display:flex;flex-direction:{{ dlgBtnDir }};justify-content:flex-end;gap:var(--tl-space-1);padding-top:var(--tl-space-1_5)">
+        <button type="button" data-autofocus="" onClick="{{ closeDlg }}" disabled="{{ dlgBusy }}" style="height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:{{ cancelColor }};font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))">Cancel</button>
+        <button type="button" onClick="{{ confirmDelete }}" disabled="{{ dlgBusy }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-error);border-radius:var(--tl-radius-sm);background:var(--tl-error);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-error-hover);border-color:var(--tl-error-hover)" style-active="transform:scale(var(--tl-press-scale))"><sc-if value="{{ dlgBusy }}" hint-placeholder-val="{{ false }}"><span role="progressbar" aria-label="Deleting candidate" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span></sc-if>{{ delCta }}</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<div aria-live="polite" style="position:absolute;top:calc(var(--tl-topbar) + var(--tl-space-2));right:{{ padX }};left:{{ padX }};z-index:60;display:flex;justify-content:flex-end;pointer-events:none">
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="width:100%;max-width:360px;display:flex;gap:var(--tl-space-1_5);padding:var(--tl-space-1_5) var(--tl-space-2);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-3);opacity:{{ toast.op }};transform:{{ toast.tf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+      <span style="width:var(--tl-space-3);height:var(--tl-space-3);flex:none;border-radius:50%;background:var(--tl-accent-tint);color:var(--tl-accent);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:currentColor;mask:{{ toast.icon }};-webkit-mask:{{ toast.icon }}"></span></span>
+      <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)">{{ toast.title }}</span><span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);word-break:break-word">{{ toast.body }}</span></span>
+    </div>
+  </sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;pdfLoading&quot;,&quot;htmlText&quot;,&quot;downloading&quot;,&quot;fileUnavailable&quot;,&quot;notFound&quot;,&quot;deleteConfirm&quot;,&quot;deleting&quot;,&quot;deleteError&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const ICON = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
+const LT = String.fromCharCode(60);
+const CV = `Mei Tanaka
+Backend engineer
+Osaka, Japan · mei.tanaka@mail.com · github.com/meitanaka-dev
+
+SUMMARY
+Backend engineer with 10 years of experience building and running high-traffic services in Go and PostgreSQL. I like owning a service end to end, from design to on-call.
+
+EXPERIENCE
+Staff Software Engineer · 2021 – present
+Kumo Logistics
+- Led the rewrite of the dispatch API in Go; p99 latency fell from 480 ms to 90 ms.
+- Designed an event-driven pipeline on Kafka handling 40,000 events per second.
+- Ran the on-call rotation for 6 engineers and wrote our incident review guide.
+
+Senior Software Engineer · 2017 – 2021
+Hikari Pay
+- Built the ledger service on PostgreSQL with strict double-entry checks.
+- Moved 30 services to Kubernetes with Terraform-managed infrastructure.
+
+Software Engineer · 2015 – 2017
+Tsubame Labs
+- REST and gRPC APIs for a mobile booking product.
+
+SKILLS
+Go, PostgreSQL, Kafka, gRPC, REST API design, Kubernetes, Terraform, distributed systems, observability (Prometheus, OpenTelemetry)
+
+EDUCATION
+BSc Computer Science · 2015
+Kyoto University
+
+LANGUAGES
+Japanese (native), English (fluent)`;
+const CV_HTML = `Mei Tanaka
+Backend engineer
+Osaka, Japan · mei.tanaka@mail.com
+
+SUMMARY
+§script>alert(1)§/script>
+§b>Backend engineer§/b> with 10 years of experience. §img src=x onerror="alert(2)"> §a href="javascript:alert(3)">Portfolio§/a>
+
+EXPERIENCE
+Staff Software Engineer · 2021 – present
+Kumo Logistics
+- Built templates with §div class="card">{{ name }}§/div> &amp; &lt;escaped&gt; entities.
+- Led the rewrite of the dispatch API in Go.
+
+SKILLS
+Go, PostgreSQL, Kafka, gRPC, Kubernetes`.split('§').join(LT);
+const JOBS = [
+  { title: 'Staff Software Engineer', dates: '2021 – present', company: 'Kumo Logistics', points: ['Led the rewrite of the dispatch API in Go; p99 latency fell from 480 ms to 90 ms.', 'Designed an event-driven pipeline on Kafka handling 40,000 events per second.', 'Ran the on-call rotation for 6 engineers and wrote our incident review guide.'] },
+  { title: 'Senior Software Engineer', dates: '2017 – 2021', company: 'Hikari Pay', points: ['Built the ledger service on PostgreSQL with strict double-entry checks.', 'Moved 30 services to Kubernetes with Terraform-managed infrastructure.'] },
+  { title: 'Software Engineer', dates: '2015 – 2017', company: 'Tsubame Labs', points: ['REST and gRPC APIs for a mobile booking product.'] }
+];
+
+class Component extends DCLogic {
+  rootRef = React.createRef(); dialogRef = React.createRef(); viewerRef = React.createRef();
+  state = { ...this.preset(this.props.state), autoMode: 'desktop', dlgShown: false, toast: null, toastShown: false, announce: '', pdfPage: 1 };
+  preset(st) {
+    st = st || 'loaded';
+    const p = { view: 'loaded', html: false, tab: 'cv', file: 'ok', dl: 'idle', dialog: false, dlgBusy: false, dlgErr: false, pdfPage: 1 };
+    if (st === 'loading' || st === 'notFound') p.view = st;
+    if (st === 'htmlText') { p.html = true; p.tab = 'text'; }
+    if (st === 'pdfLoading') p.file = 'loading';
+    if (st === 'downloading') p.dl = 'busy';
+    if (st === 'fileUnavailable') p.file = 'missing';
+    if (st === 'deleteConfirm') p.dialog = true;
+    if (st === 'deleting') { p.dialog = true; p.dlgBusy = true; }
+    if (st === 'deleteError') { p.dialog = true; p.dlgErr = true; }
+    return p;
+  }
+  componentDidMount() {
+    this.ro = new ResizeObserver(() => this.measure());
+    if (this.rootRef.current) this.ro.observe(this.rootRef.current);
+    this.measure();
+    requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ dlgShown: this.state.dialog })));
+  }
+  componentDidUpdate(prev) {
+    if (prev.state !== this.props.state) this.setState({ ...this.preset(this.props.state), toast: null, dlgShown: false }, () => requestAnimationFrame(() => this.setState({ dlgShown: this.state.dialog })));
+  }
+  componentWillUnmount() { this.ro && this.ro.disconnect(); [this.toastT, this.busyT].forEach(clearTimeout); }
+  measure() {
+    const el = this.rootRef.current; if (!el) return;
+    const w = el.clientWidth, m = w >= 960 ? 'desktop' : (w >= 600 ? 'tablet' : 'mobile');
+    if (m !== this.state.autoMode) this.setState({ autoMode: m });
+  }
+  raf2(fn) { requestAnimationFrame(() => requestAnimationFrame(fn)); }
+  say(t) { this.setState({ announce: '' }); requestAnimationFrame(() => this.setState({ announce: t })); }
+  toast(title, body, icon = 'check') {
+    clearTimeout(this.toastT);
+    this.setState({ toast: { title, body, icon }, toastShown: false }, () => this.raf2(() => this.setState({ toastShown: true })));
+    this.toastT = setTimeout(() => this.setState({ toastShown: false }), 3200);
+  }
+  openDlg() {
+    this.returnFocus = document.activeElement;
+    this.setState({ dialog: true, dlgShown: false, dlgBusy: false, dlgErr: false }, () => this.raf2(() => {
+      this.setState({ dlgShown: true });
+      const el = this.dialogRef.current && this.dialogRef.current.querySelector('[data-autofocus]'); el && el.focus();
+    }));
+  }
+  closeDlg = (after) => {
+    if (this.state.dlgBusy && typeof after !== 'function') return;
+    this.setState({ dlgShown: false });
+    setTimeout(() => { this.setState({ dialog: false, dlgBusy: false, dlgErr: false }); this.returnFocus && this.returnFocus.focus && this.returnFocus.focus(); typeof after === 'function' && after(); }, 200);
+  };
+  onDlgKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); this.closeDlg(); return; }
+    if (e.key !== 'Tab') return;
+    const els = Array.from(this.dialogRef.current.querySelectorAll('button:not([disabled]),[href]'));
+    if (!els.length) { e.preventDefault(); return; }
+    const first = els[0], last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+  setTab(tab, focus) {
+    this.setState({ tab }, () => {
+      if (!focus) return;
+      const el = this.rootRef.current && this.rootRef.current.querySelector(`[role="tab"][aria-selected="true"]`); el && el.focus();
+    });
+  }
+  onTabKey = (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const next = e.key === 'Home' ? 'cv' : e.key === 'End' ? 'text' : (this.state.tab === 'cv' ? 'text' : 'cv');
+    this.setTab(next, true);
+  };
+  onViewerScroll = (e) => {
+    const el = e.currentTarget, p2 = el.querySelector('[data-page="2"]');
+    if (!p2) return;
+    const page = el.scrollTop + el.clientHeight / 2 > p2.offsetTop ? 2 : 1;
+    if (page !== this.state.pdfPage) this.setState({ pdfPage: page });
+  };
+  renderVals() {
+    const S = this.state, P = this.props;
+    const dev = P.device && P.device !== 'auto' ? P.device : S.autoMode;
+    const mobile = dev === 'mobile', desktop = dev === 'desktop';
+    const uid = `cd-${P.state || 'x'}-${dev}`;
+    const padX = mobile ? '20px' : (desktop ? 'var(--tl-space-5)' : 'var(--tl-space-3)');
+    const ctrlH = desktop ? 'var(--tl-space-5)' : 'var(--tl-space-6)';
+    const go = (path) => (e) => { e.preventDefault(); this.toast('Navigation', path, 'arrow-right'); };
+    const dlgOn = S.dialog && S.dlgShown;
+    const L = (w, h, mt) => ({ w, h, mt: mt || '0' });
+    const fileOk = S.file !== 'missing';
+    const download = () => {
+      if (this.state.dl === 'busy') return;
+      this.setState({ dl: 'busy' }); this.say('Preparing CV download.');
+      clearTimeout(this.busyT);
+      this.busyT = setTimeout(() => { this.setState({ dl: 'idle' }); this.toast('Download started', 'Mei_Tanaka_CV.pdf', 'download'); }, 1200);
+    };
+    const tab = (key, label, icon) => {
+      const sel = S.tab === key;
+      return { id: `${uid}-t-${key}`, panel: `${uid}-p-${key}`, label, icon: ICON(icon), sel: sel ? 'true' : 'false', tabIndex: sel ? 0 : -1,
+        color: sel ? 'var(--tl-ink)' : 'var(--tl-ink-muted)', bar: sel ? 'var(--tl-accent)' : 'transparent', select: () => this.setTab(key) };
+    };
+    return {
+      rootRef: this.rootRef, dialogRef: this.dialogRef, viewerRef: this.viewerRef,
+      rootH: P.frame === 'natural' ? 'auto' : (P.frame === 'fixed' ? '100%' : '100vh'),
+      scrollOv: P.frame === 'natural' ? 'visible' : 'auto',
+      isMobile: mobile, notMobile: !mobile, isDesktop: desktop, padX, ctrlH,
+      backH: desktop ? 'var(--tl-space-4)' : 'var(--tl-space-6)',
+      mainPad: mobile ? `var(--tl-space-3) ${padX} var(--tl-space-6)` : (desktop ? 'var(--tl-space-6) var(--tl-space-5) var(--tl-space-10)' : 'var(--tl-space-5) var(--tl-space-3) var(--tl-space-8)'),
+      sectionGap: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
+      isLoading: S.view === 'loading', isNotFound: S.view === 'notFound', isLoaded: S.view === 'loaded',
+      skelHead: [L('180px', '11px'), L('260px', '40px'), L('220px', '14px')],
+      skelAside: [L('40%', '22px'), L('30%', '10px'), L('70%', '16px'), L('30%', '10px'), L('85%', '16px'), L('100%', '88px')],
+      viewerSkelH: desktop ? '640px' : '560px', asideRowSkel: desktop ? '1' : 'auto',
+      blockPad: mobile ? 'var(--tl-space-5) var(--tl-space-2)' : 'var(--tl-space-8) var(--tl-space-4)', blockBtnW: mobile ? '100%' : 'auto',
+      h1Size: mobile ? 'var(--tl-h2-size)' : 'var(--tl-h1-size)', h1Lh: mobile ? 'var(--tl-h2-lh)' : 'var(--tl-h1-lh)',
+      metaDir: mobile ? 'column' : 'row', metaAlign: mobile ? 'stretch' : 'center',
+      actFlex: mobile ? '0 0 auto' : 'none', actDir: mobile ? 'column' : 'row',
+      gridCols: desktop ? 'repeat(12, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+      mainCol: desktop ? '1 / span 8' : '1 / -1', asideCol: desktop ? '9 / span 4' : '1 / -1',
+      viewerRow: desktop ? '1' : 'auto', asideRow: desktop ? '1 / span 3' : 'auto', evalRow: desktop ? '2' : 'auto', allRow: desktop ? '3' : 'auto',
+      cardPad: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
+      tabH: desktop ? '44px' : 'var(--tl-space-6)', toolH: desktop ? 'var(--tl-space-4)' : 'var(--tl-space-6)',
+      viewerH: desktop ? '680px' : '600px', viewerPadX: desktop ? 'var(--tl-space-4)' : 'var(--tl-space-3)', missingH: desktop ? '420px' : '360px',
+      ids: { info: uid + '-info', consent: uid + '-consent', dlgTitle: uid + '-dt', dlgDesc: uid + '-dd', tCv: `${uid}-t-cv`, tText: `${uid}-t-text`, pCv: `${uid}-p-cv`, pText: `${uid}-p-text`, mFile: uid + '-mf', mText: uid + '-mt' },
+      tabs: [tab('cv', 'CV', 'file-text'), tab('text', 'Extracted text', 'text')], onTabKey: this.onTabKey,
+      tabCv: S.tab === 'cv', tabText: S.tab === 'text',
+      showPages: S.file === 'ok', pdfLoading: S.file === 'loading', fileMissing: S.file === 'missing', fileOk,
+      pageText: S.file === 'loading' ? 'Loading…' : `Page ${S.pdfPage} of 2`, onViewerScroll: this.onViewerScroll,
+      toolColor: S.file === 'loading' ? 'var(--tl-ink-disabled)' : 'var(--tl-ink)',
+      toolDlDis: S.file === 'loading' || S.dl === 'busy', toolDlAria: S.dl === 'busy' ? 'Preparing download' : undefined,
+      showText: () => this.setTab('text', true),
+      cvJobs: JOBS,
+      pdfSkel: [L('48%', '22px'), L('30%', '10px'), L('70%', '8px'), L('22%', '8px', '14px'), L('100%', '8px'), L('92%', '8px'), L('22%', '8px', '14px'), L('60%', '10px'), L('96%', '8px'), L('88%', '8px'), L('90%', '8px'), L('55%', '10px', '8px'), L('94%', '8px'), L('80%', '8px')],
+      mIconBg: fileOk ? 'var(--tl-accent-tint)' : 'var(--tl-error-tint)', mIconFg: fileOk ? 'var(--tl-accent)' : 'var(--tl-error)', mIcon: ICON(fileOk ? 'file-text' : 'file-x'),
+      mFileMeta: fileOk ? 'PDF · 2 pages · 184 KB' : 'PDF · not available',
+      info: [{ k: 'Name', v: 'Mei Tanaka' }, { k: 'Email', v: 'mei.tanaka@mail.com' }, { k: 'Applied', v: '20 Oct 2026, 14:32 UTC' }],
+      consent: [{ k: 'Consent given', v: '20 Oct 2026, 14:32 UTC' }, { k: 'Consent text', v: 'Version 2' }],
+      cvText: S.html ? CV_HTML : CV,
+      dlBusy: S.dl === 'busy', dlIdle: S.dl !== 'busy', dlCursor: S.dl === 'busy' ? 'progress' : 'pointer',
+      dlLabel: S.dl === 'busy' ? 'Preparing…' : 'Download CV',
+      download,
+      openTab: () => this.toast('Opened in a new tab', 'Mei_Tanaka_CV.pdf, using a secure link that expires shortly.', 'external-link'),
+      openDelete: () => this.openDlg(),
+      goList: go('/roles/senior-backend-engineer/candidates'), noNav: (e) => e.preventDefault(),
+      dlgOpen: S.dialog, dlgBusy: S.dlgBusy, dlgErr: S.dlgErr && !S.dlgBusy, onDlgKey: this.onDlgKey, closeDlg: this.closeDlg,
+      dlg: { scrimOp: dlgOn ? 1 : 0, op: dlgOn ? 1 : 0, tf: dlgOn ? 'translateY(0) scale(1)' : 'translateY(var(--tl-rise)) scale(0.98)' },
+      dlgPad: mobile ? 'var(--tl-space-3)' : 'var(--tl-space-4)', dlgPadX: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
+      dlgAlign: mobile ? 'flex-end' : 'center', dlgBtnDir: mobile ? 'column-reverse' : 'row', closeSz: desktop ? 'var(--tl-space-4)' : 'var(--tl-space-6)',
+      cancelColor: S.dlgBusy ? 'var(--tl-ink-disabled)' : 'var(--tl-ink)',
+      delCta: S.dlgBusy ? 'Deleting…' : 'Delete candidate',
+      confirmDelete: () => {
+        this.setState({ dlgBusy: true, dlgErr: false }); this.say('Deleting candidate.');
+        const fail = this.props.state === 'deleteError' && !this.retried;
+        this.busyT = setTimeout(() => {
+          if (fail) { this.retried = true; this.setState({ dlgBusy: false, dlgErr: true }); return; }
+          this.closeDlg(() => this.toast('Candidate deleted', 'Mei Tanaka’s CV file and all evaluations were deleted.'));
+        }, 1200);
+      },
+      announce: S.announce, hasToast: !!S.toast,
+      toast: { title: S.toast ? S.toast.title : '', body: S.toast ? S.toast.body : '', icon: ICON(S.toast ? S.toast.icon : 'check'), op: S.toastShown ? 1 : 0, tf: S.toastShown ? 'translateY(0)' : 'translateY(calc(-1 * var(--tl-rise)))' }
+    };
+  }
+}
+</script>
+</body>
+</html>
