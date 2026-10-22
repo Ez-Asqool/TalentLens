@@ -167,6 +167,46 @@ How AI was used to build this project, and where human judgment changed the resu
 - **Lesson:** A successful submission took about 21 seconds from my machine, against the 5-second target (NFR-7). The cause looks like network round trips to the remote database, so it must be measured on Render
 
 
+### Day 11: consent text on the public page, D-52 (2026-10-21)
+- **Tool:** Claude chat, Claude Design, Claude Code
+- **Goal:** remove the retention sentence ("My data is kept until the recruiter deletes it.") from the consent checkbox of the public page (S3-AC26)
+- **Prompt:** "consent text" (Claude Design) and "specs v1.9" (Claude Code); the verbatim text is still to be archived (see the follow-ups)
+- **AI produced:** The two updated Claude Design files (two-point consent, accented names in the sample data), then specs v1.9, D-52, the new text in `messages.ts`, `CONSENT_TEXT_VERSION = "2026-10-21"`, 389 frontend tests
+- **I checked:** The screenshot of the checkbox; the exact-text test and the test that the "kept until" sentence is gone; `git status` before each commit
+- **I changed or rejected:** I chose to remove the sentence from the page entirely. This weakens the mitigation in D-15, and I accepted that as a product decision; the retention rule of NFR-12 stays. Old candidate rows keep their old version value
+- **Result:** commits `a98b21a` (design) and `ad9dbc3` (code, docs). Spec at v1.9
+- **Lesson:** A consent text has a version, so changing the words is a small change in code and a real change in what the candidate agreed to; the decision record (D-52) is the place for that
+
+### Day 11: Spec 4 design, the candidate list, details and delete (2026-10-21)
+- **Tool:** Claude chat, Claude Design
+- **Goal:** screens 9 and 10 and the delete dialog (S4-B1 to S4-B22, S4-E1 to S4-E19)
+- **Prompt:** "Spec 4 design" and "Spec 4 design, refinement" (see the archive)
+- **AI produced:** Three new files (Candidate List, Candidate Details, Candidates Screens) with every state at 1280, 834 and 390; a change to the Role page link ("Candidates (38)") and its copy table
+- **I checked:** The screens one by one against the spec; the first round was too plain, so I asked for a second round
+- **I changed or rejected:** In round two: "Back" links moved to the right, a cleaner header, the filter panel grouped in four sections with Apply and Clear in their own row, and a better table. I also asked for the CV PDF itself to be shown in a frame instead of the extracted text. That changes the spec (S4-B4), so I kept the extracted text as a second tab, and the change went in as specs v2.0 and D-53. The Delete dialog was accepted as it was
+- **Result:** commit `beab7d9` (five design files; the old v1 copies were not copied)
+- **Lesson:** A design request can quietly change a spec. I read the design request for spec impact before sending it, and said so in the prompt
+
+### Day 11: Spec 4, Stage A, the backend (2026-10-21)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** the list, details, CV link and delete endpoints; specs v2.0; D-53 (S4-B4 amended, S4-B23 to S4-B26, S4-AC32 to S4-AC39, S4-E20 to S4-E23)
+- **Prompt:** "Spec 4 Stage A" and "Stage A, my decisions after the plan" (see the archive)
+- **AI produced:** Four endpoints (list with filters, sort and paging; details; signed CV link; delete), the `evaluations` table created early (migration 0003, option C), 65 new tests (272 in total) including 5 slow tests on the real bucket, and a real-bucket check that a signed link can be framed and that a download link sets the attachment header
+- **I checked:** Its plan before "yes" (it stopped on contradictions between my brief, the architecture and the design); the three schema questions it asked (JSONB for lists, ON DELETE CASCADE, literal numbers in the migration); the list of ticked and unticked criteria; `git status` before the commit
+- **I changed or rejected:** The constants go in `core/constants.py`, not in settings (my brief was wrong); where the design differs from the spec, the spec wins (no "Page x of y", no page count or file size, the file name is built from the candidate's name, local time, the consent version is shown as stored); a backend proxy for the PDF was rejected; S2-AC18 was left unticked until Spec 5
+- **Result:** commit `dcdc9c3`. Spec at v2.0. Ticked: S4-AC7, S4-AC11, S2-AC16, S2-AC17, S3-AC12, S3-AC16
+- **Lesson:** The first real-bucket test decided the viewer design (an iframe on the signed link works with no extra headers); testing the unknown part first avoided building a fallback that was not needed. The full suite now takes about 33 minutes, so the slow tests have a marker
+
+### Day 12: Spec 4, Stage B, the frontend, and the manual checks (2026-10-22)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** the list and details pages, the CV viewer and the delete dialog (S4-AC1 to S4-AC39 as far as a frontend can prove them)
+- **Prompt:** "Spec 4 Stage B" and "Stage B, my decisions after the plan" (see the archive)
+- **AI produced:** The two routes, the list with filters, sort and paging kept in the URL, the automatic refresh, the viewer (iframe, tabs, mobile file card), the delete dialog, 93 new tests (482 in total), five new app-only tokens, and a smoke test in a real browser at 1280, 834 and 390 with candidates created through the real public form
+- **I checked:** Its plan and the four decisions it asked for (A to D); the report, including which states were real and which were mocked; three smoke runs, each stopped by PID when it hung. Then I ran the manual checks myself in Chrome: the PDF shows, Download CV returns the original file, a 5-page CV left open past the link expiry still scrolls, opens in a new tab and downloads with no error, deleting a `processing` candidate removes it and the counter drops by one, and a screen reader (Narrator) read the list, the details page and the delete dialog
+- **I changed or rejected:** I accepted a third throwaway user, because a failed first run could not be continued (its password existed only in that process). The first smoke run left a browser window open, so the process kept running with nothing to do. Four failures of the third run were caused by the script (see the Corrections), not the app
+- **Result:** commits `27f138c` (frontend, specs v2.1) and `f7c6a82` (manual checks recorded, specs v2.2). Not ticked: S4-AC10, S4-AC12 and S4-AC20 (Spec 5), AC15 (needs more than 10 candidates), AC16 to AC19, AC24 to AC27, AC29 to AC31 (meaning of filters and sort is proven by the backend tests only)
+- **Lesson:** The smoke test found a real bug that 482 tests did not: after a layout change (a rotated tablet) the viewer reused an expired link. A wait of more than the link lifetime belongs on the manual list for every feature that uses an expiring link
+
 ---
 
 ## Corrections
@@ -227,6 +267,13 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 10 | Claude Code | The real-environment check used the Supabase service key and the database connection through the settings loader, and deleted the role through a service function instead of over HTTP, which my rules did not allow. No value was printed | security | Its own report | Rule repeated in the next prompt: those scripts never use the secret key or DATABASE_URL |
 | 10 | Claude Code | The rate limiter does not count an attempt that it refuses itself, while S3-B1 says every attempt counts. It changed the wording in `architecture.md` section 9 | spec mismatch | Its report | Accepted: an IP is blocked for an hour after its last counted attempt; the wording in section 9 matches the code |
 | 10 | Claude Design | The design has no state for the role information failing to load, and its prototype treats a bullet line with leading spaces as a bullet, while S3-B11 says the line must start with "- " | spec mismatch | Claude Code's plan for Stage B | The spec decides; the new state was added to Spec 3 (v1.8); the design still has no frame for it |
+| 11 | Chat | My brief said to put the constants of Spec 4 (page size, link lifetime, score limits) in settings and `.env.example`, but the specs table puts them in `core/constants.py` | spec mismatch | Claude Code's plan | Constants in `core/constants.py`; no new settings |
+| 11 | Claude Design | The design shows things the spec and the architecture do not have: a "Page x of y" indicator, a page count and file size, the uploaded file's name, UTC times, "Version 2" for the consent text | spec mismatch | Claude Code's plan | The spec wins in each case; the list goes into the next design update |
+| 11 | Chat | My design request asked for the PDF in a frame in place of the extracted text, which changes S4-B4 and brings a security question (embedding a link from another origin) | spec mismatch | I read my own request before sending it | Specs v2.0 and D-53; the extracted text stays as a second tab; the framing was tested on the real bucket first |
+| 12 | Claude Code | The viewer reused an expired CV link after the layout changed (a rotated tablet), so the PDF would fail to load | spec mismatch | Real browser smoke test | Fixed with a test first; a viewer that is shown again asks for a new link (S4-B24) |
+| 12 | Claude Code | Its first fix measured the link age with the server's expiry time, so a machine with a fast clock requested links in a loop | wrong fact | Its own check with the clock moved | Age is measured on the browser's own clock from when the link arrived |
+| 12 | Claude Code | The smoke script matched labels by substring ("Status" also hit "Status and fit"), and a mock from one section was never removed, so four later checks failed | process | Its report | Script fixed (exact matching, browser closes on failure, results written as it goes); the four screens were then checked again with mocks |
+| 12 | Chat | I limited throwaway users to two, but a failed run cannot be continued with the same user | process | Claude Code's question | A third throwaway user was accepted; all three were deleted in the Supabase dashboard |
 
 ---
 
@@ -249,6 +296,10 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - **Let the AI list contradictions before it codes.** "If documents disagree, stop and report it." Claude Code stopped on two contradictions in my own brief (detector failure message, the name rule against S3-AC17) that I would not have seen in its code.
 - **Make test files for the manual check.** I generated fake files (an English PDF, an Arabic PDF, a PDF over 5 MB, a text file named .pdf) so the manual list could be run without using real CVs.
 - **Ask what a real-environment check could not prove.** The report said the first run of the check stopped and which part was done with a second script, and which line of output was lost. That made the ticks honest.
+- **Test the unknown part first.** "The first thing to do is a real-bucket test of framing and download headers; if framing is blocked, stop and report." The answer shaped the whole viewer, and the fallback was never needed in Chrome.
+- **Read my own design request for spec impact.** Asking for the PDF in a frame changed S4-B4. I saw it before sending, kept both views, and recorded a decision.
+- **A script must clean up after a failure.** "The browser closes on any failure, and every check is written to a file as it goes." The first run hung for 40 minutes on an open window.
+- **Put a real wait on the manual list.** A link that expires cannot be proven by a unit test alone; I left a multi-page CV open past the expiry and scrolled through every page.
 
 ## Rejected or postponed AI suggestions
 
@@ -282,6 +333,12 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 10 | Lingua's low-accuracy mode | Postponed (note only) | Measured memory is small; kept as a fallback if Render's 512 MB is too tight |
 | 10 | A phone test on a real device now | Postponed to the deployment | The app only runs on my computer; the 390 px browser view was checked instead |
 | 10 | Splitting the backend tests into a fast and a slow group | Postponed | Needed (the suite takes about 20 minutes), but it is a separate small task after Spec 3 |
+| 11 | A backend proxy that streams the CV to the viewer | Rejected (D-53) | An iframe cannot send the sign-in token, and D-27 already rejected streaming files through the backend |
+| 11 | "Page x of y", page count and file size in the viewer | Rejected | The page of a browser's viewer on another origin cannot be read; page count and size are not stored |
+| 11 | Delay the `evaluations` table until Spec 5 (option D) | Rejected | With the table, the filters, sorts and fit boundaries could be tested now; only the code that writes evaluations waits |
+| 12 | A blob address fallback for the PDF viewer | Not needed in Chrome | The framing test and my manual wait passed; still to check in Firefox, Safari and Edge |
+| 12 | Refresh of the details page while a candidate is processing | Postponed to Spec 5 | Architecture §13 gives it to the evaluation panel |
+| 12 | Keep filters and page in the browser's session storage | Rejected | NFR-14; they live in the page address (S4-B18) |
 
 ## Open questions and follow-ups
 
@@ -292,16 +349,21 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Uvicorn's access log: done in Spec 3 (turned off in code and with `--no-access-log` in the start command)
 - Not done yet: turning the Supabase Data API off completely, and a review of the Auth rate-limit settings
 - Check the Sign up checklist with a screen reader (the automated tests cover the logic only)
-- Delete the test accounts in the Supabase dashboard when they are no longer needed, including the smoke-test user of Day 9 (`tl-smoke-c1c4bd83@example.com`) if it is not deleted yet
-- Criteria still open after Spec 3: S2-AC8 and S2-AC18 (evaluations, Spec 5); S2-AC16, S2-AC17 and S3-AC12 (they need the candidate delete action of Spec 4); S3-AC16 (another recruiter) and the display part of S3-AC17 (Spec 4); S3-B10, S3-E17, S3-E18 (Spec 5); S1-AC10 (candidate and file parts) and S1-AC13 (a signed-in user's token)
-- Copy the two corrected Claude Design files (name rule: accented letters) into `docs/design` and commit them
+- Delete the test accounts in the Supabase dashboard when they are no longer needed (the three smoke-test users of Day 12 were deleted on 2026-10-22)
+- Criteria still open after Spec 4: S4-AC10, S4-AC12, S4-AC20 and S2-AC8, S2-AC18, S3-B10, S3-E17, S3-E18 (they need Spec 5); S4-AC15 (needs more than 10 candidates; the rate limit allows 5 per hour); S4-AC16 to AC19, AC24 to AC27, AC29 to AC31 (the meaning of filters and sort is proven by the backend tests; a final check with real evaluations after Spec 5); S1-AC13 (a signed-in user's token)
 - Ask Claude Design for a frame of the state "the role information could not be loaded" and to change its prototype so a bullet line must start with "- " or "• " with no leading spaces (S3-B11)
+- Ask Claude Design for the Spec 4 states that have no frame: the browser without a PDF viewer (notice on the CV tab), the viewer's storage error with Retry, the CV action error, the details load error, and filters from the page address that are invalid. Also update the Spec 4 design to the spec (no "Page x of y", "PDF" only on the mobile card, local time, consent version as stored, after a delete the page goes to the list)
 - Add to the prompt archive the verbatim Claude Design prompts for Spec 3 (the first design prompt and the refinement round); only the two small ones are archived below
 - Measure the speed of an application and of loading the role on Render (NFR-7: 5 seconds); from my machine a submission took about 21 seconds. Check on Render too: the forwarded IP header (item 9), the memory use of lingua and PyMuPDF (item 6), and the real phone test of the public page
-- Split the backend tests into a fast group and a slow group (the full suite takes about 20 minutes)
+- Backend tests: the slow tests now have a marker (`pytest -m "not slow"` skips the real-bucket ones), but the full suite takes about 33 minutes because of the network round trips; speeding up the database tests is still open
+- Check the Spec 4 screens by hand in Firefox, Safari, Edge and on a real phone: the viewer, a multi-page PDF after the link expires (with the blob fallback of D-53 if it fails), Open in new tab, Download CV, the mobile file card (checklist item 16 of the architecture)
+- Migration 0003 (`evaluations`) is applied to the development database only; production gets it with `alembic upgrade head` at deployment
+- Five test rows were left in the development database by a run that lost its network (random fake user ids, no account can reach them); remove them when the database is next cleaned
+- Add to the prompt archive the verbatim Day 10 and Day 11 consent-text prompts (Claude Design and Claude Code)
+- D-53 is dated Day 11 by Claude Code; check the date against D-52
 - Add to the prompt archive the verbatim Claude Design prompts for Spec 2 (the first design prompt and the eight revisions); only the Claude Code prompts and the link fix are archived below
 - Known limit: the leave-without-saving dialog cannot catch the browser Back button (S2-E21 is partly covered)
-- Check the Role form and the dialogs with a screen reader (the tests cover ARIA attributes and live regions only). The public application page was checked with Narrator on 2026-10-20
+- Check the Role form and the role dialogs with a screen reader (the tests cover ARIA attributes and live regions only). The public application page was checked with Narrator on 2026-10-20, and the candidate list, details page and delete dialog on 2026-10-22
 - Case study (Day 27): use the Corrections table as its "human corrections" section
 
 ---
@@ -977,4 +1039,188 @@ Small correction in Public Application Screens.dc.html and Public Application Fo
 3. Keep the helper "2 to 100 characters, English letters." and every message exactly as it is.
 
 Re-export both files. Do not touch any other file.
+
+
+
+Day 11: Spec 4 design (Claude Design):
+
+Design Spec 4 (Candidates, recruiter view) for TalentLens, using the existing "Ivory & Emerald" design system and the same look as the Role Page and Roles screens. Desktop 1280, tablet 834, mobile 390. Recruiter screens only (signed in, same header with sign-out). All text in English. Show every state as a separate labeled frame.
+
+SCREEN 1: Candidate list (route /roles/[roleId]/candidates)
+- Header: back link to the role page, role title, "N candidates" total.
+- Filter and sort bar: Status select (All, Processing, Evaluated, Failed), Fit label select (All, Strong match, Possible match, Weak match), Score min and max number inputs (0 to 100), Years of experience min and max number inputs (label the group "Years of experience (AI estimate)"), Sort select (Newest first, Highest score first, Lowest score first), "Apply" button, "Clear filters" button (clear keeps the sort). On mobile the bar collapses into a "Filters" toggle that opens the same fields stacked.
+- Rows: name, email, application date, status label (text always shown, never color alone: Processing, Evaluated, Failed), and for Evaluated rows: fit score, fit label (Strong, Possible, Weak match), years with an "AI estimate" tag. A Processing row shows a small progress indicator instead of score. Failed shows no score. Evaluated with unknown years shows "Not estimated". On mobile rows become stacked cards.
+- Footer: "Showing page X of Y", Previous and Next, total count.
+- A small "Refresh" action, plus a quiet note "Updating automatically while candidates are processing" visible only when at least one row is Processing.
+Frames: Loaded (mix of Evaluated Strong/Possible/Weak, Processing, Failed, one with Not estimated years); Loading (skeleton rows); Empty (role has no candidates: explanation, the public link with a Copy button; and a variant for a disabled role saying applications are off); No matches ("No candidates match" with "Clear filters"); Error (message with Retry); Refresh failed (last list stays visible with a small "Could not refresh" message and Retry); Filter validation errors (inline messages under the fields: whole numbers only, score 0 to 100, years 0 to 60, minimum must not exceed maximum); Mobile with filters open.
+
+SCREEN 2: Candidate details (route /roles/[roleId]/candidates/[candidateId])
+- Back link to the list, candidate name as page title, status label.
+- Info block: name, email, application date, consent time and consent text version (as a small "Consent record" group). Name and email are read only (no edit controls).
+- Actions: "Download CV" button and "Delete candidate" (destructive style, secondary).
+- Extracted CV text: plain text in a bordered scrollable area (max height), wrapped long lines, monospace-free readable type. Include a frame where the text contains literal HTML like <script>alert(1)</script> shown as plain text.
+- Two clearly labeled placeholder regions, dashed outline: "Evaluation (defined in Spec 5)" and "All evaluations (defined in Spec 6)". Do not design their contents.
+Frames: Loaded; Loading (skeleton); Download CV preparing (button in loading state); Download CV "File unavailable" (inline message near the button, page still usable); Delete failed variant is in the dialog below; Not found page (reuse the existing Not found page).
+
+SCREEN 3: Delete candidate dialog (on top of the details page)
+- Title "Delete this candidate?", candidate name, warning that the CV file and all evaluations of this candidate are removed permanently and this cannot be undone, buttons Cancel and Delete (destructive).
+Frames: Confirm; Deleting (buttons disabled with progress indicator); Error (message, candidate stays, can retry). Dialog traps focus, closes with Escape.
+
+Also update the Role Page frame: the "Candidates" link shows the count, e.g. "Candidates (12)". Keep everything else on that page unchanged.
+
+Rules: 48px touch targets on tablet and mobile, visible focus states, visible labels on all inputs with linked inline errors, status and fit label always include text. Use only existing tokens and components where they exist (buttons, dialog, state blocks, status label). Add a short assumptions list at the end of your reply for anything you invented.
+
+
+
+
+Day 11: Spec 4 design, refinement (Claude Design):
+
+Refine the Spec 4 screens (Candidate List, Candidate Details, Candidates Screens canvas). The delete dialog stays exactly as it is. Keep the Ivory & Emerald system and existing tokens. Update all frames at 1280, 834 and 390.
+
+1) CANDIDATE LIST
+- Move "Back to role" to the RIGHT side of the page header row (same row as the title block, aligned right, as a quiet text-and-arrow link; mirror the arrow so it points toward the right-side placement sensibly, e.g. "Back to role →"). Move the Refresh action and the "Updating automatically…" note so they sit together under the header on the right without crowding.
+- Refine the header: small eyebrow "CANDIDATES", role title in the display serif with better spacing, a subtle count line ("12 candidates") with a thin divider below the header block.
+- Filter panel: make it lighter and more refined. Softer surface (ivory tint, hairline border, small radius, very soft shadow or none), group the controls into clearly separated sections: "Status and fit" (Status, Fit label), "Score" (Min, Max), "Years of experience · AI estimate" (Min, Max), and "Sort". Use consistent field heights, small uppercase section captions, thin vertical dividers between groups on desktop, generous but tight spacing. Apply (primary) and Clear filters (quiet) in a separate footer row of the panel, separated by a hairline, with the validation summary on the right. Keep all validation states working.
+- Table: keep the structure, polish it: slightly more row height, subtle row hover, fainter dividers, header row in small tracked uppercase on a faint tint, refined status and fit pills, tabular numerals for score, a more elegant footer with pagination.
+
+2) CANDIDATE DETAILS
+- Same header pattern as the list: "Back to candidates" on the RIGHT of the header row, Download CV and Delete candidate grouped as actions. Refine the title area: eyebrow with the role title, candidate name in the display serif, status pill, and a quiet meta line (applied date).
+- Main content: show the CV PDF itself inside a framed viewer (document-style frame: hairline border, soft surface, a slim toolbar on top with the file name, page indicator, "Open in new tab", and Download). The PDF is the primary panel. Draw the frame with a realistic sample PDF page (a mock CV page) so the layout is clear.
+- Below or beside the viewer, a secondary tabbed panel "Extracted text" (plain text, scrollable, literal HTML shown as text) so recruiters can see what the AI read. Tabs: "CV" and "Extracted text" inside the same frame is acceptable if cleaner.
+- Right column card "Candidate": name, email, applied, and the Consent record group, restyled to match the refined look. Keep the two dashed placeholders ("Evaluation (defined in Spec 5)" and "All evaluations (defined in Spec 6)"), restyled quietly.
+- Frames: Loaded; Loading (skeleton for viewer); PDF loading inside the frame; "File unavailable" inside the viewer area (clear message, page still usable, Download hidden); Not found; Mobile: no embedded viewer, instead a card with the file name, page count, and a large "Open PDF" button, with the Extracted text below.
+- Download CV opens the same file via an expiring link; show the preparing state on the button.
+
+3) General
+Overall a modern, calm, premium feel consistent with the product identity: more whitespace rhythm, refined borders and radii, consistent focus rings, 48px touch targets on tablet and mobile. Update the assumptions list at the end, and mention anything you invented.
+
+
+
+
+Day 11: Spec 4 Stage A, backend (Claude Code):
+
+Spec 4 (Candidates, recruiter view), Stage A: backend plus spec update. Do not write any frontend code in this stage.
+
+FIRST read: docs/specs.md (Spec 4, and Specs 1, 2, 3, 5, 6 where they touch candidates), docs/architecture.md, docs/decisions.md, docs/design/Candidates Screens.dc.html, Candidate List.dc.html, Candidate Details.dc.html. Then restate your plan and WAIT for my "yes". Stop and report any contradiction between the specs, architecture, design and this brief. Report covered and uncovered IDs at the end. Tick a criterion only when fully proven.
+
+1) SPEC CHANGE (specs v2.0, new decision D-53, append new IDs only, never renumber)
+The approved design shows the CV PDF itself inside a framed viewer on the candidate details page, as the primary panel, with a second tab "Extracted text" (plain text, as before). Update Spec 4 accordingly:
+- S4-B4 amended: details page shows the PDF in an embedded viewer plus an "Extracted text" tab; "Download CV" and "Open in new tab" remain.
+- New behavior IDs: the viewer and both actions use a short-lived signed link created on demand, expiring after CV_LINK_EXPIRY_MINUTES, only for the role owner (S4-B5 still applies); if the link expires while the page is open, the next action asks for a new link; mobile (narrow screens) shows no embedded viewer, only a file card with "Open PDF", then the extracted text; "File unavailable" state (S4-E4) hides both Download buttons and the viewer and offers "View extracted text".
+- New acceptance criteria for these (S4-AC32 onward), edge cases and UI states (PDF loading, File unavailable, mobile file card).
+- Update docs/architecture.md (§4 endpoints, §11 screen 10, §13 components) and record D-53. Think about and state in the plan: how the browser may embed a cross-origin signed storage URL (CSP frame-src or object-src, X-Frame-Options and Content-Disposition on the storage response, iframe sandbox impact on built-in PDF viewers), and whether a backend proxy is needed instead. If embedding the signed storage URL cannot work safely, stop and propose the alternative before building.
+- Design differences from the spec: the spec wins, list them.
+
+2) BACKEND (FastAPI, same conventions as Specs 2 and 3: error body {"error":{"code","message"}}, ownership checks return the same 404 as a missing resource, S1-B6)
+- GET candidate list for a role: pagination (CANDIDATES_PAGE_SIZE), filters (status, fit label, score min/max, years min/max, AND), sort (newest, highest score, lowest score; unscored last; ties newest first; stable, no repeats or gaps), validation per S4-B17 with rule codes in `fields`, page beyond last returns last page, invalid page returns page 1 (S4-E16), total count of matching candidates.
+- GET candidate details (with consent time and consent text version, extracted text).
+- POST create CV link (signed, expiring, owner only; missing file returns a clear code for S4-E4; link never public).
+- DELETE candidate: any status including processing; removes candidate, evaluations, CV file; role counter decreases; file removal failure goes through the existing file_cleanup mechanism (S4-E5); double delete returns 404 without breaking; deleting a processing candidate must leave nothing behind even if background work finishes later (design the guard now, even though Spec 5 does not exist yet).
+- Role page candidate count is consistent with the Spec 2 counter.
+- Evaluations do not exist yet (Spec 5). Decide in the plan how score, fit label and years filters/sorts are built so Spec 5 only adds the data: show me the proposed query shape and what can and cannot be tested now. Criteria that need Spec 5 data stay unticked and listed.
+- Keep S2-B counter rules, D-47/D-48 as they are. New settings (CANDIDATES_PAGE_SIZE, CV_LINK_EXPIRY_MINUTES, MIN_SCORE, MAX_SCORE, MAX_EXPERIENCE_YEARS, thresholds if missing) go in settings and .env.example (names only).
+- Tests: backend tests against the development Supabase project with APP_ENV=development, fake user ids. Keep the new tests fast where possible; mark anything slow.
+
+STANDING RULES
+- Never put secrets anywhere except backend/.env. Do not print, log or copy values from backend/.env or frontend/.env.local, and do not open or parse backend/.env beyond what the settings loader does.
+- Throwaway check scripts: OS temp folder outside the repo, read only frontend/.env.local (public keys), never use the secret key or DATABASE_URL, print only status codes, error codes, counts, true/false, delete afterwards.
+- Do not commit; I commit from the repo root. Never kill processes by name (PID only).
+- Do not touch docs/ai-log.md. No secrets or candidate data in docs.
+- Tests only with APP_ENV=development, never against production.
+- At the end give: covered and uncovered IDs, files changed, test counts, and the exact git commands' file list (do not run them).
+
+
+
+
+Day 11: Spec 4 Stage A, my decisions after the plan:
+
+yes. Accept all recommendations:
+- constants in core/constants.py, no new settings
+- spec wins in every design difference (no page indicator, "PDF" without page count or size, local time, consent version as stored, file name from architecture §6)
+- small table definition in candidates/queries.py
+- option C: create the evaluations table now with migration 0003, columns exactly as architecture §5, so Spec 5 only adds the code that writes evaluations; if you find that any column in §5 is unclear or likely to change in Spec 5, stop and tell me before creating it
+- first step after this: the slow real-bucket header test for framing and download disposition; if framing is blocked, stop and report before building the rest
+Additional rules: list in the final report every design difference you found, so I can update the design later. Do not tick S4-AC12 or S4-AC20. Follow the standing rules from my first brief.
+
+(Its three schema questions: lists as JSONB; ON DELETE CASCADE for evaluations.role_version_id; check values written as literals with a comment, like migration 0002.)
+
+
+
+
+Day 12: Spec 4 Stage B, frontend (Claude Code):
+
+Spec 4 (Candidates, recruiter view), Stage B: frontend. Stage A (backend, specs v2.0, D-53) is committed (dcdc9c3). Do not change the backend except for a real bug; if you find one, stop and report it.
+
+FIRST read: docs/specs.md (Spec 4 incl. S4-B23..B26, S4-AC32..AC39, S4-E20..E23), docs/architecture.md (§4 Spec 4 endpoints and error codes, §6 view/download links, §10, §11 screens 9 and 10, §13 components, checklist item 11), docs/decisions.md (esp. D-43, D-49, D-53), docs/design/Candidates Screens.dc.html, Candidate List.dc.html, Candidate Details.dc.html, Role Page.dc.html, and the existing frontend (features/roles, features/applications, shared components, tokens). Then restate your plan and WAIT for my "yes". Stop and report any contradiction between specs, architecture, design and this brief. Report covered and uncovered IDs at the end. Tick a criterion only when fully proven.
+
+SCOPE
+- Routes: /roles/[roleId]/candidates (list) and /roles/[roleId]/candidates/[candidateId] (details), both inside the signed-in guard; delete dialog; the Candidates link on the role page shows "Candidates ({n})" using the counter already available.
+- Feature folder frontend/src/features/candidates/ per architecture §13. Shared pieces (filter and sort bar, pagination, status label, fit label, state blocks, dialog, plain-text display) go in components/ only if two features use them; otherwise keep them in the feature. A feature may not import another feature.
+- List: filters, sort, page and the whole state kept in the URL (S4-B18, S4-B22, S4-E16); Apply, Clear filters (keeps sort), validation messages per S4-B17 mapped from the backend rule codes and also checked in the browser; auto refresh every STATUS_REFRESH_INTERVAL_SECONDS only while a processing candidate is in the current list, stops otherwise, keeps filters/sort/page, manual Refresh, "could not refresh" state with retry (S4-E13); skeleton, empty (accepting and applications-off variants), no-matches, error with retry; last-item-on-page deleted moves to previous page (S4-E15). Plain useEffect loaders (D-49), no new data library.
+- Details: header, candidate card with consent record, CV viewer per S4-B23..B26 and D-53: iframe on a signed "view" link, no sandbox, referrerpolicy no-referrer; tabs CV and Extracted text; Open in new tab and Download CV use signed links created on click; a new link is requested if the old one expired; File unavailable state (cv_unavailable) hides viewer and both download buttons and offers View extracted text; storage unreachable (503) shows a generic error with retry, different from File unavailable (S4-E22); if navigator.pdfViewerEnabled is false, start on the Extracted text tab (S4-E21); mobile (narrow) shows the file card with "Open PDF" and the extracted text, no iframe (S4-B25). Extracted text is plain text only, React text nodes, never HTML (S4-AC5, S4-E10, S4-E11 scrollable).
+- Delete dialog: confirm, deleting, error; double click only one request; after success go to the list with a toast; 404 on delete is treated as already deleted (S4-E3). Candidate not found page for missing or foreign candidates (reuse the existing Not found pattern with the "Candidate not found" copy from the design).
+- Times in the viewer's local time (NFR-2). Consent version shown exactly as stored. File name in toolbar comes from the backend (cv_file_name).
+- Evaluation and All evaluations areas are placeholders exactly as in the design (Spec 5 and 6 fill them later).
+
+DESIGN DIFFERENCES (spec wins; implement the spec version)
+- No "Page x of y" in the viewer toolbar.
+- Mobile file card shows "PDF" only (no page count or size).
+- File name comes from the backend ("CV - Name.pdf").
+- Local time, not UTC.
+- States the design does not have (S4-E21, S4-E22): build them with existing components and tokens, same look, and list them in your report so I can ask Claude Design for frames later.
+- Where the prototype differs in behavior from the spec, the spec wins; list each one.
+
+UI RULES
+CSS Modules with --tl-* tokens (D-43), lucide-react, 48px touch targets on tablet and mobile, visible labels and linked inline errors, status and fit always text plus icon (NFR-24), dialog focus trap and Escape (NFR-22). If you need a new token or a value not in the design system, add it as an app-only token and list it. Responsive at 1280, 834 and 390.
+
+TESTS AND CHECKS
+- Frontend tests for: URL state round trips, filter validation, refresh start/stop (fake timers), each list state, details states including file unavailable and no-viewer, plain-text rendering of HTML in name and CV text, delete flow and double click, link-expiry re-request, error code mapping.
+- Browser smoke test at 1280/834/390 using throwaway scripts in the OS temp folder: read only frontend/.env.local (public keys), never the secret key or DATABASE_URL, create at most 2 throwaway users (never my account, never ask for my password or tokens), print only status codes, error codes, counts, true/false, delete everything afterwards. Candidates must be created through the real public form (Spec 3) with the generated fixture CVs; check that the iframe shows the PDF in Chromium, and report what you could not check (Firefox, Safari, Edge, real phone) so I can do them by hand.
+- Give me a manual checklist for me to run, including: opening a CV, waiting past CV_LINK_EXPIRY_MINUTES then scrolling a multi-page PDF (link expiry while viewer open), delete with a processing candidate, and the screen-reader pass (Narrator) on list, details and dialog.
+- Run frontend lint, typecheck, tests and build. Do not run the full backend suite; run only `pytest -m "not slow"` for candidates if you touch anything backend.
+
+STANDING RULES
+- Never put secrets anywhere except backend/.env. Do not print, log or copy values from backend/.env or frontend/.env.local, and do not open or parse backend/.env beyond what the settings loader does. NEXT_PUBLIC_ variables never hold secrets.
+- Do not commit; I commit from the repo root. Never kill processes by name (PID only).
+- Do not touch docs/ai-log.md. No secrets or candidate data in docs.
+- Specs: tick criteria only when proven; if the spec needs a correction, bump the version and add a decision, append new IDs, never renumber.
+- At the end give: covered and uncovered IDs, files changed, test counts, design differences, and the exact list of files for git add (do not run git).
+
+
+
+
+Day 12: Spec 4 Stage B, my decisions after the plan:
+
+yes. Accept A, B, C and D as recommended, and all the other points in your plan (consent version shown as stored with label "Consent text version", no details-page refresh now, in-page not-found blocks, list page also calls GET /roles/{id}, publicLinkFor moved to lib/publicLink.ts, 204 fix with a test first, redirect to the list with a toast after delete, URL fallbacks as you described).
+Additional notes:
+- States mocked in the smoke test (evaluated rows, fit labels) must be clearly listed in the report. Do not tick criteria that depend on real Spec 5 data (S4-AC12, S4-AC20); for the others tick only what the real or mocked UI test fully proves and say which is which.
+- Deleting the throwaway roles through the API with the throwaway user's own session is fine; remind me at the end which throwaway users I must delete in the Supabase dashboard (emails only, no tokens).
+- Follow the standing rules from my first brief.
+
+
+
+
+Day 12: Spec 4 Stage B, after the first smoke run hung (Claude Code):
+
+Yes, a third throwaway user is accepted (total 3, all with @example.com emails; I will delete them in the Supabase dashboard). Go ahead with your steps:
+1. Stop the smoke process by PID only (the script and its Chromium window), and read its error.
+2. Fix the cause of the section 5 error. If it is a real bug in the app, fix it with a test first and tell me. If the cause is only the script, fix the script.
+3. Make the script close the browser on any failure, and write progress and each check result to a results file as it goes, not only at the end.
+4. Lengthen the auto-refresh window enough for the slow network (still checking that the list request repeats and then stops once nothing is processing).
+5. Restart the backend by its PIDs only to reset the rate limit, then re-run all 14 sections.
+Rules unchanged: throwaway scripts in the OS temp folder, public keys only from frontend/.env.local, no secret key or DATABASE_URL, print only status codes, error codes, counts, true/false, never my own account, no passwords or tokens in the output. Clean up the throwaway roles again at the end and list the throwaway user emails for me to delete. Then give the full report.
+
+
+
+
+Day 12: Spec 4 manual checks recorded (Claude Code):
+
+Docs-only task. Do not change code. Read docs/specs.md (v2.1) first.
+Ez ran the manual checks for Spec 4 and all passed:
+- the PDF shows in the viewer, Download CV returns the original file (compared by hand) → tick S4-AC6
+- a multi-page CV left open past CV_LINK_EXPIRY_MINUTES, then scrolling every page, Open in new tab and Download, all worked with no error → note this as manually proven in S4-AC35 and in the D-53 open point (the blob fallback is not needed, on Chrome)
+- delete of a processing candidate: it disappears and the role counter drops by one → note under S4-AC12 as "UI part proven, Spec 5 part still open" (do not tick S4-AC12)
+- Narrator pass on the list, details and delete dialog passed → note in the accessibility checklist where the Spec 3 Narrator pass is recorded
+Only Chrome was tested by hand; keep Firefox, Safari, Edge and a real phone as open items in architecture.md's deployment checklist.
+Bump specs to v2.2 (precedent: version bump for ticks). Do not touch docs/ai-log.md. Do not commit. Report exactly which lines changed and give the git add list.
 ````
