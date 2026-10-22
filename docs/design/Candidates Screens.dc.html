@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <meta name="design_doc_mode" content="canvas">
-<title>TalentLens — Spec 4 · Candidates</title>
+<title>TalentLens — Spec 4 + 5 · Candidates &amp; evaluation</title>
 <link rel="stylesheet" href="styles.css">
 <style>
 html,body{margin:0;background:var(--tl-surface-alt);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
@@ -20,10 +20,10 @@ a:hover{color:var(--tl-accent-hover)}
 </helmet>
 <section id="spec4" style="padding:var(--tl-space-12);display:flex;flex-direction:column;gap:var(--tl-space-8)">
   <header style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-prose)">
-    <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Ivory &amp; Emerald · Spec 4 · Candidates (recruiter)</span>
-    <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Candidate list, details &amp; delete</h1>
+    <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Ivory &amp; Emerald · Spec 4 + 5 · Candidates (recruiter)</span>
+    <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Candidate list, details, evaluation &amp; delete</h1>
     <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Rows are states. Columns: Desktop 1280, Tablet 834, Mobile 390. Frames are interactive: filter, sort, page, refresh, download, open and close the dialog.</p>
-    <nav style="display:flex;gap:var(--tl-space-2);flex-wrap:wrap;font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight)"><a href="#list">1 · Candidate list</a><a href="#details">2 · Candidate details</a><a href="#dialog">3 · Delete dialog</a><a href="#rolepage">Role page update</a><a href="#copy">Copy</a><a href="#notes">Assumptions</a></nav>
+    <nav style="display:flex;gap:var(--tl-space-2);flex-wrap:wrap;font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight)"><a href="#list">1 · Candidate list</a><a href="#details">2 · Candidate details</a><a href="#evaluation">3 · Evaluation (Spec 5)</a><a href="#dialog">4 · Delete dialog</a><a href="#rolepage">Role page update</a><a href="#copy">Copy</a><a href="#notes">Assumptions</a></nav>
   </header>
 
   <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
@@ -40,6 +40,11 @@ a:hover{color:var(--tl-accent-hover)}
             <h3 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ row.title }}</h3>
             <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">{{ row.note }}</span>
           </div>
+          <sc-if value="{{ row.hasSwitch }}" hint-placeholder-val="{{ false }}">
+            <div role="group" aria-label="Failure reason" style="align-self:flex-start;display:flex;flex-wrap:wrap;gap:var(--tl-space-0_5);padding:var(--tl-space-0_5);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm)">
+              <sc-for list="{{ row.switchOpts }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="height:32px;padding:0 var(--tl-space-1_5);border:none;border-radius:var(--tl-radius-xs);background:{{ o.bg }};color:{{ o.fg }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer">{{ o.label }}</button></sc-for>
+            </div>
+          </sc-if>
           <div style="display:flex;gap:var(--tl-space-6);align-items:flex-start">
             <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="3">
               <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
@@ -49,7 +54,7 @@ a:hover{color:var(--tl-accent-hover)}
                     <dc-import name="Candidate List" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,900px" style="width:100%;height:{{ c.ih }}"></dc-import>
                   </sc-if>
                   <sc-if value="{{ c.isDetails }}" hint-placeholder-val="{{ false }}">
-                    <dc-import name="Candidate Details" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,900px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                    <dc-import name="Candidate Details" state="{{ c.state }}" evaluation="{{ c.evaluation }}" fail-reason="{{ c.reason }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,900px" style="width:100%;height:{{ c.ih }}"></dc-import>
                   </sc-if>
                   <sc-if value="{{ c.isRole }}" hint-placeholder-val="{{ false }}">
                     <dc-import name="Role Page" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,900px" style="width:100%;height:{{ c.ih }}"></dc-import>
@@ -97,13 +102,20 @@ a:hover{color:var(--tl-accent-hover)}
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  state = { reason: 'unavailable' };
   renderVals() {
     const DEVS = { desktop: ['Desktop 1280', '1280px', '800px'], tablet: ['Tablet 834', '834px', '1112px'], mobile: ['Mobile 390', '390px', '844px'] };
-    const mk = (kind, num, title, note, state, opts = {}) => ({ num, title, note, cells: (opts.devices || ['desktop', 'tablet', 'mobile']).map(device => {
+    const R = this.state.reason;
+    const mk = (kind, num, title, note, state, opts = {}) => ({ num, title, note, hasSwitch: !!opts.switcher,
+      switchOpts: opts.switcher ? [['unavailable', 'AI service unavailable'], ['invalid', 'Could not produce a valid result'], ['timeout', 'Timed out']].map(([v, label]) => ({ label, pressed: R === v ? 'true' : 'false', bg: R === v ? 'var(--tl-accent)' : 'transparent', fg: R === v ? 'var(--tl-text-on-accent)' : 'var(--tl-ink)', pick: () => this.setState({ reason: v }) })) : [],
+      cells: (opts.devices || ['desktop', 'tablet', 'mobile']).map(device => {
       const [cap, w, h] = DEVS[device];
-      return { device, caption: cap, label: `${num} ${title} · ${cap}`, state, isList: kind === 'list', isDetails: kind === 'details', isRole: kind === 'role',
+      return { device, caption: cap, label: num + ' ' + title + ' · ' + cap, state, evaluation: opts.ev || 'evaluated', reason: opts.switcher ? R : 'unavailable',
+        isList: kind === 'list', isDetails: kind === 'details', isRole: kind === 'role',
         frame: opts.fixed ? 'fixed' : 'natural', w, h: opts.fixed ? h : 'auto', ih: opts.fixed ? '100%' : 'auto' };
     }) });
+    const E = (num, title, note, ev, o = {}) => mk('details', num, title, note, 'loaded', { ev, ...o });
+    const DT = { devices: ['desktop', 'tablet'] };
     const groups = [
       { anchor: 'list', over: '1 · /roles/[roleId]/candidates', title: 'Candidate list', desc: 'Header: eyebrow, serif title, count line with Refresh on the right, hairline below; Back to role sits top right. Filter panel in four groups (Status and fit, Score, Years of experience · AI estimate, Sort) with Apply and Clear filters in its own footer. Table on desktop and tablet (tablet folds the date under the name), cards on mobile. 10 per page. Status and fit always carry a word and an icon.',
         rows: [
@@ -116,28 +128,73 @@ class Component extends DCLogic {
           mk('list', 'L7', 'Refresh failed', 'Last list stays; small message with Retry', 'refreshFailed'),
           mk('list', 'L8', 'Filter validation · format and range', 'Whole numbers only · score 0–100 · years 0–60', 'filterErrors'),
           mk('list', 'L9', 'Filter validation · minimum over maximum', 'Both groups', 'filterErrorsRange'),
-          mk('list', 'L10', 'Mobile · filters open', 'Same fields, stacked', 'filtersOpen', { devices: ['mobile'] })
+          mk('list', 'L10', 'Mobile · filters open', 'Same fields, stacked', 'filtersOpen', { devices: ['mobile'] }),
+          mk('list', 'L11', 'Row re-evaluating', 'Mei Tanaka has an earlier result but shows as Processing; score and fit hidden while it runs', 'reevaluating'),
+          mk('list', 'L12', 'Invalid filters from the page address', 'Inline errors in the panel; no list, only “Fix the filters to see candidates.”', 'urlInvalid')
         ] },
-      { anchor: 'details', over: '2 · /roles/[roleId]/candidates/[candidateId]', title: 'Candidate details', desc: 'The CV PDF is the primary panel: a framed viewer with CV and Extracted text tabs, a slim toolbar (file name, page, Open in new tab, Download). Candidate card with consent record on the right. Mobile has no embedded viewer: a file card with Open PDF, then the extracted text. Evaluation and All evaluations are placeholders only (Spec 5 and Spec 6). Extracted text is always plain text, never HTML.',
+      { anchor: 'details', over: '2 · /roles/[roleId]/candidates/[candidateId]', title: 'Candidate details', desc: 'Evaluation panel first (Spec 5, see section 3), then the CV viewer with CV and Extracted text tabs and a slim toolbar (file name, Open in new tab, Download). Candidate card with consent record on the right. Mobile has no embedded viewer: a file card with Open PDF, then the extracted text. All evaluations stays a placeholder (Spec 6). Times are in the viewer’s local time. Extracted text is always plain text, never HTML.',
         rows: [
           mk('details', 'C1', 'Loaded', 'Viewer on the CV tab · mobile shows the file card', 'loaded'),
-          mk('details', 'C2', 'Loading', 'Page skeleton including the viewer', 'loading'),
+          mk('details', 'C2', 'Loading', 'Page skeleton including the evaluation panel and viewer', 'loading'),
           mk('details', 'C3', 'PDF loading', 'Page ready; the viewer is still fetching the file', 'pdfLoading'),
           mk('details', 'C4', 'Extracted text with literal HTML', 'Extracted text tab · tags shown as typed; nothing runs', 'htmlText'),
           mk('details', 'C5', 'Download CV · preparing', 'Button busy with spinner; toolbar Download disabled', 'downloading'),
           mk('details', 'C6', 'File unavailable', 'Message inside the viewer · both Download buttons hidden · page still usable', 'fileUnavailable'),
-          mk('details', 'C7', 'Not found', 'Same pattern as Role not found', 'notFound')
+          mk('details', 'C7', 'Not found', 'Same pattern as Role not found', 'notFound'),
+          mk('details', 'C8', 'Load error', 'Error block with Retry · not the Not found page', 'loadError'),
+          mk('details', 'C9a', 'No built-in PDF viewer · page opens', 'Opens on Extracted text · mobile has no embedded viewer, so not shown', 'noPdfViewer', DT),
+          mk('details', 'C9b', 'No built-in PDF viewer · CV tab', 'Short notice; Open in new tab and Download stay in the toolbar', 'noPdfViewerCv', DT),
+          mk('details', 'C10', 'Viewer storage error', 'The file exists but couldn’t be fetched · Retry · differs from File unavailable', 'storageError', DT),
+          mk('details', 'C11', 'CV action error', 'Open in new tab or Download failed, or the new tab was blocked · inline under the page header', 'actionError')
         ] },
-      { anchor: 'dialog', over: '3 · Focus trapped, Esc closes, focus returns to Delete candidate', title: 'Delete candidate dialog', desc: 'Alert dialog, max 480px. Cancel gets first focus. On mobile it sits at the bottom with full-width buttons, destructive on top.',
+      { anchor: 'evaluation', over: '3 · Spec 5 · evaluation panel on the candidate details page', title: 'Evaluation', desc: 'Main column, above the CV on desktop; full width on tablet and mobile. Order: fit score with bar and fit label, summary, strengths, gaps, interview focus areas, years of experience, then the meta line and the notice. The notice is always visible. Notes sit quietly above the result. Re-evaluate is a secondary button in the panel header; only the failed-with-no-result state uses a primary one. All evaluation text is plain text.',
         rows: [
-          mk('details', 'D1', 'Confirm', '', 'deleteConfirm', { fixed: true }),
-          mk('details', 'D2', 'Deleting', 'Buttons disabled, spinner', 'deleting', { fixed: true }),
+          E('E1', 'Processing · first evaluation', 'Progress bar and Evaluating… · no result, no Re-evaluate', 'processing'),
+          E('E2', 'Evaluated', 'Score 86 · Strong match (75+) · 4 strengths, 2 gaps, 3 focus areas', 'evaluated'),
+          E('E3', 'Evaluated · no gaps', 'Gaps shows “No gaps identified”', 'noGaps'),
+          E('E4', 'Re-evaluating', 'Previous result stays · Re-evaluate disabled with the reason', 'reevaluating'),
+          E('E5', 'Failed · no result', 'Switch the reason above the frames · primary Re-evaluate', 'failed', { switcher: true }),
+          E('E6', 'Re-evaluation failed · previous result exists', 'Failure note with reason and time · Re-evaluate available', 'reevalFailed'),
+          E('E7', 'Re-evaluate unavailable · limit reached', '10 of 10 successful evaluations used', 'limit'),
+          E('E8', 'Older criteria', 'Meta line shows the criteria version used', 'older'),
+          E('E9', 'Truncated CV', 'Only part of the CV was assessed', 'truncated'),
+          E('E10', 'Older criteria + truncated', 'Notes stack above the result', 'olderTruncated'),
+          E('E11', 'Re-evaluate pressed', 'Button busy (Starting…), then the panel becomes E4', 'pressed'),
+          E('E12', 'Re-evaluate request failed', 'Network error with Retry; the panel is otherwise unchanged', 'requestFailed')
+        ] },
+      { anchor: 'dialog', over: '4 · Focus trapped, Esc closes, focus returns to Delete candidate', title: 'Delete candidate dialog', desc: 'Alert dialog, max 480px. Cancel gets first focus. On mobile it sits at the bottom with full-width buttons, destructive on top. After a successful delete the app goes back to the candidate list and shows the Candidate deleted toast there.',
+        rows: [
+          mk('details', 'D1', 'Confirm', 'Delete candidate → back to the list with the toast', 'deleteConfirm', { fixed: true }),
+          mk('details', 'D2', 'Deleting', 'Buttons disabled, spinner · on success: back to the list with the toast', 'deleting', { fixed: true }),
           mk('details', 'D3', 'Error', 'Candidate stays; Delete candidate retries', 'deleteError', { fixed: true })
         ] },
       { anchor: 'rolepage', over: 'Update to Spec 2', title: 'Role page', desc: 'Only change: the Candidates link shows the count in brackets.',
         rows: [mk('role', 'R1', 'Candidates (38)', 'Everything else unchanged', 'accepting', { devices: ['desktop'] })] }
     ];
     const copy = [
+      { title: 'New in this round · Evaluation (Spec 5)', items: [
+        { el: 'Panel title', text: 'Evaluation' },
+        { el: 'Score', text: 'Fit score · {n} / 100 · scale 0 · 50 · 75 · 100 · Fit label: Strong match (75+), Possible match (50–74), Weak match (below 50)' },
+        { el: 'Sections', text: 'Summary · Strengths {n} · Gaps {n} · Interview focus areas {n} · Gaps empty: No gaps identified' },
+        { el: 'Years', text: 'Years of experience · {n} years + AI estimate · Not estimated' },
+        { el: 'Meta line', text: 'Evaluated {date} at {time} · Criteria version {n}' },
+        { el: 'Notice (always)', text: 'AI-generated assessment. The decision is yours.' },
+        { el: 'Processing', text: 'Evaluating… · The result appears here automatically.' },
+        { el: 'Re-evaluate', text: 'Re-evaluate · pressed: Starting… · announced: Starting re-evaluation. / Re-evaluation in progress. / Evaluation updated.' },
+        { el: 'Re-evaluating', text: 'Note: Re-evaluation in progress · Reason under the disabled button: A re-evaluation is already running.' },
+        { el: 'Limit', text: 'This candidate has reached the limit of 10 evaluations. Delete the candidate to start over.' },
+        { el: 'Failed · no result', text: 'Evaluation failed · AI service unavailable — The AI service didn’t respond. No result was saved. Try again in a few minutes. · Could not produce a valid result — The AI’s answer couldn’t be used. No result was saved. Try again. · Timed out — The evaluation took too long and was stopped. No result was saved. Try again. · Re-evaluate' },
+        { el: 'Re-evaluation failed', text: 'Re-evaluation failed: {reason} · {date} at {time}. The previous result is shown below.' },
+        { el: 'Notes', text: 'Based on an older version of the criteria · Only part of this CV was assessed because it is very long.' },
+        { el: 'Request failed', text: 'The re-evaluation couldn’t be started because the connection failed. · Retry' } ] },
+      { title: 'New in this round · Spec 4', items: [
+        { el: 'List · invalid filters in address', text: 'Fix the filters to see candidates.' },
+        { el: 'Details · no PDF viewer', text: 'This browser can’t show the PDF here. Use Open in new tab or Download CV.' },
+        { el: 'Details · storage error', text: 'The CV couldn’t be loaded right now. · Retry' },
+        { el: 'Details · CV action error', text: 'Open blocked: The CV couldn’t be opened. Your browser may have blocked the new tab. · Open failed: The CV couldn’t be opened. · Download failed: The CV couldn’t be downloaded. · Retry' },
+        { el: 'Details · load error', text: 'Candidate couldn’t be loaded · The connection was interrupted before the candidate arrived. Nothing has been lost. · Retry' },
+        { el: 'File name', text: 'CV - {candidate name}.pdf' },
+        { el: 'Consent', text: 'Consent text version · {stored value, e.g. 2026-10-01}' } ] },
       { title: 'Candidate list', items: [
         { el: 'Header', text: 'Eyebrow: Candidates · Back to role → · Senior Backend Engineer · {n} candidates (1 candidate)' },
         { el: 'Refresh', text: 'Refresh / Refreshing… · Note (only while a visible row is Processing): Updating automatically while candidates are processing · Announced: List updated.' },
@@ -153,53 +210,57 @@ class Component extends DCLogic {
         { el: 'No matches', text: 'No candidates match · None of the {n} candidates match these filters. Try wider ranges, or clear the filters. · Clear filters' },
         { el: 'Error', text: 'Candidates couldn’t be loaded · The connection was interrupted before the list arrived. Nothing has been lost. · Retry' } ] },
       { title: 'Candidate details', items: [
-        { el: 'Header', text: 'Eyebrow: {role title} · Back to candidates → · {name} · Status label · Applied {date} at {time} UTC' },
+        { el: 'Header', text: 'Eyebrow: {role title} · Back to candidates → · {name} · Status label · Applied {date} at {time} (local time)' },
         { el: 'Actions', text: 'Download CV / Preparing… (screen reader: Preparing CV download) · Delete candidate · Toast: Download started — {file name}' },
         { el: 'Viewer tabs', text: 'CV · Extracted text' },
-        { el: 'Viewer toolbar', text: '{file name} · Page {x} of {y} (while loading: Loading…) · Open in new tab · Download · Toast: Opened in a new tab — {file name}, using a secure link that expires shortly.' },
+        { el: 'Viewer toolbar', text: '{file name} · Open in new tab · Download · Toast: Opened in a new tab — {file name}, using a secure link that expires shortly.' },
         { el: 'PDF loading', text: 'Loading PDF…' },
         { el: 'File unavailable (viewer)', text: 'File unavailable · The CV file can’t be shown or downloaded right now. The extracted text is still available, and the rest of this page works as usual. · View extracted text' },
         { el: 'Extracted text', text: 'The plain text the AI read from the PDF. Layout is not kept.' },
-        { el: 'Mobile file card', text: '{file name} · PDF · {n} pages · {size} · Open PDF · Unavailable: PDF · not available + File unavailable. The CV file can’t be shown or downloaded right now. The extracted text below is still available. · Section: Extracted text' },
-        { el: 'Candidate card', text: 'Candidate · Name · Email · Applied · Consent record: Consent given {date, time UTC} · Consent text: Version {n}' },
-        { el: 'Placeholders', text: 'Placeholder · Evaluation (defined in Spec 5) · All evaluations (defined in Spec 6)' },
+        { el: 'Mobile file card', text: '{file name} · PDF · Open PDF · Unavailable: File unavailable. The CV file can’t be shown or downloaded right now. The extracted text below is still available. · Section: Extracted text' },
+        { el: 'Candidate card', text: 'Candidate · Name · Email · Applied {date, time} · Consent record: Consent given {date, time} · Consent text version {stored value}' },
+        { el: 'Placeholder', text: 'Placeholder · All evaluations (defined in Spec 6)' },
         { el: 'Not found', text: 'Candidate not found · This candidate doesn’t exist, or you don’t have access to it. · Back to candidates' } ] },
       { title: 'Delete dialog', items: [
         { el: 'Dialog', text: 'Delete this candidate? · {name} · {email} · Senior Backend Engineer · This permanently removes the candidate’s CV file and all evaluations of this candidate. This can’t be undone. · Cancel · Delete candidate / Deleting…' },
         { el: 'Error', text: 'The candidate couldn’t be deleted because the connection failed. Nothing was removed. Try again.' },
-        { el: 'Toast', text: 'Candidate deleted — {name}’s CV file and all evaluations were deleted.' } ] },
+        { el: 'Toast (on the list, after delete)', text: 'Candidate deleted — {name}’s CV file and all evaluations were deleted.' } ] },
       { title: 'Role page', items: [{ el: 'Candidates link', text: 'Candidates ({n})' }] }
     ];
     const notes = [
       { title: 'Assumptions', items: [
-        'Back links sit top right with a right-pointing arrow, as requested. The arrow points toward the link, not back in space.',
-        'Page size is 10. Page resets to 1 on Apply and Clear filters.',
-        'Sort applies on Apply, like the filters. Clear filters keeps the applied sort. The Sort group has a small “Order” line so its field lines up with the other groups.',
-        'Score and years filters only match Evaluated candidates with a value; Processing, Failed and Not estimated drop out when a range is set.',
-        'With score sorts, candidates without a score go last, newest first.',
-        'Validation runs on Apply, then live as you type. Focus moves to the first invalid field. Negative numbers get the range message. “Minimum must not be more than maximum” is shown on Min.',
-        'The header count is the role total; the pagination footer shows the filtered count.',
-        'Filter panel uses surface-hover (a slightly deeper ivory) with a hairline border and no shadow. Desktop: one row of four groups with vertical hairlines. Tablet: 2 × 2. Mobile: stacked behind the Filters toggle.',
-        'Table: header on canvas tint, row dividers in stone-tint, 72px rows on desktop and 80px on tablet, pagination inside the table card.',
-        'Empty with applications off shows no link to copy.',
-        'Download CV and Open in new tab both use a short-lived signed link created on click; the expiry time is not designed here.',
-        'The PDF viewer is drawn as an embedded document (browser PDF rendering). The page indicator follows scrolling. No zoom or page-jump controls.',
-        'On desktop, the Evaluation and All evaluations placeholders sit below the viewer; the Candidate card sits in the right column.',
-        'File unavailable hides both Download buttons and offers “View extracted text”. Open in new tab is hidden too.',
-        'PDF loading shows a skeleton page under a “Loading PDF…” pill. On mobile there is no viewer, so this state does not apply.',
-        'Mobile Open PDF uses an outlined accent button so that Download CV stays the only filled button.',
-        'Extracted text uses Source Sans 3, not IBM Plex Mono as the design system says, as requested earlier.',
-        'Sample data is invented: candidates, the CV, the file size (184 KB) and page count (2).',
-        'The Delete candidate button uses an outlined destructive style. This is new; the design system has only the filled destructive button.',
-        'The delete dialog is unchanged.'
+        'Spec 5: the score bar fill animates with transform only (scaleX); the processing bar slides with transform. Ticks at 50 and 75 mark the fit thresholds.',
+        'Spec 5: the page header status follows the evaluation: Processing while evaluating or re-evaluating, Failed when there is no result, otherwise Evaluated.',
+        'Spec 5: while re-evaluating, the previous result stays at full contrast; the note and the disabled button carry the state.',
+        'Spec 5: Re-evaluate after a failed first evaluation goes to Processing; after a result it goes to Re-evaluating. The prototype finishes after 3.5 s.',
+        'Spec 5: in the older-criteria frames the meta line shows Criteria version 2.',
+        'Spec 5: the re-evaluation failure note uses Timed out as sample reason; the Re-evaluate button stays in the header, enabled.',
+        'Spec 5: the limit of 10 counts successful evaluations only; a failed attempt never counts.',
+        'List: a re-evaluating row counts as Processing for the Status filter and drops out of score and years ranges; with score sorts it goes last.',
+        'List: with invalid filters from the address, Refresh is hidden; Apply with valid values or Clear filters shows the list.',
+        'Details: no-PDF-viewer and storage-error frames are shown at desktop and tablet only; mobile has no embedded viewer.',
+        'Details: the storage error keeps Open in new tab and Download in the toolbar, because the file exists.',
+        'Details: the CV action error frame shows the blocked-tab message; the other two messages are in the copy table.',
+        'Consent text version sample is 2026-10-01 (earlier than the consent date, 20 Oct 2026).',
+        'Back links sit top right with a right-pointing arrow, as requested.',
+        'Page size is 10. Page resets to 1 on Apply and Clear filters. Sort applies on Apply.',
+        'Score and years filters only match Evaluated candidates with a value.',
+        'Validation runs on Apply, then live as you type. Focus moves to the first invalid field.',
+        'Download CV and Open in new tab use a short-lived signed link created on click.',
+        'The PDF viewer is drawn as an embedded document (browser PDF rendering). No page indicator, zoom or page-jump controls.',
+        'File unavailable hides both Download buttons and Open in new tab, and offers “View extracted text”.',
+        'Extracted text uses Source Sans 3, not IBM Plex Mono, as requested earlier.',
+        'Sample data is invented: candidates, the CV and the evaluation text.',
+        'The Delete candidate button uses an outlined destructive style (new).'
       ] },
       { title: 'Non-token values', items: [
-        'Status label and fit pill 24px, AI estimate tag 20px; table header 44px, rows 72px (desktop).', 'Mock PDF page: max 560px wide, A4 ratio, 44 × 48px margins, document type 8.5–28px and ink #2A2926 (inside the document only). Viewer height 680px desktop, 600px tablet.',
-        'Processing dot 7px with a 1.6s pulse; score skeleton 26 × 12px; skeleton shimmer rgba(255,255,255,0.6) over 1.4s.',
-        'Placeholder outline 1px dashed in border-control; min heights 160px and 120px.',
-        'Select chevron 16px, set in from the right by 12px.',
+        'Score bar 8px high, 2px threshold ticks; processing bar 4px with a 40% segment over 1.6s; score fill transition 800ms.',
+        'Status label and fit pill 24px, AI estimate tag 20px; list bullets 5px; failure-reason switcher buttons 32px (review canvas only).',
+        'Mock PDF page: max 560px wide, A4 ratio, 44 × 48px margins, document type 8.5–28px and ink #2A2926 (inside the document only). Viewer height 680px desktop, 600px tablet.',
+        'Processing dot 7px with a 1.6s pulse; skeleton shimmer rgba(255,255,255,0.6) over 1.4s.',
+        'Disabled-reason text max 36ch on desktop and tablet.',
         'Dialog max width 480px; toast width 360px.',
-        'Simulated delays: 900–1,400 ms (prototype only).'
+        'Simulated delays: 900–1,400 ms; re-evaluation 3.5 s (prototype only).'
       ] }
     ];
     return { groups, copy, notes };

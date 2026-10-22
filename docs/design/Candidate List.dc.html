@@ -198,6 +198,10 @@ select:focus-visible,input:focus-visible{outline:none}
       </div>
     </sc-if>
 
+    <sc-if value="{{ urlInvalid }}" hint-placeholder-val="{{ false }}">
+      <p style="margin:0;display:flex;align-items:center;gap:var(--tl-space-1);padding:var(--tl-space-1) 0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/filter.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/filter.svg) center/contain no-repeat"></span>Fix the filters to see candidates.</p>
+    </sc-if>
+
     <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
       <div style="display:flex;flex-direction:column;gap:var(--tl-space-2)">
         <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
@@ -318,7 +322,7 @@ select:focus-visible,input:focus-visible{outline:none}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;empty&quot;,&quot;emptyDisabled&quot;,&quot;noMatch&quot;,&quot;error&quot;,&quot;refreshFailed&quot;,&quot;filterErrors&quot;,&quot;filterErrorsRange&quot;,&quot;filtersOpen&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;empty&quot;,&quot;emptyDisabled&quot;,&quot;noMatch&quot;,&quot;error&quot;,&quot;refreshFailed&quot;,&quot;filterErrors&quot;,&quot;filterErrorsRange&quot;,&quot;filtersOpen&quot;,&quot;reevaluating&quot;,&quot;urlInvalid&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
 const ICON = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
 const DATA = [
   { id: 'c12', name: 'Jonah Whitfield', email: 'jonah.whitfield@mail.com', date: '2026-10-21', status: 'processing' },
@@ -345,7 +349,9 @@ class Component extends DCLogic {
   state = { ...this.preset(this.props.state), autoMode: 'desktop', toast: null, toastShown: false, announce: '' };
   preset(st) {
     st = st || 'loaded';
-    const p = { view: 'list', data: DATA, disabled: false, draft: { ...DEF }, applied: { ...DEF }, showErr: false, page: 1, panelOpen: false, refreshing: false, refreshErr: false, copied: false };
+    const p = { view: 'list', data: DATA, disabled: false, draft: { ...DEF }, applied: { ...DEF }, showErr: false, page: 1, panelOpen: false, refreshing: false, refreshErr: false, copied: false, urlInvalid: false };
+    if (st === 'reevaluating') p.data = DATA.map(c => c.id === 'c11' ? { ...c, status: 'processing', reeval: true, score: null, fit: null, years: null, prev: { score: c.score, fit: c.fit, years: c.years } } : c);
+    if (st === 'urlInvalid') { p.draft = { ...DEF, sMin: 'high', yMax: '80' }; p.showErr = true; p.panelOpen = true; p.urlInvalid = true; }
     if (st === 'loading' || st === 'error') p.view = st;
     if (st === 'empty') p.data = [];
     if (st === 'emptyDisabled') { p.data = []; p.disabled = true; }
@@ -454,7 +460,7 @@ class Component extends DCLogic {
       ids: { panel: uid + '-panel', url: uid + '-url', gSF: uid + '-gsf', sort: uid + '-sort' },
       isLoading: S.view === 'loading', isError: S.view === 'error',
       hasCount: S.view !== 'loading' && S.view !== 'error', countText: plural(total),
-      showRefresh: isList && total > 0, refreshing: S.refreshing, refreshErr: S.refreshErr && !S.refreshing,
+      showRefresh: isList && total > 0 && !S.urlInvalid, refreshing: S.refreshing, refreshErr: S.refreshErr && !S.refreshing,
       refreshLabel: S.refreshing ? 'Refreshing…' : 'Refresh', refreshAnim: S.refreshing ? 'tl-spin 0.9s linear infinite' : 'none',
       refresh, autoNoteInline: autoNote && !mobile, autoNoteBelow: autoNote && mobile,
       showFilters: (isList && total > 0) || S.view === 'loading',
@@ -483,9 +489,9 @@ class Component extends DCLogic {
           requestAnimationFrame(() => { const el = this.rootRef.current && this.rootRef.current.querySelector(`#${CSS.escape(uid + '-' + first)}`); el && el.focus(); });
           return;
         }
-        this.setState({ applied: { ...this.state.draft }, showErr: false, page: 1, panelOpen: false }, () => { const n = this.results().length; this.say(n ? `${plural(n)} shown.` : 'No candidates match.'); });
+        this.setState({ applied: { ...this.state.draft }, showErr: false, page: 1, panelOpen: false, urlInvalid: false }, () => { const n = this.results().length; this.say(n ? `${plural(n)} shown.` : 'No candidates match.'); });
       },
-      clear: () => this.setState({ draft: { ...DEF, sort: this.state.draft.sort }, applied: { ...DEF, sort: this.state.applied.sort }, showErr: false, page: 1 }, () => this.say('Filters cleared.')),
+      clear: () => this.setState({ draft: { ...DEF, sort: this.state.draft.sort }, applied: { ...DEF, sort: this.state.applied.sort }, showErr: false, page: 1, urlInvalid: false }, () => this.say('Filters cleared.')),
       skelRows: [0, 1, 2, 3, 4, 5].map(() => ({ bars: skelBars.map(([flex, w, h]) => ({ flex, w, h })) })),
       skelDir: mobile ? 'column' : 'row', skelAlign: mobile ? 'flex-start' : 'center', skelPadX: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
       skelRowH: desktop ? '72px' : (tablet ? 'var(--tl-space-10)' : 'auto'),
@@ -494,8 +500,9 @@ class Component extends DCLogic {
       isEmpty: isList && total === 0, emptyOpen: !S.disabled, emptyOff: S.disabled, linkDir: mobile ? 'column' : 'row',
       copyLabel: S.copied ? 'Copied' : 'Copy link', copyIcon: ICON(S.copied ? 'check' : 'copy'),
       copy: () => { try { navigator.clipboard && navigator.clipboard.writeText('https://talentlens.example/apply/k7Q2mX9pR4'); } catch (e) {} clearTimeout(this.copyT); this.setState({ copied: true }); this.say('Link copied to clipboard.'); this.copyT = setTimeout(() => this.setState({ copied: false }), 2000); },
-      isNoMatch: isList && total > 0 && res.length === 0,
-      hasRows: isList && rows.length > 0, rows, rowH: desktop ? '72px' : 'var(--tl-space-10)',
+      urlInvalid: isList && S.urlInvalid,
+      isNoMatch: isList && !S.urlInvalid && total > 0 && res.length === 0,
+      hasRows: isList && !S.urlInvalid && rows.length > 0, rows, rowH: desktop ? '72px' : 'var(--tl-space-10)',
       nameLinkH: desktop ? 'var(--tl-space-3)' : 'var(--tl-space-6)',
       sortLabel: SORTS.find(s => s.v === A.sort).l.toLowerCase(),
       page, pages, totalText: active ? `${res.length} of ${plural(total)} match` : plural(total),

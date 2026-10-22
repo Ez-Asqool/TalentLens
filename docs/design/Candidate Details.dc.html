@@ -19,6 +19,8 @@ a:hover{color:var(--tl-accent-hover)}
 :focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
 @keyframes tl-spin{to{transform:rotate(360deg)}}
 @keyframes tl-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes tl-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}
+@keyframes tl-indet{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 </style>
 </helmet>
 <div ref="{{ rootRef }}" style="position:relative;width:100%;height:{{ rootH }};background:var(--tl-canvas);overflow:hidden">
@@ -52,6 +54,9 @@ a:hover{color:var(--tl-accent-hover)}
           <sc-for list="{{ skelHead }}" as="s" hint-placeholder-count="3"><div style="position:relative;overflow:hidden;width:{{ s.w }};max-width:100%;height:{{ s.h }};border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></div></sc-for>
         </div>
         <div style="display:grid;grid-template-columns:{{ gridCols }};gap:var(--tl-grid-gutter);align-items:start">
+          <div style="grid-column:{{ mainCol }};display:flex;flex-direction:column;gap:var(--tl-space-1_5);padding:var(--tl-space-3);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);background:var(--tl-surface)">
+            <sc-for list="{{ skelEval }}" as="l" hint-placeholder-count="5"><div style="position:relative;overflow:hidden;width:{{ l.w }};max-width:100%;height:{{ l.h }};margin-top:{{ l.mt }};border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></div></sc-for>
+          </div>
           <div style="grid-column:{{ mainCol }};display:flex;flex-direction:column;border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);background:var(--tl-surface);overflow:hidden">
             <div style="height:{{ tabH }};border-bottom:1px solid var(--tl-border);display:flex;align-items:center;gap:var(--tl-space-3);padding:0 var(--tl-space-2)"><span style="width:40px;height:12px;border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"></span><span style="width:96px;height:12px;border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"></span></div>
             <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
@@ -79,6 +84,15 @@ a:hover{color:var(--tl-accent-hover)}
       </div>
     </sc-if>
 
+    <sc-if value="{{ isLoadError }}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--tl-space-1_5);padding:{{ blockPad }};background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md)">
+        <span style="width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-md);background:var(--tl-error-tint);color:var(--tl-error);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat"></span></span>
+        <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">Candidate couldn’t be loaded</h1>
+        <p style="margin:0;max-width:42ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">The connection was interrupted before the candidate arrived. Nothing has been lost.</p>
+        <button type="button" onClick="{{ retryLoad }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};width:{{ blockBtnW }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Retry</button>
+      </div>
+    </sc-if>
+
     <sc-if value="{{ isLoaded }}" hint-placeholder-val="{{ true }}">
       <div style="display:flex;flex-direction:column;gap:{{ sectionGap }}">
         <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5);padding-bottom:var(--tl-space-3);border-bottom:1px solid var(--tl-border)">
@@ -89,11 +103,13 @@ a:hover{color:var(--tl-accent-hover)}
             </div>
             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-1) var(--tl-space-2)">
               <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:{{ h1Size }};line-height:{{ h1Lh }};font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Mei Tanaka</h1>
-              <span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:var(--tl-radius-xs);border:1px solid var(--tl-border);background:var(--tl-surface);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);color:var(--tl-ink)"><span aria-hidden="true" style="width:13px;height:13px;background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat"></span>Evaluated</span>
+              <sc-if value="{{ hdrEval }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:var(--tl-radius-xs);border:1px solid var(--tl-border);background:var(--tl-surface);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);color:var(--tl-ink)"><span aria-hidden="true" style="width:13px;height:13px;background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat"></span>Evaluated</span></sc-if>
+              <sc-if value="{{ hdrProc }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 8px;border-radius:var(--tl-radius-xs);border:1px solid var(--tl-border);background:var(--tl-canvas);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);color:var(--tl-ink-muted)"><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:var(--tl-accent);animation:tl-pulse 1.6s var(--tl-ease-snappy) infinite"></span>Processing</span></sc-if>
+              <sc-if value="{{ hdrFail }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:var(--tl-radius-xs);border:1px solid var(--tl-status-failed-bg);background:var(--tl-status-failed-bg);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);color:var(--tl-status-failed-fg)"><span aria-hidden="true" style="width:13px;height:13px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat"></span>Failed</span></sc-if>
             </div>
           </div>
           <div style="display:flex;flex-direction:{{ metaDir }};align-items:{{ metaAlign }};justify-content:space-between;gap:var(--tl-space-1_5) var(--tl-space-2)">
-            <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">Applied 20 Oct 2026 at 14:32 UTC</span>
+            <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">Applied 20 Oct 2026 at 14:32</span>
             <div role="group" aria-label="Candidate actions" style="display:flex;flex-direction:{{ actDir }};gap:var(--tl-space-1)">
               <sc-if value="{{ fileOk }}" hint-placeholder-val="{{ true }}">
                 <button type="button" onClick="{{ download }}" disabled="{{ dlBusy }}" style="flex:{{ actFlex }};display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};min-width:9.5em;padding:0 var(--tl-space-2);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:{{ dlCursor }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)" style-active="transform:scale(var(--tl-press-scale))">
@@ -106,7 +122,120 @@ a:hover{color:var(--tl-accent-hover)}
           </div>
         </div>
 
+        <sc-if value="{{ actErr }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-0_5) var(--tl-space-1);padding:var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:var(--tl-error-tint);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)">
+            <span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span>
+            <span style="flex:1;min-width:0;text-wrap:pretty">{{ actErrText }}</span>
+            <button type="button" onClick="{{ retryAct }}" style="min-height:{{ linkBtnH }};padding:0 var(--tl-space-1);border:none;border-radius:var(--tl-radius-xs);background:transparent;color:var(--tl-error);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);text-decoration:underline;text-underline-offset:3px;cursor:pointer" style-hover="color:var(--tl-error-hover)">Retry</button>
+          </div>
+        </sc-if>
+
         <div style="display:grid;grid-template-columns:{{ gridCols }};gap:var(--tl-grid-gutter);align-items:start">
+          <section aria-labelledby="{{ ids.ev }}" aria-busy="{{ ev.busyAria }}" style="grid-column:{{ mainCol }};grid-row:{{ evalRow }};display:flex;flex-direction:column;min-width:0;background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-1);overflow:hidden">
+            <div style="display:flex;flex-direction:{{ evHeadDir }};align-items:{{ evHeadAlign }};justify-content:space-between;gap:var(--tl-space-1_5) var(--tl-space-3);padding:{{ evPad }};border-bottom:1px solid var(--tl-border)">
+              <h2 id="{{ ids.ev }}" style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">Evaluation</h2>
+              <sc-if value="{{ ev.showBtn }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;flex-direction:column;align-items:{{ evBtnAlign }};gap:var(--tl-space-0_5);min-width:0">
+                  <button type="button" onClick="{{ ev.reevaluate }}" disabled="{{ ev.btnDis }}" aria-describedby="{{ ev.reasonId }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid {{ ev.btnBorder }};border-radius:var(--tl-radius-sm);background:{{ ev.btnBg }};color:{{ ev.btnFg }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:{{ ev.btnCursor }};white-space:nowrap;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:{{ ev.btnHover }}" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:{{ ev.btnIcon }};-webkit-mask:{{ ev.btnIcon }};animation:{{ ev.btnAnim }}"></span>{{ ev.btnLabel }}</button>
+                  <sc-if value="{{ ev.hasReason }}" hint-placeholder-val="{{ false }}"><span id="{{ ev.reasonId }}" style="max-width:{{ evReasonW }};font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);text-align:{{ evReasonAlign }};text-wrap:pretty">{{ ev.reason }}</span></sc-if>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:var(--tl-space-3);padding:{{ evPad }}">
+              <sc-if value="{{ ev.reqErr }}" hint-placeholder-val="{{ false }}">
+                <div role="alert" style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-0_5) var(--tl-space-1);padding:var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:var(--tl-error-tint);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)">
+                  <span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/wifi-off.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/wifi-off.svg) center/contain no-repeat"></span>
+                  <span style="flex:1;min-width:0;text-wrap:pretty">The re-evaluation couldn’t be started because the connection failed.</span>
+                  <button type="button" onClick="{{ ev.reevaluate }}" style="min-height:{{ linkBtnH }};padding:0 var(--tl-space-1);border:none;border-radius:var(--tl-radius-xs);background:transparent;color:var(--tl-error);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);text-decoration:underline;text-underline-offset:3px;cursor:pointer" style-hover="color:var(--tl-error-hover)">Retry</button>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ ev.hasNotes }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
+                  <sc-for list="{{ ev.notes }}" as="n" hint-placeholder-count="1">
+                    <div role="{{ n.role }}" style="display:flex;align-items:flex-start;gap:var(--tl-space-1);padding:var(--tl-space-1) var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:{{ n.bg }};color:{{ n.fg }};font-size:var(--tl-small-size);line-height:var(--tl-small-lh);text-wrap:pretty">
+                      <span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:{{ n.icon }};-webkit-mask:{{ n.icon }};animation:{{ n.anim }}"></span></span>
+                      <span style="font-weight:{{ n.weight }}">{{ n.text }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ ev.processing }}" hint-placeholder-val="{{ false }}">
+                <div role="status" style="display:flex;flex-direction:column;gap:var(--tl-space-1_5);padding:var(--tl-space-2) 0">
+                  <span style="display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight)"><span aria-hidden="true" style="flex:none;width:7px;height:7px;border-radius:50%;background:var(--tl-accent);animation:tl-pulse 1.6s var(--tl-ease-snappy) infinite"></span>Evaluating…</span>
+                  <div role="progressbar" aria-label="Evaluating" style="position:relative;height:4px;border-radius:var(--tl-radius-pill);background:var(--tl-stone-tint);overflow:hidden"><span style="position:absolute;top:0;bottom:0;left:0;width:40%;border-radius:inherit;background:var(--tl-accent);animation:tl-indet 1.6s var(--tl-ease-snappy) infinite"></span></div>
+                  <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">The result appears here automatically.</span>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ ev.failed }}" hint-placeholder-val="{{ false }}">
+                <div role="alert" style="display:flex;flex-direction:{{ evFailDir }};align-items:flex-start;gap:var(--tl-space-2);padding:var(--tl-space-1) 0">
+                  <span style="flex:none;width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-md);background:var(--tl-error-tint);color:var(--tl-error);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat"></span></span>
+                  <div style="flex:1;min-width:0;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:var(--tl-space-0_5)">
+                    <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-error)">Evaluation failed</span>
+                    <h3 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ ev.failTitle }}</h3>
+                    <p style="margin:0;max-width:52ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ ev.failBody }}</p>
+                    <button type="button" onClick="{{ ev.reevaluate }}" disabled="{{ ev.busy }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);width:{{ blockBtnW }};height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:{{ ev.btnCursor }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:{{ ev.btnIcon }};-webkit-mask:{{ ev.btnIcon }};animation:{{ ev.btnAnim }}"></span>{{ ev.btnLabel }}</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ ev.hasResult }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                  <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:var(--tl-space-1) var(--tl-space-2)">
+                    <div style="display:flex;flex-direction:column;gap:2px">
+                      <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Fit score</span>
+                      <span style="display:flex;align-items:baseline;gap:6px"><span style="font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track);font-variant-numeric:var(--tl-numeric)">{{ ev.score }}</span><span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">/ 100</span></span>
+                    </div>
+                    <span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;margin-bottom:var(--tl-space-1);border-radius:var(--tl-radius-pill);background:{{ ev.fitBg }};color:{{ ev.fitFg }};font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);white-space:nowrap"><span aria-hidden="true" style="width:13px;height:13px;background:currentColor;mask:{{ ev.fitIcon }};-webkit-mask:{{ ev.fitIcon }}"></span>{{ ev.fitLabel }}</span>
+                  </div>
+                  <div aria-hidden="true" style="display:flex;flex-direction:column;gap:6px">
+                    <div style="position:relative;height:8px;border-radius:var(--tl-radius-pill);background:var(--tl-stone-tint);overflow:hidden">
+                      <span style="position:absolute;inset:0;background:var(--tl-accent);transform-origin:left center;transform:{{ ev.barTf }};transition:transform 800ms var(--tl-ease-out)"></span>
+                      <span style="position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:var(--tl-surface)"></span>
+                      <span style="position:absolute;top:0;bottom:0;left:75%;width:2px;margin-left:-1px;background:var(--tl-surface)"></span>
+                    </div>
+                    <div style="position:relative;height:var(--tl-caption-lh);font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">
+                      <sc-for list="{{ evTicks }}" as="t" hint-placeholder-count="4"><span style="position:absolute;top:0;left:{{ t.left }};transform:{{ t.tf }};white-space:nowrap">{{ t.l }}</span></sc-for>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
+                  <h3 style="margin:0;font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Summary</h3>
+                  <p style="margin:0;max-width:var(--tl-width-prose);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink);text-wrap:pretty;overflow-wrap:anywhere;white-space:pre-line">{{ ev.summary }}</p>
+                </div>
+
+                <div style="display:grid;grid-template-columns:{{ evListCols }};gap:var(--tl-space-3) var(--tl-space-4)">
+                  <sc-for list="{{ ev.lists }}" as="L" hint-placeholder-count="3">
+                    <div style="grid-column:{{ L.col }};display:flex;flex-direction:column;gap:var(--tl-space-1);min-width:0;padding-top:var(--tl-space-2);border-top:1px solid var(--tl-stone-tint)">
+                      <h3 style="margin:0;display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:{{ L.color }};mask:{{ L.icon }};-webkit-mask:{{ L.icon }}"></span>{{ L.title }}<span style="font-weight:400;color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">{{ L.count }}</span></h3>
+                      <sc-if value="{{ L.hasItems }}" hint-placeholder-val="{{ true }}">
+                        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                          <sc-for list="{{ L.items }}" as="it" hint-placeholder-count="3"><li style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink);overflow-wrap:anywhere;text-wrap:pretty"><span aria-hidden="true" style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span style="display:block;width:5px;height:5px;border-radius:50%;background:{{ L.dot }}"></span></span><span style="min-width:0">{{ it }}</span></li></sc-for>
+                        </ul>
+                      </sc-if>
+                      <sc-if value="{{ L.empty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat"></span>No gaps identified</p></sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-1) var(--tl-space-1_5);padding-top:var(--tl-space-2);border-top:1px solid var(--tl-stone-tint)">
+                  <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Years of experience</span>
+                  <sc-if value="{{ ev.hasYears }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:var(--tl-space-1)"><span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight);font-variant-numeric:var(--tl-numeric)">{{ ev.years }}</span><span style="display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--tl-radius-xs);background:var(--tl-surface-alt);font-size:var(--tl-caption-size);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted);white-space:nowrap">AI estimate</span></span></sc-if>
+                  <sc-if value="{{ ev.noYears }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--tl-small-size);color:var(--tl-ink-muted)">Not estimated</span></sc-if>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="display:flex;flex-direction:{{ evFootDir }};align-items:{{ evFootAlign }};justify-content:space-between;gap:var(--tl-space-1) var(--tl-space-3);padding:var(--tl-space-1_5) {{ evPadX }};background:var(--tl-canvas);border-top:1px solid var(--tl-border)">
+              <sc-if value="{{ ev.hasResult }}" hint-placeholder-val="{{ true }}"><span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">{{ ev.meta }}</span></sc-if>
+              <span style="display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/sparkles.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/sparkles.svg) center/contain no-repeat"></span>AI-generated assessment. The decision is yours.</span>
+            </div>
+          </section>
+
           <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
             <section aria-label="CV" style="grid-column:{{ mainCol }};grid-row:{{ viewerRow }};display:flex;flex-direction:column;min-width:0;background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-1);overflow:hidden">
               <div role="tablist" aria-label="CV views" onKeyDown="{{ onTabKey }}" style="display:flex;align-items:stretch;gap:var(--tl-space-2);padding:0 var(--tl-space-2);border-bottom:1px solid var(--tl-border)">
@@ -122,11 +251,7 @@ a:hover{color:var(--tl-accent-hover)}
                 <div role="tabpanel" id="{{ ids.pCv }}" aria-labelledby="{{ ids.tCv }}" style="display:flex;flex-direction:column">
                   <div style="display:flex;align-items:center;gap:var(--tl-space-1_5);min-height:48px;padding:var(--tl-space-0_5) var(--tl-space-1) var(--tl-space-0_5) var(--tl-space-2);background:var(--tl-canvas);border-bottom:1px solid var(--tl-border)">
                     <span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-text.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-text.svg) center/contain no-repeat"></span>
-                    <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)">Mei_Tanaka_CV.pdf</span>
-                    <sc-if value="{{ fileOk }}" hint-placeholder-val="{{ true }}">
-                      <span aria-hidden="true" style="flex:none;width:1px;height:var(--tl-space-2);background:var(--tl-border)"></span>
-                      <span aria-live="polite" style="flex:none;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric);white-space:nowrap">{{ pageText }}</span>
-                    </sc-if>
+                    <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)">CV - Mei Tanaka.pdf</span>
                     <span style="flex:1"></span>
                     <sc-if value="{{ fileOk }}" hint-placeholder-val="{{ true }}">
                       <button type="button" onClick="{{ openTab }}" disabled="{{ pdfLoading }}" style="flex:none;display:inline-flex;align-items:center;gap:var(--tl-space-0_5);height:{{ toolH }};padding:0 var(--tl-space-1);border:1px solid transparent;border-radius:var(--tl-radius-sm);background:transparent;color:{{ toolColor }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;white-space:nowrap" style-hover="background:var(--tl-surface-alt)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/external-link.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/external-link.svg) center/contain no-repeat"></span>Open in new tab</button>
@@ -135,7 +260,7 @@ a:hover{color:var(--tl-accent-hover)}
                   </div>
 
                   <sc-if value="{{ showPages }}" hint-placeholder-val="{{ true }}">
-                    <div ref="{{ viewerRef }}" onScroll="{{ onViewerScroll }}" tabindex="0" role="document" aria-label="CV preview, Mei_Tanaka_CV.pdf" style="height:{{ viewerH }};overflow:auto;padding:var(--tl-space-4) {{ viewerPadX }};background:var(--tl-surface-alt);display:flex;flex-direction:column;align-items:center;gap:var(--tl-space-3)" style-focus="box-shadow:inset 0 0 0 2px var(--tl-accent)">
+                    <div ref="{{ viewerRef }}" tabindex="0" role="document" aria-label="CV preview, CV - Mei Tanaka.pdf" style="height:{{ viewerH }};overflow:auto;padding:var(--tl-space-4) {{ viewerPadX }};background:var(--tl-surface-alt);display:flex;flex-direction:column;align-items:center;gap:var(--tl-space-3)" style-focus="box-shadow:inset 0 0 0 2px var(--tl-accent)">
                       <div data-page="1" style="flex:none;width:100%;max-width:560px;aspect-ratio:1 / 1.414;background:var(--tl-surface);border-radius:2px;box-shadow:var(--tl-shadow-2);padding:44px 48px;display:flex;flex-direction:column;gap:14px;color:#2A2926;font-family:var(--tl-font-sans);overflow:hidden">
                         <div style="display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1.5px solid #2A2926">
                           <span style="font-family:var(--tl-font-serif);font-size:28px;line-height:30px;font-weight:600;letter-spacing:-0.01em">Mei Tanaka</span>
@@ -198,6 +323,21 @@ a:hover{color:var(--tl-accent-hover)}
                       <button type="button" onClick="{{ showText }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/text.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/text.svg) center/contain no-repeat"></span>View extracted text</button>
                     </div>
                   </sc-if>
+
+                  <sc-if value="{{ noViewer }}" hint-placeholder-val="{{ false }}">
+                    <div role="note" style="min-height:{{ missingH }};padding:var(--tl-space-5) var(--tl-space-3);background:var(--tl-canvas);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--tl-space-1_5)">
+                      <span style="width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-md);background:var(--tl-surface-alt);color:var(--tl-ink-muted);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/info.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/info.svg) center/contain no-repeat"></span></span>
+                      <p style="margin:0;max-width:40ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink);text-wrap:pretty">This browser can’t show the PDF here. Use Open in new tab or Download CV.</p>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ storageErr }}" hint-placeholder-val="{{ false }}">
+                    <div role="alert" style="min-height:{{ missingH }};padding:var(--tl-space-5) var(--tl-space-3);background:var(--tl-canvas);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--tl-space-1_5)">
+                      <span style="width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-md);background:var(--tl-error-tint);color:var(--tl-error);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/cloud-off.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/cloud-off.svg) center/contain no-repeat"></span></span>
+                      <p style="margin:0;max-width:40ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink);text-wrap:pretty">The CV couldn’t be loaded right now.</p>
+                      <button type="button" onClick="{{ retryPdf }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Retry</button>
+                    </div>
+                  </sc-if>
                 </div>
               </sc-if>
 
@@ -220,7 +360,7 @@ a:hover{color:var(--tl-accent-hover)}
               <div style="display:flex;align-items:center;gap:var(--tl-space-1_5)">
                 <span style="flex:none;width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-sm);background:{{ mIconBg }};color:{{ mIconFg }};display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:{{ mIcon }};-webkit-mask:{{ mIcon }}"></span></span>
                 <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-                  <span id="{{ ids.mFile }}" style="font-size:var(--tl-body-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);overflow-wrap:anywhere">Mei_Tanaka_CV.pdf</span>
+                  <span id="{{ ids.mFile }}" style="font-size:var(--tl-body-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);overflow-wrap:anywhere">CV - Mei Tanaka.pdf</span>
                   <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">{{ mFileMeta }}</span>
                 </div>
               </div>
@@ -268,10 +408,6 @@ a:hover{color:var(--tl-accent-hover)}
             </div>
           </aside>
 
-          <section aria-label="Evaluation (defined in Spec 5)" style="grid-column:{{ mainCol }};grid-row:{{ evalRow }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:160px;padding:var(--tl-space-3);border:1px dashed var(--tl-border-control);border-radius:var(--tl-radius-md);text-align:center">
-            <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Placeholder</span>
-            <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink-muted)">Evaluation (defined in Spec 5)</span>
-          </section>
           <section aria-label="All evaluations (defined in Spec 6)" style="grid-column:{{ mainCol }};grid-row:{{ allRow }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:120px;padding:var(--tl-space-3);border:1px dashed var(--tl-border-control);border-radius:var(--tl-radius-md);text-align:center">
             <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Placeholder</span>
             <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink-muted)">All evaluations (defined in Spec 6)</span>
@@ -319,7 +455,7 @@ a:hover{color:var(--tl-accent-hover)}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;pdfLoading&quot;,&quot;htmlText&quot;,&quot;downloading&quot;,&quot;fileUnavailable&quot;,&quot;notFound&quot;,&quot;deleteConfirm&quot;,&quot;deleting&quot;,&quot;deleteError&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;pdfLoading&quot;,&quot;htmlText&quot;,&quot;downloading&quot;,&quot;fileUnavailable&quot;,&quot;notFound&quot;,&quot;loadError&quot;,&quot;noPdfViewer&quot;,&quot;noPdfViewerCv&quot;,&quot;storageError&quot;,&quot;actionError&quot;,&quot;deleteConfirm&quot;,&quot;deleting&quot;,&quot;deleteError&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;evaluation&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;evaluated&quot;,&quot;processing&quot;,&quot;noGaps&quot;,&quot;reevaluating&quot;,&quot;failed&quot;,&quot;reevalFailed&quot;,&quot;limit&quot;,&quot;older&quot;,&quot;truncated&quot;,&quot;olderTruncated&quot;,&quot;pressed&quot;,&quot;requestFailed&quot;],&quot;default&quot;:&quot;evaluated&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;failReason&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;unavailable&quot;,&quot;invalid&quot;,&quot;timeout&quot;],&quot;default&quot;:&quot;unavailable&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
 const ICON = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
 const LT = String.fromCharCode(60);
 const CV = `Mei Tanaka
@@ -370,6 +506,18 @@ Kumo Logistics
 
 SKILLS
 Go, PostgreSQL, Kafka, gRPC, Kubernetes`.split('§').join(LT);
+const EV = {
+  score: 86, years: 10, date: '21 Oct 2026 at 09:41',
+  summary: 'Experienced backend engineer with ten years in Go and PostgreSQL, matching the role’s core stack. She has led a latency-critical API rewrite and run an event pipeline at scale, and owns services through on-call. There is less evidence of AWS or of formal mentoring.',
+  strengths: ['Ten years of backend work in Go, the role’s main language, with production ownership from design to on-call.', 'Led a rewrite of a dispatch API that cut p99 latency from 480 ms to 90 ms.', 'Designed a Kafka event pipeline handling 40,000 events per second.', 'Deep PostgreSQL experience, including a double-entry ledger service.'],
+  gaps: ['No direct evidence of AWS; infrastructure work is described only with Kubernetes and Terraform.', 'Mentoring appears only through running an on-call rotation, not as formal people development.'],
+  focus: ['Walk through the dispatch API rewrite: trade-offs, rollout plan and how latency was measured.', 'Experience with AWS, or how she has picked up a new cloud platform before.', 'Examples of helping other engineers grow beyond on-call duties.']
+};
+const FAIL = {
+  unavailable: ['AI service unavailable', 'The AI service didn’t respond. No result was saved. Try again in a few minutes.'],
+  invalid: ['Could not produce a valid result', 'The AI’s answer couldn’t be used. No result was saved. Try again.'],
+  timeout: ['Timed out', 'The evaluation took too long and was stopped. No result was saved. Try again.']
+};
 const JOBS = [
   { title: 'Staff Software Engineer', dates: '2021 – present', company: 'Kumo Logistics', points: ['Led the rewrite of the dispatch API in Go; p99 latency fell from 480 ms to 90 ms.', 'Designed an event-driven pipeline on Kafka handling 40,000 events per second.', 'Ran the on-call rotation for 6 engineers and wrote our incident review guide.'] },
   { title: 'Senior Software Engineer', dates: '2017 – 2021', company: 'Hikari Pay', points: ['Built the ledger service on PostgreSQL with strict double-entry checks.', 'Moved 30 services to Kubernetes with Terraform-managed infrastructure.'] },
@@ -378,10 +526,40 @@ const JOBS = [
 
 class Component extends DCLogic {
   rootRef = React.createRef(); dialogRef = React.createRef(); viewerRef = React.createRef();
-  state = { ...this.preset(this.props.state), autoMode: 'desktop', dlgShown: false, toast: null, toastShown: false, announce: '', pdfPage: 1 };
+  state = { ...this.preset(this.props.state), ...this.evPreset(this.props.evaluation), barIn: false, autoMode: 'desktop', dlgShown: false, toast: null, toastShown: false, announce: '' };
+  evPreset(e) {
+    e = e || 'evaluated';
+    const p = { ev: 'evaluated', noGaps: false, older: false, truncated: false, evBusy: false, reqErr: false };
+    if (['processing', 'reevaluating', 'failed', 'reevalFailed', 'limit'].includes(e)) p.ev = e;
+    if (e === 'noGaps') p.noGaps = true;
+    if (e === 'older' || e === 'olderTruncated') p.older = true;
+    if (e === 'truncated' || e === 'olderTruncated') p.truncated = true;
+    if (e === 'pressed') p.evBusy = true;
+    if (e === 'requestFailed') p.reqErr = true;
+    return p;
+  }
+  reevaluate = () => {
+    const S = this.state;
+    if (S.evBusy || S.ev === 'reevaluating' || S.ev === 'limit' || S.ev === 'processing') return;
+    const first = S.ev === 'failed';
+    this.setState({ evBusy: true, reqErr: false }); this.say('Starting re-evaluation.');
+    clearTimeout(this.evT);
+    this.evT = setTimeout(() => {
+      this.setState({ evBusy: false, ev: first ? 'processing' : 'reevaluating' }); this.say(first ? 'Evaluating.' : 'Re-evaluation in progress.');
+      this.evT = setTimeout(() => {
+        this.setState({ ev: 'evaluated', older: false, truncated: false, barIn: false }, () => this.raf2(() => this.setState({ barIn: true })));
+        this.say('Evaluation updated.');
+      }, 3500);
+    }, 1000);
+  };
   preset(st) {
     st = st || 'loaded';
-    const p = { view: 'loaded', html: false, tab: 'cv', file: 'ok', dl: 'idle', dialog: false, dlgBusy: false, dlgErr: false, pdfPage: 1 };
+    const p = { view: 'loaded', html: false, tab: 'cv', file: 'ok', dl: 'idle', dialog: false, dlgBusy: false, dlgErr: false, noViewer: false, actErr: false };
+    if (st === 'noPdfViewer') { p.noViewer = true; p.tab = 'text'; }
+    if (st === 'noPdfViewerCv') p.noViewer = true;
+    if (st === 'storageError') p.file = 'storageError';
+    if (st === 'actionError') p.actErr = true;
+    if (st === 'loadError') p.view = 'loadError';
     if (st === 'loading' || st === 'notFound') p.view = st;
     if (st === 'htmlText') { p.html = true; p.tab = 'text'; }
     if (st === 'pdfLoading') p.file = 'loading';
@@ -396,12 +574,13 @@ class Component extends DCLogic {
     this.ro = new ResizeObserver(() => this.measure());
     if (this.rootRef.current) this.ro.observe(this.rootRef.current);
     this.measure();
-    requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ dlgShown: this.state.dialog })));
+    requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ dlgShown: this.state.dialog, barIn: true })));
   }
   componentDidUpdate(prev) {
+    if (prev.evaluation !== this.props.evaluation) { clearTimeout(this.evT); this.setState(this.evPreset(this.props.evaluation)); }
     if (prev.state !== this.props.state) this.setState({ ...this.preset(this.props.state), toast: null, dlgShown: false }, () => requestAnimationFrame(() => this.setState({ dlgShown: this.state.dialog })));
   }
-  componentWillUnmount() { this.ro && this.ro.disconnect(); [this.toastT, this.busyT].forEach(clearTimeout); }
+  componentWillUnmount() { this.ro && this.ro.disconnect(); [this.toastT, this.busyT, this.evT].forEach(clearTimeout); }
   measure() {
     const el = this.rootRef.current; if (!el) return;
     const w = el.clientWidth, m = w >= 960 ? 'desktop' : (w >= 600 ? 'tablet' : 'mobile');
@@ -447,12 +626,6 @@ class Component extends DCLogic {
     const next = e.key === 'Home' ? 'cv' : e.key === 'End' ? 'text' : (this.state.tab === 'cv' ? 'text' : 'cv');
     this.setTab(next, true);
   };
-  onViewerScroll = (e) => {
-    const el = e.currentTarget, p2 = el.querySelector('[data-page="2"]');
-    if (!p2) return;
-    const page = el.scrollTop + el.clientHeight / 2 > p2.offsetTop ? 2 : 1;
-    if (page !== this.state.pdfPage) this.setState({ pdfPage: page });
-  };
   renderVals() {
     const S = this.state, P = this.props;
     const dev = P.device && P.device !== 'auto' ? P.device : S.autoMode;
@@ -468,14 +641,60 @@ class Component extends DCLogic {
       if (this.state.dl === 'busy') return;
       this.setState({ dl: 'busy' }); this.say('Preparing CV download.');
       clearTimeout(this.busyT);
-      this.busyT = setTimeout(() => { this.setState({ dl: 'idle' }); this.toast('Download started', 'Mei_Tanaka_CV.pdf', 'download'); }, 1200);
+      this.busyT = setTimeout(() => { this.setState({ dl: 'idle' }); this.toast('Download started', 'CV - Mei Tanaka.pdf', 'download'); }, 1200);
     };
     const tab = (key, label, icon) => {
       const sel = S.tab === key;
       return { id: `${uid}-t-${key}`, panel: `${uid}-p-${key}`, label, icon: ICON(icon), sel: sel ? 'true' : 'false', tabIndex: sel ? 0 : -1,
         color: sel ? 'var(--tl-ink)' : 'var(--tl-ink-muted)', bar: sel ? 'var(--tl-accent)' : 'transparent', select: () => this.setTab(key) };
     };
+    const E = S.ev, hasResult = E !== 'processing' && E !== 'failed';
+    const FIT = { strong: ['Strong match', 'circle-check', 'var(--tl-fit-strong-bg)', 'var(--tl-fit-strong-fg)'], possible: ['Possible match', 'circle-dot', 'var(--tl-fit-possible-bg)', 'var(--tl-fit-possible-fg)'], weak: ['Weak match', 'circle-minus', 'var(--tl-fit-weak-bg)', 'var(--tl-fit-weak-fg)'] };
+    const fk = EV.score >= 75 ? 'strong' : (EV.score >= 50 ? 'possible' : 'weak');
+    const btnDis = S.evBusy || E === 'reevaluating' || E === 'limit';
+    const reason = E === 'reevaluating' ? 'A re-evaluation is already running.' : (E === 'limit' ? 'This candidate has reached the limit of 10 evaluations. Delete the candidate to start over.' : '');
+    const TONE = { quiet: ['var(--tl-surface-alt)', 'var(--tl-ink-muted)'], progress: ['var(--tl-accent-tint)', 'var(--tl-accent)'], error: ['var(--tl-error-tint)', 'var(--tl-error)'] };
+    const note = (text, icon, tone, spin) => ({ text, icon: ICON(icon), bg: TONE[tone][0], fg: TONE[tone][1], anim: spin ? 'tl-spin 0.9s linear infinite' : 'none', weight: tone === 'quiet' ? '400' : 'var(--tl-h4-weight)', role: tone === 'error' ? 'alert' : (tone === 'progress' ? 'status' : undefined) });
+    const notes = [];
+    if (E === 'reevaluating') notes.push(note('Re-evaluation in progress', 'loader-circle', 'progress', true));
+    if (E === 'reevalFailed') notes.push(note('Re-evaluation failed: Timed out · 22 Oct 2026 at 09:14. The previous result is shown below.', 'triangle-alert', 'error'));
+    if (S.older) notes.push(note('Based on an older version of the criteria', 'history', 'quiet'));
+    if (S.truncated) notes.push(note('Only part of this CV was assessed because it is very long.', 'file-minus', 'quiet'));
+    const fr = FAIL[P.failReason] || FAIL.unavailable;
+    const lst = (title, icon, color, dot, items, col) => ({ title, icon: ICON(icon), color, dot, items, col, hasItems: items.length > 0, empty: items.length === 0, count: items.length ? String(items.length) : '' });
+    const ev = {
+      busyAria: E === 'processing' || E === 'reevaluating' ? 'true' : 'false',
+      showBtn: hasResult, btnDis, busy: S.evBusy,
+      btnBorder: btnDis ? 'var(--tl-border)' : 'var(--tl-border-control)', btnBg: btnDis ? 'var(--tl-surface-alt)' : 'var(--tl-surface)', btnHover: btnDis ? 'var(--tl-surface-alt)' : 'var(--tl-surface-hover)',
+      btnFg: btnDis ? 'var(--tl-ink-disabled)' : 'var(--tl-ink)', btnCursor: S.evBusy ? 'progress' : (btnDis ? 'not-allowed' : 'pointer'),
+      btnIcon: ICON(S.evBusy ? 'loader-circle' : 'refresh-cw'), btnAnim: S.evBusy ? 'tl-spin 0.9s linear infinite' : 'none', btnLabel: S.evBusy ? 'Starting…' : 'Re-evaluate',
+      hasReason: !!reason, reason, reasonId: reason ? uid + '-evr' : undefined,
+      reqErr: S.reqErr && !S.evBusy, hasNotes: notes.length > 0, notes,
+      processing: E === 'processing', failed: E === 'failed', hasResult, failTitle: fr[0], failBody: fr[1],
+      score: EV.score, barTf: `scaleX(${S.barIn ? EV.score / 100 : 0})`,
+      fitLabel: FIT[fk][0], fitIcon: ICON(FIT[fk][1]), fitBg: FIT[fk][2], fitFg: FIT[fk][3],
+      summary: EV.summary,
+      lists: [lst('Strengths', 'circle-plus', 'var(--tl-accent)', 'var(--tl-accent)', EV.strengths, 'auto'), lst('Gaps', 'circle-minus', 'var(--tl-brass-text)', 'var(--tl-brass)', S.noGaps ? [] : EV.gaps, 'auto'), lst('Interview focus areas', 'message-circle-question', 'var(--tl-ink-muted)', 'var(--tl-ink-muted)', EV.focus, '1 / -1')],
+      hasYears: EV.years != null, noYears: EV.years == null, years: EV.years === 1 ? '1 year' : `${EV.years} years`,
+      meta: `Evaluated ${EV.date} · Criteria version ${S.older ? 2 : 3}`,
+      reevaluate: this.reevaluate
+    };
     return {
+      ev, hdrEval: hasResult && E !== 'reevaluating', hdrProc: E === 'processing' || E === 'reevaluating', hdrFail: E === 'failed',
+      evTicks: [{ l: '0', left: '0%', tf: 'none' }, { l: '50', left: '50%', tf: 'translateX(-50%)' }, { l: '75', left: '75%', tf: 'translateX(-50%)' }, { l: '100', left: '100%', tf: 'translateX(-100%)' }],
+      evPad: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)', evPadX: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
+      evHeadDir: mobile ? 'column' : 'row', evHeadAlign: mobile ? 'stretch' : 'flex-start', evBtnAlign: mobile ? 'stretch' : 'flex-end',
+      evReasonW: mobile ? 'none' : '36ch', evReasonAlign: mobile ? 'left' : 'right',
+      evFailDir: mobile ? 'column' : 'row', evFootDir: mobile ? 'column' : 'row', evFootAlign: mobile ? 'flex-start' : 'center',
+      evListCols: mobile ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
+      skelEval: [L('22%', '20px'), L('14%', '40px', '8px'), L('100%', '8px'), L('94%', '12px', '12px'), L('70%', '12px')],
+      linkBtnH: desktop ? '28px' : 'var(--tl-space-6)',
+      isLoadError: S.view === 'loadError',
+      retryLoad: () => { this.setState({ view: 'loading' }); clearTimeout(this.busyT); this.busyT = setTimeout(() => this.setState({ view: 'loaded' }), 1200); },
+      actErr: S.actErr, actErrText: 'The CV couldn’t be opened. Your browser may have blocked the new tab.',
+      retryAct: () => { this.setState({ actErr: false }); this.toast('Opened in a new tab', 'CV - Mei Tanaka.pdf, using a secure link that expires shortly.', 'external-link'); },
+      noViewer: S.noViewer && S.file === 'ok', storageErr: S.file === 'storageError',
+      retryPdf: () => { this.setState({ file: 'loading' }); clearTimeout(this.busyT); this.busyT = setTimeout(() => this.setState({ file: 'ok' }), 1200); },
       rootRef: this.rootRef, dialogRef: this.dialogRef, viewerRef: this.viewerRef,
       rootH: P.frame === 'natural' ? 'auto' : (P.frame === 'fixed' ? '100%' : '100vh'),
       scrollOv: P.frame === 'natural' ? 'visible' : 'auto',
@@ -486,36 +705,35 @@ class Component extends DCLogic {
       isLoading: S.view === 'loading', isNotFound: S.view === 'notFound', isLoaded: S.view === 'loaded',
       skelHead: [L('180px', '11px'), L('260px', '40px'), L('220px', '14px')],
       skelAside: [L('40%', '22px'), L('30%', '10px'), L('70%', '16px'), L('30%', '10px'), L('85%', '16px'), L('100%', '88px')],
-      viewerSkelH: desktop ? '640px' : '560px', asideRowSkel: desktop ? '1' : 'auto',
+      viewerSkelH: desktop ? '640px' : '560px', asideRowSkel: desktop ? '1 / span 2' : 'auto',
       blockPad: mobile ? 'var(--tl-space-5) var(--tl-space-2)' : 'var(--tl-space-8) var(--tl-space-4)', blockBtnW: mobile ? '100%' : 'auto',
       h1Size: mobile ? 'var(--tl-h2-size)' : 'var(--tl-h1-size)', h1Lh: mobile ? 'var(--tl-h2-lh)' : 'var(--tl-h1-lh)',
       metaDir: mobile ? 'column' : 'row', metaAlign: mobile ? 'stretch' : 'center',
       actFlex: mobile ? '0 0 auto' : 'none', actDir: mobile ? 'column' : 'row',
       gridCols: desktop ? 'repeat(12, minmax(0, 1fr))' : 'minmax(0, 1fr)',
       mainCol: desktop ? '1 / span 8' : '1 / -1', asideCol: desktop ? '9 / span 4' : '1 / -1',
-      viewerRow: desktop ? '1' : 'auto', asideRow: desktop ? '1 / span 3' : 'auto', evalRow: desktop ? '2' : 'auto', allRow: desktop ? '3' : 'auto',
+      viewerRow: desktop ? '2' : 'auto', asideRow: desktop ? '1 / span 3' : 'auto', evalRow: desktop ? '1' : 'auto', allRow: desktop ? '3' : 'auto',
       cardPad: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
       tabH: desktop ? '44px' : 'var(--tl-space-6)', toolH: desktop ? 'var(--tl-space-4)' : 'var(--tl-space-6)',
       viewerH: desktop ? '680px' : '600px', viewerPadX: desktop ? 'var(--tl-space-4)' : 'var(--tl-space-3)', missingH: desktop ? '420px' : '360px',
-      ids: { info: uid + '-info', consent: uid + '-consent', dlgTitle: uid + '-dt', dlgDesc: uid + '-dd', tCv: `${uid}-t-cv`, tText: `${uid}-t-text`, pCv: `${uid}-p-cv`, pText: `${uid}-p-text`, mFile: uid + '-mf', mText: uid + '-mt' },
+      ids: { ev: uid + '-ev', info: uid + '-info', consent: uid + '-consent', dlgTitle: uid + '-dt', dlgDesc: uid + '-dd', tCv: `${uid}-t-cv`, tText: `${uid}-t-text`, pCv: `${uid}-p-cv`, pText: `${uid}-p-text`, mFile: uid + '-mf', mText: uid + '-mt' },
       tabs: [tab('cv', 'CV', 'file-text'), tab('text', 'Extracted text', 'text')], onTabKey: this.onTabKey,
       tabCv: S.tab === 'cv', tabText: S.tab === 'text',
-      showPages: S.file === 'ok', pdfLoading: S.file === 'loading', fileMissing: S.file === 'missing', fileOk,
-      pageText: S.file === 'loading' ? 'Loading…' : `Page ${S.pdfPage} of 2`, onViewerScroll: this.onViewerScroll,
+      showPages: S.file === 'ok' && !S.noViewer, pdfLoading: S.file === 'loading', fileMissing: S.file === 'missing', fileOk,
       toolColor: S.file === 'loading' ? 'var(--tl-ink-disabled)' : 'var(--tl-ink)',
       toolDlDis: S.file === 'loading' || S.dl === 'busy', toolDlAria: S.dl === 'busy' ? 'Preparing download' : undefined,
       showText: () => this.setTab('text', true),
       cvJobs: JOBS,
       pdfSkel: [L('48%', '22px'), L('30%', '10px'), L('70%', '8px'), L('22%', '8px', '14px'), L('100%', '8px'), L('92%', '8px'), L('22%', '8px', '14px'), L('60%', '10px'), L('96%', '8px'), L('88%', '8px'), L('90%', '8px'), L('55%', '10px', '8px'), L('94%', '8px'), L('80%', '8px')],
       mIconBg: fileOk ? 'var(--tl-accent-tint)' : 'var(--tl-error-tint)', mIconFg: fileOk ? 'var(--tl-accent)' : 'var(--tl-error)', mIcon: ICON(fileOk ? 'file-text' : 'file-x'),
-      mFileMeta: fileOk ? 'PDF · 2 pages · 184 KB' : 'PDF · not available',
-      info: [{ k: 'Name', v: 'Mei Tanaka' }, { k: 'Email', v: 'mei.tanaka@mail.com' }, { k: 'Applied', v: '20 Oct 2026, 14:32 UTC' }],
-      consent: [{ k: 'Consent given', v: '20 Oct 2026, 14:32 UTC' }, { k: 'Consent text', v: 'Version 2' }],
+      mFileMeta: 'PDF',
+      info: [{ k: 'Name', v: 'Mei Tanaka' }, { k: 'Email', v: 'mei.tanaka@mail.com' }, { k: 'Applied', v: '20 Oct 2026, 14:32' }],
+      consent: [{ k: 'Consent given', v: '20 Oct 2026, 14:32' }, { k: 'Consent text version', v: '2026-10-01' }],
       cvText: S.html ? CV_HTML : CV,
       dlBusy: S.dl === 'busy', dlIdle: S.dl !== 'busy', dlCursor: S.dl === 'busy' ? 'progress' : 'pointer',
       dlLabel: S.dl === 'busy' ? 'Preparing…' : 'Download CV',
       download,
-      openTab: () => this.toast('Opened in a new tab', 'Mei_Tanaka_CV.pdf, using a secure link that expires shortly.', 'external-link'),
+      openTab: () => this.toast('Opened in a new tab', 'CV - Mei Tanaka.pdf, using a secure link that expires shortly.', 'external-link'),
       openDelete: () => this.openDlg(),
       goList: go('/roles/senior-backend-engineer/candidates'), noNav: (e) => e.preventDefault(),
       dlgOpen: S.dialog, dlgBusy: S.dlgBusy, dlgErr: S.dlgErr && !S.dlgBusy, onDlgKey: this.onDlgKey, closeDlg: this.closeDlg,
