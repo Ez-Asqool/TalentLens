@@ -56,6 +56,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-53 | The CV PDF is shown in an embedded viewer through a signed storage link; the evaluations table is created with Spec 4 | Maybe |
 | D-54 | Worker details: stuck check on start and poll only, a switch for local development, a test-only role scope, effort in the prompt version, the cleaner on its own | No |
 | D-55 | OpenAI requests are sent with `store=false`; abuse-monitoring logs stay up to 30 days | Maybe (fold into D-11) |
+| D-56 | The candidate list refreshes while it is open in a visible tab, not only while a candidate is processing | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -511,6 +512,14 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: Leave the default (stored and retrievable); apply for Zero Data Retention.
 - Why: CV text is personal data (D-11), and the product never retrieves a stored response, so storage brings nothing. Zero Data Retention is not available to a free demo account without an agreement.
 - Trade-off: The 30-day abuse-monitoring log is a known gap of `architecture.md` section 8, step 4, and refines D-36. The consent text (D-52) says that an AI system processes the application; it does not name the provider or a retention period. Whether it should is left to the owner.
+
+## D-56: The candidate list refreshes while it is open in a visible tab, not only while a candidate is processing
+- Day: 13
+- Status: Decided
+- Decision: The candidate list refreshes every `LIST_REFRESH_INTERVAL_SECONDS` (30, Proposed default) while it is open in a visible tab, and every `STATUS_REFRESH_INTERVAL_SECONDS` instead while a candidate on its page is `processing`; one interval at a time. It refreshes once at once when the tab becomes visible or the window gets focus. A hidden tab does not refresh. The "Updating automatically" indicator next to Refresh follows the automatic refresh, with the shorter text "Updating automatically" (S4-B6, S4-B27 to S4-B29). The details page is unchanged. This amends S4-B6 and S4-AC4 of specs v2.6.
+- Alternatives: Keep refreshing only while a candidate is `processing`, so a list opened before a new application or a re-evaluation in another tab shows the change only after a manual refresh (the behaviour of v2.6, observed by the owner on 2026-10-24); refresh on focus only; a push channel from the backend (server-sent events or websockets).
+- Why: The recruiter expects new candidates and changes made in another tab to appear by themselves. A slow interval plus a refresh on return covers this with the existing timer code and no new dependency; a push channel would need a new mechanism on the free host for a small gain.
+- Trade-off: One list request every 30 seconds per open, visible tab (every 5 seconds while a candidate is processing). The backend has no rate limit on recruiter endpoints and each request is one short transaction, so even several tabs stay far from any limit; checked on 2026-10-24. An open list also keeps the free backend awake while the recruiter watches it, which is the point of a recruiter looking at it (architecture.md section 3). A refresh in a tab hidden for a long time happens only when the tab comes back.
 
 ---
 

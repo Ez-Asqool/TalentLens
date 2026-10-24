@@ -9,14 +9,15 @@ type ListHeaderProps = {
   // The role's total, the Spec 2 counter (S4-B3); null while the filters in the address are invalid.
   totalCount: number | null;
   showRefresh: boolean;
-  // A row on this page is `processing`, so the list updates by itself (S4-B6).
+  // The list refreshes by itself: it is loaded and the tab is visible (S4-B6, S4-B29).
   isAutoUpdating: boolean;
   isRefreshing: boolean;
   hasRefreshFailed: boolean;
   onRefresh: () => void;
 };
 
-// Eyebrow, role title, the count with Refresh, and the "could not refresh" notice (S4-E13).
+// Eyebrow, role title, the count with Refresh, and the "could not refresh" notice (S4-E13). The
+// "Updating automatically" note is plain text, never announced (S4-B29).
 export function ListHeader({
   role,
   totalCount,
@@ -43,7 +44,7 @@ export function ListHeader({
             {isAutoUpdating && (
               <span className={styles.autoNote}>
                 <span aria-hidden="true" className={styles.pulseDot} />
-                Updating automatically while candidates are processing
+                Updating automatically
               </span>
             )}
             <button type="button" onClick={onRefresh} disabled={isRefreshing} className={`tl-press ${styles.refreshButton}`}>

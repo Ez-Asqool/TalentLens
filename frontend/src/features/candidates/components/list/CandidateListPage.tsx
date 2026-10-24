@@ -91,6 +91,7 @@ export function CandidateListPage({ roleId }: { roleId: string }) {
           search={search}
           roleId={roleId}
           isUpdating={list.isUpdating}
+          isAutoRefreshing={list.isAutoRefreshing}
           isRefreshing={list.isRefreshing}
           hasRefreshFailed={list.hasRefreshFailed}
           onRefresh={refreshByHand}
@@ -109,6 +110,7 @@ type LoadedListProps = {
   search: string;
   roleId: string;
   isUpdating: boolean;
+  isAutoRefreshing: boolean;
   isRefreshing: boolean;
   hasRefreshFailed: boolean;
   onRefresh: () => void;
@@ -123,6 +125,7 @@ function LoadedList({
   search,
   roleId,
   isUpdating,
+  isAutoRefreshing,
   isRefreshing,
   hasRefreshFailed,
   onRefresh,
@@ -134,7 +137,9 @@ function LoadedList({
   const { role, result } = data;
   const hasCandidates = result !== null && result.totalCount > 0;
   const hasRows = result !== null && result.candidates.length > 0;
-  const isAutoUpdating = result?.candidates.some((row) => row.status === "processing") ?? false;
+  // The panel keeps typed but unapplied values across a refresh, also when the refresh moves the
+  // list to another page (S4-E15): only a change of the applied filters or sort remounts it.
+  const panelKey = listQueryToSearch({ ...query, page: FIRST_PAGE });
   const detailsHref = (candidateId: string) =>
     `/roles/${roleId}/candidates/${candidateId}${search ? `?${search}` : ""}`;
 
@@ -144,14 +149,14 @@ function LoadedList({
         role={role}
         totalCount={result?.totalCount ?? null}
         showRefresh={hasCandidates}
-        isAutoUpdating={isAutoUpdating}
+        isAutoUpdating={isAutoRefreshing}
         isRefreshing={isRefreshing}
         hasRefreshFailed={hasRefreshFailed}
         onRefresh={onRefresh}
       />
       {(result === null || hasCandidates) && (
         <FilterPanel
-          key={search}
+          key={panelKey}
           applied={query}
           addressErrors={data.filterErrors}
           isMobile={layout === "mobile"}

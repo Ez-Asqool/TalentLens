@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/Toast";
 import { ApiError } from "@/lib/api/errors";
+import { LIST_REFRESH_INTERVAL_SECONDS, STATUS_REFRESH_INTERVAL_SECONDS } from "@/lib/constants";
 import {
   candidatePage,
   candidateRow,
@@ -38,7 +39,20 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   resetScreenWidth();
+  Reflect.deleteProperty(document, "visibilityState");
 });
+
+const FAST = STATUS_REFRESH_INTERVAL_SECONDS * 1000;
+const SLOW = LIST_REFRESH_INTERVAL_SECONDS * 1000;
+const INDICATOR = "Updating automatically";
+
+// The browser hides or shows the tab: the state changes, then the event fires.
+function setTabVisibility(state: "visible" | "hidden") {
+  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+}
 
 function page() {
   return (
@@ -366,7 +380,7 @@ describe("a candidate whose re-evaluation is running (S4-B15, design frame L11)"
     expect(within(rows()).queryByText("86")).toBeNull();
     expect(within(rows()).queryByText("Strong match")).toBeNull();
     expect(within(rows()).queryByText("10 years")).toBeNull();
-    expect(screen.getByText("Updating automatically while candidates are processing")).toBeTruthy();
+    expect(screen.getByText(INDICATOR)).toBeTruthy();
   });
 
   it("shows the new score once the re-evaluation is done", async () => {
@@ -385,7 +399,7 @@ describe("a candidate whose re-evaluation is running (S4-B15, design frame L11)"
 });
 
 describe("automatic and manual refresh (S4-B6, S4-B19, S4-E13, S4-AC3, S4-AC4)", () => {
-  it("refreshes every STATUS_REFRESH_INTERVAL_SECONDS while a row is processing, then stops", async () => {
+  it("refreshes every STATUS_REFRESH_INTERVAL_SECONDS while a row is processing, then every LIST_REFRESH_INTERVAL_SECONDS (S4-AC4, S4-AC42)", async () => {
     vi.useFakeTimers();
     api.listCandidates
       .mockResolvedValueOnce(candidatePage([processingRow()]))
@@ -393,9 +407,9 @@ describe("automatic and manual refresh (S4-B6, S4-B19, S4-E13, S4-AC3, S4-AC4)",
       .mockResolvedValue(candidatePage([processingRow({ status: "evaluated", score: 72, fitLabel: "possible", estimatedYears: 6 })]));
     renderList("sort=score_desc&page=1");
     await flushWithFakeTimers();
-    expect(screen.getByText("Updating automatically while candidates are processing")).toBeTruthy();
+    expect(screen.getByText(INDICATOR)).toBeTruthy();
 
-    await act(() => vi.advanceTimersByTimeAsync(4900));
+    await act(() => vi.advanceTimersByTimeAsync(FAST - 100));
     expect(api.listCandidates).toHaveBeenCalledTimes(1);
     await act(() => vi.advanceTimersByTimeAsync(100));
     expect(api.listCandidates).toHaveBeenCalledTimes(2);
@@ -405,20 +419,13 @@ describe("automatic and manual refresh (S4-B6, S4-B19, S4-E13, S4-AC3, S4-AC4)",
     expect(api.listCandidates).toHaveBeenCalledTimes(3);
     expect(within(screen.getByRole("table")).getByText("Evaluated")).toBeTruthy();
     expect(within(screen.getByRole("table")).getByText("72")).toBeTruthy();
-    expect(screen.queryByText("Updating automatically while candidates are processing")).toBeNull();
+    // No row is processing now: the slow interval, and the indicator stays.
+    expect(screen.getByText(INDICATOR)).toBeTruthy();
 
-    await act(() => vi.advanceTimersByTimeAsync(30000));
+    await act(() => vi.advanceTimersByTimeAsync(SLOW - 100));
     expect(api.listCandidates).toHaveBeenCalledTimes(3);
-  });
-
-  it("does not refresh by itself when no row is processing", async () => {
-    vi.useFakeTimers();
-    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
-    renderList();
-    await flushWithFakeTimers();
-
-    await act(() => vi.advanceTimersByTimeAsync(30000));
-    expect(api.listCandidates).toHaveBeenCalledTimes(1);
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(api.listCandidates).toHaveBeenCalledTimes(4);
   });
 
   it("keeps the last list on a failed refresh, says so, and retries", async () => {
@@ -459,6 +466,27 @@ describe("automatic and manual refresh (S4-B6, S4-B19, S4-E13, S4-AC3, S4-AC4)",
     expect(screen.getByText("List updated.")).toBeTruthy();
   });
 
+  it("tries again on the next tick after a failed automatic refresh, and the message goes (S4-E13)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates
+      .mockResolvedValueOnce(candidatePage([candidateRow()]))
+      .mockRejectedValueOnce(new ApiError("network"))
+      .mockResolvedValue(candidatePage([candidateRow({ score: 91 })]));
+    renderList();
+    await flushWithFakeTimers();
+
+    await act(() => vi.advanceTimersByTimeAsync(SLOW));
+    expect(screen.getByRole("alert").textContent).toContain("Could not refresh.");
+    expect(within(screen.getByRole("table")).getByText("86")).toBeTruthy();
+    // The indicator stays next to the message: the next tick tries again.
+    expect(screen.getByText(INDICATOR)).toBeTruthy();
+
+    await act(() => vi.advanceTimersByTimeAsync(SLOW));
+    expect(api.listCandidates).toHaveBeenCalledTimes(3);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(within(screen.getByRole("table")).getByText("91")).toBeTruthy();
+  });
+
   it("shows Role not found when the role was deleted during a refresh (S4-E9)", async () => {
     vi.useFakeTimers();
     api.listCandidates.mockResolvedValueOnce(candidatePage([processingRow()])).mockRejectedValue(new ApiError("not_found"));
@@ -467,5 +495,162 @@ describe("automatic and manual refresh (S4-B6, S4-B19, S4-E13, S4-AC3, S4-AC4)",
 
     await act(() => vi.advanceTimersByTimeAsync(5000));
     expect(screen.getByRole("heading", { level: 1, name: "Role not found" })).toBeTruthy();
+  });
+});
+
+describe("refresh while the tab is visible (S4-B6, S4-B27 to S4-B29, S4-AC40 to S4-AC44, S4-E24)", () => {
+  it("refreshes every LIST_REFRESH_INTERVAL_SECONDS with no processing row, and a new candidate appears (S4-AC40)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates
+      .mockResolvedValueOnce(candidatePage([candidateRow()]))
+      .mockResolvedValue(candidatePage([candidateRow({ id: "c-new", name: "Ada Brooks" }), candidateRow()]));
+    renderList("sort=score_desc&page=1");
+    await flushWithFakeTimers();
+
+    await act(() => vi.advanceTimersByTimeAsync(SLOW - 100));
+    expect(api.listCandidates).toHaveBeenCalledTimes(1);
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(api.listCandidates).toHaveBeenCalledTimes(2);
+    expect(api.listCandidates.mock.calls[1][1]).toMatchObject({ sort: "score_desc", page: 1 });
+    expect(screen.getByText("Ada Brooks")).toBeTruthy();
+    expect(screen.getByText("2 candidates")).toBeTruthy();
+  });
+
+  it("shows no skeleton and announces nothing on a background refresh (S4-B28, S4-AC43)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates
+      .mockResolvedValueOnce(candidatePage([candidateRow()]))
+      .mockResolvedValue(candidatePage([candidateRow(), candidateRow({ id: "c-2", name: "Ada Brooks" })]));
+    const { container } = renderList();
+    await flushWithFakeTimers();
+    const liveRegion = container.querySelector("[aria-live='polite']") as HTMLElement;
+
+    await act(() => vi.advanceTimersByTimeAsync(SLOW));
+    await act(() => vi.advanceTimersByTimeAsync(50));
+    expect(screen.getByText("Ada Brooks")).toBeTruthy();
+    expect(container.querySelector("[aria-busy='true']")).toBeNull();
+    expect(container.querySelector(".tl-skeleton")).toBeNull();
+    expect(liveRegion.textContent).toBe("");
+  });
+
+  it("also refreshes the empty state, so the first application appears", async () => {
+    vi.useFakeTimers();
+    api.listCandidates.mockResolvedValueOnce(candidatePage([])).mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await flushWithFakeTimers();
+    expect(screen.getByRole("heading", { name: "No candidates yet" })).toBeTruthy();
+    // No Refresh group in the empty state, so no indicator either.
+    expect(screen.queryByText(INDICATOR)).toBeNull();
+
+    await act(() => vi.advanceTimersByTimeAsync(SLOW));
+    expect(screen.getByText("Mei Tanaka")).toBeTruthy();
+    expect(screen.getByText(INDICATOR)).toBeTruthy();
+  });
+
+  it("does not refresh while the filters in the address are invalid", async () => {
+    vi.useFakeTimers();
+    renderList("score_min=abc");
+    await flushWithFakeTimers();
+
+    await act(() => vi.advanceTimersByTimeAsync(SLOW * 3));
+    expect(api.listCandidates).not.toHaveBeenCalled();
+    expect(screen.queryByText(INDICATOR)).toBeNull();
+  });
+
+  it("does not refresh in a hidden tab, and refreshes once when it is shown again (S4-AC41)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await flushWithFakeTimers();
+
+    setTabVisibility("hidden");
+    expect(screen.queryByText(INDICATOR)).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(SLOW * 3));
+    expect(api.listCandidates).toHaveBeenCalledTimes(1);
+
+    setTabVisibility("visible");
+    await flushWithFakeTimers();
+    expect(api.listCandidates).toHaveBeenCalledTimes(2);
+    expect(screen.getByText(INDICATOR)).toBeTruthy();
+
+    // Then the slow interval again, counted from that refresh.
+    await act(() => vi.advanceTimersByTimeAsync(SLOW));
+    expect(api.listCandidates).toHaveBeenCalledTimes(3);
+  });
+
+  it("refreshes once when the window gets focus again (S4-B27)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await flushWithFakeTimers();
+
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    await flushWithFakeTimers();
+    expect(api.listCandidates).toHaveBeenCalledTimes(2);
+  });
+
+  it("refreshes once, not twice, when the tab is shown and the window gets focus together (S4-E24)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await flushWithFakeTimers();
+    setTabVisibility("hidden");
+
+    setTabVisibility("visible");
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    await flushWithFakeTimers();
+    expect(api.listCandidates).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps one timer after changes of the address (S4-AC42)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates.mockImplementation(async (_roleId: string, query: { page: number }) =>
+      candidatePage([candidateRow()], { page: query.page, pageCount: 3, matchingCount: 25, totalCount: 25 }),
+    );
+    const { rerender } = renderList();
+    await flushWithFakeTimers();
+
+    for (const address of ["?page=2", "?sort=score_asc", "?status=evaluated&sort=score_asc", "?status=evaluated&sort=score_asc&page=3"]) {
+      navigateTo(rerender, `${LIST_PATH}${address}`);
+      await flushWithFakeTimers();
+    }
+    const afterChanges = api.listCandidates.mock.calls.length;
+
+    await act(() => vi.advanceTimersByTimeAsync(SLOW));
+    expect(api.listCandidates).toHaveBeenCalledTimes(afterChanges + 1);
+    expect(api.listCandidates.mock.calls[afterChanges][1]).toMatchObject({ page: 3, filters: { status: "evaluated" } });
+  });
+
+  it("keeps filter values typed but not applied across a refresh, also when it moves to another page (S4-B28, S4-AC43)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates
+      .mockResolvedValueOnce(candidatePage([candidateRow()], { page: 2, pageCount: 2, matchingCount: 11, totalCount: 11 }))
+      .mockResolvedValue(candidatePage([candidateRow()], { page: 1, pageCount: 1, matchingCount: 10, totalCount: 10 }));
+    const { rerender } = renderList("page=2");
+    await flushWithFakeTimers();
+    fireEvent.change(screen.getAllByLabelText("Min")[0], { target: { value: "70" } });
+
+    await act(() => vi.advanceTimersByTimeAsync(SLOW));
+    // The backend gave page 1, because the second page is gone: the address follows (S4-E15).
+    expect(navigation.router.replace).toHaveBeenCalledWith(LIST_PATH, { scroll: false });
+    navigateTo(rerender, LIST_PATH);
+    await flushWithFakeTimers();
+    expect((screen.getAllByLabelText("Min")[0] as HTMLInputElement).value).toBe("70");
+  });
+
+  it("shows the indicator with no processing row, with its new text, and never announces it (S4-B29, S4-AC44)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await flushWithFakeTimers();
+
+    const indicator = screen.getByText(INDICATOR);
+    expect(indicator.textContent).toBe(INDICATOR);
+    expect(screen.queryByText(/while candidates are processing/)).toBeNull();
+    expect(indicator.closest("[aria-live], [role='status'], [role='alert']")).toBeNull();
   });
 });

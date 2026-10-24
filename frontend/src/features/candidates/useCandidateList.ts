@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ApiError, SessionExpiredError } from "@/lib/api/errors";
-import { STATUS_REFRESH_INTERVAL_SECONDS } from "@/lib/constants";
+import { LIST_REFRESH_INTERVAL_SECONDS, STATUS_REFRESH_INTERVAL_SECONDS } from "@/lib/constants";
 import { getRoleContext, listCandidates } from "./api";
 import {
   filterErrorsFromApi,
@@ -39,19 +39,24 @@ type CandidateList = {
   isRefreshing: boolean;
   // The last refresh failed; the list shown may be out of date (S4-E13).
   hasRefreshFailed: boolean;
+  // The list refreshes by itself now: it is loaded and the tab is visible (S4-B6, S4-B29).
+  isAutoRefreshing: boolean;
   // Refresh now; resolves true when the list was updated.
   refresh: () => Promise<boolean>;
   // "Retry" of the error state.
   retry: () => void;
 };
 
-const REFRESH_INTERVAL_MILLISECONDS = STATUS_REFRESH_INTERVAL_SECONDS * 1000;
+const PROCESSING_INTERVAL_MILLISECONDS = STATUS_REFRESH_INTERVAL_SECONDS * 1000;
+const LIST_INTERVAL_MILLISECONDS = LIST_REFRESH_INTERVAL_SECONDS * 1000;
 
 // Loads the role and one page of its candidates for the address in `search` (D-49), and keeps
-// it fresh: while a candidate on the page is `processing`, the page is read again every
-// STATUS_REFRESH_INTERVAL_SECONDS with the same filters, sort, and page (S4-B6, S4-B19). It stops
-// when none is processing. When the backend shows another page than the one asked for (beyond the
-// last, S4-E15, S4-E16), `onPageCorrected` gets the address of the page shown.
+// it fresh while the tab is visible (S4-B6, D-56): the page is read again with the same filters,
+// sort, and page (S4-B19) every STATUS_REFRESH_INTERVAL_SECONDS while a candidate on it is
+// `processing`, otherwise every LIST_REFRESH_INTERVAL_SECONDS, and once at once when the tab or
+// the window comes back (S4-B27). One timer at a time; a hidden tab does not refresh. When the
+// backend shows another page than the one asked for (beyond the last, S4-E15, S4-E16),
+// `onPageCorrected` gets the address of the page shown.
 export function useCandidateList(
   roleId: string,
   search: string,
@@ -68,6 +73,9 @@ export function useCandidateList(
   // Only the answer of the latest request is used; an older one (a refresh that was overtaken
   // by a new address, for example) is ignored.
   const latestRequestRef = useRef(0);
+  // Refreshes still waiting for their answer, so returning to the tab (which fires both a
+  // visibility and a focus event) asks only once (S4-E24).
+  const refreshesInFlightRef = useRef(0);
   const roleRef = useRef<RoleContext | null>(null);
   // The corrected address of a page the backend already answered, so it is not loaded again.
   const alreadyLoadedSearchRef = useRef<string | null>(null);
@@ -118,6 +126,7 @@ export function useCandidateList(
 
   const refresh = useCallback(async (): Promise<boolean> => {
     const requestId = ++latestRequestRef.current;
+    refreshesInFlightRef.current += 1;
     try {
       const result = await listCandidates(roleId, query);
       if (latestRequestRef.current !== requestId) return false;
@@ -131,6 +140,7 @@ export function useCandidateList(
       else setHasRefreshFailed(true);
       return false;
     } finally {
+      refreshesInFlightRef.current -= 1;
       if (latestRequestRef.current === requestId) setRefreshCount((count) => count + 1);
     }
   }, [roleId, query, showPage]);
@@ -145,19 +155,55 @@ export function useCandidateList(
   const loadedData = view.kind === "loaded" ? view.data : null;
   const isUpdating = loadedData !== null && loadedData.search !== search;
   const hasProcessingRow = loadedData?.result?.candidates.some((row) => row.status === "processing") ?? false;
+  const isTabVisible = useTabVisible();
+  // No list is asked for while the filters in the address are invalid (S4-B17), so none is
+  // refreshed either. The empty and no-match states do refresh, so a new application appears.
+  const canRefresh = loadedData !== null && loadedData.result !== null && !isUpdating;
+  const isAutoRefreshing = canRefresh && isTabVisible;
+
+  // The timer is set again after every refresh (refreshCount) and cleared by every change, so
+  // only one runs, also after a change of filters, sort, or page.
+  useEffect(() => {
+    if (!isAutoRefreshing) return;
+    const delay = hasProcessingRow ? PROCESSING_INTERVAL_MILLISECONDS : LIST_INTERVAL_MILLISECONDS;
+    const timer = setTimeout(() => void refresh(), delay);
+    return () => clearTimeout(timer);
+  }, [isAutoRefreshing, hasProcessingRow, refreshCount, refresh]);
 
   useEffect(() => {
-    if (!hasProcessingRow || isUpdating) return;
-    const timer = setTimeout(() => void refresh(), REFRESH_INTERVAL_MILLISECONDS);
-    return () => clearTimeout(timer);
-  }, [hasProcessingRow, isUpdating, refreshCount, refresh]);
+    if (!canRefresh) return;
+    function refreshOnReturn() {
+      if (document.visibilityState === "hidden" || refreshesInFlightRef.current > 0) return;
+      void refresh();
+    }
+    document.addEventListener("visibilitychange", refreshOnReturn);
+    window.addEventListener("focus", refreshOnReturn);
+    return () => {
+      document.removeEventListener("visibilitychange", refreshOnReturn);
+      window.removeEventListener("focus", refreshOnReturn);
+    };
+  }, [canRefresh, refresh]);
 
   const retry = useCallback(() => {
     setView({ kind: "loading" });
     setAttempt((current) => current + 1);
   }, []);
 
-  return { view, isUpdating, isRefreshing, hasRefreshFailed, refresh: refreshByHand, retry };
+  return { view, isUpdating, isRefreshing, hasRefreshFailed, isAutoRefreshing, refresh: refreshByHand, retry };
+}
+
+function subscribeToVisibility(onChange: () => void): () => void {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+}
+
+// Whether the browser tab is visible; a hidden tab does not refresh (S4-B6).
+function useTabVisible(): boolean {
+  return useSyncExternalStore(
+    subscribeToVisibility,
+    () => document.visibilityState !== "hidden",
+    () => true,
+  );
 }
 
 async function loadListData(
