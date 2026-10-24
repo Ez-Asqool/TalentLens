@@ -45,7 +45,7 @@ export type EvaluationPanelProps = {
 type StartFailure = "connection" | "unexpected";
 
 const RUNNING_REASON = "A re-evaluation is already running.";
-const LIMIT_REASON = `This candidate has reached the limit of ${MAX_EVALUATIONS_PER_CANDIDATE} evaluations. Delete the candidate to start over.`;
+const LIMIT_REASON = `This candidate has reached the limit of ${MAX_EVALUATIONS_PER_CANDIDATE} evaluations.`;
 const REASON_ID = "re-evaluate-reason";
 const HEADING_ID = "evaluation-heading";
 

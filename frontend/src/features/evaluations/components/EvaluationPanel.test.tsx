@@ -250,7 +250,7 @@ describe("EvaluationPanel: limit reached (S5-B14, S5-AC18, design frame E7)", ()
 
     expect(button.getAttribute("aria-disabled")).toBe("true");
     expect(reason?.textContent).toBe(
-      `This candidate has reached the limit of ${MAX_EVALUATIONS_PER_CANDIDATE} evaluations. Delete the candidate to start over.`,
+      `This candidate has reached the limit of ${MAX_EVALUATIONS_PER_CANDIDATE} evaluations.`,
     );
     fireEvent.click(button);
     expect(api.reEvaluate).not.toHaveBeenCalled();
