@@ -15,6 +15,9 @@ CandidateStatus = Literal["processing", "evaluated", "failed"]
 FitLabel = Literal["strong", "possible", "weak"]
 SortOrder = Literal["newest", "score_desc", "score_asc"]
 CvLinkPurpose = Literal["view", "download"]
+# Codes of "AI service unavailable", "Could not produce a valid result", "Timed out"
+# (S5-B8); the frontend shows the texts. Technical text never leaves the backend.
+FailureReason = Literal["ai_unavailable", "invalid_result", "timed_out"]
 
 
 class CandidateListQuery(BaseModel):
@@ -56,6 +59,32 @@ class CandidateListResponse(BaseModel):
     total_count: int
 
 
+class EvaluationResponse(BaseModel):
+    """The latest evaluation (S5-B16): every field of the Spec 5 Output table except
+    the model and the prompt version, which are never sent (S5-AC25)."""
+
+    score: int
+    fit_label: FitLabel
+    summary: str
+    strengths: list[str]
+    gaps: list[str]
+    interview_focus: list[str]
+    estimated_years: int | None
+    criteria_version: int
+    evaluated_at: datetime
+    text_truncated: bool
+    # The role has a newer criteria version than the one used; a title change never
+    # counts, because the title is not part of a version (S5-AC21, S5-AC27).
+    criteria_outdated: bool
+
+
+class LastFailureResponse(BaseModel):
+    """Stored until the next successful evaluation (S5-B8, S5-B12)."""
+
+    reason: FailureReason
+    failed_at: datetime
+
+
 class CandidateDetailResponse(BaseModel):
     """The details page (S4-B4). The file name is built from the candidate's name,
     never from the uploaded file (architecture.md section 6)."""
@@ -70,6 +99,11 @@ class CandidateDetailResponse(BaseModel):
     consent_text_version: str
     cv_text: str
     cv_file_name: str
+    # Spec 5. The latest evaluation is shown while a re-evaluation runs (S5-B12).
+    evaluation: EvaluationResponse | None
+    re_evaluation_running: bool
+    evaluation_limit_reached: bool
+    last_failure: LastFailureResponse | None
 
 
 class CvLinkRequest(BaseModel):

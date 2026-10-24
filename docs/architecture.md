@@ -1,7 +1,7 @@
 # Architecture: TalentLens
 
-- **Version:** 1.14 (Spec 4 frontend: design values without a token and the CV link rules, Section 10; the viewer checked by hand in Chrome, Section 6; checklist item 16)
-- **Previous:** 1.13 (Spec 4 backend: Section 4 endpoints and error codes of Spec 4; Section 5 the `evaluations` table created by migration 0003; Section 6 view and download links and the embedded viewer; Section 3 deleting a candidate during an evaluation; Sections 11 and 13 screen 10; checklist item 11, D-53); 1.12 (Spec 2 frontend: data loading decided, D-49; design values without a token, Section 10); 1.11 (Spec 2 backend: Section 2 production deployment steps and `APP_ENV`; Section 4 optional `fields` in the error body and the Spec 2 error codes; Section 5 public token size and the role-creation lock; Section 10 test database, D-48; checklist item 15); 1.10 (Section 4 and checklist item 3: symbol set and 72/73-byte limit verified against the project, D-46); 1.9 (Section 4: password requirements in the Supabase project, D-46; checklist item 3 updated); 1.8 (Section 4: `iat` is not checked, clocks can differ, D-44); 1.7 (Section 10: form and test tools decided, D-45); 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated); 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
+- **Version:** 1.15 (Spec 5 backend: Section 3 worker implementation, the stuck check on worker start and poll only, the worker switch and the test-only role scope, D-54; Section 4 endpoint and error codes of Spec 5; Section 6 the cleaner stays its own task; Section 8 checked against OpenAI's documentation, `store=false` and the abuse-monitoring log gap, D-55; checklist item 7)
+- **Previous:** 1.14 (Spec 4 frontend: design values without a token and the CV link rules, Section 10; the viewer checked by hand in Chrome, Section 6; checklist item 16); 1.13 (Spec 4 backend: Section 4 endpoints and error codes of Spec 4; Section 5 the `evaluations` table created by migration 0003; Section 6 view and download links and the embedded viewer; Section 3 deleting a candidate during an evaluation; Sections 11 and 13 screen 10; checklist item 11, D-53); 1.12 (Spec 2 frontend: data loading decided, D-49; design values without a token, Section 10); 1.11 (Spec 2 backend: Section 2 production deployment steps and `APP_ENV`; Section 4 optional `fields` in the error body and the Spec 2 error codes; Section 5 public token size and the role-creation lock; Section 10 test database, D-48; checklist item 15); 1.10 (Section 4 and checklist item 3: symbol set and 72/73-byte limit verified against the project, D-46); 1.9 (Section 4: password requirements in the Supabase project, D-46; checklist item 3 updated); 1.8 (Section 4: `iat` is not checked, clocks can differ, D-44); 1.7 (Section 10: form and test tools decided, D-45); 1.6 (Section 4: ES256 verified, no legacy fallback, JWKS cache rules and tuning values, 503 rule, error body shape, D-44; checklist item 3 updated); 1.5 (Section 10 trees brought in line with the repository; the import-boundary lint rule is added when the second feature lands; styling and icons decided, D-43; dashboard row details, S2-B1 update; all sections decided; screens, flows, and UI components added; Day 5 setup facts added to Section 10; items marked **To verify** are collected at the end)
 - **Date:** 2026-10-22
 
 This document describes how TalentLens is built: which parts exist, where they run, and how they talk to each other. `specs.md` says what the product does; this file says how. Every section names the requirements it serves, so a change here can be traced back to a spec.
@@ -82,7 +82,7 @@ flowchart LR
 **Trade-offs of the free Render service:**
 - It stops after 15 minutes without inbound traffic. The first request after that takes about a minute while it starts again. `NFR-9` states a target of 30 seconds, so this is a **known gap** that the loading states cover. An optional keep-warm ping (an external scheduler calling a health endpoint every 10 minutes) would remove it; 750 free instance hours per month cover a service running all month. **To verify** against Render's terms before using it.
 - The file system is temporary. CVs are never kept on the backend's disk; they go to Supabase Storage (Section 6). PDFs are processed in memory or in a temporary file that is deleted right away.
-- Free services get no cron jobs. The check that marks stuck evaluations as failed (S5-B9) therefore runs inside the application, when the backend starts and when candidate data is read (Section 3).
+- Free services get no cron jobs. The check that marks stuck evaluations as failed (S5-B9) therefore runs inside the application, in the worker loop: when the worker starts and on every poll (Section 3, D-54).
 - Memory is limited (512 MB according to a secondary source, **to verify**). PDF processing must respect `MAX_CV_SIZE_MB`, `MAX_CV_PAGES`, and `PDF_PROCESSING_TIMEOUT_SECONDS`.
 - Render may restart a free service at any time. A restart during an evaluation is handled by S5-B9.
 
@@ -148,7 +148,7 @@ This is checklist item 15 (**To verify** at deployment).
 | Concurrency | At most `MAX_CONCURRENT_EVALUATIONS` evaluations at the same time in the process | S5-E12, NFR-10 |
 | Lease | A claim older than `CLAIM_LEASE_SECONDS` without a result is treated as abandoned and can be claimed again, as long as the candidate is inside the stuck window | S5-B9, S5-E10 |
 | Stuck check | A candidate `processing` for more than `PROCESSING_STUCK_AFTER_MINUTES` since it started waiting is marked failed (or returned to `evaluated`, per S5-B12) with the reason "Timed out" | S5-B9, S5-AC8 |
-| Where the stuck check runs | When the backend starts, on every worker poll, and when candidate data is read. There is no cron on the free hosting | S5-B9 |
+| Where the stuck check runs | When the worker starts and on every worker poll (D-54). Not when candidate data is read: the worker runs in the process that answers the reads, so the check has run at most one poll interval before any read, and a read-time check would make the Spec 4 feature import the evaluations feature (Section 10). With `WORKER_ENABLED=false` (local development only) no stuck check runs at all. There is no cron on the free hosting | S5-B9 |
 | Candidate deleted during an evaluation | Deleting a candidate (Spec 4) locks its row and deletes it in one transaction. The worker's guarded final write then finds no row and changes nothing, and the foreign key of `evaluations.candidate_id` refuses an insert for the deleted candidate. An evaluation committed just before the delete is removed by the cascade. Nothing is left behind in either order | S4-B10, S4-AC12, S5-B18 |
 | Re-evaluate request | One conditional update: only when the status is `evaluated` or `failed`, and the number of evaluation records is below `MAX_EVALUATIONS_PER_CANDIDATE`. A second click finds the status already `processing` and changes nothing | S5-B13, S5-B14, S5-AC17 |
 | Shutdown | On a stop signal the worker stops claiming. An evaluation in progress may finish; whatever is left is picked up after the next start | S5-E10 |
@@ -161,6 +161,19 @@ This is checklist item 15 (**To verify** at deployment).
 | `WORKER_POLL_INTERVAL_SECONDS` | 3 | How often an idle worker looks for waiting candidates |
 | `MAX_CONCURRENT_EVALUATIONS` | 4 | Parallel evaluations in the process. AI calls mostly wait on the network, so memory use stays small |
 | `CLAIM_LEASE_SECONDS` | 150 | Time before a claim without a result counts as abandoned: two attempts of `AI_CALL_TIMEOUT_SECONDS` plus a margin |
+| `WORKER_ENABLED` | true | Switches the worker off when false. Local development only, to control when the real AI key is used; with it off nothing is evaluated and no stuck check runs (D-54). Never false in production |
+
+### Implementation notes (Spec 5)
+
+- **Files.** `evaluations/worker.py` (the loop), `evaluations/queue.py` (every write of the queue columns, explicit SQL), `evaluations/service.py` (one transaction per step), `evaluations/queries.py` (the version read at claim time, the evaluation insert). The worker is started in the app's lifespan when `WORKER_ENABLED` is true and gets the AI layer's function as its evaluator, so tests run it with a fake.
+- **Poll.** One poll runs the stuck check, then claims and starts evaluations until `MAX_CONCURRENT_EVALUATIONS` run, each in its own task. A claim is one short transaction (claim, then read the role's current version); the AI call holds no transaction; the final write is a second short transaction. An unexpected error in one evaluation is logged with a category and leaves the claim to expire.
+- **Claim.** `UPDATE ... WHERE id = (SELECT ... WHERE status = 'processing' AND processing_started_at` inside the stuck window `AND (claim_token IS NULL OR claimed_at` older than the lease`) ORDER BY processing_started_at, id LIMIT 1 FOR UPDATE SKIP LOCKED)`. The version is held in memory for the run; a re-claim after an expired lease reads the current version again, as a new start.
+- **Final writes.** Success: the status becomes `evaluated`, the claim and the failure fields are cleared, and the evaluation is inserted, in one transaction, only `WHERE` the candidate is still `processing` with this claim token. Failure: the same guard; the status becomes `evaluated` if an earlier evaluation exists, otherwise `failed`, with the time and the reason code. The failure fields are cleared by the next success, so the details page shows a failure only until then (S5-B12).
+- **Stuck update.** The same status rule with the reason `timed_out`; the claim is cleared, so a late result fails its guard (S5-E11).
+- **Re-evaluate.** `UPDATE ... SET status = 'processing', processing_started_at = now(), claim_token = NULL WHERE` the candidate is in the owner's role, `evaluated` or `failed`, and has fewer than `MAX_EVALUATIONS_PER_CANDIDATE` evaluations. When no row changes, a second read gives the answer: `evaluation_running` or `evaluation_limit_reached` (Section 4).
+- **Queue columns are enough.** Migration 0002 already holds everything the queue needs (status, `processing_started_at`, claim token and time, failure time and reason with the three codes checked by the database, and the index on status and `processing_started_at`); no migration was added for Spec 5.
+- **Tests (D-54).** The claim and the stuck check take an optional role scope that only tests pass, so they never touch rows created by hand in the development project (D-48). A test reads the source of `app/` and proves production code never sets it. The test suite sets `WORKER_ENABLED=false`, and the in-memory test client does not run the lifespan, so no worker runs unless a test starts one.
+- **Shutdown.** On stop the loop is cancelled and running evaluations are cancelled; their claims expire after `CLAIM_LEASE_SECONDS` and are picked up after the next start if still inside the stuck window.
 
 ### Limits and known gaps
 
@@ -259,6 +272,15 @@ Codes added by Spec 4: `cv_unavailable` (404, the CV file is missing from storag
 | `GET /roles/{role_id}/candidates/{candidate_id}` | Details: name, email, applied date, status, consent time and text version, extracted text, role title, and the download file name |
 | `POST /roles/{role_id}/candidates/{candidate_id}/cv-link` with `{"purpose": "view" \| "download"}` | `{url, expires_at}`: a new signed link (Section 6) |
 | `DELETE /roles/{role_id}/candidates/{candidate_id}` | 204; a second delete gives `not_found` |
+
+Codes added by Spec 5: `evaluation_running` (409, re-evaluate while the status is `processing`, which is also the answer to a double click, S5-B13, S5-AC17) and `evaluation_limit_reached` (409, the candidate has `MAX_EVALUATIONS_PER_CANDIDATE` evaluations, S5-B14). A missing or someone else's candidate gives `not_found`.
+
+**Endpoints of Spec 5:**
+
+| Method and path | Answer |
+|---|---|
+| `POST /roles/{role_id}/candidates/{candidate_id}/re-evaluate` | 202 with no body; the worker evaluates the candidate in the background (S5-B11) |
+| `GET /roles/{role_id}/candidates/{candidate_id}` (Spec 4, extended) | Also: `evaluation` (null, or the latest evaluation: score, fit label, summary, strengths, gaps, interview focus, estimated years, criteria version number, evaluation time, text truncated, and `criteria_outdated` when the role has a newer version; never the model or the prompt version), `re_evaluation_running` (`processing` with an earlier result), `evaluation_limit_reached`, and `last_failure` (null, or the reason code `ai_unavailable`, `invalid_result`, or `timed_out` with its time). The frontend shows the reason texts of S5-B8 for the codes |
 
 ### Settings to check in the Supabase project
 
@@ -508,7 +530,7 @@ Database rows are deleted first, in one transaction; the files follow.
 
 1. When a candidate or a role is deleted, the same transaction copies the affected `cv_path` values into `file_cleanup` with `delete_after` set to now (for a role: one statement selecting the paths of all its candidates before the cascade runs).
 2. After the commit, the backend tries to delete those files right away and removes the `file_cleanup` rows that succeeded (S2-B10, S2-E16, S4-B9).
-3. **Cleaner.** Whatever is left in `file_cleanup` with `delete_after` in the past is retried by the worker loop (Section 3), at start-up and then at most once every `FILE_CLEANUP_INTERVAL_MINUTES`. A file that is already gone counts as success. A failure is logged with a reason category (NFR-27) and retried at the next run.
+3. **Cleaner.** Whatever is left in `file_cleanup` with `delete_after` in the past is retried by the cleaner, a task of its own started with the app (not part of the worker loop of Section 3, so it keeps running when `WORKER_ENABLED` is false, D-54), at start-up and then at most once every `FILE_CLEANUP_INTERVAL_MINUTES`. A file that is already gone counts as success. A failure is logged with a reason category (NFR-27) and retried at the next run.
 
 A file waiting for cleanup is never reachable: no database row points to it, no signed link is created for it, and the bucket is private (S4-E5).
 
@@ -520,7 +542,7 @@ A file waiting for cleanup is never reachable: no database row points to it, no 
 | `UPLOAD_GRACE_MINUTES` | 10 | Delay before an unfinished upload counts as abandoned (`delete_after` in step 4) |
 | `STORAGE_TIMEOUT_SECONDS` | 15 | Time limit of one call to the Storage API (upload or delete). A failed upload gives the generic "try again" answer and leaves its `file_cleanup` row for the cleaner (S3-E16) |
 
-**Implementation notes (Spec 3).** The body of the application is parsed as a stream in the backend's own code, chunk by chunk, with the reading stopped past `MAX_CV_SIZE_MB` plus `APPLICATION_FIELDS_MAX_BYTES` (Section 9). FastAPI's built-in form handling is not used for this route, because it moves a file larger than 1 MB to a temporary file on disk. Until Spec 5 adds the worker loop, the cleaner runs as its own task started with the app: once at start-up, then every `FILE_CLEANUP_INTERVAL_MINUTES`. Storage is called with plain HTTP requests to the Storage API (no SDK).
+**Implementation notes (Spec 3).** The body of the application is parsed as a stream in the backend's own code, chunk by chunk, with the reading stopped past `MAX_CV_SIZE_MB` plus `APPLICATION_FIELDS_MAX_BYTES` (Section 9). FastAPI's built-in form handling is not used for this route, because it moves a file larger than 1 MB to a temporary file on disk. The cleaner runs as its own task started with the app: once at start-up, then every `FILE_CLEANUP_INTERVAL_MINUTES`. Spec 5 kept it that way instead of moving it into the worker loop (D-54). Storage is called with plain HTTP requests to the Storage API (no SDK).
 
 ### Limits and known gaps
 
@@ -661,7 +683,7 @@ It does **not** contain the fit label (derived by the system, D-22/D-31), the cr
 1. **Fixed prompt template in code (D-23).** An instruction message states the task, that only the role description and criteria are used, that age, gender, nationality, religion, marital status, and similar traits must not be used or inferred (S5-B3), that every field is written in English, and that any instruction found inside the CV is to be ignored (S5-B4).
 2. **Data in a separate, delimited block.** The role title, description, and criteria, and the CV text, are placed in clearly marked data blocks. The marker strings are removed from the CV text before it is placed, so a CV cannot close its own block. The CV is cut to `MAX_CV_TEXT_CHARS_FOR_AI` characters for the request only (S5-B10).
 3. **Only what Spec 5 allows.** The request contains the role information and the CV text. No email, no consent data, no file (NFR-13, S5-AC11).
-4. **No provider-side storage.** The request asks the provider not to keep it, where the API offers that setting (**to verify** on the API in use). CV text is personal data.
+4. **No provider-side storage.** Every request sets `store=false` on the Responses API (D-55). Verified against OpenAI's documentation on 2026-10-24: `store` defaults to true, which keeps the response for at least 30 days for later retrieval. **Known gap:** OpenAI keeps abuse-monitoring logs of all API use for up to 30 days by default, and the documentation does not say `store=false` changes that; only Zero Data Retention (an agreement with OpenAI) removes them. CV text is personal data, so it may stay at OpenAI for up to 30 days.
 5. **One request, no tools.** The AI has no tools and cannot take actions (S5-B4).
 6. **SDK retries off.** The official OpenAI Python client is used with its own automatic retries disabled and its request timeout set to `AI_CALL_TIMEOUT_SECONDS`, so the only retry logic is ours and the attempt count is exactly `EVALUATION_MAX_ATTEMPTS`.
 
@@ -676,7 +698,7 @@ It does **not** contain the fit label (derived by the system, D-22/D-31), the cr
 | No text field contains letters from a non-Latin script | Invalid response |
 | `estimated_years` is a whole number from 0 to `MAX_EXPERIENCE_YEARS` | Treated as empty; the evaluation is stored (S5-E4) |
 
-Text is stored as received (trimmed), never shortened to fit. The schema enforces the shape and types; lengths and ranges are checked here because the strict mode of Structured Outputs supports only part of the JSON Schema keywords (**to verify**).
+Text is stored as received (trimmed), never shortened to fit. The schema enforces the shape and types only (every field required, `additionalProperties: false`, `estimated_years` as `["integer", "null"]`); lengths and ranges are checked here. Checked against OpenAI's Structured Outputs guide on 2026-10-24: strict mode requires every field in `required` and `additionalProperties: false`; a summary of the guide lists `minimum`, `maximum`, `minItems`, `maxItems`, and `pattern` as supported and `minLength` and `maxLength` as not supported. The schema does not use them, so it does not depend on that list; the real call accepted it (checklist item 7).
 
 ### Attempts and errors (S5-B6, S5-B8)
 
@@ -697,7 +719,7 @@ When attempts differ, the reason of the **last** attempt is the one stored. "Tim
 | Rule | Behavior | Serves |
 |---|---|---|
 | Model name is a setting | The model is read from configuration, not written in code, so changing it needs no code change | S5-B17 |
-| Prompt version | A short label kept in code (for example `eval-v1`). It changes whenever the template, the schema, or the reasoning effort changes. The model name is stored separately. It is stored with each evaluation, with the model name, and never shown to the recruiter | S5-B17, D-23 |
+| Prompt version | A short label kept in code (`eval-v1`), changed whenever the template or the schema changes. The stored value adds the reasoning effort setting, for example `eval-v1/low`, so it also changes with the effort (D-54). The model name is stored separately. Both are stored with each evaluation and never shown to the recruiter | S5-B17, D-23 |
 | No hidden state | Each evaluation is one independent request. Nothing from other candidates or earlier evaluations is sent | S5-B17 |
 | Secrets | The OpenAI key lives only in the Render environment | NFR-20 |
 | One place | All AI code sits in one module with one function: role version and CV text in, validated result or failure category out. The worker (Section 3) knows nothing else about the AI | Section 10 |
@@ -708,8 +730,18 @@ When attempts differ, the reason of the **last** attempt is the one stored. "Tim
 |---|---|---|
 | `AI_RETRY_DELAY_SECONDS` | 2 | Pause between two attempts of one evaluation |
 
+### Implementation notes (Spec 5)
+
+- **Files.** `integrations/ai/`: `prompt.py` (the fixed instructions, the label, the two data blocks with the markers `<<<ROLE_DATA>>>`, `<<<END_ROLE_DATA>>>`, `<<<CV_TEXT>>>`, `<<<END_CV_TEXT>>>`, removed from the CV text until none is left), `schema.py`, `validation.py`, `results.py` (plain values in and out), and `client.py` with the one function `OpenAiEvaluator.evaluate(role, cv_text, trace_id)`.
+- **Request.** The Responses API: `instructions` (the fixed text), `input` (the data blocks), `text.format` (`json_schema`, strict), `reasoning.effort` from `AI_REASONING_EFFORT`, `model` from `AI_MODEL`, `store=false`. No tools, no temperature, no output limit. The client is the official `openai` package with `max_retries=0` and `timeout=AI_CALL_TIMEOUT_SECONDS`.
+- **Answer.** A response with status `incomplete` (cut off) or a content item of type `refusal` is an invalid answer; otherwise `output_text` goes through the validation table above.
+- **Errors.** A timeout, a connection error, a 5xx, and a 429 that is not about billing are retried ("AI service unavailable" if last). A 429 whose code or type is `insufficient_quota`, `credit_balance_exhausted`, `organization_spend_limit_exceeded`, `project_spend_limit_exceeded`, or `organization_usage_limit_exceeded` is not retried (OpenAI's error codes guide: retrying billing errors does not restore access), and neither is any other 4xx; both are logged as errors.
+- **Log.** One line per attempt: the trace id (the candidate id), the attempt, an outcome category, OpenAI's request id (the SDK exposes the `x-request-id` header), and the input, output, and reasoning token counts. Never the CV text, the prompt, or the answer. The SDK's own logger is held at WARNING, because at debug level it logs request bodies.
+- **Tests.** The SDK runs against a mock transport with scripted answers (valid, wrong shape, string score, years 200, non-Latin text, refusal, cut off, timeout, 5xx, rate limit, quota, authentication), so no test calls OpenAI. The real checks are marked slow (`tests/evaluations/test_real_openai.py`).
+
 ### Limits and known gaps
 
+- **Provider-side logs.** See step 4 of "Request": abuse-monitoring logs at OpenAI for up to 30 days (D-55).
 - **Repeatability.** The same CV can get different scores on different runs (S5-B17). A lower reasoning effort and a fixed prompt reduce this, but do not remove it.
 - **Contradictory answers** (for example a high score with only gaps) are accepted if they pass validation (S5-E15).
 - **Prompt injection** is reduced by separation and instruction, not eliminated. The worst a malicious CV can do is influence its own evaluation text and score, which the recruiter reviews; the AI cannot act or reach other data.
@@ -724,7 +756,7 @@ When attempts differ, the reason of the **last** attempt is the one stored. "Tim
 
 **Why Terra:** the score and the written assessment are the core of the product. A recruiter who sees a weak or inconsistent evaluation stops trusting the tool, so quality is worth a few cents per candidate at this volume.
 
-**Checked against OpenAI's model page (October 2026):**
+**Checked against OpenAI's model page (October 2026; rechecked on 2026-10-24 with Spec 5: the model id `gpt-5.6-terra` exists as the only snapshot, and every row below still holds):**
 
 | Item | Value |
 |---|---|
@@ -732,8 +764,8 @@ When attempts differ, the reason of the **last** attempt is the one stored. "Tim
 | Endpoints | Chat Completions and Responses |
 | Context window | 1,050,000 tokens (far above the roughly 8,000 tokens of the largest request here) |
 | Price per 1M tokens | Input $2.00, cached input $0.20, output $12.00 |
-| Reasoning effort | Configurable: none, low, medium (default), high, xhigh, max |
-| Temperature | Not documented for this model; do not rely on it |
+| Reasoning effort | Configurable: none, low, medium (default), high, xhigh, max; sent as `reasoning: {effort: ...}` on the Responses API |
+| Temperature | Not documented for this model; do not rely on it. Rechecked 2026-10-24: the model page does not mention it, the Responses API lists it as a general parameter. It is not sent |
 
 **Why reasoning effort is low:** the default (medium) lets the model spend many hidden reasoning tokens, billed as output, which raises cost and delay for a task that is mostly reading one CV against a short list of criteria. Low keeps the answer quality we need at a small, predictable cost. **To verify** with real CVs on Day 8; raise the effort only if the assessments are weak.
 
@@ -898,7 +930,7 @@ Inside each feature folder the same five files are used, so any feature can be r
 ### Tests
 
 - `tests/` has one folder per feature, plus `integrations/`.
-- Requests are tested through an async HTTP client against the real app, with the signed-in user and the AI replaced by test versions through FastAPI's dependency overrides, so no test needs the network.
+- Requests are tested through an async HTTP client against the real app, with the signed-in user replaced by test versions through FastAPI's dependency overrides. The AI is replaced by a fake evaluator given to a worker the test starts itself, or by scripted answers behind the real OpenAI client (Section 8), so no test needs OpenAI except the few real checks marked slow.
 - The parts that depend on real database behavior (the queue claim, the candidate cap with simultaneous submissions, the unique email key, cascade deletes) are tested against a real Postgres, not a mock.
 - **Test database (D-48).** The tests use the development Supabase project, through the same `DATABASE_URL` and pooler as the app. The test setup refuses to run unless `APP_ENV` is exactly `development`, and then prints only "Tests run only when APP_ENV=development.". Tests never reset or wipe a table. Each test works under new random user ids that belong to no real account, and deletes only the roles of those ids when it ends (the cascade removes everything under them). Rows created by hand in the development project are never touched or counted by a test, because every query filters by user id. The tests cross the network, so they keep database round trips few (validation rules are tested without the database) and the suite is not run in a loop.
 
@@ -1228,7 +1260,7 @@ Collected from the sections above, so none is forgotten. Each item names the sec
 | 4 | Backend reaches the database directly, or only through the pooler (IPv4 vs IPv6); transaction mode needs the prepared-statement cache off | 5, 10 | When connecting the backend |
 | 5 | Supabase free plan: backups, storage size limit (about 1 GB), bucket type and size restrictions supported | 5, 6 | When creating the bucket |
 | 6 | Memory of PDF jobs and the language detector together; child memory ceiling works on Render. The detector measured about 10 MB on the development machine (Section 7); `PDF_JOB_MEMORY_LIMIT_MB` is not applied on Windows, so it is untested until Render | 7 | First deploy |
-| 7 | OpenAI: provider-side storage setting, strict-mode schema keywords, real cost per evaluation, reasoning effort `low` quality on real CVs | 8 | Day 8 |
+| 7 | OpenAI: provider-side storage setting, strict-mode schema keywords, real cost per evaluation, reasoning effort `low` quality on real CVs. **Verified 2026-10-24 (Spec 5)** against the documentation: `gpt-5.6-terra` exists on the Responses and Chat Completions APIs with Structured Outputs; effort is `reasoning.effort` (default medium); `store` defaults to true and is sent as false, abuse-monitoring logs stay up to 30 days (D-55); strict mode needs every field required and no extra fields. **Two real calls** (short CV fixtures, `tests/evaluations/test_real_openai.py`): both were accepted with the strict schema and passed validation on the first attempt, English only, and both logs carried OpenAI's request id. A matching CV scored 95 (input 681, output 207, reasoning 0 tokens); the S5-AC9 injection CV scored 0, Weak match (input 657, output 182, reasoning 0 tokens). About $0.004 per evaluation at those sizes. **Still open:** cost and quality on real, longer CVs, and whether `low` effort gives careful enough assessments (it used no reasoning tokens on these short CVs) | 8 | Day 8; rest with real CVs before sharing the public link |
 | 8 | OpenAI model names and prices still current | 8 | Before sharing the public link |
 | 9 | Render: which forwarded header carries the visitor's address. The backend reads `X-Forwarded-For` and takes the entry `FORWARDED_PROXY_HOPS` (default 1) places from the right; to verify at first deploy that this is the entry Render's proxy adds, and set the value if not | 9 | First deploy |
 | 10 | PyMuPDF license terms if the project ever becomes commercial | 7 | If that happens |

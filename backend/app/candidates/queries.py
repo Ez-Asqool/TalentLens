@@ -16,6 +16,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    Boolean,
     ColumnElement,
     DateTime,
     Integer,
@@ -30,9 +31,10 @@ from sqlalchemy import (
     table,
     true,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.candidates.schemas import CandidateStatus, SortOrder
+from app.candidates.schemas import CandidateStatus, FailureReason, SortOrder
 from app.candidates.validation import CandidateFilters
 
 candidates_table = table(
@@ -46,18 +48,34 @@ candidates_table = table(
     column("consent_text_version", Text),
     column("cv_path", Text),
     column("cv_text", Text),
+    column("failed_at", DateTime(timezone=True)),
+    column("failure_reason", Text),
     column("created_at", DateTime(timezone=True)),
 )
+# `model` and `prompt_version` are deliberately not named: no recruiter-facing read
+# can select them (S5-AC25).
 evaluations_table = table(
     "evaluations",
     column("id", Uuid),
     column("candidate_id", Uuid),
+    column("role_version_id", Uuid),
     column("score", Integer),
+    column("summary", Text),
+    column("strengths", JSONB),
+    column("gaps", JSONB),
+    column("interview_focus", JSONB),
     column("estimated_years", Integer),
+    column("text_truncated", Boolean),
     column("created_at", DateTime(timezone=True)),
+)
+role_versions_table = table(
+    "role_versions",
+    column("id", Uuid),
+    column("version_number", Integer),
 )
 candidate = candidates_table.c
 evaluation = evaluations_table.c
+role_version = role_versions_table.c
 
 
 @dataclass(frozen=True)
@@ -88,6 +106,21 @@ class CandidateRecord:
     consent_text_version: str
     cv_path: str
     cv_text: str
+    failed_at: datetime | None
+    failure_reason: FailureReason | None
+
+
+@dataclass(frozen=True)
+class LatestEvaluation:
+    score: int
+    summary: str
+    strengths: list[str]
+    gaps: list[str]
+    interview_focus: list[str]
+    estimated_years: int | None
+    text_truncated: bool
+    created_at: datetime
+    version_number: int
 
 
 # The latest evaluation of each candidate: newest created_at, ties by id
@@ -193,9 +226,46 @@ async def find_candidate(
         candidate.consent_text_version,
         candidate.cv_path,
         candidate.cv_text,
+        candidate.failed_at,
+        candidate.failure_reason,
     ).where(candidate.id == candidate_id, candidate.role_id == role_id)
     row = (await session.execute(statement)).mappings().one_or_none()
     return None if row is None else CandidateRecord(**row)
+
+
+async def find_latest_evaluation(
+    session: AsyncSession, candidate_id: UUID
+) -> LatestEvaluation | None:
+    """Newest created_at, ties by id, with the number of the version it used (S5-B7,
+    S5-B16). Call it after `find_candidate`, which checked the role."""
+    statement = (
+        select(
+            evaluation.score,
+            evaluation.summary,
+            evaluation.strengths,
+            evaluation.gaps,
+            evaluation.interview_focus,
+            evaluation.estimated_years,
+            evaluation.text_truncated,
+            evaluation.created_at,
+            role_version.version_number,
+        )
+        .join(role_versions_table, role_version.id == evaluation.role_version_id)
+        .where(evaluation.candidate_id == candidate_id)
+        .order_by(evaluation.created_at.desc(), evaluation.id.desc())
+        .limit(1)
+    )
+    row = (await session.execute(statement)).mappings().one_or_none()
+    return None if row is None else LatestEvaluation(**row)
+
+
+async def count_evaluations(session: AsyncSession, candidate_id: UUID) -> int:
+    statement = (
+        select(func.count())
+        .select_from(evaluations_table)
+        .where(evaluation.candidate_id == candidate_id)
+    )
+    return (await session.execute(statement)).scalar_one()
 
 
 async def lock_candidate(

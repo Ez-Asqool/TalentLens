@@ -14,6 +14,9 @@ from app.core.auth import CurrentUser, get_current_user
 from app.core.config import get_settings
 from app.core.db import get_session_factory
 from app.core.errors import register_error_handlers
+from app.evaluations.router import router as evaluations_router
+from app.evaluations.worker import Worker
+from app.integrations.ai.client import get_evaluator
 from app.integrations.language import get_language_detector
 from app.integrations.storage import get_storage
 from app.roles.router import router as roles_router
@@ -28,24 +31,54 @@ def turn_off_access_log() -> None:
     logging.getLogger("uvicorn.access").disabled = True
 
 
+def configure_app_logging() -> None:
+    # Uvicorn configures only its own loggers; without a handler the app's INFO lines
+    # (worker outcomes, AI token counts, NFR-27, D-36) would never be printed.
+    app_logger = logging.getLogger("app")
+    app_logger.setLevel(logging.INFO)
+    if not app_logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+        app_logger.addHandler(handler)
+
+
+def start_worker() -> Worker:
+    """The evaluation worker (architecture.md section 3). Never given a role scope:
+    that is for tests only (D-54)."""
+    worker = Worker(
+        session_factory=get_session_factory(),
+        evaluate=get_evaluator().evaluate,
+        poll_interval_seconds=settings.worker_poll_interval_seconds,
+        max_concurrent=settings.max_concurrent_evaluations,
+        lease_seconds=settings.claim_lease_seconds,
+    )
+    worker.start()
+    return worker
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Uvicorn sets up its logging before this runs, so the switch stays off.
     turn_off_access_log()
     # Built now, so the first application after a start does not wait (section 7).
     await asyncio.to_thread(get_language_detector)
+    # Its own task, independent of WORKER_ENABLED (architecture.md section 6).
     cleaner = asyncio.create_task(
         file_cleanup.run_cleaner(
             get_session_factory(), get_storage(), settings.file_cleanup_interval_minutes
         )
     )
+    worker = start_worker() if settings.worker_enabled else None
     yield
+    if worker is not None:
+        await worker.stop()
     cleaner.cancel()
     with suppress(asyncio.CancelledError):
         await cleaner
 
 
 turn_off_access_log()
+configure_app_logging()
 app = FastAPI(title="TalentLens API", lifespan=lifespan)
 
 # Only the frontend's own origin (NFR-18). No cookies: the token travels in the
@@ -60,6 +93,7 @@ register_error_handlers(app)
 app.include_router(roles_router)
 app.include_router(applications_router)
 app.include_router(candidates_router)
+app.include_router(evaluations_router)
 
 
 @app.get("/health")

@@ -14,7 +14,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.candidates import queries
-from app.candidates.queries import CandidateRecord, ScoreRange
+from app.candidates.queries import CandidateRecord, LatestEvaluation, ScoreRange
 from app.candidates.schemas import (
     CandidateDetailResponse,
     CandidateListQuery,
@@ -22,7 +22,9 @@ from app.candidates.schemas import (
     CandidateRowResponse,
     CvLinkPurpose,
     CvLinkResponse,
+    EvaluationResponse,
     FitLabel,
+    LastFailureResponse,
 )
 from app.candidates.validation import validate_list_query
 from app.core import file_cleanup
@@ -31,12 +33,14 @@ from app.core.constants import (
     CV_LINK_EXPIRY_MINUTES,
     FIT_POSSIBLE_MIN_SCORE,
     FIT_STRONG_MIN_SCORE,
+    MAX_EVALUATIONS_PER_CANDIDATE,
     MAX_SCORE,
     MIN_SCORE,
 )
 from app.core.errors import CvUnavailableError, NotFoundError, ServiceUnavailableError
 from app.integrations.storage import CvStorage, StorageError, StorageFileMissingError
 from app.roles import service as roles_service
+from app.roles.models import Role
 
 logger = logging.getLogger(__name__)
 
@@ -168,25 +172,28 @@ def cv_file_name(candidate_name: str) -> str:
 
 async def find_owned_candidate(
     session: AsyncSession, user_id: UUID, role_id: UUID, candidate_id: UUID
-) -> tuple[str, CandidateRecord]:
-    """The role title and the candidate, or Not found (S4-B11, S4-E2)."""
+) -> tuple[Role, CandidateRecord]:
+    """The role and the candidate, or Not found (S4-B11, S4-E2). Public: Spec 5 uses
+    the same check."""
     role, _ = await roles_service.get_owned_role(session, user_id, role_id)
     found = await queries.find_candidate(session, role.id, candidate_id)
     if found is None:
         raise NotFoundError()
-    return role.title, found
+    return role, found
 
 
 async def get_candidate(
     session: AsyncSession, user_id: UUID, role_id: UUID, candidate_id: UUID
 ) -> CandidateDetailResponse:
     async with session.begin():
-        role_title, found = await find_owned_candidate(
+        role, found = await find_owned_candidate(
             session, user_id, role_id, candidate_id
         )
+        latest = await queries.find_latest_evaluation(session, found.id)
+        evaluation_count = await queries.count_evaluations(session, found.id)
     return CandidateDetailResponse(
         id=found.id,
-        role_title=role_title,
+        role_title=role.title,
         name=found.name,
         email=found.email,
         applied_at=found.created_at,
@@ -195,7 +202,38 @@ async def get_candidate(
         consent_text_version=found.consent_text_version,
         cv_text=found.cv_text,
         cv_file_name=cv_file_name(found.name),
+        evaluation=None
+        if latest is None
+        else evaluation_response(latest, role.current_version),
+        # A run with an earlier result is a re-evaluation (S5-B12).
+        re_evaluation_running=found.status == "processing" and latest is not None,
+        evaluation_limit_reached=evaluation_count >= MAX_EVALUATIONS_PER_CANDIDATE,
+        last_failure=last_failure_response(found),
     )
+
+
+def evaluation_response(
+    latest: LatestEvaluation, current_version: int
+) -> EvaluationResponse:
+    return EvaluationResponse(
+        score=latest.score,
+        fit_label=fit_label_for_score(latest.score),
+        summary=latest.summary,
+        strengths=latest.strengths,
+        gaps=latest.gaps,
+        interview_focus=latest.interview_focus,
+        estimated_years=latest.estimated_years,
+        criteria_version=latest.version_number,
+        evaluated_at=latest.created_at,
+        text_truncated=latest.text_truncated,
+        criteria_outdated=latest.version_number < current_version,
+    )
+
+
+def last_failure_response(found: CandidateRecord) -> LastFailureResponse | None:
+    if found.failure_reason is None or found.failed_at is None:
+        return None
+    return LastFailureResponse(reason=found.failure_reason, failed_at=found.failed_at)
 
 
 async def create_cv_link(

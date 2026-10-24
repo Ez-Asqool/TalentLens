@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import (
     Field,
+    NonNegativeFloat,
     NonNegativeInt,
     PositiveFloat,
     PositiveInt,
@@ -22,7 +23,6 @@ class Settings(BaseSettings):
     Only what the built specs need. Tuning values come from architecture.md.
     """
 
-    # Other variables in backend/.env (OpenAI) belong to later specs and are ignored here.
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # Which Supabase project this backend talks to. No default: the tests run only
@@ -63,6 +63,21 @@ class Settings(BaseSettings):
     forwarded_proxy_hops: NonNegativeInt = 1
     # Allowance for the form's text fields and multipart framing on top of the CV.
     application_fields_max_bytes: PositiveInt = 65536
+
+    # AI layer (architecture.md section 8, D-36). The key exists only here and in the
+    # hosting settings (NFR-17). Model and effort have no default: they are never a
+    # literal in code.
+    openai_api_key: str = Field(min_length=1)
+    ai_model: str = Field(min_length=1)
+    ai_reasoning_effort: Literal["none", "low", "medium", "high", "xhigh", "max"]
+    ai_retry_delay_seconds: NonNegativeFloat = 2
+
+    # Background evaluation (architecture.md section 3). With the worker off (local
+    # development only) nothing is evaluated and no stuck check runs (D-54).
+    worker_enabled: bool = True
+    worker_poll_interval_seconds: PositiveFloat = 3
+    max_concurrent_evaluations: PositiveInt = 4
+    claim_lease_seconds: PositiveInt = 150
 
     @field_validator("supabase_url", "frontend_origin", mode="before")
     @classmethod

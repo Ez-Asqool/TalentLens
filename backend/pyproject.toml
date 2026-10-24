@@ -27,6 +27,8 @@ dependencies = [
     "lingua-language-detector==2.2.0",
     # Streaming multipart parser for the application upload (architecture.md section 6).
     "python-multipart==0.0.32",
+    # The official OpenAI client for the evaluation (D-35, D-36); SDK retries off.
+    "openai==3.37.0",
 ]
 
 [project.optional-dependencies]

@@ -39,6 +39,10 @@ class DatabaseEnvironment(BaseSettings):
     database_url: str | None = None
     supabase_url: str | None = None
     supabase_service_role_key: str | None = None
+    # For the few real OpenAI checks only (marked slow, never in the default run).
+    openai_api_key: str | None = None
+    ai_model: str | None = None
+    ai_reasoning_effort: str | None = None
 
 
 @dataclass(frozen=True)
@@ -47,7 +51,20 @@ class RealStorageAccess:
     service_key: str
 
 
-def guard_development_database() -> RealStorageAccess | None:
+@dataclass(frozen=True)
+class RealAiAccess:
+    api_key: str
+    model: str
+    reasoning_effort: str
+
+
+@dataclass(frozen=True)
+class RealServices:
+    storage: RealStorageAccess | None
+    ai: RealAiAccess | None
+
+
+def guard_development_database() -> RealServices:
     """Refuse to run unless APP_ENV is exactly "development" (D-48)."""
     environment = DatabaseEnvironment()
     if environment.app_env != DEVELOPMENT:
@@ -56,22 +73,40 @@ def guard_development_database() -> RealStorageAccess | None:
     os.environ["APP_ENV"] = DEVELOPMENT
     if environment.database_url:
         os.environ["DATABASE_URL"] = environment.database_url
+    storage = None
     if environment.supabase_url and environment.supabase_service_role_key:
-        return RealStorageAccess(
+        storage = RealStorageAccess(
             base_url=environment.supabase_url.strip().rstrip("/"),
             service_key=environment.supabase_service_role_key,
         )
-    return None
+    ai = None
+    if (
+        environment.openai_api_key
+        and environment.ai_model
+        and environment.ai_reasoning_effort
+    ):
+        ai = RealAiAccess(
+            api_key=environment.openai_api_key,
+            model=environment.ai_model,
+            reasoning_effort=environment.ai_reasoning_effort,
+        )
+    return RealServices(storage=storage, ai=ai)
 
 
 # Before the app is imported: apart from the values above, tests never read
-# backend/.env, and use fixed values. The real storage values are kept out of the
-# app's settings; only the real-bucket test uses them.
-REAL_STORAGE = guard_development_database()
+# backend/.env, and use fixed values. The real storage and AI values are kept out of
+# the app's settings; only the real-bucket and real-AI tests use them.
+REAL_SERVICES = guard_development_database()
 Settings.model_config["env_file"] = None
 os.environ["SUPABASE_URL"] = "https://test-project.supabase.co"
 os.environ["FRONTEND_ORIGIN"] = "http://frontend.test"
 os.environ["SUPABASE_SERVICE_ROLE_KEY"] = "test-service-key"
+os.environ["OPENAI_API_KEY"] = "test-openai-key"
+os.environ["AI_MODEL"] = "test-model"
+os.environ["AI_REASONING_EFFORT"] = "low"
+os.environ["AI_RETRY_DELAY_SECONDS"] = "0"
+# The worker never runs in the test suite unless a test starts one itself (D-54).
+os.environ["WORKER_ENABLED"] = "false"
 
 from app.applications.rate_limit import RateLimiter, get_rate_limiter
 from app.core.auth import (
@@ -137,7 +172,13 @@ TokenFactory = Callable[..., str]
 @pytest.fixture
 def real_storage_access() -> RealStorageAccess | None:
     """The development project's storage values, for the one real-bucket test."""
-    return REAL_STORAGE
+    return REAL_SERVICES.storage
+
+
+@pytest.fixture
+def real_ai_access() -> RealAiAccess | None:
+    """The OpenAI values of backend/.env, for the real-AI checks (marked slow)."""
+    return REAL_SERVICES.ai
 
 
 @pytest.fixture(scope="session")

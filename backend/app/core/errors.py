@@ -14,7 +14,11 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.core.constants import MAX_CV_PAGES, MAX_CV_SIZE_MB
+from app.core.constants import (
+    MAX_CV_PAGES,
+    MAX_CV_SIZE_MB,
+    MAX_EVALUATIONS_PER_CANDIDATE,
+)
 
 
 @dataclass(frozen=True)
@@ -195,6 +199,29 @@ class CvUnavailableError(ApiError):
     status_code = status.HTTP_404_NOT_FOUND
     code = "cv_unavailable"
     message = "The CV file is unavailable."
+
+
+# --- Spec 5: evaluation ----------------------------------------------------------------
+
+
+class EvaluationRunningError(ApiError):
+    """Re-evaluate while the candidate is `processing` (S5-B13). The double click lands
+    here and starts nothing (S5-AC17)."""
+
+    status_code = status.HTTP_409_CONFLICT
+    code = "evaluation_running"
+    message = "An evaluation is already running for this candidate."
+
+
+class EvaluationLimitReachedError(ApiError):
+    """The candidate has MAX_EVALUATIONS_PER_CANDIDATE successful evaluations (S5-B14)."""
+
+    status_code = status.HTTP_409_CONFLICT
+    code = "evaluation_limit_reached"
+    message = (
+        f"This candidate has reached the limit of {MAX_EVALUATIONS_PER_CANDIDATE} "
+        "evaluations."
+    )
 
 
 # FastAPI's error type for a missing value; every other type is reported as "invalid".
