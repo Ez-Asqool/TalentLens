@@ -47,4 +47,4 @@ export const MAX_SCORE = 100;
 // Spec 5. Evaluation. The backend sends the fit label; the thresholds place the score bar's ticks.
 export const FIT_STRONG_MIN_SCORE = 75;
 export const FIT_POSSIBLE_MIN_SCORE = 50;
-export const MAX_EVALUATIONS_PER_CANDIDATE = 10;
+export const MAX_EVALUATIONS_PER_CANDIDATE = 5;
