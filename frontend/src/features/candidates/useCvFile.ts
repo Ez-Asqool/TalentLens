@@ -33,6 +33,9 @@ export function hasExpired(link: ViewerLink): boolean {
 
 export type CvAction = "open" | "download";
 
+// A failed action: the link request failed (S4-E22), or the browser blocked the new tab.
+export type CvActionFailure = CvAction | "openBlocked";
+
 type CvFile = {
   availability: FileAvailability;
   viewerLink: ViewerLink;
@@ -40,7 +43,7 @@ type CvFile = {
   reloadViewer: () => void;
   busyAction: CvAction | null;
   // The last action failed with a generic error; it can be retried (S4-E22).
-  failedAction: CvAction | null;
+  failedAction: CvActionFailure | null;
   openInNewTab: () => void;
   download: () => void;
   retryFailedAction: () => void;
@@ -72,7 +75,7 @@ export function useCvFile(
   const [viewerLink, setViewerLink] = useState<ViewerLink>({ kind: "loading" });
   const [viewerAttempt, setViewerAttempt] = useState(0);
   const [busyAction, setBusyAction] = useState<CvAction | null>(null);
-  const [failedAction, setFailedAction] = useState<CvAction | null>(null);
+  const [failedAction, setFailedAction] = useState<CvActionFailure | null>(null);
   // One action at a time: a second press while a link is requested is ignored.
   const isActionRunningRef = useRef(false);
   const onCandidateMissingRef = useRef(onCandidateMissing);
@@ -132,7 +135,7 @@ export function useCvFile(
     // Opened during the click, before the link exists (owner decision D, Day 11).
     const tab = openBlankTab();
     if (!tab) {
-      setFailedAction("open");
+      setFailedAction("openBlocked");
       return;
     }
     void runAction(
@@ -162,7 +165,7 @@ export function useCvFile(
   }
 
   function retryFailedAction() {
-    if (failedAction === "open") openInNewTab();
+    if (failedAction === "open" || failedAction === "openBlocked") openInNewTab();
     else download();
   }
 

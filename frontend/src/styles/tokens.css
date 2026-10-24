@@ -10,7 +10,9 @@
    - --tl-checkbox-size, --tl-checkbox-border, --tl-page-margin-sm and --tl-width-measure were
      added to the app copy for the Spec 3 public page (owner decision, Day 10).
    - --tl-height-viewer, --tl-height-viewer-md, --tl-height-text-sm, --tl-size-pulse-dot and
-     --tl-dur-pulse were added to the app copy for the Spec 4 candidate screens (Day 11). */
+     --tl-dur-pulse were added to the app copy for the Spec 4 candidate screens (Day 11).
+   - --tl-width-reason was added to the app copy for the Spec 5 evaluation panel (owner decision,
+     2026-10-24). */
 
 :root {
   /* ── Color: base ─────────────────────────────── */
@@ -116,6 +118,7 @@
   --tl-height-viewer-md: 600px; /* the same panels on tablet (Spec 4) */
   --tl-height-text-sm: 360px;   /* extracted text on mobile, before it scrolls (Spec 4) */
   --tl-size-pulse-dot: 7px;     /* the dot of the Processing label (Spec 4) */
+  --tl-width-reason: 36ch;      /* the reason under a disabled Re-evaluate, desktop and tablet (Spec 5) */
   --tl-grid-cols: 12;  --tl-grid-gutter: 24px; --tl-grid-margin: 40px;   /* ≥ 1280 */
   /* 960–1279: 12 cols / 24 gutter / 32 margin · 600–959: 8 / 16 / 24 · < 600: 4 / 16 / 20 */
   --tl-bp-sm: 600px; --tl-bp-md: 960px; --tl-bp-lg: 1280px;

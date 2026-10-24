@@ -1,10 +1,12 @@
+import type { Evaluation } from "@/components/EvaluationResult";
+import type { FitLabelCode } from "@/components/FitLabel";
+
 // The candidates API (Spec 4), in the app's naming. api.ts maps the backend's snake_case fields.
 
 export type CandidateStatus = "processing" | "evaluated" | "failed";
 
-// Codes of "Strong match", "Possible match", "Weak match". The backend derives the label from the
-// latest score (Spec 5); it is never stored.
-export type FitLabel = "strong" | "possible" | "weak";
+// The fit label code of the latest score (Spec 5), shown by the shared FitLabel.
+export type FitLabel = FitLabelCode;
 
 export type SortOrder = "newest" | "score_desc" | "score_asc";
 
@@ -56,6 +58,15 @@ export type CandidateDetail = {
   cvText: string;
   // Built by the backend from the candidate's name ("CV - Jane Doe.pdf"), never the upload's name.
   cvFileName: string;
+  // Spec 5 (S5-B16). The latest evaluation, also while a re-evaluation runs (S5-B12).
+  evaluation: Evaluation | null;
+  // `processing` with an earlier result (S5-B12).
+  reEvaluationRunning: boolean;
+  // MAX_EVALUATIONS_PER_CANDIDATE evaluations are stored (S5-B14).
+  evaluationLimitReached: boolean;
+  // Kept until the next successful evaluation (S5-B8). The reason is a code
+  // ("ai_unavailable", "invalid_result", "timed_out"); the panel shows its text.
+  lastFailure: { reason: string; failedAt: string } | null;
 };
 
 // "view" opens the PDF in the browser; "download" saves it (S4-B23, D-53).

@@ -1,17 +1,12 @@
-import type { CandidateStatus, FitLabel, SortOrder } from "./types";
+import type { CandidateStatus, SortOrder } from "./types";
 
 // Screen words of the codes the backend sends (design copy, docs/design/Candidates Screens.dc.html).
+// The fit words live with the shared FitLabel (components/FitLabel.tsx).
 
 export const STATUS_WORDS: Record<CandidateStatus, string> = {
   processing: "Processing",
   evaluated: "Evaluated",
   failed: "Failed",
-};
-
-export const FIT_WORDS: Record<FitLabel, string> = {
-  strong: "Strong match",
-  possible: "Possible match",
-  weak: "Weak match",
 };
 
 export const SORT_WORDS: Record<SortOrder, string> = {

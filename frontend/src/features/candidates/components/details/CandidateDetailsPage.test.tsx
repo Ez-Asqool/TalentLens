@@ -5,7 +5,17 @@ import { ApiError } from "@/lib/api/errors";
 import { formatTime } from "@/lib/dates";
 import { candidateDetail, resetScreenWidth, setScreenWidth } from "@/test/candidates";
 import type { CandidateDetail } from "../../types";
-import { CandidateDetailsPage } from "./CandidateDetailsPage";
+import { CandidateDetailsPage, type EvaluationAreaContext } from "./CandidateDetailsPage";
+
+// The evaluation area belongs to another feature (Spec 5, tested with the panel); here a stand-in
+// shows what the page hands it.
+function EvaluationAreaStandIn({ candidate }: EvaluationAreaContext) {
+  return <section aria-label="Evaluation area">{candidate.status}</section>;
+}
+
+function Details({ candidateId }: { candidateId: string }) {
+  return <CandidateDetailsPage roleId="role-1" candidateId={candidateId} renderEvaluation={EvaluationAreaStandIn} />;
+}
 
 const navigation = vi.hoisted(() => ({ search: "", router: { push: vi.fn() } }));
 const api = vi.hoisted(() => ({ getCandidate: vi.fn(), createCvLink: vi.fn(), deleteCandidate: vi.fn() }));
@@ -51,7 +61,7 @@ async function renderDetails(candidate: CandidateDetail = candidateDetail(), sea
   api.getCandidate.mockResolvedValue(candidate);
   render(
     <ToastProvider>
-      <CandidateDetailsPage roleId="role-1" candidateId={candidate.id} />
+      <Details candidateId={candidate.id} />
     </ToastProvider>,
   );
   await screen.findByRole("heading", { level: 1, name: candidate.name });
@@ -78,7 +88,7 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
     api.getCandidate.mockReturnValue(new Promise(() => {}));
     render(
       <ToastProvider>
-        <CandidateDetailsPage roleId="role-1" candidateId="cand-1" />
+        <Details candidateId="cand-1" />
       </ToastProvider>,
     );
     expect(screen.getByRole("status").textContent).toBe("Loading candidate");
@@ -108,10 +118,12 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
     expect(screen.queryByRole("button", { name: /Edit/ })).toBeNull();
   });
 
-  it("shows the Evaluation and All evaluations placeholders (Specs 5 and 6)", async () => {
+  it("shows the evaluation area first, then the CV, the card, and the All evaluations placeholder (Spec 5 design)", async () => {
     await renderDetails();
-    expect(screen.getByRole("region", { name: "Evaluation (defined in Spec 5)" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "All evaluations (defined in Spec 6)" })).toBeTruthy();
+    const regions = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label"));
+    expect(regions.indexOf("Evaluation area")).toBeLessThan(regions.indexOf("CV"));
+    expect(regions.indexOf("CV")).toBeLessThan(regions.indexOf("All evaluations (defined in Spec 6)"));
+    expect(screen.queryByText("Evaluation (defined in Spec 5)")).toBeNull();
   });
 
   it("shows Candidate not found for a missing or someone else's candidate (S4-AC8, S4-E2)", async () => {
@@ -119,7 +131,7 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
     navigation.search = "sort=score_asc";
     render(
       <ToastProvider>
-        <CandidateDetailsPage roleId="role-1" candidateId="other" />
+        <Details candidateId="other" />
       </ToastProvider>,
     );
     expect(await screen.findByRole("heading", { level: 1, name: "Candidate not found" })).toBeTruthy();
@@ -129,14 +141,16 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
     expect(api.createCvLink).not.toHaveBeenCalled();
   });
 
-  it("shows the load error with Retry", async () => {
+  it("shows the load error as the page heading with Retry (design frame C8)", async () => {
     api.getCandidate.mockRejectedValueOnce(new ApiError("network")).mockResolvedValue(candidateDetail());
     render(
       <ToastProvider>
-        <CandidateDetailsPage roleId="role-1" candidateId="cand-1" />
+        <Details candidateId="cand-1" />
       </ToastProvider>,
     );
-    fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Candidate couldn’t be loaded" })).toBeTruthy();
+    expect(screen.queryByText("Candidate not found")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Mei Tanaka" })).toBeTruthy();
   });
 });
@@ -215,7 +229,7 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
     api.createCvLink.mockRejectedValueOnce(new ApiError("service_unavailable"));
     await renderDetails();
 
-    expect(await screen.findByRole("heading", { name: "The CV couldn’t be shown" })).toBeTruthy();
+    expect(await screen.findByText("The CV couldn’t be loaded right now.")).toBeTruthy();
     expect(screen.queryByText("File unavailable")).toBeNull();
     fireEvent.click(within(viewer()).getByRole("tab", { name: "Extracted text" }));
     expect(screen.getByRole("region", { name: "Extracted CV text" })).toBeTruthy();
@@ -232,7 +246,7 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
 
     expect(within(viewer()).getByRole("tab", { name: "Extracted text" }).getAttribute("aria-selected")).toBe("true");
     fireEvent.click(within(viewer()).getByRole("tab", { name: "CV" }));
-    expect(screen.getByRole("heading", { name: "The PDF can’t be shown here" })).toBeTruthy();
+    expect(screen.getByRole("note").textContent).toBe("This browser can’t show the PDF here. Use Open in new tab or Download CV.");
     expect(screen.queryByTitle(/CV preview/)).toBeNull();
     expect(toolbarButton("Open in new tab").disabled).toBe(false);
     expect(toolbarButton("Download CV").disabled).toBe(false);
@@ -365,7 +379,7 @@ describe("Open in new tab and Download CV (S4-B5, S4-B23, S4-B24)", () => {
 
     fireEvent.click(toolbarButton("Download CV"));
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toContain("Something went wrong. Please try again.");
+    expect(alert.textContent).toContain("The CV couldn’t be downloaded.");
     expect(screen.queryByText("File unavailable")).toBeNull();
 
     fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
@@ -378,7 +392,7 @@ describe("Open in new tab and Download CV (S4-B5, S4-B23, S4-B24)", () => {
     api.createCvLink.mockRejectedValueOnce(new ApiError("network"));
 
     fireEvent.click(toolbarButton("Open in new tab"));
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toContain("The CV couldn’t be opened.Retry");
     expect(fakeTab.close).toHaveBeenCalled();
     expect(browser.showInTab).not.toHaveBeenCalled();
   });
@@ -388,8 +402,12 @@ describe("Open in new tab and Download CV (S4-B5, S4-B23, S4-B24)", () => {
     browser.openBlankTab.mockReturnValueOnce(null);
 
     fireEvent.click(toolbarButton("Open in new tab"));
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("The CV couldn’t be opened. Your browser may have blocked the new tab.");
     expect(api.createCvLink).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(browser.showInTab).toHaveBeenCalledWith(fakeTab, "https://storage.test/sign/view-2"));
   });
 
   it("switches to File unavailable when the file is found missing on an action", async () => {

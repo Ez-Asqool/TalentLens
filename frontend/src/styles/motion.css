@@ -26,6 +26,13 @@
   50% { opacity: 0.35; transform: scale(0.72); }
 }
 
+/* A segment that slides across its track: progress with no known end (the Evaluating bar,
+   Spec 5). The segment is 40% of the track, so 250% carries it fully past the right end. */
+@keyframes tl-indeterminate {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
 /* Grows from nothing to the element's own transform, so a component sets the final scaleX. */
 @keyframes tl-grow-x {
   from { transform: scaleX(0); }

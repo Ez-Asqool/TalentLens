@@ -1,6 +1,7 @@
-/* Candidate details (docs/design/Candidate Details.dc.html). Desktop from 960px: the CV viewer
-   and the placeholders in 8 of 12 columns, the candidate card on the right. Tablet: one column.
-   Mobile: no viewer, a file card and the extracted text (S4-B25). */
+/* Candidate details (docs/design/Candidate Details.dc.html). Desktop from 960px: the evaluation
+   panel, the CV viewer, and the All evaluations placeholder in 8 of 12 columns, the candidate card
+   on the right. Tablet: one column in the order evaluation, CV, candidate card. Mobile: no viewer,
+   a file card and the extracted text (S4-B25). */
 
 .page {
   max-width: calc(var(--tl-width-content) + 2 * var(--tl-space-5));
@@ -103,8 +104,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--tl-space-1) var(--tl-space-1_5);
-  padding: var(--tl-space-1) var(--tl-space-1) var(--tl-space-1) var(--tl-space-1_5);
+  gap: var(--tl-space-0_5) var(--tl-space-1);
+  padding: var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-1_5);
   border-radius: var(--tl-radius-sm);
   background: var(--tl-error-tint);
   color: var(--tl-error);
@@ -115,6 +116,27 @@
 .actionErrorText {
   flex: 1;
   min-width: 0;
+  text-wrap: pretty;
+}
+
+/* A text-style button: 28px high on desktop, the 48px touch target from tablet down. */
+.retryLink {
+  min-height: calc(var(--tl-space-3) + var(--tl-space-0_5));
+  padding: 0 var(--tl-space-1);
+  border: none;
+  border-radius: var(--tl-radius-xs);
+  background: transparent;
+  color: var(--tl-error);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-small-size);
+  font-weight: var(--tl-h4-weight);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.retryLink:hover {
+  color: var(--tl-error-hover);
 }
 
 /* ── Grid ───────────────────────────────────── */
@@ -125,9 +147,15 @@
   align-items: start;
 }
 
-.mainColumn {
+.evaluationArea {
   grid-column: 1 / span 8;
   grid-row: 1;
+  min-width: 0;
+}
+
+.mainColumn {
+  grid-column: 1 / span 8;
+  grid-row: 2;
   display: flex;
   flex-direction: column;
   gap: var(--tl-space-2);
@@ -138,12 +166,6 @@
   grid-column: 9 / span 4;
   grid-row: 1 / span 3;
   min-width: 0;
-}
-
-.evaluationPlaceholder {
-  grid-column: 1 / span 8;
-  grid-row: 2;
-  min-height: calc(var(--tl-space-12) + var(--tl-space-8));
 }
 
 .historyPlaceholder {
@@ -414,6 +436,18 @@
   text-wrap: pretty;
 }
 
+/* One sentence with no title (design frames C9b and C10): ink, not muted. */
+.messagePlain,
+.messageLead {
+  max-width: 40ch;
+  color: var(--tl-ink);
+  text-wrap: pretty;
+}
+
+.messageLead {
+  font-weight: var(--tl-h4-weight);
+}
+
 /* ── Extracted text ─────────────────────────── */
 .textArea,
 .textAreaShort {
@@ -660,6 +694,16 @@
 }
 
 /* ── Loading ────────────────────────────────── */
+.skeletonEvaluation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-3);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+}
+
 .skeletonTabs {
   display: flex;
   align-items: center;
@@ -685,9 +729,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .evaluationArea,
   .mainColumn,
   .sideColumn,
-  .evaluationPlaceholder,
   .historyPlaceholder {
     grid-column: 1 / -1;
     grid-row: auto;
@@ -695,7 +739,8 @@
 
   .topLine,
   .backLink,
-  .backLink:hover {
+  .backLink:hover,
+  .retryLink {
     min-height: var(--tl-control-h-lg);
   }
 

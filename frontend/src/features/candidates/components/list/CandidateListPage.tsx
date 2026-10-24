@@ -1,5 +1,6 @@
 "use client";
 
+import { Funnel } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
@@ -159,6 +160,7 @@ function LoadedList({
         />
       )}
       <div aria-busy={isUpdating} className={isUpdating ? styles.updating : undefined}>
+        {result === null && <FixFiltersLine />}
         {result !== null && result.totalCount === 0 && <EmptyList role={role} />}
         {hasCandidates && !hasRows && <NoMatches totalCount={result.totalCount} onClear={onClear} />}
         {hasRows && (
@@ -174,6 +176,17 @@ function LoadedList({
         )}
       </div>
     </div>
+  );
+}
+
+// Invalid filters from the page address: their errors are in the panel and no list is asked for
+// (S4-B17, design frame L12).
+function FixFiltersLine() {
+  return (
+    <p className={styles.fixFilters}>
+      <Funnel aria-hidden="true" size={16} />
+      Fix the filters to see candidates.
+    </p>
   );
 }
 

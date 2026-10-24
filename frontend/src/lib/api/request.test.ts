@@ -42,6 +42,12 @@ describe("apiRequest", () => {
     expect(authorizationOfCall(0)).toBe("Bearer token-1");
   });
 
+  it("returns nothing for a 202 with an empty body (re-evaluate, Spec 5)", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 202 }));
+
+    await expect(apiRequest("/roles/r/candidates/c/re-evaluate", { method: "POST" })).resolves.toBeUndefined();
+  });
+
   it("renews the session once and repeats the request once on 401 (S1-E12)", async () => {
     supabase.auth.refreshSession.mockResolvedValueOnce({
       data: { session: fakeSession("recruiter@example.com", "token-2") },

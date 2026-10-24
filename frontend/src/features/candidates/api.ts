@@ -1,3 +1,4 @@
+import type { Evaluation } from "@/components/EvaluationResult";
 import { apiRequest } from "@/lib/api/request";
 import { listQueryToSearch, type ListQuery } from "./listQuery";
 import type {
@@ -54,7 +55,43 @@ type CandidateDetailBody = {
   consent_text_version: string;
   cv_text: string;
   cv_file_name: string;
+  evaluation: EvaluationBody | null;
+  re_evaluation_running: boolean;
+  evaluation_limit_reached: boolean;
+  last_failure: { reason: string; failed_at: string } | null;
 };
+
+// The latest evaluation of the details answer (Spec 5). It never has the model or the prompt
+// version (S5-AC25).
+type EvaluationBody = {
+  score: number;
+  fit_label: FitLabel;
+  summary: string;
+  strengths: string[];
+  gaps: string[];
+  interview_focus: string[];
+  estimated_years: number | null;
+  criteria_version: number;
+  evaluated_at: string;
+  text_truncated: boolean;
+  criteria_outdated: boolean;
+};
+
+function toEvaluation(body: EvaluationBody): Evaluation {
+  return {
+    score: body.score,
+    fitLabel: body.fit_label,
+    summary: body.summary,
+    strengths: body.strengths,
+    gaps: body.gaps,
+    interviewFocus: body.interview_focus,
+    estimatedYears: body.estimated_years,
+    criteriaVersion: body.criteria_version,
+    evaluatedAt: body.evaluated_at,
+    textTruncated: body.text_truncated,
+    criteriaOutdated: body.criteria_outdated,
+  };
+}
 
 function toCandidateRow(body: CandidateRowBody): CandidateRow {
   return {
@@ -113,6 +150,11 @@ export async function getCandidate(roleId: string, candidateId: string): Promise
     consentTextVersion: body.consent_text_version,
     cvText: body.cv_text,
     cvFileName: body.cv_file_name,
+    evaluation: body.evaluation === null ? null : toEvaluation(body.evaluation),
+    reEvaluationRunning: body.re_evaluation_running,
+    evaluationLimitReached: body.evaluation_limit_reached,
+    lastFailure:
+      body.last_failure === null ? null : { reason: body.last_failure.reason, failedAt: body.last_failure.failed_at },
   };
 }
 

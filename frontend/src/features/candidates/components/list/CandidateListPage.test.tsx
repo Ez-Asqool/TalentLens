@@ -320,6 +320,17 @@ describe("filter validation in the panel (S4-B17, S4-AC22)", () => {
     expect(screen.getByText("Min: Minimum must not be more than maximum.")).toBeTruthy();
     expect(api.listCandidates).not.toHaveBeenCalled();
     expect(screen.queryByRole("table")).toBeNull();
+    // Design frame L12: one line instead of the list, and no Refresh.
+    expect(screen.getByText("Fix the filters to see candidates.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Refresh" })).toBeNull();
+  });
+
+  it("shows no Fix the filters line when the filters are valid", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList("score_min=50");
+
+    expect(await screen.findByRole("table")).toBeTruthy();
+    expect(screen.queryByText("Fix the filters to see candidates.")).toBeNull();
   });
 
   it("maps the backend's rule codes to the messages when the two sides disagree", async () => {
@@ -328,6 +339,48 @@ describe("filter validation in the panel (S4-B17, S4-AC22)", () => {
 
     expect(await screen.findByText("Max: Enter years from 0 to 60.")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Candidates couldn’t be loaded" })).toBeNull();
+  });
+});
+
+describe("a candidate whose re-evaluation is running (S4-B15, design frame L11)", () => {
+  // The real list answer for a re-evaluating candidate: status processing, and score, fit label,
+  // and years empty although an earlier evaluation exists (Stage A, candidates/queries.py).
+  const reEvaluatingRow = candidateRow({ status: "processing", score: null, fitLabel: null, estimatedYears: null });
+
+  // The table on desktop and tablet, the cards on mobile.
+  function rows(): HTMLElement {
+    return screen.queryByRole("table") ?? screen.getByRole("list", { name: "Candidates" });
+  }
+
+  it.each([
+    ["desktop", 1280],
+    ["mobile", 390],
+  ])("shows the row as Processing with score and fit hidden (%s)", async (_layout, width) => {
+    setScreenWidth(width);
+    api.listCandidates.mockResolvedValue(candidatePage([reEvaluatingRow]));
+    renderList();
+
+    expect(await screen.findByText("Mei Tanaka")).toBeTruthy();
+    expect(within(rows()).getByText("Processing")).toBeTruthy();
+    expect(within(rows()).getByRole("img", { name: "Score pending" })).toBeTruthy();
+    expect(within(rows()).queryByText("86")).toBeNull();
+    expect(within(rows()).queryByText("Strong match")).toBeNull();
+    expect(within(rows()).queryByText("10 years")).toBeNull();
+    expect(screen.getByText("Updating automatically while candidates are processing")).toBeTruthy();
+  });
+
+  it("shows the new score once the re-evaluation is done", async () => {
+    vi.useFakeTimers();
+    api.listCandidates
+      .mockResolvedValueOnce(candidatePage([reEvaluatingRow]))
+      .mockResolvedValue(candidatePage([candidateRow({ score: 91, fitLabel: "strong", estimatedYears: 11 })]));
+    renderList();
+    await flushWithFakeTimers();
+    expect(within(rows()).getByText("Processing")).toBeTruthy();
+
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(within(rows()).getByText("91")).toBeTruthy();
+    expect(within(rows()).queryByText("Processing")).toBeNull();
   });
 });
 

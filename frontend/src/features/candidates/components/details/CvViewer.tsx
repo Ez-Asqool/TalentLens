@@ -1,10 +1,9 @@
 "use client";
 
-import { Download, ExternalLink, FileText, FileX, Info, LoaderCircle, MonitorX, RefreshCw, Text, TriangleAlert } from "lucide-react";
+import { CloudOff, Download, ExternalLink, FileText, FileX, Info, LoaderCircle, RefreshCw, Text } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/Button";
 import { Skeleton } from "@/components/Skeleton";
-import { UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
 import { hasPdfViewer } from "../../browserTabs";
 import { hasExpired, type FileAvailability, type ViewerLink } from "../../useCvFile";
 import { ExtractedText } from "./ExtractedText";
@@ -160,16 +159,16 @@ type PdfFrameProps = {
 };
 
 // "PDF loading": the page is ready, the viewer shows "Loading PDF…" over a page skeleton (S4 UI
-// states). A storage error shows the generic error with a retry, not "File unavailable" (S4-E22).
+// states). A storage error shows a generic error with a retry, not "File unavailable" (S4-E22,
+// design frame C10).
 function PdfFrame({ fileName, viewerLink, isLoading, onLoaded, onReload }: PdfFrameProps) {
   if (viewerLink.kind === "failed") {
     return (
       <div role="alert" className={styles.viewerMessage}>
         <span className={`${styles.messageIcon} ${styles.errorIcon}`}>
-          <TriangleAlert aria-hidden="true" size={22} />
+          <CloudOff aria-hidden="true" size={22} />
         </span>
-        <h2 className={styles.messageTitle}>The CV couldn’t be shown</h2>
-        <p className={styles.messageText}>{UNEXPECTED_ERROR_MESSAGE}</p>
+        <p className={styles.messageLead}>The CV couldn’t be loaded right now.</p>
         <Button variant="secondary" icon={RefreshCw} onClick={onReload} isSmall hasTabletTouchTarget>
           Retry
         </Button>
@@ -228,16 +227,15 @@ function FileUnavailable({ onShowText }: { onShowText: () => void }) {
   );
 }
 
-// S4-E21: the browser cannot show a PDF inside the page (owner decision B, Day 11; not in the
-// design yet). Open in new tab and Download stay in the toolbar above.
+// S4-E21: the browser cannot show a PDF inside the page (owner decision B, Day 11; design frame
+// C9b). Open in new tab and Download stay in the toolbar above.
 function NoPdfViewer() {
   return (
-    <div className={styles.viewerMessage}>
+    <div role="note" className={styles.viewerMessage}>
       <span className={`${styles.messageIcon} ${styles.mutedMessageIcon}`}>
-        <MonitorX aria-hidden="true" size={22} />
+        <Info aria-hidden="true" size={22} />
       </span>
-      <h2 className={styles.messageTitle}>The PDF can’t be shown here</h2>
-      <p className={styles.messageText}>This browser can’t show the PDF here. Use Open in new tab or Download CV.</p>
+      <p className={styles.messagePlain}>This browser can’t show the PDF here. Use Open in new tab or Download CV.</p>
     </div>
   );
 }

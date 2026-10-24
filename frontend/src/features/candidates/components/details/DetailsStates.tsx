@@ -24,14 +24,17 @@ export function CandidateNotFound({ listHref }: { listHref: string }) {
   );
 }
 
+// "Load error" (design frame C8): not the Not found page. The block is the page's only content,
+// so its title is the h1.
 export function CandidateLoadError({ onRetry }: { onRetry: () => void }) {
   return (
     <StateBlock
       icon={TriangleAlert}
       tone="error"
-      title="This candidate couldn’t be loaded"
+      title="Candidate couldn’t be loaded"
       description="The connection was interrupted before the candidate arrived. Nothing has been lost."
       isAlert
+      isPageHeading
     >
       <Button variant="secondary" icon={RefreshCw} onClick={onRetry} hasTabletTouchTarget>
         Retry
@@ -40,7 +43,8 @@ export function CandidateLoadError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-// "Loading": the page's shape, the viewer included; announced once for screen readers.
+// "Loading": the page's shape, the evaluation panel and the viewer included (design frame C2);
+// announced once for screen readers.
 export function DetailsSkeleton() {
   return (
     <div className={styles.loaded}>
@@ -53,6 +57,13 @@ export function DetailsSkeleton() {
         <Skeleton width="220px" height="14px" />
       </div>
       <div aria-hidden="true" className={styles.grid}>
+        <div className={`${styles.skeletonEvaluation} ${styles.evaluationArea}`}>
+          <Skeleton width="22%" height="20px" />
+          <Skeleton width="14%" height="40px" />
+          <Skeleton width="100%" height="8px" />
+          <Skeleton width="94%" height="12px" />
+          <Skeleton width="70%" height="12px" />
+        </div>
         <div className={`${styles.viewerCard} ${styles.mainColumn}`}>
           <div className={styles.skeletonTabs}>
             <Skeleton width="40px" height="12px" />
@@ -75,18 +86,12 @@ export function DetailsSkeleton() {
   );
 }
 
-// Spec 5 (the evaluation) and Spec 6 (all evaluations) fill these areas later.
-export function EvaluationPlaceholders() {
+// Spec 6 (all evaluations of the candidate) fills this area later.
+export function AllEvaluationsPlaceholder() {
   return (
-    <>
-      <section aria-label="Evaluation (defined in Spec 5)" className={`${styles.placeholder} ${styles.evaluationPlaceholder}`}>
-        <span className={styles.placeholderOverline}>Placeholder</span>
-        <span className={styles.placeholderText}>Evaluation (defined in Spec 5)</span>
-      </section>
-      <section aria-label="All evaluations (defined in Spec 6)" className={`${styles.placeholder} ${styles.historyPlaceholder}`}>
-        <span className={styles.placeholderOverline}>Placeholder</span>
-        <span className={styles.placeholderText}>All evaluations (defined in Spec 6)</span>
-      </section>
-    </>
+    <section aria-label="All evaluations (defined in Spec 6)" className={`${styles.placeholder} ${styles.historyPlaceholder}`}>
+      <span className={styles.placeholderOverline}>Placeholder</span>
+      <span className={styles.placeholderText}>All evaluations (defined in Spec 6)</span>
+    </section>
   );
 }

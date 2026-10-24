@@ -4,7 +4,7 @@ import { yearsText } from "../../labels";
 import type { CandidateRow } from "../../types";
 import type { ScreenLayout } from "../../useScreenLayout";
 import { CandidateStatusLabel } from "../CandidateStatusLabel";
-import { FitLabel } from "../FitLabel";
+import { FitLabel } from "@/components/FitLabel";
 import styles from "./CandidateList.module.css";
 
 type CandidateRowsProps = {

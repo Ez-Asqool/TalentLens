@@ -2,8 +2,9 @@
 
 import { ChevronDown, CircleAlert, SlidersHorizontal } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
+import { FIT_WORDS } from "@/components/FitLabel";
 import { MAX_EXPERIENCE_YEARS, MAX_SCORE, MIN_SCORE } from "@/lib/constants";
-import { FIT_WORDS, SORT_WORDS, STATUS_WORDS } from "../../labels";
+import { SORT_WORDS, STATUS_WORDS } from "../../labels";
 import {
   ALL,
   MIN_YEARS,

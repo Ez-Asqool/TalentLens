@@ -1,3 +1,4 @@
+import type { Evaluation } from "@/components/EvaluationResult";
 import type { CandidateDetail, CandidatePage, CandidateRow, RoleContext } from "@/features/candidates/types";
 
 // Sample data of the candidate screens (invented, like the design's sample data).
@@ -54,6 +55,27 @@ export function candidateDetail(changes: Partial<CandidateDetail> = {}): Candida
     consentTextVersion: "2026-10-21",
     cvText: "Mei Tanaka\nBackend engineer\n\nSKILLS\nGo, PostgreSQL",
     cvFileName: "CV - Mei Tanaka.pdf",
+    evaluation: evaluation(),
+    reEvaluationRunning: false,
+    evaluationLimitReached: false,
+    lastFailure: null,
+    ...changes,
+  };
+}
+
+export function evaluation(changes: Partial<Evaluation> = {}): Evaluation {
+  return {
+    score: 86,
+    fitLabel: "strong",
+    summary: "Experienced backend engineer with ten years in Go and PostgreSQL.",
+    strengths: ["Ten years of backend work in Go.", "Led a rewrite of a dispatch API.", "Designed a Kafka pipeline.", "Deep PostgreSQL experience."],
+    gaps: ["No direct evidence of AWS.", "Mentoring appears only through on-call."],
+    interviewFocus: ["Walk through the dispatch API rewrite.", "Experience with AWS.", "Helping other engineers grow."],
+    estimatedYears: 10,
+    criteriaVersion: 3,
+    evaluatedAt: "2026-10-21T07:41:00Z",
+    textTruncated: false,
+    criteriaOutdated: false,
     ...changes,
   };
 }

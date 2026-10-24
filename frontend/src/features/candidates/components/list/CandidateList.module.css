@@ -19,6 +19,18 @@
   transition: opacity var(--tl-dur-micro) var(--tl-ease-snappy);
 }
 
+/* Invalid filters from the address (L12): one muted line instead of the list. */
+.fixFilters {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  margin: 0;
+  padding: var(--tl-space-1) 0;
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-text-secondary);
+}
+
 /* ── Header ─────────────────────────────────── */
 .header {
   display: flex;

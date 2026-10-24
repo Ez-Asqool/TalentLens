@@ -1,38 +1,51 @@
 "use client";
 
-import { RefreshCw, TriangleAlert } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
-import { Button } from "@/components/Button";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useToast } from "@/components/Toast";
-import { ApiError, SessionExpiredError, UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
+import { ApiError, SessionExpiredError } from "@/lib/api/errors";
 import { useLoader } from "@/lib/useLoader";
 import { deleteCandidate, getCandidate } from "../../api";
 import { listQueryToSearch, parseListQuery } from "../../listQuery";
 import type { CandidateDetail } from "../../types";
-import { useCvFile } from "../../useCvFile";
+import { useCandidateRefresh } from "../../useCandidateRefresh";
+import { useCvFile, type CvActionFailure } from "../../useCvFile";
 import { useScreenLayout } from "../../useScreenLayout";
 import { CandidateInfoCard } from "./CandidateInfoCard";
 import { CvViewer } from "./CvViewer";
 import { DeleteCandidateDialog } from "./DeleteCandidateDialog";
 import { DetailsHeader } from "./DetailsHeader";
-import { CandidateLoadError, CandidateNotFound, DetailsSkeleton, EvaluationPlaceholders } from "./DetailsStates";
+import { AllEvaluationsPlaceholder, CandidateLoadError, CandidateNotFound, DetailsSkeleton } from "./DetailsStates";
 import { MobileFileCard } from "./MobileFileCard";
 import styles from "./CandidateDetails.module.css";
+
+// What the evaluation area needs from the page (Spec 5): the page owns the candidate and its
+// refresh; the area is given by the route, because a feature does not import another feature
+// (architecture.md section 10).
+export type EvaluationAreaContext = {
+  candidate: CandidateDetail;
+  // Reads the candidate again now; resolves when the page shows the answer.
+  refresh: () => Promise<void>;
+  // The candidate is gone: the page shows Not found.
+  markCandidateMissing: () => void;
+};
 
 type DetailsPageProps = {
   roleId: string;
   candidateId: string;
+  renderEvaluation: (context: EvaluationAreaContext) => ReactNode;
 };
 
 // The candidate details page (screen 10, Spec 4). Its address carries the list's filters, sort,
 // and page, so "Back to candidates" and the page after a delete keep them (owner decision C).
-export function CandidateDetailsPage({ roleId, candidateId }: DetailsPageProps) {
+export function CandidateDetailsPage({ roleId, candidateId, renderEvaluation }: DetailsPageProps) {
   const searchParams = useSearchParams();
   const listSearch = listQueryToSearch(parseListQuery(new URLSearchParams(searchParams.toString())).query);
   const listHref = `/roles/${roleId}/candidates${listSearch ? `?${listSearch}` : ""}`;
   const loadCandidate = useCallback(() => getCandidate(roleId, candidateId), [roleId, candidateId]);
-  const { state, retry, markNotFound } = useLoader(loadCandidate);
+  const { state, retry, replaceData, markNotFound } = useLoader(loadCandidate);
+  const refresh = useCandidateRefresh(loadCandidate, state.kind === "loaded" ? state.data : null, replaceData, markNotFound);
 
   return (
     <div className={styles.page}>
@@ -40,7 +53,13 @@ export function CandidateDetailsPage({ roleId, candidateId }: DetailsPageProps) 
       {state.kind === "error" && <CandidateLoadError onRetry={retry} />}
       {state.kind === "notFound" && <CandidateNotFound listHref={listHref} />}
       {state.kind === "loaded" && (
-        <LoadedCandidate candidate={state.data} roleId={roleId} listHref={listHref} onCandidateMissing={markNotFound} />
+        <LoadedCandidate
+          candidate={state.data}
+          roleId={roleId}
+          listHref={listHref}
+          onCandidateMissing={markNotFound}
+          evaluationArea={renderEvaluation({ candidate: state.data, refresh, markCandidateMissing: markNotFound })}
+        />
       )}
     </div>
   );
@@ -51,9 +70,12 @@ type LoadedCandidateProps = {
   roleId: string;
   listHref: string;
   onCandidateMissing: () => void;
+  evaluationArea: ReactNode;
 };
 
-function LoadedCandidate({ candidate, roleId, listHref, onCandidateMissing }: LoadedCandidateProps) {
+// Desktop: the evaluation above the CV in the main column, the candidate card on the right.
+// Tablet and mobile: one column in the order evaluation, CV, candidate card (Spec 5 design).
+function LoadedCandidate({ candidate, roleId, listHref, onCandidateMissing, evaluationArea }: LoadedCandidateProps) {
   const layout = useScreenLayout();
   const cv = useCvFile(roleId, candidate.id, candidate.cvFileName, onCandidateMissing);
   const { isDialogOpen, isDeleting, hasDeleteFailed, openDialog, closeDialog, confirmDelete } = useCandidateDelete(
@@ -73,8 +95,9 @@ function LoadedCandidate({ candidate, roleId, listHref, onCandidateMissing }: Lo
         onDownload={cv.download}
         onDelete={openDialog}
       />
-      {cv.failedAction && !isUnavailable && <CvActionError onRetry={cv.retryFailedAction} />}
+      {cv.failedAction && !isUnavailable && <CvActionError failure={cv.failedAction} onRetry={cv.retryFailedAction} />}
       <div className={styles.grid}>
+        <div className={styles.evaluationArea}>{evaluationArea}</div>
         <div className={styles.mainColumn}>
           {layout === "mobile" ? (
             <MobileFileCard
@@ -101,7 +124,7 @@ function LoadedCandidate({ candidate, roleId, listHref, onCandidateMissing }: Lo
         <div className={styles.sideColumn}>
           <CandidateInfoCard candidate={candidate} />
         </div>
-        <EvaluationPlaceholders />
+        <AllEvaluationsPlaceholder />
       </div>
       {isDialogOpen && (
         <DeleteCandidateDialog
@@ -116,18 +139,25 @@ function LoadedCandidate({ candidate, roleId, listHref, onCandidateMissing }: Lo
   );
 }
 
-// "CV action error" (S4-E22, S4-AC38): storage or the connection failed while a link was asked
-// for. Not "File unavailable"; the rest of the page keeps working. Not in the design yet.
-function CvActionError({ onRetry }: { onRetry: () => void }) {
+const CV_ACTION_ERRORS: Record<CvActionFailure, string> = {
+  openBlocked: "The CV couldn’t be opened. Your browser may have blocked the new tab.",
+  open: "The CV couldn’t be opened.",
+  download: "The CV couldn’t be downloaded.",
+};
+
+// "CV action error" (S4-E22, S4-AC38, design frame C11): storage or the connection failed while a
+// link was asked for, or the browser blocked the new tab. Not "File unavailable"; the rest of the
+// page keeps working.
+function CvActionError({ failure, onRetry }: { failure: CvActionFailure; onRetry: () => void }) {
   return (
     <div role="alert" className={styles.actionError}>
       <span className={styles.alertIconBox}>
-        <TriangleAlert aria-hidden="true" size={16} />
+        <CircleAlert aria-hidden="true" size={16} />
       </span>
-      <span className={styles.actionErrorText}>{UNEXPECTED_ERROR_MESSAGE}</span>
-      <Button variant="secondary" icon={RefreshCw} onClick={onRetry} isSmall hasTabletTouchTarget>
+      <span className={styles.actionErrorText}>{CV_ACTION_ERRORS[failure]}</span>
+      <button type="button" onClick={onRetry} className={styles.retryLink}>
         Retry
-      </Button>
+      </button>
     </div>
   );
 }

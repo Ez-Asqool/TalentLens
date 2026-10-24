@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CandidateDetailsPage } from "@/features/candidates/components/details/CandidateDetailsPage";
+import { CandidateDetailsWithEvaluation } from "./CandidateDetailsWithEvaluation";
 
 export const metadata: Metadata = {
   title: "Candidate · TalentLens",
@@ -12,7 +12,7 @@ export default async function CandidateRoute({ params }: PageProps<"/roles/[role
   const { roleId, candidateId } = await params;
   return (
     <Suspense>
-      <CandidateDetailsPage roleId={roleId} candidateId={candidateId} />
+      <CandidateDetailsWithEvaluation roleId={roleId} candidateId={candidateId} />
     </Suspense>
   );
 }
