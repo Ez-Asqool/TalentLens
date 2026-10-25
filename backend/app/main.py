@@ -16,6 +16,7 @@ from app.core.db import get_session_factory
 from app.core.errors import register_error_handlers
 from app.evaluations.router import router as evaluations_router
 from app.evaluations.worker import Worker
+from app.history.router import router as history_router
 from app.integrations.ai.client import get_evaluator
 from app.integrations.language import get_language_detector
 from app.integrations.storage import get_storage
@@ -94,6 +95,7 @@ app.include_router(roles_router)
 app.include_router(applications_router)
 app.include_router(candidates_router)
 app.include_router(evaluations_router)
+app.include_router(history_router)
 
 
 @app.get("/health")

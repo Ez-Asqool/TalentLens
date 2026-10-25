@@ -26,7 +26,7 @@ from app.candidates.schemas import (
     FitLabel,
     LastFailureResponse,
 )
-from app.candidates.validation import validate_list_query
+from app.candidates.validation import CandidateListRequest, validate_list_query
 from app.core import file_cleanup
 from app.core.constants import (
     CANDIDATES_PAGE_SIZE,
@@ -91,6 +91,32 @@ def score_range_for_fit_label(label: FitLabel) -> ScoreRange:
 
 
 # --- List ----------------------------------------------------------------------------
+
+
+def validate_evaluation_filters(
+    *,
+    fit: str | None,
+    score_min: str | None,
+    score_max: str | None,
+    years_min: str | None,
+    years_max: str | None,
+    sort: str | None,
+    page: str | None,
+) -> CandidateListRequest:
+    """The filter, sort, and page rules of the list without the status filter, with
+    the same rule codes.
+    Public: the candidates of a criteria version use them (S6-B7 to S6-B9)."""
+    return validate_list_query(
+        CandidateListQuery(
+            fit=fit,
+            score_min=score_min,
+            score_max=score_max,
+            years_min=years_min,
+            years_max=years_max,
+            sort=sort,
+            page=page,
+        )
+    )
 
 
 def page_count(matching_count: int) -> int:
