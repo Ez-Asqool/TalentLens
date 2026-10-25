@@ -10,6 +10,7 @@ import { CandidateDetailsWithEvaluation } from "./CandidateDetailsWithEvaluation
 const navigation = vi.hoisted(() => ({ router: { push: vi.fn() } }));
 const candidatesApi = vi.hoisted(() => ({ getCandidate: vi.fn(), createCvLink: vi.fn(), deleteCandidate: vi.fn() }));
 const evaluationsApi = vi.hoisted(() => ({ reEvaluate: vi.fn() }));
+const historyApi = vi.hoisted(() => ({ listCandidateEvaluations: vi.fn() }));
 const browser = vi.hoisted(() => ({ openBlankTab: vi.fn(), showInTab: vi.fn(), startDownload: vi.fn(), hasPdfViewer: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
@@ -18,6 +19,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/features/candidates/api", () => candidatesApi);
 vi.mock("@/features/evaluations/api", () => evaluationsApi);
+vi.mock("@/features/history/api", () => historyApi);
 vi.mock("@/features/candidates/browserTabs", () => browser);
 
 const INTERVAL = STATUS_REFRESH_INTERVAL_SECONDS * 1000;
@@ -35,6 +37,7 @@ beforeEach(() => {
   browser.hasPdfViewer.mockReturnValue(true);
   candidatesApi.createCvLink.mockResolvedValue({ url: "https://storage.test/view", expiresAt: "2026-10-24T10:05:00Z" });
   evaluationsApi.reEvaluate.mockResolvedValue(undefined);
+  historyApi.listCandidateEvaluations.mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -220,5 +223,28 @@ describe("details page refresh while the evaluation runs (architecture.md sectio
     const regions = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label") ?? region.id);
     const panelIndex = screen.getAllByRole("region").indexOf(panel());
     expect(panelIndex).toBeLessThan(regions.indexOf("CV"));
+  });
+});
+
+describe("the Evaluations section on the details page (S6-B11, Spec 6 design)", () => {
+  it("comes after the candidate card and reads the list again when a re-evaluation finishes", async () => {
+    historyApi.listCandidateEvaluations.mockResolvedValueOnce([
+      { id: "e-1", evaluatedAt: evaluated.evaluation?.evaluatedAt ?? "", score: 86, fitLabel: "strong", criteriaVersion: 3, isLatest: true },
+    ]);
+    answer(evaluated);
+    await renderPage();
+
+    const section = screen.getByRole("region", { name: "Evaluations" });
+    const card = screen.getByRole("complementary", { name: "Candidate" });
+    expect(card.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(section).getByRole("link").getAttribute("href")).toBe("/roles/role-1/candidates/cand-1/evaluations/e-1");
+    expect(historyApi.listCandidateEvaluations).toHaveBeenCalledWith("role-1", "cand-1");
+
+    answer(reEvaluating, reEvaluated);
+    fireEvent.click(within(panel()).getByRole("button", { name: "Re-evaluate" }));
+    await settle();
+    await settle(INTERVAL);
+    expect(within(panel()).getByText("91")).toBeTruthy();
+    expect(historyApi.listCandidateEvaluations).toHaveBeenCalledTimes(2);
   });
 });

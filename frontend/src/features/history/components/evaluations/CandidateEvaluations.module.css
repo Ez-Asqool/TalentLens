@@ -1,0 +1,187 @@
+/* The Evaluations section of Candidate Details (docs/design/Candidate Details.dc.html, frames S1
+   to S5). Sizes without a token: the 11em date column is --tl-space-12 + --tl-space-10 (176px),
+   the 6em marker column --tl-space-12 (96px), and the 56px desktop row --tl-space-6 +
+   --tl-space-1. Mobile: the date and the marker on one line, the result below. */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  box-shadow: var(--tl-shadow-1);
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tl-space-0_5) var(--tl-space-2);
+  padding: var(--tl-space-2) var(--tl-space-3);
+  border-bottom: 1px solid var(--tl-border);
+}
+
+.title {
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-h3-size);
+  line-height: var(--tl-h3-lh);
+  font-weight: var(--tl-h3-weight);
+}
+
+.count {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-text-secondary);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item + .item {
+  border-top: 1px solid var(--tl-stone-tint);
+}
+
+.row,
+.row:hover {
+  display: grid;
+  grid-template-columns:
+    minmax(0, calc(var(--tl-space-12) + var(--tl-space-10)))
+    minmax(0, 1fr)
+    minmax(0, var(--tl-space-12))
+    var(--tl-space-2);
+  align-items: center;
+  gap: var(--tl-space-1) var(--tl-space-2);
+  min-height: calc(var(--tl-space-6) + var(--tl-space-1));
+  padding: var(--tl-space-1) var(--tl-space-3);
+  color: var(--tl-text);
+  text-decoration: none;
+  transition: background-color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.row:hover {
+  background: var(--tl-surface-hover);
+}
+
+.date {
+  grid-column: 1;
+  font-weight: var(--tl-caption-weight);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.data {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-space-1) var(--tl-space-1_5);
+  min-width: 0;
+}
+
+.score {
+  min-width: 2ch;
+  text-align: right;
+  font-size: var(--tl-h4-size);
+  line-height: var(--tl-h4-lh);
+  font-weight: var(--tl-h4-weight);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.version {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-text-secondary);
+  font-variant-numeric: var(--tl-numeric);
+  white-space: nowrap;
+}
+
+.marker {
+  grid-column: 3;
+  display: flex;
+  justify-self: start;
+}
+
+.chevron {
+  color: var(--tl-text-secondary);
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  margin: 0;
+  padding: var(--tl-space-2) var(--tl-space-3);
+  color: var(--tl-text-secondary);
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-space-1) var(--tl-space-2);
+  padding: var(--tl-space-2) var(--tl-space-3);
+}
+
+.errorText {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--tl-space-1);
+  min-width: 0;
+  color: var(--tl-error);
+}
+
+.skeletonRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-space-1) var(--tl-space-3);
+  min-height: calc(var(--tl-space-6) + var(--tl-space-1));
+  padding: var(--tl-space-1_5) var(--tl-space-3);
+}
+
+@media (max-width: 959px) {
+  .row,
+  .row:hover,
+  .skeletonRow {
+    min-height: var(--tl-space-6);
+  }
+}
+
+@media (max-width: 599px) {
+  .head,
+  .empty,
+  .error,
+  .skeletonRow {
+    padding-right: var(--tl-space-2);
+    padding-left: var(--tl-space-2);
+  }
+
+  .row,
+  .row:hover {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: var(--tl-space-1) var(--tl-space-2);
+  }
+
+  .data {
+    grid-column: 1 / -1;
+  }
+
+  .marker {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .retry {
+    flex: 1 1 100%;
+  }
+}

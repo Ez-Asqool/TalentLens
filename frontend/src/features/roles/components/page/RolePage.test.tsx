@@ -69,6 +69,8 @@ describe("RolePage states", () => {
     expect(candidatesLink.getAttribute("href")).toBe("/roles/role-1/candidates");
     expect(candidatesLink.textContent).toBe("Candidates(38)");
     expect(screen.getByRole("link", { name: /History/ }).textContent).toContain("2 versions");
+    // S6-AC1: the link opens the versions list (Spec 6).
+    expect(screen.getByRole("link", { name: /History/ }).getAttribute("href")).toBe("/roles/role-1/history");
     expect(screen.getByRole("link", { name: /Edit/ }).getAttribute("href")).toBe("/roles/role-1/edit");
   });
 

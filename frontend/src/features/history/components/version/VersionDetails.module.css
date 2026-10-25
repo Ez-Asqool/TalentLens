@@ -1,0 +1,333 @@
+/* Version details (docs/design/Version Details.dc.html). Desktop: description and criteria side
+   by side (6 + 6 of 12 columns); tablet and mobile: one column. The candidates area reuses the
+   candidate list's filter bar, table, cards, and footer. Sizes without a token: the 280px version
+   select is half of --tl-width-form; the 52px and 64px checkbox columns are --tl-space-6 and
+   --tl-space-8. */
+
+/* ── Header ─────────────────────────────────── */
+.headRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--tl-space-2) var(--tl-space-4);
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  min-width: 0;
+}
+
+.titleLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-space-1) var(--tl-space-2);
+}
+
+.selectField {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--tl-space-0_5);
+  width: calc(var(--tl-width-form) / 2);
+}
+
+.selectLabel {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: var(--tl-caption-weight);
+}
+
+.selectBox {
+  position: relative;
+}
+
+/* Styled like the candidate list's filter selects. */
+.select {
+  width: 100%;
+  height: var(--tl-control-h);
+  padding: 0 var(--tl-space-4) 0 var(--tl-space-1_5);
+  border: 1px solid var(--tl-border-control);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-body-size);
+  appearance: none;
+  cursor: pointer;
+  transition:
+    border-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    box-shadow var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.select:focus-visible {
+  outline: none;
+  border-color: var(--tl-accent);
+  box-shadow: var(--tl-focus-halo);
+}
+
+.selectChevron {
+  position: absolute;
+  top: 50%;
+  right: var(--tl-space-1_5);
+  transform: translateY(-50%);
+  color: var(--tl-text-secondary);
+  pointer-events: none;
+}
+
+.readOnlyLine {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-text-secondary);
+}
+
+.lineIcon {
+  flex: none;
+}
+
+/* ── Description and criteria ───────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--tl-grid-gutter);
+  align-items: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  min-width: 0;
+  padding: var(--tl-space-4);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  box-shadow: var(--tl-shadow-1);
+}
+
+.descriptionCard {
+  grid-column: 1 / span 6;
+}
+
+.criteriaCard {
+  grid-column: 7 / span 6;
+}
+
+.cardIntro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.cardHeading {
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-h3-size);
+  line-height: var(--tl-h3-lh);
+  font-weight: var(--tl-h3-weight);
+}
+
+.cardNote {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-text-secondary);
+}
+
+.description {
+  max-width: var(--tl-width-prose);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* ── Candidates area ────────────────────────── */
+.candidates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+  padding-top: var(--tl-space-2);
+}
+
+.candidatesHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tl-space-0_5) var(--tl-space-2);
+}
+
+.candidatesTitle {
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-h2-size);
+  line-height: var(--tl-h2-lh);
+  font-weight: var(--tl-h2-weight);
+}
+
+.candidatesCount {
+  color: var(--tl-text-secondary);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+/* A new address is loading: the last list stays, slightly faded. */
+.updating {
+  opacity: 0.6;
+  transition: opacity var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+/* Invalid filters from the address (design frame V7): one muted line instead of the list. */
+.fixFilters {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  margin: 0;
+  padding: var(--tl-space-1) 0;
+  color: var(--tl-text-secondary);
+}
+
+/* ── Rows ───────────────────────────────────── */
+.selectColumn {
+  width: var(--tl-space-6);
+}
+
+th.selectColumn,
+td.selectColumn {
+  padding: 0 0 0 var(--tl-space-1_5);
+}
+
+th.candidateColumn,
+td.candidateColumn {
+  padding-left: var(--tl-space-1);
+}
+
+th.fitColumn,
+td.fitColumn {
+  padding-left: var(--tl-space-2);
+}
+
+.selectHit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-4);
+  height: var(--tl-space-4);
+  cursor: pointer;
+}
+
+.checkbox {
+  width: var(--tl-checkbox-size);
+  height: var(--tl-checkbox-size);
+  margin: 0;
+  accent-color: var(--tl-accent);
+  cursor: pointer;
+}
+
+.newerNote {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-text-secondary);
+}
+
+.newerIcon {
+  flex: none;
+}
+
+/* Mobile: the checkbox on the left, the details and the result line beside it. */
+.candidateCard {
+  display: flex;
+  padding: 0 var(--tl-space-2) var(--tl-space-2) 0;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+}
+
+.candidateCard .selectHit {
+  flex: none;
+  width: var(--tl-space-6);
+  height: var(--tl-space-6);
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  min-width: 0;
+}
+
+.cardNameLink,
+.cardNameLink:hover {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tl-space-6);
+  font-weight: var(--tl-h4-weight);
+  text-decoration: underline;
+  text-decoration-color: var(--tl-border-control);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.cardNameLink {
+  color: var(--tl-text);
+}
+
+.cardNameLink:hover {
+  color: var(--tl-accent);
+}
+
+/* ── Tablet ─────────────────────────────────── */
+@media (max-width: 959px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .descriptionCard,
+  .criteriaCard {
+    grid-column: 1 / -1;
+  }
+
+  .select {
+    height: var(--tl-control-h-lg);
+    font-size: var(--tl-body-lg-size);
+  }
+
+  .selectColumn {
+    width: var(--tl-space-8);
+  }
+
+  .selectHit {
+    width: var(--tl-space-6);
+    height: var(--tl-space-6);
+  }
+}
+
+/* ── Mobile ─────────────────────────────────── */
+@media (max-width: 599px) {
+  .headRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .selectField {
+    width: 100%;
+  }
+
+  .card {
+    padding: var(--tl-space-3) var(--tl-space-2);
+  }
+
+  .candidates {
+    gap: var(--tl-space-2);
+  }
+}

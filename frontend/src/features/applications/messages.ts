@@ -34,7 +34,11 @@ export const COPY = {
   unexpectedText:
     "Your application wasn’t submitted, so trying again won’t send it twice. Everything you entered is still here.",
   tryAgain: "Try again",
-  loadErrorText: "The role couldn’t be loaded. Check your connection and try again.",
+  // The role information could not be loaded (S3-B13): the form stays, locked.
+  roleErrorTitle: "Role information couldn’t be loaded",
+  roleErrorText: "The connection was interrupted before the role arrived. Nothing has been lost.",
+  retry: "Retry",
+  formNoteLocked: "You can apply once the role information has loaded.",
   successTitle: "Application received",
   closedTitle: "This role isn’t accepting applications",
   closedText:

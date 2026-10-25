@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, EyeOff, Globe, History, Pencil, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/Button";
+import { CriteriaList } from "@/components/CriteriaList";
 import { formatDate } from "@/lib/dates";
 import type { RoleDetail } from "../../types";
 import { RoleStatusLabel } from "../RoleStatusLabel";
@@ -93,44 +94,7 @@ export function CriteriaCard({ role }: { role: RoleDetail }) {
           Never shown to candidates
         </span>
       </div>
-      <dl className={styles.criteria}>
-        <dt className={styles.term}>Required skills</dt>
-        <dd className={styles.chips}>
-          <SkillChips skills={role.requiredSkills} isFilled />
-        </dd>
-        <dt className={styles.term}>Preferred skills</dt>
-        <dd className={styles.chips}>
-          <SkillChips skills={role.preferredSkills} isFilled={false} />
-        </dd>
-        <dt className={styles.term}>Minimum experience</dt>
-        <dd className={styles.value}>
-          {role.minimumYears === null ? "No minimum" : countWord(role.minimumYears, "year", "years")}
-        </dd>
-        <dt className={styles.term}>Custom criteria</dt>
-        <dd className={styles.lastValue}>
-          {role.customCriteria.length === 0 ? (
-            <span className={styles.none}>None</span>
-          ) : (
-            <ol className={styles.criteriaList}>
-              {role.customCriteria.map((criterion) => (
-                <li key={criterion.name} className={styles.criterion}>
-                  <span className={styles.criterionName}>{criterion.name}</span>
-                  <span className={styles.criterionText}>{criterion.description}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </dd>
-      </dl>
+      <CriteriaList criteria={role} />
     </section>
   );
-}
-
-function SkillChips({ skills, isFilled }: { skills: string[]; isFilled: boolean }) {
-  if (skills.length === 0) return <span className={styles.none}>None</span>;
-  return skills.map((skill) => (
-    <span key={skill} className={`${styles.chip} ${isFilled ? styles.chipFilled : ""}`}>
-      {skill}
-    </span>
-  ));
 }

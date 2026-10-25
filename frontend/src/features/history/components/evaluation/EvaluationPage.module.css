@@ -1,0 +1,130 @@
+/* Evaluation page (docs/design/Evaluation Page.dc.html). The stored result uses the evaluation
+   panel's card at 8 of 12 columns on desktop, like the main column of Candidate Details; tablet
+   and mobile use the full width. */
+
+.nameLink,
+.nameLink:hover {
+  border-radius: var(--tl-radius-xs);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  /* The design's 6px offset has no token: the nearest, 4px. */
+  text-underline-offset: var(--tl-space-0_5);
+}
+
+.nameLink {
+  color: var(--tl-text);
+  text-decoration-color: var(--tl-border-control);
+}
+
+.nameLink:hover {
+  color: var(--tl-accent);
+  text-decoration-color: currentColor;
+}
+
+.metaLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-space-1) var(--tl-space-2);
+}
+
+.versionLink,
+.versionLink:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  min-height: var(--tl-space-3);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: var(--tl-h4-weight);
+  text-decoration: underline;
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.versionLink {
+  color: var(--tl-accent);
+}
+
+.versionLink:hover {
+  color: var(--tl-accent-hover);
+}
+
+.divider {
+  width: 1px;
+  height: var(--tl-space-2);
+  background: var(--tl-border);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--tl-grid-gutter);
+  align-items: start;
+}
+
+.result {
+  grid-column: 1 / span 8;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  box-shadow: var(--tl-shadow-1);
+  overflow: hidden;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+  padding: var(--tl-space-3);
+}
+
+.skeletonBody {
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-3);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  padding: var(--tl-space-1_5) var(--tl-space-3);
+  background: var(--tl-canvas);
+  border-top: 1px solid var(--tl-border);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: var(--tl-h4-weight);
+}
+
+.accentIcon {
+  flex: none;
+  color: var(--tl-accent);
+}
+
+@media (max-width: 959px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result {
+    grid-column: 1 / -1;
+  }
+
+  .versionLink,
+  .versionLink:hover {
+    min-height: var(--tl-control-h-lg);
+  }
+}
+
+@media (max-width: 599px) {
+  .body,
+  .skeletonBody {
+    padding: var(--tl-space-2);
+  }
+
+  .notice {
+    padding: var(--tl-space-1_5) var(--tl-space-2);
+  }
+}

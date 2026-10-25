@@ -13,8 +13,20 @@ function EvaluationAreaStandIn({ candidate }: EvaluationAreaContext) {
   return <section aria-label="Evaluation area">{candidate.status}</section>;
 }
 
+// The Evaluations section belongs to the history feature (Spec 6, tested there).
+function EvaluationsStandIn() {
+  return <section aria-label="Evaluations section">Evaluations</section>;
+}
+
 function Details({ candidateId }: { candidateId: string }) {
-  return <CandidateDetailsPage roleId="role-1" candidateId={candidateId} renderEvaluation={EvaluationAreaStandIn} />;
+  return (
+    <CandidateDetailsPage
+      roleId="role-1"
+      candidateId={candidateId}
+      renderEvaluation={EvaluationAreaStandIn}
+      renderEvaluations={EvaluationsStandIn}
+    />
+  );
 }
 
 const navigation = vi.hoisted(() => ({ search: "", router: { push: vi.fn() } }));
@@ -118,11 +130,12 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
     expect(screen.queryByRole("button", { name: /Edit/ })).toBeNull();
   });
 
-  it("shows the evaluation area first, then the CV, the card, and the All evaluations placeholder (Spec 5 design)", async () => {
+  it("shows the evaluation area first, then the CV, the card, and the Evaluations section (Spec 5 and 6 designs)", async () => {
     await renderDetails();
     const regions = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label"));
     expect(regions.indexOf("Evaluation area")).toBeLessThan(regions.indexOf("CV"));
-    expect(regions.indexOf("CV")).toBeLessThan(regions.indexOf("All evaluations (defined in Spec 6)"));
+    expect(regions.indexOf("CV")).toBeLessThan(regions.indexOf("Evaluations section"));
+    expect(screen.queryByText("All evaluations (defined in Spec 6)")).toBeNull();
     expect(screen.queryByText("Evaluation (defined in Spec 5)")).toBeNull();
   });
 

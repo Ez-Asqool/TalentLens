@@ -147,15 +147,33 @@ describe("Page and role", () => {
     expect(screen.queryByRole("form")).toBeNull();
   });
 
-  it("shows a retry block when the role cannot be loaded, and loads again", async () => {
+  it("shows the role information error with Retry and the form locked, and loads again (S3-B13, S3-AC29)", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     render(<PublicApplicationPage token={TOKEN} />);
 
-    await screen.findByRole("heading", { name: "Something went wrong" });
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByRole("heading", { level: 1, name: "Role information couldn’t be loaded" })).toBeTruthy();
+    expect(alert.textContent).toContain("The connection was interrupted before the role arrived. Nothing has been lost.");
+    expect(screen.queryByText(ROLE.title)).toBeNull();
+    expect(screen.queryByRole("link", { name: "Apply now" })).toBeNull();
+
+    // The form keeps its shape, but nothing can be changed or sent.
+    expect(screen.getByText("You can apply once the role information has loaded.")).toBeTruthy();
+    expect(screen.queryByText("All fields are required.")).toBeNull();
+    expect((screen.getByLabelText("Full name") as HTMLInputElement).readOnly).toBe(true);
+    expect((screen.getByLabelText("Email") as HTMLInputElement).readOnly).toBe(true);
+    const submit = screen.getByRole("button", { name: "Submit application" }) as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+    fireEvent.submit(submit.closest("form") as HTMLFormElement);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
     fetchMock.mockResolvedValueOnce(jsonResponse(200, ROLE));
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
 
     await screen.findByRole("heading", { level: 1, name: ROLE.title });
+    expect(screen.getByText("All fields are required.")).toBeTruthy();
+    expect((screen.getByLabelText("Full name") as HTMLInputElement).readOnly).toBe(false);
+    expect((screen.getByRole("button", { name: "Submit application" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("moves focus to the form heading with Apply now (S3-B12)", async () => {

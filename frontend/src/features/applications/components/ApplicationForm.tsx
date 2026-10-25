@@ -14,11 +14,14 @@ type ApplicationFormProps = {
   form: ApplicationFormState;
   formId: string;
   headingRef: Ref<HTMLHeadingElement>;
+  // The role information could not be loaded: the form keeps its shape but is read only and
+  // cannot be sent (S3-B13, design frame A07).
+  isLocked?: boolean;
 };
 
-// The form card (design A02 to A05, E01 to E12): name, email, CV, consent, the hidden honeypot,
-// and Submit. Desktop keeps the card in view while the description scrolls (S3-B12).
-export function ApplicationForm({ form, formId, headingRef }: ApplicationFormProps) {
+// The form card (design A02 to A05, E01 to E12, A07): name, email, CV, consent, the hidden
+// honeypot, and Submit. Desktop keeps the card in view while the description scrolls (S3-B12).
+export function ApplicationForm({ form, formId, headingRef, isLocked = false }: ApplicationFormProps) {
   const id = useId();
   const headingId = `${id}-heading`;
   const nameId = `${id}-name`;
@@ -26,6 +29,8 @@ export function ApplicationForm({ form, formId, headingRef }: ApplicationFormPro
   const summaryRef = useRef<HTMLDivElement>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
   const { values, errors, isBusy } = form;
+  // Busy (a request runs) or locked: nothing can be changed or sent.
+  const isInactive = isBusy || isLocked;
 
   useEffect(() => {
     if (form.summaryFocusRequest > 0) summaryRef.current?.focus();
@@ -35,7 +40,7 @@ export function ApplicationForm({ form, formId, headingRef }: ApplicationFormPro
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    submitWithHoneypot();
+    if (!isLocked) submitWithHoneypot();
   };
 
   return (
@@ -47,7 +52,7 @@ export function ApplicationForm({ form, formId, headingRef }: ApplicationFormPro
         <h2 id={headingId} ref={headingRef} tabIndex={-1} className={styles.heading}>
           {COPY.formHeading}
         </h2>
-        <p className={styles.note}>{COPY.formNote}</p>
+        <p className={styles.note}>{isLocked ? COPY.formNoteLocked : COPY.formNote}</p>
       </div>
 
       {form.errorCount > 0 && (
@@ -69,7 +74,7 @@ export function ApplicationForm({ form, formId, headingRef }: ApplicationFormPro
             name="name"
             value={values.name}
             onChange={(event) => form.setName(event.target.value)}
-            readOnly={isBusy}
+            readOnly={isInactive}
             autoComplete="name"
             aria-required="true"
             aria-invalid={errors.name ? true : undefined}
@@ -90,7 +95,7 @@ export function ApplicationForm({ form, formId, headingRef }: ApplicationFormPro
             inputMode="email"
             value={values.email}
             onChange={(event) => form.setEmail(event.target.value)}
-            readOnly={isBusy}
+            readOnly={isInactive}
             autoComplete="email"
             aria-required="true"
             aria-invalid={errors.email ? true : undefined}
@@ -104,7 +109,7 @@ export function ApplicationForm({ form, formId, headingRef }: ApplicationFormPro
           file={values.file}
           error={errors.cv}
           isRefused={form.hasCvProblem}
-          isBusy={isBusy}
+          isBusy={isInactive}
           onChooseFiles={form.chooseFiles}
           onRemove={form.removeFile}
         />
@@ -112,7 +117,7 @@ export function ApplicationForm({ form, formId, headingRef }: ApplicationFormPro
         <ConsentCheckbox
           isChecked={values.consent}
           error={errors.consent}
-          isBusy={isBusy}
+          isBusy={isInactive}
           onToggle={form.toggleConsent}
         />
 
@@ -156,7 +161,11 @@ export function ApplicationForm({ form, formId, headingRef }: ApplicationFormPro
           </div>
         )}
 
-        <button type="submit" disabled={isBusy} className={`tl-press ${styles.submitButton}`}>
+        <button
+          type="submit"
+          disabled={isInactive}
+          className={`tl-press ${styles.submitButton} ${isLocked ? styles.submitLocked : ""}`}
+        >
           {isBusy ? (
             <>
               <LoaderCircle aria-hidden="true" size={16} className="tl-spin" />

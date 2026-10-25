@@ -1,0 +1,440 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/lib/api/errors";
+import { formatDateTime, formatTime } from "@/lib/dates";
+import { DEFAULT_FILTERS } from "@/lib/listQuery";
+import { resetScreenWidth, setScreenWidth } from "@/test/candidates";
+import {
+  fourVersions,
+  versionCandidatePage,
+  versionCandidateRow,
+  versionDetail,
+  versionList,
+} from "@/test/history";
+import { VersionDetailsPage } from "./VersionDetailsPage";
+
+const VERSION_PATH = "/roles/role-1/history/2";
+
+const navigation = vi.hoisted(() => ({
+  search: "",
+  router: { push: vi.fn(), replace: vi.fn() },
+}));
+const api = vi.hoisted(() => ({ getVersion: vi.fn(), listVersions: vi.fn(), listVersionCandidates: vi.fn() }));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => navigation.router,
+  usePathname: () => VERSION_PATH,
+  useSearchParams: () => new URLSearchParams(navigation.search),
+}));
+vi.mock("../../api", () => api);
+
+const twoRows = [
+  versionCandidateRow({ candidateId: "c-7", evaluationId: "e-7", name: "Tomás Herrera", newerVersion: 4 }),
+  versionCandidateRow({
+    candidateId: "c-8",
+    evaluationId: "e-8",
+    name: "Amélie Durand",
+    email: "amelie.durand@mail.com",
+    score: 63,
+    estimatedYears: null,
+    evaluatedAt: "2026-10-17T11:52:00Z",
+  }),
+];
+
+beforeEach(() => {
+  navigation.search = "";
+  api.getVersion.mockResolvedValue(versionDetail());
+  api.listVersions.mockResolvedValue(versionList(fourVersions()));
+  api.listVersionCandidates.mockResolvedValue(versionCandidatePage(twoRows));
+});
+
+afterEach(() => {
+  resetScreenWidth();
+});
+
+function page(versionParam = "2") {
+  return <VersionDetailsPage roleId="role-1" versionParam={versionParam} />;
+}
+
+async function renderVersion(search = "", versionParam = "2") {
+  navigation.search = search;
+  const view = render(page(versionParam));
+  await screen.findByRole("heading", { level: 1 });
+  return view;
+}
+
+async function renderWithRows(search = "") {
+  const view = await renderVersion(search);
+  await screen.findByText("Tomás Herrera");
+  return view;
+}
+
+// The router changed the address: show the page for it, as Next.js would.
+function navigateTo(rerender: (ui: React.ReactElement) => void, address: string) {
+  navigation.search = address.split("?")[1] ?? "";
+  rerender(page());
+}
+
+function candidatesArea() {
+  return within(screen.getByRole("region", { name: "Candidates evaluated with this version" }));
+}
+
+describe("VersionDetailsPage: the version (S6-B2 to S6-B4)", () => {
+  it.each(["abc", "0", "-2", "1.5", "99999999999"])(
+    "shows Not found for the version number %j without a request (S6-E9)",
+    (versionParam) => {
+      render(page(versionParam));
+      expect(screen.getByRole("heading", { level: 1, name: "Role not found" })).toBeTruthy();
+      expect(api.getVersion).not.toHaveBeenCalled();
+      expect(api.listVersionCandidates).not.toHaveBeenCalled();
+    },
+  );
+
+  it("shows the page skeleton while loading", () => {
+    api.getVersion.mockReturnValue(new Promise(() => {}));
+    render(page());
+    expect(screen.getByRole("status").textContent).toBe("Loading version");
+  });
+
+  it("shows an older version read only, exactly as saved, with its date and count", async () => {
+    await renderVersion();
+
+    expect(api.getVersion).toHaveBeenCalledWith("role-1", 2);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Version 2");
+    expect(screen.queryByText("Current")).toBeNull();
+    expect(
+      screen.getByText(`Senior Backend Engineer · Created 10 Oct 2026 at ${formatTime("2026-10-10T15:04:00Z")} · 6 candidates evaluated`),
+    ).toBeTruthy();
+    expect(screen.getByText("This is the version as it was saved. It cannot be changed.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Back to history/ }).getAttribute("href")).toBe("/roles/role-1/history");
+
+    const description = within(screen.getByRole("region", { name: "Description" }));
+    expect(description.getByText(/We’re looking for a senior backend engineer\./).textContent).toBe(
+      "We’re looking for a senior backend engineer.\n\nYou’ll join a team of six engineers.",
+    );
+    expect(screen.queryByText("Shown on the application page")).toBeNull();
+
+    const criteria = within(screen.getByRole("region", { name: "Criteria" }));
+    expect(criteria.getByText("Never shown to candidates")).toBeTruthy();
+    expect(criteria.getByText("Go")).toBeTruthy();
+    expect(criteria.getByText("Terraform")).toBeTruthy();
+    expect(criteria.getByText("5 years")).toBeTruthy();
+    expect(criteria.getByText("Production ownership")).toBeTruthy();
+    expect(criteria.getByText("Has run a service in production, including on-call.")).toBeTruthy();
+  });
+
+  it("shows the Current label on the latest version", async () => {
+    api.getVersion.mockResolvedValue(versionDetail({ versionNumber: 4, isCurrent: true }));
+    await renderVersion("", "4");
+    expect(screen.getByText("Current")).toBeTruthy();
+    expect((screen.getByLabelText("Version") as HTMLSelectElement).value).toBe("4");
+  });
+
+  it("switches version with a labelled native select, newest first, Current on the latest (S6-B4, S6-AC7)", async () => {
+    await renderVersion("fit=strong");
+
+    const select = screen.getByLabelText("Version") as HTMLSelectElement;
+    expect(select.tagName).toBe("SELECT");
+    expect(select.value).toBe("2");
+    expect(Array.from(select.options).map((option) => option.textContent)).toEqual([
+      "Version 4 (Current)",
+      "Version 3",
+      "Version 2",
+      "Version 1",
+    ]);
+
+    fireEvent.change(select, { target: { value: "3" } });
+    expect(navigation.router.push).toHaveBeenCalledWith("/roles/role-1/history/3");
+  });
+
+  it("shows minimum years and custom criteria as None when the version has none", async () => {
+    api.getVersion.mockResolvedValue(versionDetail({ preferredSkills: [], minimumYears: null, customCriteria: [] }));
+    await renderVersion();
+    const criteria = within(screen.getByRole("region", { name: "Criteria" }));
+    expect(criteria.getByText("No minimum")).toBeTruthy();
+    expect(criteria.getAllByText("None")).toHaveLength(2);
+  });
+
+  it("shows a very long description and custom criteria in full, as plain text (S6-E11, S6-AC19)", async () => {
+    const longText = `${"A long paragraph about the team. ".repeat(150)}<b>bold</b> <script>alert(1)</script>`;
+    api.getVersion.mockResolvedValue(
+      versionDetail({ description: longText, customCriteria: [{ name: "<i>Name</i>", description: longText }] }),
+    );
+    await renderVersion();
+    expect(screen.getAllByText((_, element) => element?.textContent === longText).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("<i>Name</i>")).toBeTruthy();
+    expect(document.querySelector("b, i, script")).toBeNull();
+  });
+
+  it("shows the page error with Retry when the version cannot be loaded (S6-E14, S6-E15)", async () => {
+    api.getVersion.mockRejectedValueOnce(new ApiError("network"));
+    render(page());
+
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByRole("heading", { level: 1, name: "Version couldn’t be loaded" })).toBeTruthy();
+    expect(alert.textContent).toContain("The connection was interrupted before the version arrived. Nothing has been lost.");
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Version 2" })).toBeTruthy();
+  });
+
+  it("shows Role not found for a missing version or someone else's role (S6-B15)", async () => {
+    api.getVersion.mockRejectedValue(new ApiError("not_found"));
+    render(page());
+    expect(await screen.findByRole("heading", { level: 1, name: "Role not found" })).toBeTruthy();
+  });
+
+  it("offers no control that changes the version (S6-B14, S6-AC6)", async () => {
+    await renderWithRows();
+    const names = screen.getAllByRole("button").map((button) => button.textContent);
+    expect(names).toEqual(expect.arrayContaining(["Apply", "Clear filters"]));
+    expect(names.some((name) => /Edit|Delete|Re-evaluate|Save|Compare/.test(name ?? ""))).toBe(false);
+    expect(screen.queryAllByRole("textbox").every((input) => input.closest("section")?.getAttribute("aria-label") === "Filter and sort")).toBe(true);
+  });
+});
+
+describe("VersionDetailsPage: the candidates of the version (S6-B5 to S6-B10)", () => {
+  it("lists each candidate's evaluation for this version with the Spec 4 columns", async () => {
+    await renderWithRows();
+
+    expect(api.listVersionCandidates).toHaveBeenCalledWith("role-1", 2, {
+      filters: DEFAULT_FILTERS,
+      sort: "newest",
+      page: 1,
+    });
+    const area = candidatesArea();
+    expect(area.getByText("6 candidates evaluated")).toBeTruthy();
+    const table = area.getByRole("table");
+    expect(within(table).getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
+      "Select for comparison",
+      "Candidate",
+      "Score",
+      "Fit",
+      "Experience",
+      "Evaluated",
+    ]);
+    expect(table.querySelector("caption")?.textContent).toBe("Candidates evaluated with Version 2, newest evaluation first");
+
+    const first = within(area.getAllByRole("row")[1]);
+    expect(first.getByRole("link", { name: "Tomás Herrera" }).getAttribute("href")).toBe(
+      "/roles/role-1/candidates/c-7/evaluations/e-7",
+    );
+    expect(first.getByText("tomas.herrera@mail.com")).toBeTruthy();
+    expect(first.getByText("74")).toBeTruthy();
+    expect(first.getByText("Possible match")).toBeTruthy();
+    expect(first.getByText("7 years")).toBeTruthy();
+    expect(first.getByText("AI estimate")).toBeTruthy();
+    expect(first.getByText(formatDateTime("2026-10-16T09:20:00Z"))).toBeTruthy();
+
+    const second = within(area.getAllByRole("row")[2]);
+    expect(second.getByText("Not estimated")).toBeTruthy();
+    expect(area.getByRole("navigation", { name: "Pagination" }).textContent).toContain("Showing page 1 of 1 · 2 candidates");
+  });
+
+  it("shows the newer-evaluation note only on rows whose latest evaluation used a newer version (S6-B6, S6-AC10)", async () => {
+    await renderWithRows();
+    const rows = candidatesArea().getAllByRole("row");
+    expect(within(rows[1]).getByText("Newer evaluation exists (version 4)")).toBeTruthy();
+    expect(within(rows[2]).queryByText(/Newer evaluation exists/)).toBeNull();
+  });
+
+  it("uses the candidate list's filter bar without Status, with the History sort words (S6-B7, S6-B8)", async () => {
+    await renderWithRows();
+    const panel = within(screen.getByRole("region", { name: "Filter and sort" }));
+    expect(panel.queryByLabelText("Status")).toBeNull();
+    expect(panel.getByRole("group", { name: "Fit" })).toBeTruthy();
+    expect(panel.getByLabelText("Fit label")).toBeTruthy();
+    expect(panel.getByRole("group", { name: "Score" })).toBeTruthy();
+    expect(panel.getByRole("group", { name: "Years of experience · AI estimate" })).toBeTruthy();
+    const sort = panel.getByLabelText("Sort") as HTMLSelectElement;
+    expect(Array.from(sort.options).map((option) => option.textContent)).toEqual([
+      "Newest evaluation first",
+      "Highest score first",
+      "Lowest score first",
+    ]);
+  });
+
+  it("applies filters and sort to page 1 in the address (S6-B9, S6-AC13)", async () => {
+    await renderWithRows("page=3");
+    fireEvent.change(screen.getByLabelText("Fit label"), { target: { value: "strong" } });
+    fireEvent.change(screen.getAllByLabelText("Min")[0], { target: { value: "60" } });
+    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "score_desc" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(navigation.router.push).toHaveBeenCalledWith(`${VERSION_PATH}?fit=strong&score_min=60&sort=score_desc`, {
+      scroll: false,
+    });
+  });
+
+  it("reads the filters, sort, and page from the address, so a reload keeps them (S6-AC13)", async () => {
+    api.listVersionCandidates.mockResolvedValue(
+      versionCandidatePage(twoRows, { page: 2, pageCount: 2, matchingCount: 11, totalCount: 30 }),
+    );
+    await renderWithRows("fit=possible&years_min=3&sort=score_asc&page=2");
+    expect(api.listVersionCandidates).toHaveBeenCalledWith("role-1", 2, {
+      filters: { ...DEFAULT_FILTERS, fit: "possible", yearsMin: "3" },
+      sort: "score_asc",
+      page: 2,
+    });
+    expect((screen.getByLabelText("Fit label") as HTMLSelectElement).value).toBe("possible");
+    expect(screen.getByRole("navigation", { name: "Pagination" }).textContent).toContain(
+      "Showing page 2 of 2 · 11 of 30 candidates match",
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Previous/ }));
+    expect(navigation.router.push).toHaveBeenCalledWith(`${VERSION_PATH}?fit=possible&years_min=3&sort=score_asc`, {
+      scroll: false,
+    });
+  });
+
+  it("removes a status from the address and never sends it (S6-B17)", async () => {
+    await renderWithRows("status=failed&fit=weak");
+    expect(navigation.router.replace).toHaveBeenCalledWith(`${VERSION_PATH}?fit=weak`, { scroll: false });
+    const asked = api.listVersionCandidates.mock.calls[0][2];
+    expect(asked.filters.status).toBe("all");
+    expect(asked.filters.fit).toBe("weak");
+  });
+
+  it("shows the last page when the address asks beyond it (S6-E10, S6-E12)", async () => {
+    api.listVersionCandidates.mockResolvedValue(versionCandidatePage(twoRows, { page: 2, pageCount: 2, totalCount: 12, matchingCount: 12 }));
+    await renderWithRows("page=9");
+    expect(navigation.router.replace).toHaveBeenCalledWith(`${VERSION_PATH}?page=2`, { scroll: false });
+  });
+
+  it("gives page 1 for an invalid page in the address (S6-E10)", async () => {
+    await renderWithRows("page=abc");
+    expect(api.listVersionCandidates.mock.calls[0][2].page).toBe(1);
+    expect(navigation.router.replace).toHaveBeenCalledWith(VERSION_PATH, { scroll: false });
+  });
+
+  it("shows the empty state without a filter bar for a version nobody was evaluated with (S6-E2, S6-AC20)", async () => {
+    api.getVersion.mockResolvedValue(versionDetail({ versionNumber: 4, isCurrent: true, evaluatedCandidateCount: 0 }));
+    api.listVersionCandidates.mockResolvedValue(versionCandidatePage([]));
+    await renderVersion("", "4");
+
+    expect(
+      await screen.findByRole("heading", { level: 3, name: "No candidates were evaluated with this version yet" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Filter and sort" })).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(candidatesArea().getByText("0 candidates evaluated")).toBeTruthy();
+  });
+
+  it("shows No candidates match with Clear filters, which keeps the sort (S6-E3)", async () => {
+    api.listVersionCandidates.mockResolvedValue(versionCandidatePage([], { matchingCount: 0, totalCount: 6 }));
+    await renderVersion("fit=strong&score_min=90&sort=score_desc");
+
+    expect(await screen.findByRole("heading", { level: 3, name: "No candidates match" })).toBeTruthy();
+    expect(screen.getByText("None of the 6 candidates match these filters. Try wider ranges, or clear the filters.")).toBeTruthy();
+    const clearButtons = screen.getAllByRole("button", { name: "Clear filters" });
+    fireEvent.click(clearButtons[clearButtons.length - 1]);
+    expect(navigation.router.push).toHaveBeenCalledWith(`${VERSION_PATH}?sort=score_desc`, { scroll: false });
+  });
+
+  it("shows inline errors and no list for invalid filters in the address (design frame V7)", async () => {
+    await renderVersion("score_min=high&years_max=80");
+
+    expect(await screen.findByText("Fix the filters to see candidates.")).toBeTruthy();
+    expect(screen.getByText("Min: Enter a whole number.")).toBeTruthy();
+    expect(screen.getByText("Max: Enter years from 0 to 60.")).toBeTruthy();
+    expect(screen.getByText("2 filters need a fix before they can be applied.")).toBeTruthy();
+    expect(api.listVersionCandidates).not.toHaveBeenCalled();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("shows the backend's rule codes when it judges a filter differently", async () => {
+    api.listVersionCandidates.mockRejectedValue(
+      new ApiError("validation_failed", [{ field: "score_min", rule: "min_above_max" }]),
+    );
+    await renderVersion("score_min=50&score_max=60");
+    expect(await screen.findByText("Min: Minimum must not be more than maximum.")).toBeTruthy();
+    expect(screen.getByText("Fix the filters to see candidates.")).toBeTruthy();
+  });
+
+  it("keeps the criteria visible when the candidates fail, with Retry and no partial list (S6-E14)", async () => {
+    api.listVersionCandidates.mockRejectedValueOnce(new ApiError("network"));
+    await renderVersion();
+
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByRole("heading", { level: 3, name: "Candidates couldn’t be loaded" })).toBeTruthy();
+    expect(alert.textContent).toContain("The connection was interrupted before the list arrived. Nothing has been lost.");
+    expect(screen.getByRole("region", { name: "Criteria" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Filter and sort" })).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+
+    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Tomás Herrera")).toBeTruthy();
+  });
+
+  it("shows Not found when the version disappears while its list loads", async () => {
+    api.listVersionCandidates.mockRejectedValue(new ApiError("not_found"));
+    await renderVersion();
+    expect(await screen.findByRole("heading", { level: 1, name: "Role not found" })).toBeTruthy();
+  });
+
+  it("shows names, emails, and scores as plain text (S6-AC19)", async () => {
+    api.listVersionCandidates.mockResolvedValue(
+      versionCandidatePage([versionCandidateRow({ name: "<img src=x onerror=alert(1)>", email: "<b>a@b.c</b>" })]),
+    );
+    await renderVersion();
+    expect(await screen.findByText("<img src=x onerror=alert(1)>")).toBeTruthy();
+    expect(screen.getByText("<b>a@b.c</b>")).toBeTruthy();
+    expect(document.querySelector("img, tbody b")).toBeNull();
+  });
+});
+
+describe("VersionDetailsPage: the selection checkbox reserved for Spec 7 (S6-B10)", () => {
+  it("gives every row an unchecked checkbox with its own label and nothing else", async () => {
+    await renderWithRows();
+    const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
+    expect(boxes.map((box) => box.getAttribute("aria-label"))).toEqual([
+      "Select Tomás Herrera for comparison",
+      "Select Amélie Durand for comparison",
+    ]);
+    expect(boxes.every((box) => !box.checked)).toBe(true);
+
+    fireEvent.click(boxes[0]);
+    expect(boxes[0].checked).toBe(true);
+    // No count, no Compare, no limit message until Spec 7.
+    expect(screen.queryByText(/selected/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Compare/ })).toBeNull();
+    expect(api.listVersionCandidates).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a tick while the page, filters, or sort change in the same version", async () => {
+    const { rerender } = await renderWithRows();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Tomás Herrera for comparison" }));
+
+    navigateTo(rerender, `${VERSION_PATH}?sort=score_desc`);
+    await waitFor(() => expect(api.listVersionCandidates).toHaveBeenCalledTimes(2));
+    expect((screen.getByRole("checkbox", { name: "Select Tomás Herrera for comparison" }) as HTMLInputElement).checked).toBe(true);
+  });
+});
+
+describe("VersionDetailsPage: tablet and mobile layouts", () => {
+  it("folds the evaluation date under the email on tablet", async () => {
+    setScreenWidth(834);
+    await renderWithRows();
+    const headers = within(screen.getByRole("table")).getAllByRole("columnheader").map((header) => header.textContent);
+    expect(headers).not.toContain("Evaluated");
+    expect(screen.getByText(`Evaluated ${formatDateTime("2026-10-16T09:20:00Z")}`)).toBeTruthy();
+  });
+
+  it("shows cards with a checkbox, the Filters toggle, and the mobile footer on a phone", async () => {
+    setScreenWidth(390);
+    await renderWithRows();
+
+    expect(screen.queryByRole("table")).toBeNull();
+    const cards = within(screen.getByRole("list", { name: "Candidates evaluated with this version" })).getAllByRole("listitem");
+    expect(cards).toHaveLength(2);
+    expect(within(cards[0]).getByRole("checkbox", { name: "Select Tomás Herrera for comparison" })).toBeTruthy();
+    expect(within(cards[0]).getByRole("link", { name: "Tomás Herrera" }).getAttribute("href")).toBe(
+      "/roles/role-1/candidates/c-7/evaluations/e-7",
+    );
+    expect(within(cards[0]).getByText("Newer evaluation exists (version 4)")).toBeTruthy();
+    expect(within(cards[1]).getByText("Years not estimated")).toBeTruthy();
+
+    const toggle = screen.getByRole("button", { name: /Filters/ });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.textContent).toContain("Newest evaluation first");
+    expect(screen.getByRole("navigation", { name: "Pagination" })).toBeTruthy();
+  });
+});

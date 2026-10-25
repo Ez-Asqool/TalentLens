@@ -1,14 +1,15 @@
 "use client";
 
-import { ArrowLeft, Check, CirclePause, Copy, Inbox, RefreshCw, SearchX, TriangleAlert } from "lucide-react";
+import { Check, CirclePause, Copy, Inbox, RefreshCw, SearchX, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
 import { useToast } from "@/components/Toast";
+import { candidatesText } from "@/lib/countText";
 import { publicLinkFor } from "@/lib/publicLink";
-import { candidatesText } from "../../labels";
 import type { RoleContext } from "../../types";
+import table from "@/components/CandidateTable.module.css";
 import styles from "./CandidateList.module.css";
 
 // How long the button says "Copied", from the Spec 4 design. A value of this component only.
@@ -28,9 +29,9 @@ export function ListSkeleton() {
         <Skeleton width="min(360px, 100%)" height="40px" />
         <Skeleton width="110px" height="12px" />
       </div>
-      <div aria-hidden="true" className={styles.tableCard}>
+      <div aria-hidden="true" className={table.tableCard}>
         {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-          <div key={index} className={styles.skeletonRow}>
+          <div key={index} className={table.skeletonRow}>
             <Skeleton width="min(220px, 60%)" height="16px" />
             <Skeleton width="88px" height="22px" />
             <Skeleton width="40px" height="16px" />
@@ -53,25 +54,6 @@ export function ListLoadError({ onRetry }: { onRetry: () => void }) {
     >
       <Button variant="secondary" icon={RefreshCw} onClick={onRetry} hasTabletTouchTarget>
         Retry
-      </Button>
-    </StateBlock>
-  );
-}
-
-// A missing role and someone else's role look the same (S1-B6, S4-B11).
-export function ListRoleNotFound() {
-  return (
-    <StateBlock
-      icon={SearchX}
-      tone="muted"
-      title="Role not found"
-      description="This role doesn’t exist, or you don’t have access to it."
-      showRule
-      isPageHeading
-      isPlain
-    >
-      <Button variant="primary" icon={ArrowLeft} href="/roles" hasTabletTouchTarget>
-        Back to roles
       </Button>
     </StateBlock>
   );

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { formatDate } from "@/lib/dates";
-import { yearsText } from "../../labels";
 import type { CandidateRow } from "../../types";
-import type { ScreenLayout } from "../../useScreenLayout";
+import type { ScreenLayout } from "@/lib/useScreenLayout";
 import { CandidateStatusLabel } from "../CandidateStatusLabel";
 import { FitLabel } from "@/components/FitLabel";
-import styles from "./CandidateList.module.css";
+import styles from "@/components/CandidateTable.module.css";
+import { yearsText } from "@/lib/countText";
 
 type CandidateRowsProps = {
   rows: CandidateRow[];
@@ -96,17 +96,17 @@ function CandidateCard({ row, href }: { row: CandidateRow; href: string }) {
       {row.status === "evaluated" && (
         <span className={styles.cardResult}>
           <span className={styles.cardScore}>
-            <span className={styles.overline}>Score</span>
+            <span className={styles.cardOverline}>Score</span>
             <ScoreValue row={row} />
           </span>
           <FitValue row={row} />
-          <span className={styles.toggleSpacer} />
+          <span className={styles.spacer} />
           <ExperienceValue row={row} isMobile />
         </span>
       )}
       {row.status === "processing" && (
         <span className={styles.cardResult}>
-          <span className={styles.overline}>Score</span>
+          <span className={styles.cardOverline}>Score</span>
           <ScoreValue row={row} />
         </span>
       )}

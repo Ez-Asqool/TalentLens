@@ -3,20 +3,21 @@
 import { CircleAlert } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import { CandidateNotFound } from "@/components/NotFoundStates";
 import { useToast } from "@/components/Toast";
 import { ApiError, SessionExpiredError } from "@/lib/api/errors";
 import { useLoader } from "@/lib/useLoader";
 import { deleteCandidate, getCandidate } from "../../api";
-import { listQueryToSearch, parseListQuery } from "../../listQuery";
+import { listQueryToSearch, parseListQuery } from "@/lib/listQuery";
 import type { CandidateDetail } from "../../types";
 import { useCandidateRefresh } from "../../useCandidateRefresh";
 import { useCvFile, type CvActionFailure } from "../../useCvFile";
-import { useScreenLayout } from "../../useScreenLayout";
+import { useScreenLayout } from "@/lib/useScreenLayout";
 import { CandidateInfoCard } from "./CandidateInfoCard";
 import { CvViewer } from "./CvViewer";
 import { DeleteCandidateDialog } from "./DeleteCandidateDialog";
 import { DetailsHeader } from "./DetailsHeader";
-import { AllEvaluationsPlaceholder, CandidateLoadError, CandidateNotFound, DetailsSkeleton } from "./DetailsStates";
+import { CandidateLoadError, DetailsSkeleton } from "./DetailsStates";
 import { MobileFileCard } from "./MobileFileCard";
 import styles from "./CandidateDetails.module.css";
 
@@ -35,11 +36,13 @@ type DetailsPageProps = {
   roleId: string;
   candidateId: string;
   renderEvaluation: (context: EvaluationAreaContext) => ReactNode;
+  // The list of all the candidate's evaluations (Spec 6), also given by the route.
+  renderEvaluations: (candidate: CandidateDetail) => ReactNode;
 };
 
 // The candidate details page (screen 10, Spec 4). Its address carries the list's filters, sort,
 // and page, so "Back to candidates" and the page after a delete keep them (owner decision C).
-export function CandidateDetailsPage({ roleId, candidateId, renderEvaluation }: DetailsPageProps) {
+export function CandidateDetailsPage({ roleId, candidateId, renderEvaluation, renderEvaluations }: DetailsPageProps) {
   const searchParams = useSearchParams();
   const listSearch = listQueryToSearch(parseListQuery(new URLSearchParams(searchParams.toString())).query);
   const listHref = `/roles/${roleId}/candidates${listSearch ? `?${listSearch}` : ""}`;
@@ -59,6 +62,7 @@ export function CandidateDetailsPage({ roleId, candidateId, renderEvaluation }: 
           listHref={listHref}
           onCandidateMissing={markNotFound}
           evaluationArea={renderEvaluation({ candidate: state.data, refresh, markCandidateMissing: markNotFound })}
+          evaluationsArea={renderEvaluations(state.data)}
         />
       )}
     </div>
@@ -71,11 +75,20 @@ type LoadedCandidateProps = {
   listHref: string;
   onCandidateMissing: () => void;
   evaluationArea: ReactNode;
+  evaluationsArea: ReactNode;
 };
 
-// Desktop: the evaluation above the CV in the main column, the candidate card on the right.
-// Tablet and mobile: one column in the order evaluation, CV, candidate card (Spec 5 design).
-function LoadedCandidate({ candidate, roleId, listHref, onCandidateMissing, evaluationArea }: LoadedCandidateProps) {
+// Desktop: the evaluation above the CV in the main column, then the Evaluations section, and the
+// candidate card on the right. Tablet and mobile: one column in the order evaluation, CV,
+// candidate card, Evaluations (Spec 5 and Spec 6 designs).
+function LoadedCandidate({
+  candidate,
+  roleId,
+  listHref,
+  onCandidateMissing,
+  evaluationArea,
+  evaluationsArea,
+}: LoadedCandidateProps) {
   const layout = useScreenLayout();
   const cv = useCvFile(roleId, candidate.id, candidate.cvFileName, onCandidateMissing);
   const { isDialogOpen, isDeleting, hasDeleteFailed, openDialog, closeDialog, confirmDelete } = useCandidateDelete(
@@ -124,7 +137,7 @@ function LoadedCandidate({ candidate, roleId, listHref, onCandidateMissing, eval
         <div className={styles.sideColumn}>
           <CandidateInfoCard candidate={candidate} />
         </div>
-        <AllEvaluationsPlaceholder />
+        <div className={styles.evaluationsArea}>{evaluationsArea}</div>
       </div>
       {isDialogOpen && (
         <DeleteCandidateDialog

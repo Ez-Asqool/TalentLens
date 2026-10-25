@@ -1,9 +1,16 @@
+import type { FitLabelCode } from "@/components/FitLabel";
 import { MAX_EXPERIENCE_YEARS, MAX_SCORE, MIN_SCORE } from "@/lib/constants";
 import type { FieldRuleError } from "@/lib/api/errors";
-import type { CandidateStatus, FitLabel, SortOrder } from "./types";
 
-// The filters, sort, and page of the candidate list, kept in the page address (S4-B18, S4-B22).
-// The address uses the backend's query names, so the list request repeats it as it is.
+// The filters, sort, and page of a candidate list, kept in the page address (S4-B18, S4-B22,
+// S6-B9). The address uses the backend's query names, so the list request repeats it as it is.
+// Shared by the candidate list (Spec 4) and a version's candidate list (Spec 6), which has no
+// status filter (S6-B7).
+
+export type CandidateStatus = "processing" | "evaluated" | "failed";
+type FitLabel = FitLabelCode;
+// Spec 4 names the first order "Newest first", Spec 6 "Newest evaluation first"; the codes match.
+export type SortOrder = "newest" | "score_desc" | "score_asc";
 
 export const ALL = "all";
 export const FIRST_PAGE = 1;
@@ -68,8 +75,16 @@ type ParsedQuery = {
   needsRewrite: boolean;
 };
 
-export function parseListQuery(params: URLSearchParams): ParsedQuery {
-  const status = oneOf(params.get("status"), STATUSES, ALL);
+type ParseOptions = {
+  // False for a version's candidate list: a status in the address is ignored and removed from it,
+  // never an error (S6-B17).
+  hasStatusFilter: boolean;
+};
+
+export function parseListQuery(params: URLSearchParams, options: ParseOptions = { hasStatusFilter: true }): ParsedQuery {
+  const status: { value: CandidateStatus | typeof ALL; replaced: boolean } = options.hasStatusFilter
+    ? oneOf(params.get("status"), STATUSES, ALL)
+    : { value: ALL, replaced: params.has("status") };
   const fit = oneOf(params.get("fit"), FIT_LABELS, ALL);
   const sort = oneOf(params.get("sort"), SORT_ORDERS, DEFAULT_SORT);
   const page = pageNumber(params.get("page"));

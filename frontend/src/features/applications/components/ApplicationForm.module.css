@@ -448,6 +448,14 @@
   cursor: not-allowed;
 }
 
+/* Locked while the role information is missing (S3-B13): a stone button that does nothing. */
+.submitLocked,
+.submitLocked:hover {
+  background: var(--tl-stone-tint);
+  border-color: var(--tl-stone-tint);
+  color: var(--tl-ink-disabled);
+}
+
 /* --- Tablet and mobile ---------------------------------------------------------------- */
 
 @media (max-width: 959px) {

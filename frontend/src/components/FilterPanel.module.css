@@ -25,6 +25,11 @@
   padding: var(--tl-space-3);
 }
 
+/* A version's candidate list has no status filter, so the fit group is narrower (Spec 6 design). */
+.groupsWithoutStatus {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr);
+}
+
 .group {
   display: flex;
   flex-direction: column;

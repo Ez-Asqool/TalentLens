@@ -3,9 +3,9 @@
 import { useSyncExternalStore } from "react";
 
 // The three layouts of the designs: desktop from 960px, tablet from 600px, mobile below
-// (--tl-bp-md and --tl-bp-sm). The candidate screens render different elements per layout (a
-// table or cards, an embedded viewer or a file card, S4-B25), so the layout is known in code,
-// not only in CSS: a viewer hidden by CSS would still load the file.
+// (--tl-bp-md and --tl-bp-sm). The candidate and History screens render different elements per
+// layout (a table or cards, an embedded viewer or a file card, S4-B25), so the layout is known in
+// code, not only in CSS: a viewer hidden by CSS would still load the file.
 export type ScreenLayout = "desktop" | "tablet" | "mobile";
 
 const TABLET_QUERY = "(max-width: 959px)";

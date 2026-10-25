@@ -1,6 +1,6 @@
 import type { Evaluation } from "@/components/EvaluationResult";
 import { apiRequest } from "@/lib/api/request";
-import { listQueryToSearch, type ListQuery } from "./listQuery";
+import { listQueryToSearch, type ListQuery } from "@/lib/listQuery";
 import type {
   CandidateDetail,
   CandidatePage,

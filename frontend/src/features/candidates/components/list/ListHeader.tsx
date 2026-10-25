@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CircleAlert, RefreshCw } from "lucide-react";
-import { candidatesText } from "../../labels";
+import { candidatesText } from "@/lib/countText";
 import type { RoleContext } from "../../types";
 import styles from "./CandidateList.module.css";
 

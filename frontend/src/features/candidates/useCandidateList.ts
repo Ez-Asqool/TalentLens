@@ -12,7 +12,7 @@ import {
   validateFilters,
   type FilterErrors,
   type ListQuery,
-} from "./listQuery";
+} from "@/lib/listQuery";
 import type { CandidatePage, RoleContext } from "./types";
 
 export type ListData = {

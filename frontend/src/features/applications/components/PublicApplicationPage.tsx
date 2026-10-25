@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, RefreshCw, TriangleAlert } from "lucide-react";
 import { useCallback, useId, useRef, useState, type MouseEvent } from "react";
 import { useLoader } from "@/lib/useLoader";
 import { getPublicRole, type PublicRole } from "../api";
@@ -13,8 +13,9 @@ import { OutcomeBlock } from "./OutcomeBlock";
 import { RoleDescription } from "./RoleDescription";
 
 // The public application page /apply/[token] (Spec 3): no account, no session. Its states are the
-// design's: loading, the form, success, and the closed page, which is the same for every closed
-// case and never shows the role title (S3-B3). The role title never goes into the tab title.
+// design's: loading, the form, success, the closed page, which is the same for every closed case
+// and never shows the role title (S3-B3), and the role information error, which keeps the form
+// locked in place (S3-B13). The role title never goes into the tab title.
 export function PublicApplicationPage({ token }: { token: string }) {
   const load = useCallback(() => getPublicRole(token), [token]);
   const { state, retry } = useLoader(load);
@@ -33,9 +34,11 @@ export function PublicApplicationPage({ token }: { token: string }) {
         )}
         {(outcome === "closed" || state.kind === "notFound") && <OutcomeBlock kind="closed" />}
         {outcome === null && state.kind === "loading" && <ApplicationSkeleton />}
-        {outcome === null && state.kind === "error" && <OutcomeBlock kind="loadError" onRetry={retry} />}
+        {outcome === null && state.kind === "error" && (
+          <ApplyView token={token} role={null} onOutcome={setOutcome} onRetryRole={retry} />
+        )}
         {outcome === null && state.kind === "loaded" && (
-          <ApplyView token={token} role={state.data} onOutcome={setOutcome} />
+          <ApplyView token={token} role={state.data} onOutcome={setOutcome} onRetryRole={retry} />
         )}
       </main>
     </div>
@@ -44,11 +47,13 @@ export function PublicApplicationPage({ token }: { token: string }) {
 
 type ApplyViewProps = {
   token: string;
-  role: PublicRole;
+  // Null when the role information could not be loaded: the form is shown locked (S3-B13).
+  role: PublicRole | null;
   onOutcome: (outcome: Outcome) => void;
+  onRetryRole: () => void;
 };
 
-function ApplyView({ token, role, onOutcome }: ApplyViewProps) {
+function ApplyView({ token, role, onOutcome, onRetryRole }: ApplyViewProps) {
   const form = useApplicationForm(token, onOutcome);
   const formId = `${useId()}-form`;
   const formHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -62,31 +67,70 @@ function ApplyView({ token, role, onOutcome }: ApplyViewProps) {
   return (
     <div className={`tl-enter ${styles.layout}`}>
       <article aria-labelledby={`${formId}-title`} className={styles.article}>
-        <div className={styles.titleBlock}>
-          <div className={styles.titleGroup}>
-            <h1 id={`${formId}-title`} className={styles.title}>
-              {role.title}
-            </h1>
-            <span aria-hidden="true" className={styles.titleRule} />
-          </div>
-          <a href={`#${formId}`} onClick={jumpToForm} className={`tl-press ${styles.applyNow}`}>
-            {COPY.applyNow}
-            <ArrowDown aria-hidden="true" size={16} />
-          </a>
-        </div>
-        <div className={styles.about}>
-          <div className={styles.aboutLabelRow}>
-            <span className={styles.aboutLabel}>{COPY.aboutRole}</span>
-            <span aria-hidden="true" className={styles.aboutLine} />
-          </div>
-          <RoleDescription description={role.description} />
-        </div>
-        <div className={styles.readyToApply}>
-          <span aria-hidden="true" className={styles.divider} />
-          <p className={styles.readyText}>{COPY.readyToApply}</p>
-        </div>
+        {role === null ? (
+          <RoleError headingId={`${formId}-title`} onRetry={onRetryRole} />
+        ) : (
+          <RoleText role={role} formId={formId} onApplyNow={jumpToForm} />
+        )}
       </article>
-      <ApplicationForm form={form} formId={formId} headingRef={formHeadingRef} />
+      <ApplicationForm form={form} formId={formId} headingRef={formHeadingRef} isLocked={role === null} />
+    </div>
+  );
+}
+
+type RoleTextProps = {
+  role: PublicRole;
+  formId: string;
+  onApplyNow: (event: MouseEvent) => void;
+};
+
+// The role title, "Apply now" (tablet and mobile), the description, and "Ready to apply?".
+function RoleText({ role, formId, onApplyNow }: RoleTextProps) {
+  return (
+    <>
+      <div className={styles.titleBlock}>
+        <div className={styles.titleGroup}>
+          <h1 id={`${formId}-title`} className={styles.title}>
+            {role.title}
+          </h1>
+          <span aria-hidden="true" className={styles.titleRule} />
+        </div>
+        <a href={`#${formId}`} onClick={onApplyNow} className={`tl-press ${styles.applyNow}`}>
+          {COPY.applyNow}
+          <ArrowDown aria-hidden="true" size={16} />
+        </a>
+      </div>
+      <div className={styles.about}>
+        <div className={styles.aboutLabelRow}>
+          <span className={styles.aboutLabel}>{COPY.aboutRole}</span>
+          <span aria-hidden="true" className={styles.aboutLine} />
+        </div>
+        <RoleDescription description={role.description} />
+      </div>
+      <div className={styles.readyToApply}>
+        <span aria-hidden="true" className={styles.divider} />
+        <p className={styles.readyText}>{COPY.readyToApply}</p>
+      </div>
+    </>
+  );
+}
+
+// "Role information couldn’t be loaded" where the title and description go, with Retry (design
+// frame A07). No role title is shown; the block's title is the page's h1.
+function RoleError({ headingId, onRetry }: { headingId: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className={`tl-enter ${styles.roleError}`}>
+      <span className={styles.roleErrorIcon}>
+        <TriangleAlert aria-hidden="true" size={24} />
+      </span>
+      <h1 id={headingId} className={styles.roleErrorTitle}>
+        {COPY.roleErrorTitle}
+      </h1>
+      <p className={styles.roleErrorText}>{COPY.roleErrorText}</p>
+      <button type="button" onClick={onRetry} className={`tl-press ${styles.secondaryButton} ${styles.roleErrorButton}`}>
+        <RefreshCw aria-hidden="true" size={16} />
+        {COPY.retry}
+      </button>
     </div>
   );
 }

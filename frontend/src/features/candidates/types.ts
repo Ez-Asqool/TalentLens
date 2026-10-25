@@ -1,14 +1,14 @@
 import type { Evaluation } from "@/components/EvaluationResult";
 import type { FitLabelCode } from "@/components/FitLabel";
+import type { CandidateStatus, SortOrder } from "@/lib/listQuery";
 
 // The candidates API (Spec 4), in the app's naming. api.ts maps the backend's snake_case fields.
 
-export type CandidateStatus = "processing" | "evaluated" | "failed";
+// The status and the sort codes are shared with the list address (lib/listQuery.ts).
+export type { CandidateStatus, SortOrder };
 
 // The fit label code of the latest score (Spec 5), shown by the shared FitLabel.
 export type FitLabel = FitLabelCode;
-
-export type SortOrder = "newest" | "score_desc" | "score_asc";
 
 // One list row (S4-B2). Score, fit label, and years are null unless the status is `evaluated`;
 // years can also be null for an evaluated candidate whose experience was not estimated (S4-E17).

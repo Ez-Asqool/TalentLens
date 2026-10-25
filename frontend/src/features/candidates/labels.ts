@@ -14,11 +14,3 @@ export const SORT_WORDS: Record<SortOrder, string> = {
   score_desc: "Highest score first",
   score_asc: "Lowest score first",
 };
-
-export function candidatesText(count: number): string {
-  return count === 1 ? "1 candidate" : `${count} candidates`;
-}
-
-export function yearsText(years: number): string {
-  return years === 1 ? "1 year" : `${years} years`;
-}

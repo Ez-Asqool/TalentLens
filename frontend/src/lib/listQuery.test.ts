@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ALL,
   DEFAULT_FILTERS,
   activeFilterCount,
   filterErrorMessage,
@@ -136,5 +137,29 @@ describe("activeFilterCount", () => {
     expect(activeFilterCount(DEFAULT_FILTERS)).toBe(0);
     expect(activeFilterCount(filters({ status: "evaluated", scoreMin: "60", scoreMax: "90" }))).toBe(2);
     expect(activeFilterCount(filters({ fit: "weak", yearsMax: "3" }))).toBe(2);
+  });
+});
+
+describe("a version's candidate list has no status filter (S6-B7, S6-B17)", () => {
+  function parseWithoutStatus(search: string) {
+    return parseListQuery(new URLSearchParams(search), { hasStatusFilter: false });
+  }
+
+  it("ignores a status in the address and asks for it to be removed", () => {
+    const { query, needsRewrite } = parseWithoutStatus("status=failed&fit=strong&score_min=60&sort=score_desc&page=2");
+    expect(query.filters.status).toBe(ALL);
+    expect(listQueryToSearch(query)).toBe("fit=strong&score_min=60&sort=score_desc&page=2");
+    expect(needsRewrite).toBe(true);
+  });
+
+  it("keeps a clean address as it is", () => {
+    const { query, needsRewrite } = parseWithoutStatus("fit=weak&years_max=3");
+    expect(listQueryToSearch(query)).toBe("fit=weak&years_max=3");
+    expect(needsRewrite).toBe(false);
+  });
+
+  it("still checks the other filters with the Spec 4 rules", () => {
+    const { query } = parseWithoutStatus("score_min=high&years_max=80");
+    expect(validateFilters(query.filters)).toEqual({ score_min: "not_whole_number", years_max: "out_of_range" });
   });
 });

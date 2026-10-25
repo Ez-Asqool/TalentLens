@@ -1,28 +1,8 @@
-import { ArrowLeft, RefreshCw, SearchX, TriangleAlert } from "lucide-react";
+import { RefreshCw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/Button";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
 import styles from "./CandidateDetails.module.css";
-
-// "Candidate not found": the same page for a missing candidate, someone else's, and one deleted
-// in another tab (S4-B11, S4-E2, S4-E23). The pattern of "Role not found".
-export function CandidateNotFound({ listHref }: { listHref: string }) {
-  return (
-    <StateBlock
-      icon={SearchX}
-      tone="muted"
-      title="Candidate not found"
-      description="This candidate doesn’t exist, or you don’t have access to it."
-      showRule
-      isPageHeading
-      isPlain
-    >
-      <Button variant="primary" icon={ArrowLeft} href={listHref} hasTabletTouchTarget>
-        Back to candidates
-      </Button>
-    </StateBlock>
-  );
-}
 
 // "Load error" (design frame C8): not the Not found page. The block is the page's only content,
 // so its title is the h1.
@@ -83,15 +63,5 @@ export function DetailsSkeleton() {
         </div>
       </div>
     </div>
-  );
-}
-
-// Spec 6 (all evaluations of the candidate) fills this area later.
-export function AllEvaluationsPlaceholder() {
-  return (
-    <section aria-label="All evaluations (defined in Spec 6)" className={`${styles.placeholder} ${styles.historyPlaceholder}`}>
-      <span className={styles.placeholderOverline}>Placeholder</span>
-      <span className={styles.placeholderText}>All evaluations (defined in Spec 6)</span>
-    </section>
   );
 }

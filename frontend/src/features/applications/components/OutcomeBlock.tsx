@@ -5,20 +5,16 @@ import { useEffect, useRef } from "react";
 import { COPY, successText } from "../messages";
 import styles from "./ApplicationPage.module.css";
 
-type OutcomeBlockProps =
-  | { kind: "success"; roleTitle: string }
-  | { kind: "closed" }
-  | { kind: "loadError"; onRetry: () => void };
+type OutcomeBlockProps = { kind: "success"; roleTitle: string } | { kind: "closed" };
 
-// Success, the closed page, and the "could not load" block: each replaces the whole page below
-// the wordmark. Success and closed move focus to their heading (design S01, S02).
+// Success and the closed page: each replaces the whole page below the wordmark and moves focus to
+// its heading (design S01, S02).
 export function OutcomeBlock(props: OutcomeBlockProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const takesFocus = props.kind !== "loadError";
 
   useEffect(() => {
-    if (takesFocus) headingRef.current?.focus();
-  }, [takesFocus]);
+    headingRef.current?.focus();
+  }, []);
 
   return (
     <div role={props.kind === "success" ? "status" : undefined} className={`tl-enter ${styles.outcome}`}>
@@ -33,23 +29,14 @@ export function OutcomeBlock(props: OutcomeBlockProps) {
         {headingOf(props)}
       </h1>
       <p className={styles.outcomeText}>{textOf(props)}</p>
-      {props.kind === "loadError" && (
-        <button type="button" onClick={props.onRetry} className={`tl-press ${styles.secondaryButton}`}>
-          {COPY.tryAgain}
-        </button>
-      )}
     </div>
   );
 }
 
 function headingOf(props: OutcomeBlockProps): string {
-  if (props.kind === "success") return COPY.successTitle;
-  if (props.kind === "closed") return COPY.closedTitle;
-  return COPY.unexpectedTitle;
+  return props.kind === "success" ? COPY.successTitle : COPY.closedTitle;
 }
 
 function textOf(props: OutcomeBlockProps): string {
-  if (props.kind === "success") return successText(props.roleTitle);
-  if (props.kind === "closed") return COPY.closedText;
-  return COPY.loadErrorText;
+  return props.kind === "success" ? successText(props.roleTitle) : COPY.closedText;
 }

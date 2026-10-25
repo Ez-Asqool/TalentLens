@@ -3,8 +3,11 @@
 import { Funnel } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
-import { SORT_WORDS, candidatesText } from "../../labels";
+import { FilterPanel } from "@/components/FilterPanel";
+import { RoleNotFound } from "@/components/NotFoundStates";
+import { Pagination } from "@/components/Pagination";
+import table from "@/components/CandidateTable.module.css";
+import { candidatesText } from "@/lib/countText";
 import {
   DEFAULT_FILTERS,
   FIRST_PAGE,
@@ -13,15 +16,15 @@ import {
   parseListQuery,
   type ListFilters,
   type ListQuery,
-} from "../../listQuery";
+} from "@/lib/listQuery";
+import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
+import { SORT_WORDS, STATUS_WORDS } from "../../labels";
 import type { SortOrder } from "../../types";
 import { useCandidateList, type ListData } from "../../useCandidateList";
-import { useScreenLayout } from "../../useScreenLayout";
+import { useScreenLayout } from "@/lib/useScreenLayout";
 import { CandidateRows } from "./CandidateRows";
-import { FilterPanel } from "./FilterPanel";
 import { ListHeader } from "./ListHeader";
-import { EmptyList, ListLoadError, ListRoleNotFound, ListSkeleton, NoMatches } from "./ListStates";
-import { Pagination } from "./Pagination";
+import { EmptyList, ListLoadError, ListSkeleton, NoMatches } from "./ListStates";
 import styles from "./CandidateList.module.css";
 
 // What a finished action announces once its page has arrived (design copy).
@@ -83,7 +86,7 @@ export function CandidateListPage({ roleId }: { roleId: string }) {
       </p>
       {list.view.kind === "loading" && <ListSkeleton />}
       {list.view.kind === "error" && <ListLoadError onRetry={list.retry} />}
-      {list.view.kind === "notFound" && <ListRoleNotFound />}
+      {list.view.kind === "notFound" && <RoleNotFound />}
       {loadedData && (
         <LoadedList
           data={loadedData}
@@ -160,6 +163,8 @@ function LoadedList({
           applied={query}
           addressErrors={data.filterErrors}
           isMobile={layout === "mobile"}
+          statusWords={STATUS_WORDS}
+          sortWords={SORT_WORDS}
           onApply={onApply}
           onClear={onClear}
         />
@@ -169,14 +174,21 @@ function LoadedList({
         {result !== null && result.totalCount === 0 && <EmptyList role={role} />}
         {hasCandidates && !hasRows && <NoMatches totalCount={result.totalCount} onClear={onClear} />}
         {hasRows && (
-          <div className={layout === "mobile" ? styles.mobileList : styles.tableCard}>
+          <div className={layout === "mobile" ? table.mobileList : table.tableCard}>
             <CandidateRows
               rows={result.candidates}
               layout={layout}
               caption={`Candidates for ${role.title}, ${SORT_WORDS[query.sort].toLowerCase()}`}
               detailsHref={detailsHref}
             />
-            <Pagination result={result} hasActiveFilters={activeFilterCount(query.filters) > 0} onPage={onPage} />
+            <Pagination
+              page={result.page}
+              pageCount={result.pageCount}
+              matchingCount={result.matchingCount}
+              totalCount={result.totalCount}
+              hasActiveFilters={activeFilterCount(query.filters) > 0}
+              onPage={onPage}
+            />
           </div>
         )}
       </div>

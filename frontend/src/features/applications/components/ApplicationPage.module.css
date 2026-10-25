@@ -312,6 +312,48 @@
   background: var(--tl-surface-alt);
 }
 
+/* The role information could not be loaded (S3-B13, design frame A07): an error block where the
+   title and the description go. */
+.roleError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-4);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+}
+
+.roleErrorIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-6);
+  height: var(--tl-space-6);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+}
+
+.roleErrorTitle {
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-h2-size);
+  line-height: var(--tl-h2-lh);
+  font-weight: var(--tl-h2-weight);
+  text-wrap: balance;
+}
+
+.roleErrorText {
+  max-width: 42ch;
+  color: var(--tl-text-secondary);
+  text-wrap: pretty;
+}
+
+.roleErrorButton {
+  margin-top: var(--tl-space-1);
+}
+
 /* --- Tablet and mobile ---------------------------------------------------------- */
 
 @media (max-width: 959px) {
@@ -366,8 +408,13 @@
     letter-spacing: var(--tl-h1-track);
   }
 
-  .formCard {
+  .formCard,
+  .roleError {
     padding: var(--tl-space-3) var(--tl-space-2);
+  }
+
+  .roleErrorButton {
+    width: 100%;
   }
 
   .outcome {

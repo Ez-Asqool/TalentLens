@@ -2,9 +2,8 @@
 
 import { ChevronDown, CircleAlert, SlidersHorizontal } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
-import { FIT_WORDS } from "@/components/FitLabel";
+import { FIT_WORDS, type FitLabelCode } from "@/components/FitLabel";
 import { MAX_EXPERIENCE_YEARS, MAX_SCORE, MIN_SCORE } from "@/lib/constants";
-import { SORT_WORDS, STATUS_WORDS } from "../../labels";
 import {
   ALL,
   MIN_YEARS,
@@ -15,12 +14,13 @@ import {
   rangeValue,
   validateFilters,
   withRangeValue,
+  type CandidateStatus,
   type FilterErrors,
   type ListFilters,
   type ListQuery,
   type RangeField,
-} from "../../listQuery";
-import type { CandidateStatus, FitLabel, SortOrder } from "../../types";
+  type SortOrder,
+} from "@/lib/listQuery";
 import styles from "./FilterPanel.module.css";
 
 type FilterPanelProps = {
@@ -28,6 +28,9 @@ type FilterPanelProps = {
   // Errors of the filters in the address (an edited address, or a backend that disagreed).
   addressErrors: FilterErrors;
   isMobile: boolean;
+  // The words of the status select; a list without a status filter (Spec 6, S6-B7) leaves it out.
+  statusWords?: Record<CandidateStatus, string>;
+  sortWords: Record<SortOrder, string>;
   onApply: (filters: ListFilters, sort: SortOrder) => void;
   onClear: () => void;
 };
@@ -43,11 +46,19 @@ function errorId(field: RangeField): string {
   return `filter-${field}-error`;
 }
 
-// Status, fit label, score range, years range, sort, Apply, and Clear filters (S4-B14 to S4-B22).
-// Nothing changes the list until Apply. Errors appear on Apply, then follow the typing (design
-// assumption), and focus moves to the first invalid field. The parent remounts the panel when the
-// address changes, so it always starts from the applied values.
-export function FilterPanel({ applied, addressErrors, isMobile, onApply, onClear }: FilterPanelProps) {
+// Status, fit label, score range, years range, sort, Apply, and Clear filters (S4-B14 to S4-B22,
+// S6-B7, S6-B8). Nothing changes the list until Apply. Errors appear on Apply, then follow the
+// typing (design assumption), and focus moves to the first invalid field. The parent remounts the
+// panel when the address changes, so it always starts from the applied values.
+export function FilterPanel({
+  applied,
+  addressErrors,
+  isMobile,
+  statusWords,
+  sortWords,
+  onApply,
+  onClear,
+}: FilterPanelProps) {
   const [draft, setDraft] = useState<ListFilters>(applied.filters);
   const [sort, setSort] = useState<SortOrder>(applied.sort);
   const [showErrors, setShowErrors] = useState(Object.keys(addressErrors).length > 0);
@@ -75,6 +86,15 @@ export function FilterPanel({ applied, addressErrors, isMobile, onApply, onClear
   }
 
   const isPanelShown = !isMobile || isOpen;
+  const fitSelect = (
+    <SelectField
+      id="filter-fit"
+      label="Fit label"
+      value={draft.fit}
+      options={[[ALL, "All"], ...entries(FIT_WORDS)]}
+      onChange={(value) => changeDraft({ ...draft, fit: value as FitLabelCode | typeof ALL })}
+    />
+  );
 
   return (
     <section aria-label="Filter and sort" className={styles.section}>
@@ -92,33 +112,36 @@ export function FilterPanel({ applied, addressErrors, isMobile, onApply, onClear
             <span className={styles.activeCount}>{activeFilterCount(applied.filters)} active</span>
           )}
           <span className={styles.toggleSpacer} />
-          <span className={styles.toggleSort}>{SORT_WORDS[applied.sort]}</span>
+          <span className={styles.toggleSort}>{sortWords[applied.sort]}</span>
           <ChevronDown aria-hidden="true" size={16} className={isOpen ? styles.chevronOpen : styles.chevron} />
         </button>
       )}
       <div id={PANEL_ID} hidden={!isPanelShown} className={styles.panel}>
-        <div className={styles.groups}>
-          <div role="group" aria-labelledby="filter-group-status" className={styles.group}>
-            <span id="filter-group-status" className={styles.groupLabel}>
-              Status and fit
-            </span>
-            <div className={styles.selectPair}>
-              <SelectField
-                id="filter-status"
-                label="Status"
-                value={draft.status}
-                options={[[ALL, "All"], ...entries(STATUS_WORDS)]}
-                onChange={(value) => changeDraft({ ...draft, status: value as CandidateStatus | typeof ALL })}
-              />
-              <SelectField
-                id="filter-fit"
-                label="Fit label"
-                value={draft.fit}
-                options={[[ALL, "All"], ...entries(FIT_WORDS)]}
-                onChange={(value) => changeDraft({ ...draft, fit: value as FitLabel | typeof ALL })}
-              />
+        <div className={`${styles.groups} ${statusWords ? "" : styles.groupsWithoutStatus}`}>
+          {statusWords ? (
+            <div role="group" aria-labelledby="filter-group-status" className={styles.group}>
+              <span id="filter-group-status" className={styles.groupLabel}>
+                Status and fit
+              </span>
+              <div className={styles.selectPair}>
+                <SelectField
+                  id="filter-status"
+                  label="Status"
+                  value={draft.status}
+                  options={[[ALL, "All"], ...entries(statusWords)]}
+                  onChange={(value) => changeDraft({ ...draft, status: value as CandidateStatus | typeof ALL })}
+                />
+                {fitSelect}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div role="group" aria-labelledby="filter-group-fit" className={styles.group}>
+              <span id="filter-group-fit" className={styles.groupLabel}>
+                Fit
+              </span>
+              {fitSelect}
+            </div>
+          )}
           <RangeGroup
             name="score"
             legend="Score"
@@ -146,7 +169,7 @@ export function FilterPanel({ applied, addressErrors, isMobile, onApply, onClear
               label="Order"
               labelIsDecoration
               value={sort}
-              options={SORT_ORDERS.map((order) => [order, SORT_WORDS[order]])}
+              options={SORT_ORDERS.map((order) => [order, sortWords[order]])}
               onChange={(value) => setSort(value as SortOrder)}
             />
           </div>

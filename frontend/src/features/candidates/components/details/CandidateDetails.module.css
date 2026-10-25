@@ -1,5 +1,5 @@
 /* Candidate details (docs/design/Candidate Details.dc.html). Desktop from 960px: the evaluation
-   panel, the CV viewer, and the All evaluations placeholder in 8 of 12 columns, the candidate card
+   panel, the CV viewer, and the Evaluations section (Spec 6) in 8 of 12 columns, the candidate card
    on the right. Tablet: one column in the order evaluation, CV, candidate card. Mobile: no viewer,
    a file card and the extracted text (S4-B25). */
 
@@ -168,36 +168,10 @@
   min-width: 0;
 }
 
-.historyPlaceholder {
+.evaluationsArea {
   grid-column: 1 / span 8;
   grid-row: 3;
-  min-height: calc(var(--tl-space-12) + var(--tl-space-3));
-}
-
-.placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--tl-space-0_5);
-  padding: var(--tl-space-3);
-  border: 1px dashed var(--tl-border-control);
-  border-radius: var(--tl-radius-md);
-  text-align: center;
-}
-
-.placeholderOverline {
-  font-size: var(--tl-overline-size);
-  line-height: var(--tl-overline-lh);
-  font-weight: var(--tl-overline-weight);
-  letter-spacing: var(--tl-overline-track);
-  text-transform: uppercase;
-  color: var(--tl-text-secondary);
-}
-
-.placeholderText {
-  font-weight: var(--tl-h4-weight);
-  color: var(--tl-text-secondary);
+  min-width: 0;
 }
 
 /* ── Viewer ─────────────────────────────────── */
@@ -732,7 +706,7 @@
   .evaluationArea,
   .mainColumn,
   .sideColumn,
-  .historyPlaceholder {
+  .evaluationsArea {
     grid-column: 1 / -1;
     grid-row: auto;
   }
