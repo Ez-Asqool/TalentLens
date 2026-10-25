@@ -61,13 +61,13 @@ select:focus-visible,input:focus-visible{outline:none}
         <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:relative;overflow:hidden;display:block;width:110px;height:var(--tl-space-1_5);border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></span></sc-if>
         <sc-if value="{{ showRefresh }}" hint-placeholder-val="{{ true }}">
           <div style="display:flex;align-items:center;gap:var(--tl-space-2)">
-            <sc-if value="{{ autoNoteInline }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)"><span aria-hidden="true" style="flex:none;width:7px;height:7px;border-radius:50%;background:var(--tl-accent);animation:tl-pulse 1.6s var(--tl-ease-snappy) infinite"></span>Updating automatically while candidates are processing</span></sc-if>
+            <sc-if value="{{ autoNoteInline }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)"><span aria-hidden="true" style="flex:none;width:7px;height:7px;border-radius:50%;background:var(--tl-accent);animation:tl-pulse 1.6s var(--tl-ease-snappy) infinite"></span>Updating automatically</span></sc-if>
             <sc-if value="{{ autoNoteInline }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width:1px;height:var(--tl-space-2);background:var(--tl-border)"></span></sc-if>
             <button type="button" onClick="{{ refresh }}" disabled="{{ refreshing }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-1_5);margin-right:calc(-1 * var(--tl-space-1_5));border:1px solid transparent;border-radius:var(--tl-radius-sm);background:transparent;color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;animation:{{ refreshAnim }}"></span>{{ refreshLabel }}</button>
           </div>
         </sc-if>
       </div>
-      <sc-if value="{{ autoNoteBelow }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)"><span aria-hidden="true" style="flex:none;width:7px;height:7px;border-radius:50%;background:var(--tl-accent);animation:tl-pulse 1.6s var(--tl-ease-snappy) infinite"></span>Updating automatically while candidates are processing</span></sc-if>
+      <sc-if value="{{ autoNoteBelow }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)"><span aria-hidden="true" style="flex:none;width:7px;height:7px;border-radius:50%;background:var(--tl-accent);animation:tl-pulse 1.6s var(--tl-ease-snappy) infinite"></span>Updating automatically</span></sc-if>
       <sc-if value="{{ refreshErr }}" hint-placeholder-val="{{ false }}">
         <div role="alert" style="align-self:{{ refErrAlign }};display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-0_5) var(--tl-space-1);padding:var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:var(--tl-error-tint);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)">
           <span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span>
@@ -445,7 +445,7 @@ class Component extends DCLogic {
       clearTimeout(this.busyT);
       this.busyT = setTimeout(() => { this.setState({ refreshing: false, refreshErr: false }); this.say('List updated.'); }, 900);
     };
-    const autoNote = isList && rows.some(r => r.isProc);
+    const autoNote = isList && !S.urlInvalid;
     return {
       rootRef: this.rootRef,
       rootH: P.frame === 'natural' ? 'auto' : (P.frame === 'fixed' ? '100%' : '100vh'),
@@ -462,7 +462,7 @@ class Component extends DCLogic {
       hasCount: S.view !== 'loading' && S.view !== 'error', countText: plural(total),
       showRefresh: isList && total > 0 && !S.urlInvalid, refreshing: S.refreshing, refreshErr: S.refreshErr && !S.refreshing,
       refreshLabel: S.refreshing ? 'Refreshing…' : 'Refresh', refreshAnim: S.refreshing ? 'tl-spin 0.9s linear infinite' : 'none',
-      refresh, autoNoteInline: autoNote && !mobile, autoNoteBelow: autoNote && mobile,
+      refresh, autoNoteInline: autoNote && !mobile && total > 0, autoNoteBelow: autoNote && (mobile || total === 0),
       showFilters: (isList && total > 0) || S.view === 'loading',
       showBar: !mobile || S.panelOpen, panelAria: S.panelOpen ? 'true' : 'false', chevTf: S.panelOpen ? 'rotate(180deg)' : 'rotate(0)',
       togglePanel: () => this.setState({ panelOpen: !this.state.panelOpen }),

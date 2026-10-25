@@ -165,7 +165,7 @@ a:hover{color:var(--tl-accent-hover)}
               <sc-if value="{{ ev.processing }}" hint-placeholder-val="{{ false }}">
                 <div role="status" style="display:flex;flex-direction:column;gap:var(--tl-space-1_5);padding:var(--tl-space-2) 0">
                   <span style="display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight)"><span aria-hidden="true" style="flex:none;width:7px;height:7px;border-radius:50%;background:var(--tl-accent);animation:tl-pulse 1.6s var(--tl-ease-snappy) infinite"></span>Evaluating…</span>
-                  <div role="progressbar" aria-label="Evaluating" style="position:relative;height:4px;border-radius:var(--tl-radius-pill);background:var(--tl-stone-tint);overflow:hidden"><span style="position:absolute;top:0;bottom:0;left:0;width:40%;border-radius:inherit;background:var(--tl-accent);animation:tl-indet 1.6s var(--tl-ease-snappy) infinite"></span></div>
+                  <div role="progressbar" aria-label="Evaluating" style="position:relative;height:var(--tl-space-0_5);border-radius:var(--tl-radius-pill);background:var(--tl-stone-tint);overflow:hidden"><span style="position:absolute;top:0;bottom:0;left:0;width:40%;border-radius:inherit;background:var(--tl-accent);animation:tl-indet 1.6s var(--tl-ease-snappy) infinite"></span></div>
                   <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">The result appears here automatically.</span>
                 </div>
               </sc-if>
@@ -176,7 +176,7 @@ a:hover{color:var(--tl-accent-hover)}
                   <div style="flex:1;min-width:0;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:var(--tl-space-0_5)">
                     <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-error)">Evaluation failed</span>
                     <h3 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ ev.failTitle }}</h3>
-                    <p style="margin:0;max-width:52ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ ev.failBody }}</p>
+                    <p style="margin:0;max-width:var(--tl-width-measure, 52ch);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ ev.failBody }}</p>
                     <button type="button" onClick="{{ ev.reevaluate }}" disabled="{{ ev.busy }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);width:{{ blockBtnW }};height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:{{ ev.btnCursor }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:{{ ev.btnIcon }};-webkit-mask:{{ ev.btnIcon }};animation:{{ ev.btnAnim }}"></span>{{ ev.btnLabel }}</button>
                   </div>
                 </div>
@@ -193,7 +193,7 @@ a:hover{color:var(--tl-accent-hover)}
                   </div>
                   <div aria-hidden="true" style="display:flex;flex-direction:column;gap:6px">
                     <div style="position:relative;height:8px;border-radius:var(--tl-radius-pill);background:var(--tl-stone-tint);overflow:hidden">
-                      <span style="position:absolute;inset:0;background:var(--tl-accent);transform-origin:left center;transform:{{ ev.barTf }};transition:transform 800ms var(--tl-ease-out)"></span>
+                      <span style="position:absolute;inset:0;background:var(--tl-accent);transform-origin:left center;transform:{{ ev.barTf }};transition:transform var(--tl-dur-success) var(--tl-ease-out)"></span>
                       <span style="position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:var(--tl-surface)"></span>
                       <span style="position:absolute;top:0;bottom:0;left:75%;width:2px;margin-left:-1px;background:var(--tl-surface)"></span>
                     </div>
@@ -214,7 +214,7 @@ a:hover{color:var(--tl-accent-hover)}
                       <h3 style="margin:0;display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:{{ L.color }};mask:{{ L.icon }};-webkit-mask:{{ L.icon }}"></span>{{ L.title }}<span style="font-weight:400;color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">{{ L.count }}</span></h3>
                       <sc-if value="{{ L.hasItems }}" hint-placeholder-val="{{ true }}">
                         <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--tl-space-1)">
-                          <sc-for list="{{ L.items }}" as="it" hint-placeholder-count="3"><li style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink);overflow-wrap:anywhere;text-wrap:pretty"><span aria-hidden="true" style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span style="display:block;width:5px;height:5px;border-radius:50%;background:{{ L.dot }}"></span></span><span style="min-width:0">{{ it }}</span></li></sc-for>
+                          <sc-for list="{{ L.items }}" as="it" hint-placeholder-count="3"><li style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink);overflow-wrap:anywhere;text-wrap:pretty"><span aria-hidden="true" style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span style="display:block;width:var(--tl-space-0_5);height:var(--tl-space-0_5);border-radius:50%;background:{{ L.dot }}"></span></span><span style="min-width:0">{{ it }}</span></li></sc-for>
                         </ul>
                       </sc-if>
                       <sc-if value="{{ L.empty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat"></span>No gaps identified</p></sc-if>
@@ -408,9 +408,45 @@ a:hover{color:var(--tl-accent-hover)}
             </div>
           </aside>
 
-          <section aria-label="All evaluations (defined in Spec 6)" style="grid-column:{{ mainCol }};grid-row:{{ allRow }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:120px;padding:var(--tl-space-3);border:1px dashed var(--tl-border-control);border-radius:var(--tl-radius-md);text-align:center">
-            <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Placeholder</span>
-            <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink-muted)">All evaluations (defined in Spec 6)</span>
+          <section aria-labelledby="{{ ids.evs }}" aria-busy="{{ evs.busy }}" style="grid-column:{{ mainCol }};grid-row:{{ allRow }};display:flex;flex-direction:column;min-width:0;background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-1);overflow:hidden">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--tl-space-0_5) var(--tl-space-2);padding:var(--tl-space-2) {{ evPadX }};border-bottom:1px solid var(--tl-border)">
+              <h2 id="{{ ids.evs }}" style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">Evaluations</h2>
+              <sc-if value="{{ evs.hasList }}" hint-placeholder-val="{{ true }}"><span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">{{ evs.countText }}</span></sc-if>
+            </div>
+            <sc-if value="{{ evs.loading }}" hint-placeholder-val="{{ false }}">
+              <div aria-label="Loading evaluations" style="display:flex;flex-direction:column">
+                <sc-for list="{{ evs.skel }}" as="k" hint-placeholder-count="3"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-1) var(--tl-space-3);min-height:{{ evsRowH }};padding:var(--tl-space-1_5) {{ evPadX }};border-top:{{ k.bd }}"><sc-for list="{{ k.bars }}" as="b" hint-placeholder-count="3"><span style="position:relative;overflow:hidden;display:block;width:{{ b.w }};height:{{ b.h }};border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></span></sc-for></div></sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ evs.error }}" hint-placeholder-val="{{ false }}">
+              <div role="alert" style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-1) var(--tl-space-2);padding:var(--tl-space-2) {{ evPadX }}">
+                <span style="flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-error)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span>Evaluations couldn’t be loaded.</span>
+                <button type="button" onClick="{{ evs.retry }}" style="flex:{{ evsBtnFlex }};display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Retry</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ evs.none }}" hint-placeholder-val="{{ false }}">
+              <p style="margin:0;display:flex;align-items:center;gap:var(--tl-space-1);padding:var(--tl-space-2) {{ evPadX }};font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/inbox.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/inbox.svg) center/contain no-repeat"></span>No evaluations yet</p>
+            </sc-if>
+            <sc-if value="{{ evs.hasList }}" hint-placeholder-val="{{ true }}">
+              <ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column">
+                <sc-for list="{{ evs.rows }}" as="e" hint-placeholder-count="1">
+                  <li style="border-top:{{ e.bd }}">
+                    <a href="{{ e.href }}" onClick="{{ e.open }}" style="display:grid;grid-template-columns:{{ evsCols }};align-items:center;gap:var(--tl-space-1) var(--tl-space-2);min-height:{{ evsRowH }};padding:var(--tl-space-1) {{ evPadX }};color:var(--tl-ink);text-decoration:none;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-hover);color:var(--tl-ink)">
+                      <span style="grid-column:{{ evsDateCol }};font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-caption-weight);font-variant-numeric:var(--tl-numeric)">{{ e.dt }}</span>
+                      <span style="grid-column:{{ evsDataCol }};display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-1) var(--tl-space-1_5);min-width:0">
+                        <span style="min-width:2ch;text-align:right;font-size:var(--tl-h4-size);line-height:var(--tl-h4-lh);font-weight:var(--tl-h4-weight);font-variant-numeric:var(--tl-numeric)">{{ e.score }}</span>
+                        <span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;border-radius:var(--tl-radius-pill);background:{{ e.fitBg }};color:{{ e.fitFg }};font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);white-space:nowrap"><span aria-hidden="true" style="width:13px;height:13px;background:currentColor;mask:{{ e.fitIcon }};-webkit-mask:{{ e.fitIcon }}"></span>{{ e.fitLabel }}</span>
+                        <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric);white-space:nowrap">{{ e.ver }}</span>
+                      </span>
+                      <span style="grid-column:{{ evsMarkCol }};grid-row:{{ evsMarkRow }};justify-self:{{ evsMarkJustify }};display:flex">
+                        <sc-if value="{{ e.latest }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:var(--tl-radius-xs);background:var(--tl-accent-tint);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);color:var(--tl-accent);white-space:nowrap"><span aria-hidden="true" style="width:13px;height:13px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/badge-check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/badge-check.svg) center/contain no-repeat"></span>Latest</span></sc-if>
+                      </span>
+                      <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-right.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-right.svg) center/contain no-repeat"></span></sc-if>
+                    </a>
+                  </li>
+                </sc-for>
+              </ol>
+            </sc-if>
           </section>
         </div>
       </div>
@@ -455,7 +491,10 @@ a:hover{color:var(--tl-accent-hover)}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;pdfLoading&quot;,&quot;htmlText&quot;,&quot;downloading&quot;,&quot;fileUnavailable&quot;,&quot;notFound&quot;,&quot;loadError&quot;,&quot;noPdfViewer&quot;,&quot;noPdfViewerCv&quot;,&quot;storageError&quot;,&quot;actionError&quot;,&quot;deleteConfirm&quot;,&quot;deleting&quot;,&quot;deleteError&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;evaluation&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;evaluated&quot;,&quot;processing&quot;,&quot;noGaps&quot;,&quot;reevaluating&quot;,&quot;failed&quot;,&quot;reevalFailed&quot;,&quot;limit&quot;,&quot;older&quot;,&quot;truncated&quot;,&quot;olderTruncated&quot;,&quot;pressed&quot;,&quot;requestFailed&quot;],&quot;default&quot;:&quot;evaluated&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;failReason&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;unavailable&quot;,&quot;invalid&quot;,&quot;timeout&quot;],&quot;default&quot;:&quot;unavailable&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;pdfLoading&quot;,&quot;htmlText&quot;,&quot;downloading&quot;,&quot;fileUnavailable&quot;,&quot;notFound&quot;,&quot;loadError&quot;,&quot;noPdfViewer&quot;,&quot;noPdfViewerCv&quot;,&quot;storageError&quot;,&quot;actionError&quot;,&quot;deleteConfirm&quot;,&quot;deleting&quot;,&quot;deleteError&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;evaluation&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;evaluated&quot;,&quot;processing&quot;,&quot;noGaps&quot;,&quot;reevaluating&quot;,&quot;failed&quot;,&quot;reevalFailed&quot;,&quot;limit&quot;,&quot;older&quot;,&quot;truncated&quot;,&quot;olderTruncated&quot;,&quot;pressed&quot;,&quot;requestFailed&quot;],&quot;default&quot;:&quot;evaluated&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;evaluations&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;one&quot;,&quot;five&quot;,&quot;none&quot;,&quot;loading&quot;,&quot;error&quot;],&quot;default&quot;:&quot;one&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;failReason&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;unavailable&quot;,&quot;invalid&quot;,&quot;timeout&quot;],&quot;default&quot;:&quot;unavailable&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const MAX_EVALUATIONS_PER_CANDIDATE = 5;
+const EVS_ONE = [{ id: 'e1', dt: '24 Oct 2026, 09:41', score: 86, ver: 4 }];
+const EVS_FIVE = [{ id: 'e5', dt: '24 Oct 2026, 09:41', score: 86, ver: 4 }, { id: 'e4', dt: '23 Oct 2026, 16:12', score: 84, ver: 4 }, { id: 'e3', dt: '21 Oct 2026, 09:41', score: 79, ver: 3 }, { id: 'e2', dt: '20 Oct 2026, 18:20', score: 71, ver: 3 }, { id: 'e1', dt: '20 Oct 2026, 14:36', score: 68, ver: 3 }];
 const ICON = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
 const LT = String.fromCharCode(60);
 const CV = `Mei Tanaka
@@ -507,7 +546,7 @@ Kumo Logistics
 SKILLS
 Go, PostgreSQL, Kafka, gRPC, Kubernetes`.split('§').join(LT);
 const EV = {
-  score: 86, years: 10, date: '21 Oct 2026 at 09:41',
+  score: 86, years: 10, date: '24 Oct 2026 at 09:41',
   summary: 'Experienced backend engineer with ten years in Go and PostgreSQL, matching the role’s core stack. She has led a latency-critical API rewrite and run an event pipeline at scale, and owns services through on-call. There is less evidence of AWS or of formal mentoring.',
   strengths: ['Ten years of backend work in Go, the role’s main language, with production ownership from design to on-call.', 'Led a rewrite of a dispatch API that cut p99 latency from 480 ms to 90 ms.', 'Designed a Kafka event pipeline handling 40,000 events per second.', 'Deep PostgreSQL experience, including a double-entry ledger service.'],
   gaps: ['No direct evidence of AWS; infrastructure work is described only with Kubernetes and Terraform.', 'Mentoring appears only through running an on-call rotation, not as formal people development.'],
@@ -526,7 +565,7 @@ const JOBS = [
 
 class Component extends DCLogic {
   rootRef = React.createRef(); dialogRef = React.createRef(); viewerRef = React.createRef();
-  state = { ...this.preset(this.props.state), ...this.evPreset(this.props.evaluation), barIn: false, autoMode: 'desktop', dlgShown: false, toast: null, toastShown: false, announce: '' };
+  state = { ...this.preset(this.props.state), ...this.evPreset(this.props.evaluation), barIn: false, evsOver: null, autoMode: 'desktop', dlgShown: false, toast: null, toastShown: false, announce: '' };
   evPreset(e) {
     e = e || 'evaluated';
     const p = { ev: 'evaluated', noGaps: false, older: false, truncated: false, evBusy: false, reqErr: false };
@@ -580,7 +619,7 @@ class Component extends DCLogic {
     if (prev.evaluation !== this.props.evaluation) { clearTimeout(this.evT); this.setState(this.evPreset(this.props.evaluation)); }
     if (prev.state !== this.props.state) this.setState({ ...this.preset(this.props.state), toast: null, dlgShown: false }, () => requestAnimationFrame(() => this.setState({ dlgShown: this.state.dialog })));
   }
-  componentWillUnmount() { this.ro && this.ro.disconnect(); [this.toastT, this.busyT, this.evT].forEach(clearTimeout); }
+  componentWillUnmount() { this.ro && this.ro.disconnect(); [this.toastT, this.busyT, this.evT, this.evsT].forEach(clearTimeout); }
   measure() {
     const el = this.rootRef.current; if (!el) return;
     const w = el.clientWidth, m = w >= 960 ? 'desktop' : (w >= 600 ? 'tablet' : 'mobile');
@@ -652,12 +691,12 @@ class Component extends DCLogic {
     const FIT = { strong: ['Strong match', 'circle-check', 'var(--tl-fit-strong-bg)', 'var(--tl-fit-strong-fg)'], possible: ['Possible match', 'circle-dot', 'var(--tl-fit-possible-bg)', 'var(--tl-fit-possible-fg)'], weak: ['Weak match', 'circle-minus', 'var(--tl-fit-weak-bg)', 'var(--tl-fit-weak-fg)'] };
     const fk = EV.score >= 75 ? 'strong' : (EV.score >= 50 ? 'possible' : 'weak');
     const btnDis = S.evBusy || E === 'reevaluating' || E === 'limit';
-    const reason = E === 'reevaluating' ? 'A re-evaluation is already running.' : (E === 'limit' ? 'This candidate has reached the limit of 10 evaluations. Delete the candidate to start over.' : '');
+    const reason = E === 'reevaluating' ? 'A re-evaluation is already running.' : (E === 'limit' ? `This candidate has reached the limit of ${MAX_EVALUATIONS_PER_CANDIDATE} evaluations.` : '');
     const TONE = { quiet: ['var(--tl-surface-alt)', 'var(--tl-ink-muted)'], progress: ['var(--tl-accent-tint)', 'var(--tl-accent)'], error: ['var(--tl-error-tint)', 'var(--tl-error)'] };
     const note = (text, icon, tone, spin) => ({ text, icon: ICON(icon), bg: TONE[tone][0], fg: TONE[tone][1], anim: spin ? 'tl-spin 0.9s linear infinite' : 'none', weight: tone === 'quiet' ? '400' : 'var(--tl-h4-weight)', role: tone === 'error' ? 'alert' : (tone === 'progress' ? 'status' : undefined) });
     const notes = [];
     if (E === 'reevaluating') notes.push(note('Re-evaluation in progress', 'loader-circle', 'progress', true));
-    if (E === 'reevalFailed') notes.push(note('Re-evaluation failed: Timed out · 22 Oct 2026 at 09:14. The previous result is shown below.', 'triangle-alert', 'error'));
+    if (E === 'reevalFailed') notes.push(note('Re-evaluation failed: Timed out · 25 Oct 2026 at 09:14. The previous result is shown below.', 'triangle-alert', 'error'));
     if (S.older) notes.push(note('Based on an older version of the criteria', 'history', 'quiet'));
     if (S.truncated) notes.push(note('Only part of this CV was assessed because it is very long.', 'file-minus', 'quiet'));
     const fr = FAIL[P.failReason] || FAIL.unavailable;
@@ -676,15 +715,29 @@ class Component extends DCLogic {
       summary: EV.summary,
       lists: [lst('Strengths', 'circle-plus', 'var(--tl-accent)', 'var(--tl-accent)', EV.strengths, 'auto'), lst('Gaps', 'circle-minus', 'var(--tl-brass-text)', 'var(--tl-brass)', S.noGaps ? [] : EV.gaps, 'auto'), lst('Interview focus areas', 'message-circle-question', 'var(--tl-ink-muted)', 'var(--tl-ink-muted)', EV.focus, '1 / -1')],
       hasYears: EV.years != null, noYears: EV.years == null, years: EV.years === 1 ? '1 year' : `${EV.years} years`,
-      meta: `Evaluated ${EV.date} · Criteria version ${S.older ? 2 : 3}`,
+      meta: `Evaluated ${EV.date} · Criteria version ${S.older ? 3 : 4}`,
       reevaluate: this.reevaluate
     };
+    const evsKey = S.evsOver || P.evaluations || (hasResult ? 'one' : 'none');
+    const fitOf = (s) => FIT[s >= 75 ? 'strong' : (s >= 50 ? 'possible' : 'weak')];
+    const evsList = evsKey === 'five' ? EVS_FIVE : EVS_ONE;
+    const evs = {
+      loading: evsKey === 'loading', error: evsKey === 'error', none: evsKey === 'none', hasList: evsKey === 'one' || evsKey === 'five',
+      busy: evsKey === 'loading' ? 'true' : 'false',
+      countText: evsList.length === 1 ? '1 evaluation' : `${evsList.length} evaluations`,
+      rows: evsList.map((e, i) => { const f = fitOf(e.score), href = `/roles/senior-backend-engineer/candidates/c11/evaluations/${e.id}`; return { dt: e.dt, score: e.score, ver: `Version ${e.ver}`, latest: i === 0, bd: i ? '1px solid var(--tl-stone-tint)' : 'none', fitLabel: f[0], fitIcon: ICON(f[1]), fitBg: f[2], fitFg: f[3], href, open: go(href) }; }),
+      skel: [0, 1, 2].map(i => ({ bd: i ? '1px solid var(--tl-stone-tint)' : 'none', bars: [{ w: '9em', h: '12px' }, { w: '2em', h: '16px' }, { w: '7em', h: '22px' }] })),
+      retry: () => { this.setState({ evsOver: 'loading' }); clearTimeout(this.evsT); this.evsT = setTimeout(() => this.setState({ evsOver: 'one' }), 1200); }
+    };
     return {
+      evs, evsRowH: desktop ? '56px' : 'var(--tl-space-6)', evsBtnFlex: mobile ? '1 1 100%' : 'none',
+      evsCols: mobile ? 'minmax(0,1fr) auto' : 'minmax(0,11em) minmax(0,1fr) minmax(0,6em) var(--tl-space-2)',
+      evsDateCol: '1', evsDataCol: mobile ? '1 / -1' : '2', evsMarkCol: mobile ? '2' : '3', evsMarkRow: mobile ? '1' : 'auto', evsMarkJustify: mobile ? 'end' : 'start',
       ev, hdrEval: hasResult && E !== 'reevaluating', hdrProc: E === 'processing' || E === 'reevaluating', hdrFail: E === 'failed',
       evTicks: [{ l: '0', left: '0%', tf: 'none' }, { l: '50', left: '50%', tf: 'translateX(-50%)' }, { l: '75', left: '75%', tf: 'translateX(-50%)' }, { l: '100', left: '100%', tf: 'translateX(-100%)' }],
       evPad: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)', evPadX: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
       evHeadDir: mobile ? 'column' : 'row', evHeadAlign: mobile ? 'stretch' : 'flex-start', evBtnAlign: mobile ? 'stretch' : 'flex-end',
-      evReasonW: mobile ? 'none' : '36ch', evReasonAlign: mobile ? 'left' : 'right',
+      evReasonW: mobile ? 'none' : 'var(--tl-width-reason, 36ch)', evReasonAlign: mobile ? 'left' : 'right',
       evFailDir: mobile ? 'column' : 'row', evFootDir: mobile ? 'column' : 'row', evFootAlign: mobile ? 'flex-start' : 'center',
       evListCols: mobile ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
       skelEval: [L('22%', '20px'), L('14%', '40px', '8px'), L('100%', '8px'), L('94%', '12px', '12px'), L('70%', '12px')],
@@ -716,7 +769,7 @@ class Component extends DCLogic {
       cardPad: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
       tabH: desktop ? '44px' : 'var(--tl-space-6)', toolH: desktop ? 'var(--tl-space-4)' : 'var(--tl-space-6)',
       viewerH: desktop ? '680px' : '600px', viewerPadX: desktop ? 'var(--tl-space-4)' : 'var(--tl-space-3)', missingH: desktop ? '420px' : '360px',
-      ids: { ev: uid + '-ev', info: uid + '-info', consent: uid + '-consent', dlgTitle: uid + '-dt', dlgDesc: uid + '-dd', tCv: `${uid}-t-cv`, tText: `${uid}-t-text`, pCv: `${uid}-p-cv`, pText: `${uid}-p-text`, mFile: uid + '-mf', mText: uid + '-mt' },
+      ids: { ev: uid + '-ev', evs: uid + '-evs', info: uid + '-info', consent: uid + '-consent', dlgTitle: uid + '-dt', dlgDesc: uid + '-dd', tCv: `${uid}-t-cv`, tText: `${uid}-t-text`, pCv: `${uid}-p-cv`, pText: `${uid}-p-text`, mFile: uid + '-mf', mText: uid + '-mt' },
       tabs: [tab('cv', 'CV', 'file-text'), tab('text', 'Extracted text', 'text')], onTabKey: this.onTabKey,
       tabCv: S.tab === 'cv', tabText: S.tab === 'text',
       showPages: S.file === 'ok' && !S.noViewer, pdfLoading: S.file === 'loading', fileMissing: S.file === 'missing', fileOk,

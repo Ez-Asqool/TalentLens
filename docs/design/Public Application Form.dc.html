@@ -60,6 +60,15 @@ a:hover{color:var(--tl-accent-hover)}
     <sc-if value="{{ isApply }}" hint-placeholder-val="{{ true }}">
       <div style="display:grid;grid-template-columns:{{ gridCols }};gap:{{ colGap }};align-items:start;opacity:{{ enterOp }};transform:{{ enterTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
         <article aria-labelledby="{{ ids.h1 }}" style="grid-column:{{ leftCol }};min-width:0;display:flex;flex-direction:column;gap:{{ artGap }}">
+          <sc-if value="{{ roleErr }}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--tl-space-1_5);padding:{{ cardPad }};background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md)">
+              <span style="width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-md);background:var(--tl-error-tint);color:var(--tl-error);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat"></span></span>
+              <h1 id="{{ ids.h1 }}" style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight);text-wrap:balance">Role information couldn’t be loaded</h1>
+              <p style="margin:0;max-width:42ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">The connection was interrupted before the role arrived. Nothing has been lost.</p>
+              <button type="button" onClick="{{ retryRole }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};width:{{ roleBtnW }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border-control);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Retry</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ roleOk }}" hint-placeholder-val="{{ true }}">
           <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--tl-space-3)">
             <div style="display:flex;flex-direction:column;gap:var(--tl-space-2)">
               <h1 id="{{ ids.h1 }}" style="margin:0;font-family:var(--tl-font-serif);font-size:{{ titleSize }};line-height:{{ titleLh }};font-weight:var(--tl-display-weight);letter-spacing:{{ titleTrack }};overflow-wrap:anywhere;text-wrap:balance">Senior Backend Engineer</h1>
@@ -99,12 +108,13 @@ a:hover{color:var(--tl-accent-hover)}
               <p style="margin:0;font-size:var(--tl-body-lg-size);line-height:var(--tl-body-lg-lh);color:var(--tl-ink-muted)">Ready to apply?</p>
             </div>
           </sc-if>
+          </sc-if>
         </article>
 
         <section id="{{ ids.form }}" ref="{{ formRef }}" aria-labelledby="{{ ids.h2 }}" style="grid-column:{{ rightCol }};position:{{ stickyPos }};top:var(--tl-space-2);min-width:0;display:flex;flex-direction:column;gap:var(--tl-space-3);padding:{{ cardPad }};background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-1)">
           <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
             <h2 id="{{ ids.h2 }}" ref="{{ formHeadRef }}" tabIndex="-1" style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">Apply for this role</h2>
-            <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">All fields are required.</p>
+            <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">{{ formNote }}</p>
           </div>
 
           <sc-if value="{{ hasSummary }}" hint-placeholder-val="{{ false }}">
@@ -189,9 +199,9 @@ a:hover{color:var(--tl-accent-hover)}
             </sc-if>
 
             <sc-if value="{{ notBusy }}" hint-placeholder-val="{{ true }}">
-              <button type="submit" style="width:100%;height:{{ ctrlH }};display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)" style-active="transform:scale(var(--tl-press-scale))">Submit application</button>
+              <button type="submit" disabled="{{ roleErr }}" style="width:100%;height:{{ ctrlH }};display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);border:1px solid {{ submitBg }};border-radius:var(--tl-radius-sm);background:{{ submitBg }};color:{{ submitFg }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:{{ submitCursor }};transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:{{ submitHover }};border-color:{{ submitHover }}" style-active="transform:scale(var(--tl-press-scale))">Submit application</button>
             </sc-if>
-            <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ submitting }}" hint-placeholder-val="{{ false }}">
               <button type="submit" disabled="{{ true }}" aria-disabled="true" style="width:100%;height:{{ ctrlH }};display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:not-allowed"><span role="progressbar" aria-label="Submitting application" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span>Submitting</button>
             </sc-if>
           </form>
@@ -202,7 +212,7 @@ a:hover{color:var(--tl-accent-hover)}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loading&quot;,&quot;empty&quot;,&quot;filled&quot;,&quot;longFile&quot;,&quot;submitting&quot;,&quot;fieldErrors&quot;,&quot;nameEnglish&quot;,&quot;fileEnglish&quot;,&quot;fileMultiple&quot;,&quot;fileSize&quot;,&quot;fileType&quot;,&quot;filePages&quot;,&quot;fileLocked&quot;,&quot;fileText&quot;,&quot;fileTimeout&quot;,&quot;rateLimited&quot;,&quot;unexpected&quot;,&quot;success&quot;,&quot;closed&quot;,&quot;closingFilled&quot;],&quot;default&quot;:&quot;empty&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;desc&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normal&quot;,&quot;long&quot;],&quot;default&quot;:&quot;normal&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;scrollY&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loading&quot;,&quot;empty&quot;,&quot;filled&quot;,&quot;longFile&quot;,&quot;submitting&quot;,&quot;fieldErrors&quot;,&quot;nameEnglish&quot;,&quot;fileEnglish&quot;,&quot;fileMultiple&quot;,&quot;fileSize&quot;,&quot;fileType&quot;,&quot;filePages&quot;,&quot;fileLocked&quot;,&quot;fileText&quot;,&quot;fileTimeout&quot;,&quot;rateLimited&quot;,&quot;unexpected&quot;,&quot;success&quot;,&quot;closed&quot;,&quot;closingFilled&quot;,&quot;roleError&quot;],&quot;default&quot;:&quot;empty&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;desc&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normal&quot;,&quot;long&quot;],&quot;default&quot;:&quot;normal&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;scrollY&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;}}">
 const TITLE = 'Senior Backend Engineer';
 const DESC = 'We’re looking for a senior backend engineer to design, build and run the services behind our scheduling platform. You’ll own APIs that thousands of teams use every day, and help shape how we build reliable systems.\n\nYou’ll join a team of six engineers. We work in small, focused projects, review each other’s code, and share on-call duty fairly.\n\nWhat you’ll do\n- Design and build services in Go on PostgreSQL\n- Own a part of the platform from design to production\n- Improve how we test, release and monitor our services\n\nWhat we’re looking for\n• Several years of building and running backend services\n• Clear written English; most decisions are made in writing\n\nWe’re a remote-first team across European time zones.\nWe meet in person twice a year.';
 const LONG = [
@@ -225,7 +235,7 @@ const LONG_FILE = { name: 'Alexandra_Konstantinopoulou-Whitfield_Curriculum_Vita
 const toBlocks = (txt) => String(txt || '').replace(/\r\n?/g, '\n').split(/\n[ \t]*\n+/).map(b => b.replace(/^\n+|\n+$/g, '')).filter(b => b.trim()).map(b => {
   const segs = [];
   b.split('\n').forEach(line => {
-    const m = line.match(/^\s*(?:- |• )(.*)$/), last = segs[segs.length - 1];
+    const m = line.match(/^(?:- |• )(.*)$/), last = segs[segs.length - 1];
     if (m) { if (last && last.isList) last.items.push(m[1]); else segs.push({ isList: true, isText: false, items: [m[1]] }); }
     else if (last && last.isText) last.text += '\n' + line; else segs.push({ isText: true, isList: false, text: line });
   });
@@ -251,7 +261,7 @@ class Component extends DCLogic {
   state = { ...this.preset(this.props.state), autoMode: 'desktop', shown: false, fileIn: true, drag: false, announce: '' };
   preset(st) {
     st = st || 'empty';
-    const p = { view: 'apply', name: '', email: '', file: null, consent: false, submitted: false, cvErr: null, banner: null, busy: false, closeOnSubmit: false };
+    const p = { roleErr: st === 'roleError', view: 'apply', name: '', email: '', file: null, consent: false, submitted: false, cvErr: null, banner: null, busy: false, closeOnSubmit: false };
     const fill = () => Object.assign(p, { ...FILLED, file: { ...FILLED.file } });
     if (st === 'loading' || st === 'success' || st === 'closed') { p.view = st; return p; }
     if (['filled', 'submitting', 'rateLimited', 'unexpected', 'closingFilled', 'longFile', 'nameEnglish'].includes(st) || st.startsWith('file')) fill();
@@ -320,7 +330,7 @@ class Component extends DCLogic {
   }
   submit() {
     const S = this.state;
-    if (S.busy) return;
+    if (S.busy || S.roleErr) return;
     const errs = this.errors(S), n = Object.keys(errs).length;
     if (n) {
       this.setState({ submitted: true, banner: null });
@@ -376,8 +386,12 @@ class Component extends DCLogic {
       titleSize: mobile ? 'var(--tl-h1-size)' : 'var(--tl-display-size)', titleLh: mobile ? 'var(--tl-h1-lh)' : 'var(--tl-display-lh)', titleTrack: mobile ? 'var(--tl-h1-track)' : 'var(--tl-display-track)',
       artGap: desktop ? 'var(--tl-space-6)' : 'var(--tl-space-5)',
       ids, f: { name: S.name, email: S.email }, n, e,
-      busy: S.busy, notBusy: !S.busy, busyAria: S.busy ? 'true' : 'false',
-      fieldBg: S.busy ? 'var(--tl-surface-alt)' : 'var(--tl-surface)', fieldInk: S.busy ? 'var(--tl-ink-muted)' : 'var(--tl-ink)',
+      busy: S.busy || S.roleErr, submitting: S.busy, notBusy: !S.busy, busyAria: S.busy ? 'true' : 'false',
+      roleErr: S.roleErr, roleOk: !S.roleErr, roleBtnW: mobile ? '100%' : 'auto',
+      formNote: S.roleErr ? 'You can apply once the role information has loaded.' : 'All fields are required.',
+      submitBg: S.roleErr ? 'var(--tl-stone-tint)' : 'var(--tl-accent)', submitHover: S.roleErr ? 'var(--tl-stone-tint)' : 'var(--tl-accent-hover)', submitFg: S.roleErr ? 'var(--tl-ink-disabled)' : 'var(--tl-text-on-accent)', submitCursor: S.roleErr ? 'not-allowed' : 'pointer',
+      retryRole: () => { this.setState({ view: 'loading', roleErr: false }); clearTimeout(this.busyT); this.busyT = setTimeout(() => this.setState({ view: 'apply' }), 1200); },
+      fieldBg: S.busy || S.roleErr ? 'var(--tl-surface-alt)' : 'var(--tl-surface)', fieldInk: S.busy || S.roleErr ? 'var(--tl-ink-muted)' : 'var(--tl-ink)',
       hasSummary: nErr > 0, summaryText: nErr === 1 ? '1 field needs changes before you can submit.' : `${nErr} fields need changes before you can submit.`,
       onName: (ev) => this.setState({ name: ev.target.value }),
       onEmail: (ev) => this.setState({ email: ev.target.value }),
@@ -413,7 +427,7 @@ class Component extends DCLogic {
         boxBorder: errs.consent ? 'var(--tl-error)' : 'transparent',
         checkOp: S.consent ? 1 : 0, checkTf: S.consent ? 'scale(1)' : 'scale(0.6)', cursor: S.busy ? 'default' : 'pointer'
       },
-      toggleConsent: () => { if (!S.busy) this.setState({ consent: !S.consent }); },
+      toggleConsent: () => { if (!S.busy && !S.roleErr) this.setState({ consent: !S.consent }); },
       isRate: S.banner === 'rate', isUnexpected: S.banner === 'error',
       onSubmit: (ev) => { ev.preventDefault(); this.submit(); },
       retry: () => this.submit(),

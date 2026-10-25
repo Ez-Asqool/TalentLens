@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<title>TalentLens — Spec 6 · History</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:var(--tl-surface-alt);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+</style>
+</helmet>
+<section id="spec6" style="padding:var(--tl-space-12);display:flex;flex-direction:column;gap:var(--tl-space-8)">
+  <header style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-prose)">
+    <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Ivory &amp; Emerald · Spec 6 · History (recruiter)</span>
+    <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Versions, version details &amp; evaluations</h1>
+    <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Rows are states. Columns: Desktop 1280, Tablet 834, Mobile 390. History is read only: no screen here has an Edit, Delete or Re-evaluate control. Sample role: Senior Backend Engineer, criteria versions 1 to 4.</p>
+    <nav style="display:flex;gap:var(--tl-space-2);flex-wrap:wrap;font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight)"><a href="#versions">12 · Versions list</a><a href="#version">13 · Version details</a><a href="#evaluation">11 · Evaluation page</a><a href="#evaluations">Evaluations on Candidate Details</a><a href="#rolepage">Role page check</a><a href="#copy">Copy</a><a href="#notes">Assumptions</a></nav>
+  </header>
+
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div id="{{ g.anchor }}" style="display:flex;flex-direction:column;gap:var(--tl-space-6)">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-prose);padding-top:var(--tl-space-4);border-top:1px solid var(--tl-border-control)">
+        <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">{{ g.over }}</span>
+        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">{{ g.title }}</h2>
+        <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ g.desc }}</p>
+      </div>
+      <sc-for list="{{ g.rows }}" as="row" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+          <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--tl-space-1_5);border-bottom:1px solid var(--tl-border);padding-bottom:var(--tl-space-1_5)">
+            <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);color:var(--tl-brass-text)">{{ row.num }}</span>
+            <h3 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ row.title }}</h3>
+            <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">{{ row.note }}</span>
+          </div>
+          <div style="display:flex;gap:var(--tl-space-6);align-items:flex-start">
+            <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                <span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted)">{{ c.caption }}</span>
+                <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-border);border-radius:var(--tl-radius-lg);overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+                  <sc-if value="{{ c.isVersions }}" hint-placeholder-val="{{ true }}">
+                    <dc-import name="History Versions" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,700px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                  </sc-if>
+                  <sc-if value="{{ c.isVersion }}" hint-placeholder-val="{{ false }}">
+                    <dc-import name="Version Details" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,1400px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                  </sc-if>
+                  <sc-if value="{{ c.isEval }}" hint-placeholder-val="{{ false }}">
+                    <dc-import name="Evaluation Page" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,1100px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                  </sc-if>
+                  <sc-if value="{{ c.isDetails }}" hint-placeholder-val="{{ false }}">
+                    <dc-import name="Candidate Details" state="{{ c.state }}" evaluation="{{ c.evaluation }}" evaluations="{{ c.evs }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,1800px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                  </sc-if>
+                  <sc-if value="{{ c.isRole }}" hint-placeholder-val="{{ false }}">
+                    <dc-import name="Role Page" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,900px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-for>
+
+  <div id="copy" style="max-width:var(--tl-width-content);display:flex;flex-direction:column;gap:var(--tl-space-3);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);padding:var(--tl-space-5)">
+    <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+      <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">Copy</h2>
+      <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">Every new text in Spec 6. {n} = live value. Text reused unchanged from Specs 4 and 5 is listed in that canvas.</p>
+    </div>
+    <sc-for list="{{ copy }}" as="grp" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
+        <h3 style="margin:var(--tl-space-2) 0 0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ grp.title }}</h3>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--tl-space-1) var(--tl-space-4)">
+          <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Element</span>
+          <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Text</span>
+          <sc-for list="{{ grp.items }}" as="k" hint-placeholder-count="8">
+            <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border)">{{ k.el }}</span>
+            <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border);text-wrap:pretty">{{ k.text }}</span>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div id="notes" style="max-width:var(--tl-width-content);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tl-space-3)">
+    <sc-for list="{{ notes }}" as="nb" hint-placeholder-count="2">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);padding:var(--tl-space-4)">
+        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ nb.title }}</h2>
+        <ol style="margin:0;padding:0 0 0 var(--tl-space-2);display:flex;flex-direction:column;gap:var(--tl-space-1)">
+          <sc-for list="{{ nb.items }}" as="it" hint-placeholder-count="6"><li style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);text-wrap:pretty">{{ it }}</li></sc-for>
+        </ol>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const DEVS = { desktop: ['Desktop 1280', '1280px', '800px'], tablet: ['Tablet 834', '834px', '1112px'], mobile: ['Mobile 390', '390px', '844px'] };
+    const mk = (kind, num, title, note, state, opts = {}) => ({ num, title, note,
+      cells: (opts.devices || ['desktop', 'tablet', 'mobile']).map(device => {
+        const [cap, w, h] = DEVS[device];
+        return { device, caption: cap, label: num + ' ' + title + ' · ' + cap, state, evaluation: opts.ev || 'evaluated', evs: opts.evs || '',
+          isVersions: kind === 'versions', isVersion: kind === 'version', isEval: kind === 'eval', isDetails: kind === 'details', isRole: kind === 'role',
+          frame: opts.fixed ? 'fixed' : 'natural', w, h: opts.fixed ? h : 'auto', ih: opts.fixed ? '100%' : 'auto' };
+      }) });
+    const groups = [
+      { anchor: 'versions', over: 'Screen 12 · /roles/[roleId]/history', title: 'Versions list', desc: 'Same header as the other role screens: HISTORY label, role title, “N versions”, Back to role on the right. One row per criteria version, newest first; the whole row is a link to the version. The newest version carries the Current label (word and icon). Desktop: one card with divided rows; tablet folds the date under the version; mobile uses stacked cards. No pagination, even with many versions.',
+        rows: [
+          mk('versions', 'H1', 'Loaded', '4 versions · Version 4 is current', 'loaded'),
+          mk('versions', 'H2', 'Loading', 'Skeleton rows', 'loading'),
+          mk('versions', 'H3', 'Only one version', 'Version 1 marked Current, nothing else', 'single'),
+          mk('versions', 'H4', 'Many versions', '12 versions in one list, no pagination', 'many'),
+          mk('versions', 'H5', 'Error', 'Retry', 'error')
+        ] },
+      { anchor: 'version', over: 'Screen 13 · /roles/[roleId]/history/[versionNumber]', title: 'Version details', desc: 'Header with title, Current label when it is the latest, created date and the count. A version selector switches to another version of the same role. Read-only criteria view like the Role page (description, required and preferred skills, minimum years, custom criteria); title, maximum applications and link settings are not shown. Below: the candidates evaluated with this version, with the Candidate List filter bar without Status. The selection checkbox is reserved for Spec 7 and is drawn unchecked.',
+        rows: [
+          mk('version', 'V1', 'Loaded · older version', 'Version 2 · two rows show “Newer evaluation exists”', 'loaded'),
+          mk('version', 'V2', 'Loaded · current version', 'Version 4 with the Current label', 'current'),
+          { num: 'V3', title: 'Version selector · open state (note only)', note: 'Native select, styled like the Candidate List filter selects. The browser and operating system draw the open list, so it is not shown as a frame. Options: Version 4 (Current), Version 3, Version 2, Version 1. Choosing one goes to that version. Closed state: see V1 and V2.', cells: [] },
+          mk('version', 'V4', 'Loading', 'Page skeleton', 'loading'),
+          mk('version', 'V5', 'No candidates yet', 'No candidates were evaluated with this version yet · no filter bar', 'empty'),
+          mk('version', 'V6', 'No matches', 'Fit Strong match, score ≥ 90 · Clear filters', 'noMatch'),
+          mk('version', 'V7', 'Invalid filters from the page address', 'Inline errors; no list, only “Fix the filters to see candidates.”', 'urlInvalid'),
+          mk('version', 'V8', 'Candidates error', 'Error block with Retry; no partial list', 'error'),
+          mk('version', 'V9', 'Very long description and custom criteria', 'Everything wraps and is shown in full', 'long')
+        ] },
+      { anchor: 'evaluation', over: 'Screen 11 · /roles/[roleId]/candidates/[candidateId]/evaluations/[evaluationId]', title: 'Evaluation page', desc: 'The candidate’s name is the title and a link to the candidate. Below it: evaluation date and time, then “Criteria version N” as a link to that version and a marker (word and icon) saying whether this is the latest evaluation. The full stored result uses the evaluation panel’s look from Candidate Details, without Re-evaluate or any other action. Notes sit quietly above the result.',
+        rows: [
+          mk('eval', 'P1', 'Loaded · latest evaluation', 'Priya Raman · Criteria version 4 · no notes', 'latest'),
+          mk('eval', 'P2', 'Loaded · not the latest, older criteria, truncated', 'Daniel Okafor · Criteria version 2 · both notes stacked', 'notLatest'),
+          mk('eval', 'P3', 'Loading', 'Skeleton', 'loading'),
+          mk('eval', 'P4', 'Error', 'Retry', 'error'),
+          mk('details', 'P5', 'Not found', 'The existing Not found page, unchanged (reference)', 'notFound', { devices: ['desktop'] })
+        ] },
+      { anchor: 'evaluations', over: 'S6-B11 · Candidate details', title: 'Evaluations on Candidate Details', desc: 'Replaces the “All evaluations” placeholder. All of the candidate’s evaluations, newest first; each row is a link to the evaluation page and shows date and time, score, fit label, version and a Latest marker on the newest. No pagination (at most 5). Desktop: main column below the CV viewer; tablet and mobile: after the candidate card.',
+        rows: [
+          mk('details', 'S1', 'One evaluation', '', 'loaded', { evs: 'one' }),
+          mk('details', 'S2', 'Five evaluations (the limit)', 'The panel shows the limit state', 'loaded', { evs: 'five', ev: 'limit' }),
+          mk('details', 'S3', 'First evaluation still processing', 'No evaluations yet', 'loaded', { evs: 'none', ev: 'processing' }),
+          mk('details', 'S4', 'Section loading', 'Skeleton rows inside the section', 'loaded', { evs: 'loading' }),
+          mk('details', 'S5', 'Section error', 'Retry inside the section; the rest of the page works', 'loaded', { evs: 'error' })
+        ] },
+      { anchor: 'rolepage', over: 'S6-B1 · check only', title: 'Role page', desc: 'The Role page already has the History link next to Candidates (n). No change made.',
+        rows: [mk('role', 'R1', 'History link present', 'Candidates (38) · History', 'accepting', { devices: ['desktop'] })] }
+    ];
+    const copy = [
+      { title: 'Versions list (Screen 12)', items: [
+        { el: 'Header', text: 'Label: History · {role title} · {n} versions / 1 version · Back to role →' },
+        { el: 'Row', text: 'Version {n} · Current (newest only) · Created {date} at {time} · {n} candidates evaluated / 1 candidate evaluated' },
+        { el: 'Error', text: 'History couldn’t be loaded · The connection was interrupted before the versions arrived. Nothing has been lost. · Retry' },
+        { el: 'Screen reader', text: 'List name: Criteria versions, newest first · Loading versions · Announced after Retry: Versions loaded.' } ] },
+      { title: 'Version details (Screen 13)', items: [
+        { el: 'Header', text: 'Label: History · Version {n} · Current · {role title} · Created {date} at {time} · {n} candidates evaluated · Back to history →' },
+        { el: 'Version selector', text: 'Native select · Label: Version · Options: Version 4 (Current) · Version 3 · Version 2 · Version 1 (newest first; “(Current)” on the latest)' },
+        { el: 'Read-only line', text: 'This is the version as it was saved. It cannot be changed.' },
+        { el: 'Criteria view', text: 'Description · Criteria · Never shown to candidates · Required skills · Preferred skills · Minimum experience: {n} years · Custom criteria' },
+        { el: 'Candidates area', text: 'Candidates evaluated with this version · {n} candidates evaluated' },
+        { el: 'Filters', text: 'Group captions: Fit · Score · Years of experience · AI estimate · Sort · Fit label: All, Strong match, Possible match, Weak match · Min / Max · Order: Newest evaluation first (default), Highest score first, Lowest score first · Apply · Clear filters · Mobile toggle: Filters · {n} active · {current sort}' },
+        { el: 'Table headers', text: 'Candidate · Score · Fit · Experience · Evaluated (tablet: “Evaluated {date, time}” under the email) · Checkbox column (screen reader): Select for comparison' },
+        { el: 'Row', text: '{name} (link to the evaluation) · {email} · {score} · fit label · {n} years + AI estimate / Not estimated (mobile: Years not estimated) · {date}, {time} · Checkbox (screen reader): Select {name} for comparison' },
+        { el: 'Newer note', text: 'Newer evaluation exists (version {n})' },
+        { el: 'Footer', text: 'Showing page {x} of {y} · {n} candidates (filtered: {m} of {n} candidates match) · Previous · Next (same as the Spec 4 Candidate List)' },
+        { el: 'Empty', text: 'No candidates were evaluated with this version yet' },
+        { el: 'No matches', text: 'No candidates match · None of the {n} candidates match these filters. Try wider ranges, or clear the filters. · Clear filters' },
+        { el: 'Invalid filters', text: 'Fix the filters to see candidates. (field errors and summary as on the Candidate List)' },
+        { el: 'Error', text: 'Candidates couldn’t be loaded · The connection was interrupted before the list arrived. Nothing has been lost. · Retry' } ] },
+      { title: 'Evaluation page (Screen 11)', items: [
+        { el: 'Header', text: 'Label: Evaluation · {candidate name} (link) · Evaluated {date} at {time} · Back to candidate →' },
+        { el: 'Metadata', text: 'Criteria version {n} (link) · Latest evaluation / Not the latest evaluation of this candidate' },
+        { el: 'Notes', text: 'Based on an older version of the criteria · Only part of this CV was assessed because it is very long.' },
+        { el: 'Result', text: 'Same as the Candidate Details panel: Fit score {n} / 100 · fit label · Summary · Strengths {n} · Gaps {n} / No gaps identified · Interview focus areas {n} · Years of experience {n} years + AI estimate / Not estimated · AI-generated assessment. The decision is yours.' },
+        { el: 'Error', text: 'Evaluation couldn’t be loaded · The connection was interrupted before the evaluation arrived. Nothing has been lost. · Retry' },
+        { el: 'Screen reader', text: 'Evaluation result (region) · Loading evaluation · Announced after Retry: Evaluation loaded.' } ] },
+      { title: 'Evaluations section on Candidate Details', items: [
+        { el: 'Section', text: 'Evaluations · {n} evaluations / 1 evaluation' },
+        { el: 'Row', text: '{date}, {time} · {score} · fit label · Version {n} · Latest (newest only; always the current version in the samples)' },
+        { el: 'Empty', text: 'No evaluations yet' },
+        { el: 'Error', text: 'Evaluations couldn’t be loaded. · Retry' },
+        { el: 'Screen reader', text: 'Loading evaluations' } ] },
+      { title: 'Changes to earlier specs (this round)', items: [
+        { el: 'Limit (Spec 5)', text: 'This candidate has reached the limit of {MAX_EVALUATIONS_PER_CANDIDATE} evaluations. (constant, currently 5; the second sentence is removed)' },
+        { el: 'List indicator (Spec 4)', text: 'Updating automatically (shown whenever the list is open)' },
+        { el: 'Public page (Spec 3)', text: 'Role information couldn’t be loaded · The connection was interrupted before the role arrived. Nothing has been lost. · Retry · Form note: You can apply once the role information has loaded.' } ] }
+    ];
+    const notes = [
+      { title: 'Assumptions', items: [
+        'Sample role history: Version 1 (2 Oct), 2 (10 Oct), 3 (18 Oct), 4 (23 Oct, current). Counts: 2, 6, 4 and 4 candidates evaluated. The Role page sample now reads “History · 4 versions” and “Version 4”.',
+        'Mei Tanaka’s latest evaluation is 24 Oct 2026 at 09:41 with Criteria version 4 (score 86). The older-criteria frames E8 and E10 show Criteria version 3. A failed re-evaluation note is dated 25 Oct.',
+                '“N candidates evaluated” counts different candidates who have at least one stored evaluation with that version.',
+        'The version selector is a native select (keyboard and screen-reader behaviour come from the browser). Choosing a different version navigates to it; there is no Apply button.',
+        'The description card on Version details does not show “Shown on the application page”, because an old version is no longer shown to candidates. The criteria card keeps “Never shown to candidates”.',
+        'Version details rows link to that version’s evaluation of the candidate, not to the candidate.',
+        'The selection checkbox toggles in the prototype, but nothing else happens. The selection bar and comparison belong to Spec 7.',
+        'The Version details footer matches the Spec 4 Candidate List: Showing page {x} of {y} · total, with Previous and Next; 10 rows per page.',
+        'Candidates error on Version details hides the filter bar and the list; the criteria stay visible.',
+        'Empty state sample: Version 4 before anyone was evaluated with it (count 0).',
+        'Evaluation page: the stored result is shown at 8 of 12 columns on desktop, like the main column on Candidate Details.',
+        'Evaluation page not found reuses the Candidate not found page unchanged, as asked.',
+        'Latest and Current share one marker style: accent tint, badge-check icon and the word. Not latest uses a quiet stone marker with a history icon.',
+        'Evaluations section: failed attempts are not listed, because they have no stored result.',
+        'Evaluations section: the five-evaluation frame mixes versions: the two newest (23 and 24 Oct) use version 4, the three older (20 and 21 Oct) use version 3. Latest is always the newest row.',
+        'Section error and loading on Candidate Details affect only the Evaluations section.',
+        'Spec 3: the role-information error keeps the form visible but locked (fields read-only, Submit disabled) so the page keeps its shape.',
+        'Spec 3: a bullet needs “- ” or “• ” as the very first characters of the line; “  - item” stays ordinary text.',
+        'Sample candidates and all evaluation text are invented.'
+      ] },
+      { title: 'New sizes without a token', items: [
+                        'Version select width 280px on desktop and tablet (full width on mobile).',
+        'Evaluations row: date column 11em, marker column 6em, row height 56px on desktop.',
+        'Version list row height 72px on desktop; checkbox column 52px / 64px.'
+      ] }
+    ];
+    return { groups, copy, notes };
+  }
+}
+</script>
+</body>
+</html>
