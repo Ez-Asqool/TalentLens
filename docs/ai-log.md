@@ -257,6 +257,46 @@ How AI was used to build this project, and where human judgment changed the resu
 - **Result:** commits `c9196cd` (limit 5, specs v2.5), `bf3b1f6` (list refresh, specs v2.7, D-56) and `b71c5c1` (shorter text, hand check of the limit, specs v2.8)
 - **Lesson:** Manual use of the real product found two product decisions (the limit, the refresh) that no test would have found
 
+### Day 14: Spec 6 design, the History screens (2026-10-25)
+- **Tool:** Claude chat, Claude Design
+- **Goal:** the versions list, the version details page, the evaluation page and the Evaluations section on the candidate details page (S6-B1 to S6-B13), and the design changes to earlier specs (limit 5, "Updating automatically", the public page role error, the bullet rule)
+- **Prompt:** "Spec 6 design" (the first brief is not in the archive, see the open questions) and "Spec 6 design, four corrections" (see the archive)
+- **AI produced:** Four new files (the three screens and a canvas with 68 frames: loading, empty, error, no matches, invalid filters, very long text, at 1280, 834 and 390) and changed files for the earlier specs, with copy tables and an assumptions list
+- **I checked:** The assumptions list and its "Two things to decide" note first. I opened the files and looked for the footer, the selector and the sample data. I found a custom selector, a footer without "Showing page X of Y", sample data that disagreed with itself, and two tokens listed as new that the repository already has
+- **I changed or rejected:** I sent four corrections (the footer of the Candidate List, one sample set with version 4 as the current one, a native select, no token files). I checked the files afterwards: three `<select>` tags, no listbox left, the footer text in place, no token file exported
+- **Result:** commit `d59949a` (eleven design files)
+- **Lesson:** One sentence in my brief ("no Page x of y", meant for the PDF viewer toolbar only) became a design rule on the wrong screen. A brief should say where a rule applies
+
+### Day 14: Spec 6, Stage A, the backend (2026-10-25)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** read-only History endpoints: the versions list, a version's details, the candidates of a version, a candidate's evaluations and one evaluation (S6-B1 to S6-B3, S6-B5 to S6-B9, S6-B11 to S6-B16; specs v2.9, architecture v1.18)
+- **Prompt:** "Spec 6 Stage A" and "Stage A, my decisions after the plan" (see the archive)
+- **AI produced:** A new `app/history` feature with five GET endpoints and no migration, table or constant; one public function in the candidates service so History reuses the Spec 4 filter rules; 16 new tests. The full backend suite: 435 passed in 54 min 20 s
+- **I checked:** Its plan before "yes": two endpoints for version details (criteria, and the candidates list) so the criteria stay visible if the list fails; email in the rows; no AI-estimate field (every years value is an estimate); a sent status ignored. The report: the read-only test copies the rows of four tables before and after every History call, and a source test checks that the History code contains no write
+- **I changed or rejected:** I approved its four questions and asked that "status is ignored" become a new ID (S6-B17) with a short note, and that the report name every slow or flaky test. It limited the version number to a Postgres integer, so a huge number gives 404 and not a database error
+- **Result:** commit `4dc3cd1`. Ticked by backend tests alone: S6-AC2, AC3, AC4, AC5, AC8, AC9, AC11, AC12, AC18
+- **Lesson:** The suite is slow because each database test crosses the network to the development project (History alone added about 10 minutes). I wrote it down for before deployment
+
+### Day 14: Spec 6, Stage B, the frontend, and a Spec 3 fix (2026-10-25)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** the three History screens, the Evaluations section on the candidate details page, and the Spec 3 error when the role information cannot be loaded, as designed (S6-B1 to S6-B17, S6-E1 to S6-E15, S3-B13; specs v2.10 and v2.11, architecture v1.19)
+- **Prompt:** "Spec 6 Stage B" and "Stage B, my decisions after the plan" (see the archive)
+- **AI produced:** The pages, a `features/history` module, and shared code moved out of the candidates feature (filter bar, pagination, criteria list, list address rules); 652 frontend tests, lint, type check and build pass; a browser pass at 1280, 834 and 390 (42 page loads, no horizontal scroll) with mocked answers; the Spec 3 error block with a locked form (S3-B13, S3-AC29)
+- **I checked:** Its plan before "yes". It found that the Spec 3 error in the code differs from the design and did not change it silently. It noted that the version page needs a third request (the list of versions) for the selector. After the report I read what was real and what was mocked: it cannot sign in to my account, so every answer was a mock. The Spec 4 and Spec 2 tests passed unchanged after the move
+- **I changed or rejected:** I decided three questions: the selection checkbox is drawn unchecked in every row and does nothing until Spec 7 (so Spec 6 must not be deployed alone); the text of the page-level error of a version (a new ID, S6-E15); and the Spec 3 fix comes last, as its own piece. I refused to split `specs.md` between two commits with `git add -p`, so it is one commit
+- **Result:** commit `11d7a9d` (71 files). Ticked by component tests: S6-AC1, AC6, AC7, AC10, AC13 to AC17, AC19 to AC21 and S3-AC29. S5-AC25 stays open
+- **Lesson:** "Tested with mocks" is not "works with my data". The hand check with real data is a separate step
+
+### Day 14: Spec 6, manual checks with real data, and a stuck re-evaluation (2026-10-25)
+- **Tool:** Claude chat (checklist), my browser, Claude Code (diagnosis, notes in the spec)
+- **Goal:** prove by hand what the mocks cannot: real versions, real evaluations on two versions, every History page, the wrong addresses, the phone width
+- **Prompt:** "Stuck re-evaluation, diagnosis", "Start the dev servers", "Stop the dev servers" and "Spec 6 manual checks recorded" (see the archive)
+- **AI produced:** A ten-item checklist, a read-only diagnosis with evidence, and the notes in the specs
+- **I checked:** I edited the role "Backend Developer (Node.js)" so it got criteria version 2, and re-evaluated Omar for real. Then: the versions list and counts, version 1 and version 2 details, the select, the "Newer evaluation exists (version 2)" note, filters, sorts and the footer, the evaluation page of the older evaluation, the Evaluations section, wrong addresses, the phone width, and the checkbox. All passed. I first thought the checkbox was missing because I looked in the normal Candidates list; it is in the version details table
+- **I changed or rejected:** My first Re-evaluate stayed on "Re-evaluation in progress", also after I restarted the servers. I asked Claude Code for a diagnosis with no changes. Evidence: the candidate had waited about 17 minutes and was never claimed, no failure was stored, the OpenAI key was valid (a free models call), `WORKER_ENABLED` was on by default, and no backend process was running at all. I had asked Claude Code to start the servers, and they stopped with its session. I asked it to start both again and keep the session open; the re-evaluation then worked. I did not send the prompt about a missing checkbox. I had it stop both servers at the end
+- **Result:** commit `3d36b58` (specs v2.12)
+- **Lesson:** A candidate stuck on Processing with a valid key means the worker is not running. Check the worker before the key. Servers started inside a Claude Code session stop with it
+
 ---
 
 ## Corrections
@@ -329,6 +369,14 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 13 | Claude Code | Its smoke script pressed Re-evaluate, then stopped on a locator error before recording it, so the rerun pressed it again and spent one of the four real evaluations | process | Its report | No change to the limit of four; the script was fixed |
 | 13 | Me | I expected the medium CV to be "Possible match". It scored 42 because my CV had no TypeScript or PostgreSQL, which the role requires | my own mistake | Reading the gaps of the evaluation | The result stands; a CV for the "Possible" band is still to be made |
 | 13 | Claude Design | The limit text had a second sentence ("Delete the candidate to start over.") that I did not need, and the limit sample was 10 | design | My own use of the limit state | Text shortened in the code and the limit lowered to 5; the design files still say 10 |
+| 14 | Me | My Claude Design brief said "no Page x of y", meant only for the PDF viewer toolbar, and the design applied it to the Version details footer, so it differed from the Candidate List footer | my own mistake | Claude Design's own question in "Two things to decide" | A correction prompt: the same footer as the Candidate List |
+| 14 | Claude Design | The sample data disagreed with itself: the Role Page said "2 versions" and "Version 2", and Candidate Details used version 3, while the new History sample has four versions | design | Its "Two things to decide" note and my review | One sample set; the current version is 4 in every frame |
+| 14 | Claude Design | The version selector was a custom listbox, built so that its open state can be drawn | over-engineering | Reading its assumptions | A native select styled like the filter selects; the open state is a note in the canvas |
+| 14 | Claude Design | Its "needs a new token" list had two tokens that the repository already has (`--tl-width-measure`, `--tl-width-reason`), and its token files are older than mine | wrong fact | I knew the repository tokens | Told it to export no token file and list only genuinely new sizes |
+| 14 | Claude Code | Its browser check of the new pages used mocked answers only, because it cannot sign in to my account | process | Its report said so | I checked every page by hand with real data |
+| 14 | Claude Code | It proposed to split `specs.md` between two commits with `git add -p` | process | I am not comfortable with interactive git | One commit for both pieces |
+| 14 | Claude Code | The dev servers it started stopped with its session, so my later Re-evaluate waited about 17 minutes with no worker | process | The list stuck on Processing; a read-only diagnosis | It restarted both servers and kept the session open |
+| 14 | Chat | The checklist item for the selection checkbox did not name the page, so I looked in the normal Candidates list and thought it was missing | process | I searched the version details page myself | The wording was fixed in the chat; no defect |
 
 ---
 
@@ -363,6 +411,11 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - **Hold a constant to the spec table in both languages.** One test reads the Constants table in `specs.md`: the frontend test already did, and a backend test now does the same, so a changed number cannot drift.
 - **Prove a test guards a rule by removing the rule.** Claude Code removed the "refresh once" guard and the filter-panel fix, and the two tests failed, so they really guard those two behaviours.
 - **Test at the cheapest real level first.** Two real AI calls in Stage A showed the real behaviour (95 and 0) at about half a cent.
+- **Ask the design tool to make the sample data agree.** "The current version is 4: check every Criteria version and every Latest marker." Then no frame contradicts another.
+- **Ask for a diagnosis first, with no changes.** "Diagnosis only, read-only first, wait for my yes." Claude Code answered with evidence (the candidate's row, a free key check, the process list) and changed nothing.
+- **Prove "read only" with a snapshot.** A test copies the role's rows in four tables before and after every History call, and a second test checks that the History code names no write.
+- **Let the plan review catch a difference between code and design.** Claude Code said the Spec 3 error differs from the design, did not change it silently, and it became a separate last step.
+- **Check the worker before the key.** A candidate stuck on Processing with a valid key meant no worker was running; the database row, a free key check and the process list showed it in minutes.
 
 ## Rejected or postponed AI suggestions
 
@@ -408,6 +461,13 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 13 | Refresh of the details page while a candidate is processing | Done in Spec 5 Stage B | The details page re-reads its own data while processing or re-evaluating |
 | 13 | Trying the limit by hand at 10 evaluations | Replaced | At 5 it costs little, and I saw the limit state by hand |
 | 13 | Prompt changes (score bands, relevant years, overqualification, an injection warning) | Postponed to a new prompt version `eval-v2` | Not needed for V1 to work; to decide before the public link |
+| 14 | A custom listbox for the version selector, to draw it open | Rejected | A native select; the open state is a note in the canvas |
+| 14 | Split `specs.md` between two commits with `git add -p` | Rejected | Interactive git; one commit for both pieces |
+| 14 | A selection count, a Compare button and a limit on the version page | Postponed to Spec 7 | S6-B10 only draws the checkbox; Spec 6 must not be deployed alone |
+| 14 | Automatic refresh of the versions list and the version page | Not built | Spec 6 does not ask for it; the pages read when opened |
+| 14 | A browser check of the History pages with real data by Claude Code | Replaced by my own hand check | It cannot sign in to my account; it used mocked answers |
+| 14 | One shared "Role not found" block (the roles feature keeps its own copy, different only in the tablet touch target) | Postponed | Claude Code noticed it and left it |
+| 14 | A `.bat` file that starts both dev servers | Postponed | Optional; useful so the servers do not depend on a Claude Code session |
 
 ## Open questions and follow-ups
 
@@ -433,14 +493,19 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Add to the prompt archive the verbatim Claude Design prompts for Spec 2 (the first design prompt and the eight revisions); only the Claude Code prompts and the link fix are archived below
 - Known limit: the leave-without-saving dialog cannot catch the browser Back button (S2-E21 is partly covered)
 - Check the Role form and the role dialogs with a screen reader (the tests cover ARIA attributes and live regions only). The public application page was checked with Narrator on 2026-10-20, and the candidate list, details page and delete dialog on 2026-10-22
-- Criteria still open after Spec 5: S5-AC25 (until Spec 6 pages exist); S4-AC15 (more than one page of candidates), S4-AC16 to AC19, AC24 to AC27, AC29 to AC31 (final check of filters and sort with real evaluations); S1-AC13 (a signed-in user's token); S5-AC7 was proven by the settings and a mapped error, not by waiting
+- Criteria still open after Spec 5: S5-AC25 (proven by a test for the History pages on 2026-10-25; it closes with Spec 7's comparison popup); S4-AC15 (more than one page of candidates), S4-AC16 to AC19, AC24 to AC27, AC29 to AC31 (final check of filters and sort with real evaluations); S1-AC13 (a signed-in user's token); S5-AC7 was proven by the settings and a mapped error, not by waiting
 - Prompt version `eval-v2` (before the public link): describe what the score ranges mean; make "years of experience" the relevant experience for the role (a nurse showed "6 years"); do not judge overqualification (one evaluation said the candidate's seniority may be above the role); optionally warn the recruiter when a CV contains an injection attempt; the years field is a whole number (3.5 years showed as 3)
 - Make a CV for the "Possible match" band (the medium CV scored 42)
-- Update the design files: the limit of 10 in `Candidate Details.dc.html` and `Candidates Screens.dc.html` (now 5, and without "Delete the candidate to start over."), the indicator text "Updating automatically" in the list design, and the values that are not tokens (800 ms, 5 px, 52 ch)
+- Done in the Spec 6 design round (commit `d59949a`): update the design files: the limit of 10 in `Candidate Details.dc.html` and `Candidates Screens.dc.html` (now 5, and without "Delete the candidate to start over."), the indicator text "Updating automatically" in the list design, and the values that are not tokens (800 ms, 5 px, 52 ch)
 - A Spec 3 test ("closed page") failed once under load and passed on re-runs; find the timing cause
 - Before sharing the public link: the OpenAI key without a 7-day expiry, a spending limit in OpenAI Billing, and a check of the model name and prices; the worker is on in production (`WORKER_ENABLED`); the list refresh asks the server every 30 seconds per open tab (it also keeps a free host awake)
 - Try the limit of 5 by hand (S5-AC18 was seen by hand; the real run to the limit with the new text is optional)
-- Delete the throwaway Supabase user of the Spec 5 smoke test (emails only: the one named in the report)
+- Done 2026-10-25: delete the throwaway Supabase user of the Spec 5 smoke test (emails only: the one named in the report)
+- Spec 6 must not be deployed alone: the selection checkbox does nothing until Spec 7 (S6-B10)
+- Speed up the backend tests: the full suite took 54 min 20 s (435 tests) because every database test goes over the network to the development project. The slowest are `test_filters_use_the_latest_score_and_combine_with_and` (108 s) and `test_every_closed_link_gets_the_same_answer_and_stores_nothing` (101 s), and three of the new History tests (65 to 88 s)
+- Add to the archive the first Spec 6 brief for Claude Design (only its four corrections are archived): paste it from the Claude Design chat
+- Next: Spec 7 design (selection bar, comparison popup for 2 to 4 candidates of one version), then its build. S5-AC25 closes with it
+- Optional: a `.bat` file that starts both dev servers, so a re-evaluation never waits for a worker that stopped with a Claude Code session
 - Case study (Day 27): use the Corrections table as its "human corrections" section
 
 ---
@@ -1533,5 +1598,146 @@ Small copy change: remove the second sentence from the limit text on the evaluat
 3. Also record in S5-AC18 that the owner checked the limit by hand on 2026-10-24: the Re-evaluate button was disabled with the reason text at the limit of 5 (the limit text before this change). Keep the earlier proof notes.
 4. Update the panel tests, run lint, typecheck, the evaluation panel tests and the build. No backend change.
 Do not touch backend/.env, docs/ai-log.md or docs/design. Restate your plan and wait for my "yes" only if something is different from the above; otherwise go ahead and report the file list for git add.
+
+
+
+Day 14: Spec 6 design, four corrections (Claude Design):
+
+Thank you. Four corrections, then re-export only the files you change:
+1. Version details footer: use the same footer as the Spec 4 Candidate List as built: "Showing page {x} of {y} · {n} candidates" (filtered: "{m} of {n} candidates match") with Previous and Next. My earlier note about "no Page x of y" was only about the PDF viewer toolbar. Apply to all frames and the copy table.
+2. Sample data consistency. The role's current version is 4. Update the Role Page sample ("History · 4 versions", "Version 4") and the Candidate Details sample: Mei Tanaka's latest evaluation uses Criteria version 4 (evaluated after 23 Oct), and in the five-evaluation frame the rows mix versions 3 and 4 with the newest on version 4. The older-criteria frames (E8, E10) keep an older version number. Check that every "Criteria version" and every "Latest" marker agrees with this.
+3. Version selector: replace the custom listbox with a native select, styled like the selects of the Candidate List filter bar, with options "Version 4 (Current)", "Version 3", "Version 2", "Version 1". Show the open state only as a note in the canvas (a native select cannot be drawn open). Update the copy table and assumptions.
+4. Do not export or change any token file (the repository tokens are newer than yours: --tl-width-measure and --tl-width-reason already exist there). Remove those two from your "needs a new token" list. List only the genuinely new sizes.
+Also confirm that every frame in the History Screens canvas renders (you said a check was still running).
+
+
+
+Day 14: Spec 6 Stage A, backend (Claude Code):
+
+Spec 6 — History — Stage A (backend only).
+
+Read first, in this order: docs/specs.md (Spec 6, plus Specs 4 and 5 where Spec 6 builds on them, and the Constants table), docs/architecture.md, docs/decisions.md. The design files in docs/design (History Screens, History Versions, Version Details, Evaluation Page, and the Evaluations section in Candidate Details) are reference only, to see which data each screen needs. Do not touch the frontend in this stage.
+
+Rules, as before:
+1. Do not write code yet. First restate your plan in your own words: the endpoints, response shapes, query parameters, the data model changes (if any), the tests, and which Spec 6 backend IDs (S6-B…, S6-AC…, S6-E…) each part covers. Then wait for my "yes".
+2. If anything in the specs, decisions, architecture or the design files contradicts something else, or the design needs data the spec does not cover, stop and tell me. Do not invent behaviour and do not renumber IDs. New IDs are appended only.
+3. Reuse existing patterns and code: the Spec 4 candidate list filters, sorting and pagination (same validation and error format), ownership checks (a recruiter never sees another recruiter's role, version or evaluation; missing and not-owned give the same not-found answer), the existing error format, and the constants rule (constants live in core/constants.py and are checked against the specs Constants table by a test).
+4. History is read only: no endpoint in this stage may create, change or delete anything.
+
+What the screens need from the backend (check each against the spec, do not assume):
+- Versions list of a role: every criteria version, newest first, with version number, created date and time, whether it is the current one, and the number of different candidates that have at least one stored evaluation made with that version. No pagination.
+- Version details: that version's criteria exactly as saved (description, required skills, preferred skills, minimum years, custom criteria), created date, current flag, and the list of candidates evaluated with that version. One row per candidate: that candidate's latest evaluation on that version, with score, fit label, years and AI-estimate flag, evaluation date, evaluation id, and whether a newer evaluation of the same candidate exists on a newer version (and which version number). Filters as in the Candidate List but without Status; sorts: newest evaluation first (default), highest score, lowest score; 10 per page; invalid filters give the same errors as Spec 4.
+- One evaluation: the full stored result, candidate id and name, evaluation date, the criteria version number it used, whether it is the latest evaluation of that candidate, and the flags the page shows as notes (made with an older criteria version than the current one; CV was truncated).
+- Candidate's evaluations: all stored evaluations of one candidate, newest first, each with id, date, score, fit label and version number, and which one is the latest. Failed attempts are not listed (they have no stored evaluation). No pagination (maximum is MAX_EVALUATIONS_PER_CANDIDATE).
+
+Tests: cover every rule above, ownership (other recruiter, wrong role for the candidate or evaluation, missing ids), empty states (a version nobody was evaluated with), a candidate with evaluations on two versions, filters and sorts, pagination, and that nothing in this stage writes to the database. Run the full test suite and tell me the result, and name any test that was already slow or flaky.
+
+When finished, report: which Spec 6 backend IDs are covered, which are not yet (and why), which acceptance criteria you ticked (only those fully proven by a test or a real run), any decision or spec change you made (with its new ID), and the exact files changed. Do not commit; I commit myself.
+
+
+
+Day 14: Spec 6 Stage A, my decisions after the plan:
+
+yes
+
+Answers to your four points: (1) two endpoints for version details and its candidate list is fine; (2) include email in the rows; (3) no AI-estimate flag field, null means Not estimated; (4) ignore a sent status parameter.
+
+Two small additions while you build:
+- Add the new History endpoints to the architecture endpoint list and record the "status ignored" choice as a short note in the specs (with a new ID, appended, nothing renumbered).
+- At the end, run the full backend suite and tell me the result, naming any test that was slow or flaky, as asked before.
+
+Then report as agreed: covered and uncovered IDs, ticked criteria, files changed. Do not commit.
+
+
+
+Day 14: Spec 6 Stage B, frontend (Claude Code):
+
+Spec 6 — History — Stage B (frontend only). Stage A (backend) is done and pushed (commit 4dc3cd1): do not change the backend unless you find a real contradiction, and then stop and tell me.
+
+Read first, in this order: docs/specs.md (Spec 6 with its Stage A notes, plus Specs 4 and 5 where Spec 6 builds on them, and the Constants table), docs/architecture.md (screens and components sections), docs/decisions.md, and the Stage A code in backend/app/history (the response shapes are the contract). The design files in docs/design are the visual source: History Screens (the canvas with all states and the copy tables), History Versions, Version Details, Evaluation Page, Candidate Details (the Evaluations section, S1–S5 frames), Candidate List, Role Page. File names have spaces.
+
+Rules, as before:
+1. Do not write code yet. First restate your plan in your own words: routes, components (and which existing ones you reuse, for example the shared EvaluationResult and FitLabel, the Candidate List filter bar, table, cards, footer and pagination, the request helper, and the Spec 5 failure and note texts), the states of each screen, the tests, and which Spec 6 frontend IDs each part covers. Then wait for my "yes".
+2. If the specs, decisions, architecture or design files contradict each other, or the design needs something the backend does not return, stop and tell me. Do not invent behaviour and do not renumber IDs. New IDs are appended only.
+3. Follow the design files closely: copy text exactly from the copy tables, use the --tl-* tokens (the repository tokens are the source of truth, never copy token files from the design), and for the few sizes the design lists as "without a token" use the nearest existing token and tell me which ones you chose.
+4. History is read only: no Edit, Delete or Re-evaluate control anywhere in this stage.
+
+Screens to build (check each against the spec before building):
+- 12 Versions list: /roles/[roleId]/history, with its loading, one-version, many-versions and error states.
+- 13 Version details: /roles/[roleId]/history/[versionNumber], a read-only criteria view, a native select to switch version ("Version N (Current)" on the latest), the candidates evaluated with this version using the Candidate List filter bar without Status, the three sorts, the same footer as the Candidate List ("Showing page X of Y · N candidates" and "m of n candidates match" when filtered), "Newer evaluation exists (version N)", and all states in the design (loading, no candidates yet, no matches, invalid filters from the page address, candidates error that leaves the criteria visible, very long text). The selection checkbox is reserved for Spec 7: follow what S6-B10 says and tell me exactly what you did.
+- 11 Evaluation page: /roles/[roleId]/candidates/[candidateId]/evaluations/[evaluationId], with the Latest or Not-the-latest marker, the criteria version link, the older-criteria and truncated notes, loading and error states, and the existing Not found page for anything missing or not owned.
+- Evaluations section on Candidate Details: replaces the "All evaluations" placeholder; newest first, Latest marker, one row links to the evaluation page; no pagination; section loading and section error with Retry that do not affect the rest of the page.
+- Role page: check that the History link points to the real page now.
+- Changes to earlier specs that are already in the repository design files and must match the code: check that the Spec 3 public page role-information error, the bullet rule, the limit text and the list indicator already behave as the design shows; report anything that differs instead of silently changing it.
+
+Quality: accessibility as in the design (word and icon on every status, focus, announcements, the select's label), the three widths (1280, 834, 390), no layout shift, plain text everywhere (never HTML), nothing from the model or prompt version shown in the UI (this is the visible half of S5-AC25: please prove it with a test).
+
+Tests: unit and component tests for every state above, URL-parameter validation, and the API layer; run lint, type check, the unit tests, and a build. For any browser check with the real backend, use the existing data and do NOT trigger new real evaluations without asking me first (each costs money and a candidate has a limit of 5).
+
+When finished, report: which Spec 6 frontend IDs are covered and which are not (and why); which acceptance criteria you ticked (only those fully proven); which sizes you mapped to nearest tokens; any decision or spec change with its new ID; and the exact files changed. Do not commit; I commit myself.
+
+
+
+Day 14: Spec 6 Stage B, my decisions after the plan:
+
+yes
+
+1. Selection checkbox: go with your recommendation (unchecked native checkbox per row, label "Select {name} for comparison", ticked rows held in the page, no count, no Compare, no limit). Add a short note in specs that it does nothing visible until Spec 7 and that Spec 6 must not be deployed alone.
+2. Version page-level error (S6-E14): yes, use your proposed text. Add the copy and a new appended ID for it.
+3. Spec 3 role-information error: fix it, but as the LAST step, after Stage B is finished and tested. First compare the Spec 3 text in specs.md with the design; if the spec says something different from the design, stop and tell me instead of changing it. Make it a separate piece of work with its own test and its own list of files in your report, so I can commit it separately. Append any new IDs; do not renumber.
+
+Everything else in your plan is approved, including the shared-code move (the Spec 4 and Spec 2 tests must pass unchanged), the nearest-token mapping, and no real evaluations in browser checks. Do not commit.
+
+
+
+Day 14: stuck re-evaluation, read-only diagnosis (Claude Code):
+
+Diagnosis only, do not change any code or data yet.
+
+Problem: on my local development setup, a re-evaluation of a candidate (Omar Haddad, role Back-end Developer, whose criteria I just edited to create version 2) stays on "Re-evaluation in progress" forever, in the list as Processing and on the details page. I restarted the backend and frontend and it is still stuck. Nothing like this happened in the earlier Spec 5 manual checks.
+
+Please find out why, read-only first:
+1. Read the AI worker code and its settings (WORKER_ENABLED and related), the stuck-job handling (D-54), and the OpenAI call path (including how errors and timeouts are turned into the failure reasons).
+2. Look at the state of this candidate's pending evaluation job in the development database (read only queries: what status, when started, any failure stored), and at the current backend log if there is one.
+3. Check whether the OpenAI key in my local environment file is still valid, with the smallest possible check that does not create an evaluation and does not print the key (for example a models-list call or a status check). If that is not possible without cost, tell me instead of trying.
+4. Tell me the cause with evidence, and propose the smallest fix. Wait for my "yes" before changing anything, and do not trigger any new evaluation without asking me.
+
+
+
+Day 14: start the dev servers (Claude Code):
+
+yes. Start the backend with the documented command (uvicorn app.main:app --reload --no-access-log, from backend/) and the frontend (npm run dev, from frontend/), both in the background so they keep running. Then:
+1. Confirm both are up (ports 8000 and 3000), and show me the backend terminal output after about 10 seconds: I expect the worker line "candidate 22028977-... timed_out" for the stuck candidate.
+2. Check the candidate is back to Evaluated with his old result.
+3. Do NOT click or trigger Re-evaluate; I will do that myself in the browser.
+4. Tell me the process ids, and what I must do so the servers are not stopped when this session ends or is closed. Keep this session open while I test.
+
+
+
+Day 14: stop the dev servers (Claude Code):
+
+Please stop the backend (uvicorn) and the frontend (npm run dev) dev servers that you started, by their process ids. Confirm that nothing is listening any more on ports 8000 and 3000 and that no uvicorn, Python or Node process of this project is left. Do not change any code or data, and do not commit.
+
+
+
+Day 14: Spec 6 manual checks recorded (Claude Code):
+
+Record my manual checks of Spec 6 in docs/specs.md. Notes only: no code change, no backend or frontend file, and do not touch docs/ai-log.md, docs/design or backend/.env.
+
+What I did on 2026-10-25, in the browser, with real data (the dev backend and frontend running, a real OpenAI call): I edited the role "Backend Developer (Node.js)" so it got criteria version 2, and re-evaluated the candidate Omar Haddad for real, so he has evaluations on version 1 and on version 2. Then I checked, and everything below passed:
+1. Versions list from the role page's History link: Version 2 with the Current label, Version 1 below it, and a candidate count on each (S6-AC1, S6-AC4).
+2. Version 1 details: the criteria as originally saved, the version select, and the note "Newer evaluation exists (version 2)" on Omar's row (S6-AC5, S6-AC7, S6-AC10).
+3. Switching with the select to version 2: the new criteria and only the candidates evaluated with it (S6-AC7, S6-AC8).
+4. Filters and sorts on version 1 (fit label, minimum score, the sorts, Clear filters), and the footer "Showing page 1 of 1 · N candidates" and, when filtered, "m of n candidates match" (S6-AC11, S6-AC12).
+5. The evaluation page of Omar's older evaluation: the full result, the "Criteria version 1" link, the "Not the latest evaluation of this candidate" marker, the older-criteria note, and "Back to candidate" (S6-AC15, S6-AC16, S6-AC21).
+6. Candidate details: the Evaluations section lists his evaluations newest first with Latest on the top row, a row opens that evaluation, and the Re-evaluate button is visible and enabled (I did not press it) (S6-AC14).
+7. Wrong addresses: /history/abc and /history/99 show the Role not found page, and ?fit=xyz on a version page shows the filter errors and no list.
+8. Mobile width (about 390 px): the versions list, version details and evaluation page, with no horizontal scroll.
+9. The selection checkbox (S6-B10) is in every row of the version details table, can be ticked and unticked, and nothing else happens. I first looked for it in the normal Candidates list; it is only in the version details table, so there was no defect.
+
+Please:
+- Add one short "manual by the owner, 2026-10-25, in the browser with real data: ..." note to each criterion above where my check really matches it, keeping the existing proof text exactly as it is. Do not tick or untick anything. If a check matches no criterion (7, 8), add it to the note of the closest one or to the S6-B10 note for 9, and say which you chose.
+- Bump specs.md to 2.12 (a "Previous" entry like the v2.6 manual-check one) and update every header or status line that the v2.6 manual-check commit updated.
+- Report the exact lines you changed and the file list for git add. Do not commit.
 
 ````
