@@ -23,7 +23,7 @@ import {
 import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
 import { useScreenLayout } from "@/lib/useScreenLayout";
 import { SORT_WORDS, evaluatedCountText, versionTitle } from "../../labels";
-import type { VersionDetail } from "../../types";
+import type { VersionDetail, VersionSelection } from "../../types";
 import { useVersionCandidates, type VersionCandidatesData } from "../../useVersionCandidates";
 import { VersionCandidateRows } from "./VersionCandidateRows";
 import styles from "./VersionDetails.module.css";
@@ -36,8 +36,7 @@ const SKELETON_ROWS = 5;
 type VersionCandidatesProps = {
   roleId: string;
   version: VersionDetail;
-  selected: ReadonlySet<string>;
-  onToggle: (candidateId: string) => void;
+  selection: VersionSelection;
   // The role or the version is gone (deleted meanwhile): the page shows Not found.
   onVersionMissing: () => void;
 };
@@ -45,7 +44,7 @@ type VersionCandidatesProps = {
 // "Candidates evaluated with this version" (S6-B5 to S6-B10). The address holds the filters, sort,
 // and page (S6-B9), so reload and Back keep them; every change pushes a new address. A status in
 // the address is removed from it (S6-B17). A failed list leaves the criteria above in place.
-export function VersionCandidates({ roleId, version, selected, onToggle, onVersionMissing }: VersionCandidatesProps) {
+export function VersionCandidates({ roleId, version, selection, onVersionMissing }: VersionCandidatesProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -118,8 +117,9 @@ export function VersionCandidates({ roleId, version, selected, onToggle, onVersi
           data={loadedData}
           query={parsed.query}
           isUpdating={list.isUpdating}
-          selected={selected}
-          onToggle={onToggle}
+          selection={selection}
+          onRefresh={list.refresh}
+          onVersionMissing={onVersionMissing}
           onApply={apply}
           onClear={clear}
           onPage={showPage}
@@ -135,8 +135,9 @@ type LoadedCandidatesProps = {
   data: VersionCandidatesData;
   query: ListQuery;
   isUpdating: boolean;
-  selected: ReadonlySet<string>;
-  onToggle: (candidateId: string) => void;
+  selection: VersionSelection;
+  onRefresh: () => void;
+  onVersionMissing: () => void;
   onApply: (filters: ListFilters, sort: SortOrder) => void;
   onClear: () => void;
   onPage: (page: number) => void;
@@ -148,8 +149,9 @@ function LoadedCandidates({
   data,
   query,
   isUpdating,
-  selected,
-  onToggle,
+  selection,
+  onRefresh,
+  onVersionMissing,
   onApply,
   onClear,
   onPage,
@@ -160,6 +162,12 @@ function LoadedCandidates({
   const hasRows = result !== null && result.candidates.length > 0;
   // Only a change of the applied filters or sort remounts the panel (as on the candidate list).
   const panelKey = listQueryToSearch({ ...query, page: FIRST_PAGE });
+  // While the filters in the address are invalid there is no list, so the version's count is used.
+  const versionCandidateCount = result?.totalCount ?? version.evaluatedCandidateCount;
+  // The selection bar is shown whenever the version has candidates (Spec 7 design), also when the
+  // filters hide all of them; it is pinned to the bottom of the screen on mobile.
+  const hasSelectionBar = versionCandidateCount > 0;
+  const shownIds = new Set(result?.candidates.map((row) => row.candidateId) ?? []);
 
   return (
     <>
@@ -174,6 +182,14 @@ function LoadedCandidates({
           onClear={onClear}
         />
       )}
+      {hasSelectionBar &&
+        selection.render({
+          version,
+          shownIds,
+          versionCandidateCount,
+          refreshList: onRefresh,
+          markVersionMissing: onVersionMissing,
+        })}
       <div aria-busy={isUpdating} className={isUpdating ? styles.updating : undefined}>
         {result === null && (
           <p className={styles.fixFilters}>
@@ -204,8 +220,8 @@ function LoadedCandidates({
               rows={result.candidates}
               layout={layout}
               caption={`Candidates evaluated with ${versionTitle(version.versionNumber)}, ${SORT_WORDS[query.sort].toLowerCase()}`}
-              selected={selected}
-              onToggle={onToggle}
+              selected={selection.selectedIds}
+              onToggle={selection.onToggle}
             />
             <Pagination
               page={result.page}
@@ -218,6 +234,7 @@ function LoadedCandidates({
           </div>
         )}
       </div>
+      {hasSelectionBar && layout === "mobile" && <div aria-hidden="true" className={styles.pinnedBarSpace} />}
     </>
   );
 }

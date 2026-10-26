@@ -331,3 +331,21 @@ td.fitColumn {
     gap: var(--tl-space-2);
   }
 }
+
+/* ── Selection for comparison (Spec 7) ──────── */
+/* A ticked row has a light emerald tint, a ticked mobile card an emerald outline (design). */
+/* On the cells, so the table's row hover does not hide the tint. */
+.selectedRow > td {
+  background: var(--tl-accent-tint);
+}
+
+.selectedCard {
+  border-color: var(--tl-accent);
+  box-shadow: 0 0 0 1px var(--tl-accent);
+}
+
+/* Room under the last card for the selection bar pinned to the bottom of a phone screen:
+   --tl-space-12 + --tl-space-8 (160px), as in the design. */
+.pinnedBarSpace {
+  height: calc(var(--tl-space-12) + var(--tl-space-8));
+}

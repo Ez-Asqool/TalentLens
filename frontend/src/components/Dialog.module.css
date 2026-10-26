@@ -102,3 +102,53 @@
     flex-direction: column-reverse;
   }
 }
+
+/* ── Wide (the comparison popup, Spec 7) ────── */
+/* Up to the content width; the content has its own header, scroll area, and footer, so the panel
+   has no padding and does not scroll itself. */
+.layer.wideLayer {
+  padding: var(--tl-space-5);
+}
+
+.dialog.wide {
+  gap: 0;
+  max-width: var(--tl-width-content);
+  overflow: hidden;
+  padding: 0;
+}
+
+.wide .close {
+  top: var(--tl-space-2);
+  right: var(--tl-space-2);
+}
+
+@media (max-width: 959px) {
+  .layer.wideLayer {
+    padding: var(--tl-space-3);
+  }
+
+  /* The 48px touch target from tablet down. */
+  .wide .close {
+    width: var(--tl-space-6);
+    height: var(--tl-space-6);
+  }
+}
+
+/* Mobile: full screen. */
+@media (max-width: 599px) {
+  .layer.wideLayer {
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .dialog.wide {
+    height: 100%;
+    border: none;
+    border-radius: 0;
+  }
+
+  .wide .close {
+    top: var(--tl-space-1);
+    right: var(--tl-space-1);
+  }
+}

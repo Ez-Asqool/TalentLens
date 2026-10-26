@@ -33,6 +33,9 @@ type VersionCandidates = {
   // A new address (filters, sort, page) is loading; the last list stays visible meanwhile.
   isUpdating: boolean;
   retry: () => void;
+  // Reads the same address again while the rows stay on screen, for example after the comparison
+  // found candidates that no longer exist (Spec 7).
+  refresh: () => void;
 };
 
 // Loads one page of a version's candidates for the address in `search` (D-49). History is read
@@ -86,8 +89,10 @@ export function useVersionCandidates(
     setAttempt((current) => current + 1);
   }, []);
 
+  const refresh = useCallback(() => setAttempt((current) => current + 1), []);
+
   const isUpdating = view.kind === "loaded" && view.data.search !== search;
-  return { view, isUpdating, retry };
+  return { view, isUpdating, retry, refresh };
 }
 
 // The data belongs to the address of the page the backend shows.

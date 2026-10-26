@@ -1,0 +1,396 @@
+/* The comparison popup (docs/design/Comparison Dialog.dc.html). Desktop from 960px, tablet from
+   600px, mobile below (full screen, components/Dialog wide). Sizes without a token: the labels
+   column (160px, mobile 112px) is --tl-space-12 + --tl-space-8 (mobile + --tl-space-2); the
+   candidate column minimum (240px, mobile 220px) is 2 × --tl-space-12 + --tl-space-6 (mobile
+   + --tl-space-3, 216px, the nearest); the design's 2px gaps are left out. */
+
+.header,
+.removed,
+.aiNotice {
+  --compare-pad-x: var(--tl-space-3);
+}
+
+.scrollArea {
+  --compare-label-width: calc(var(--tl-space-12) + var(--tl-space-8));
+  --compare-column-min: calc(2 * var(--tl-space-12) + var(--tl-space-6));
+  --compare-pad-x: var(--tl-space-3);
+}
+
+/* --compare-columns is set on the table (and the skeleton) itself, so the width is worked out there. */
+.table,
+.skeletonGrid {
+  min-width: calc(var(--compare-label-width) + var(--compare-columns, 1) * var(--compare-column-min));
+}
+
+/* ── Header ─────────────────────────────────── */
+.header {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* Room for the close button of components/Dialog on the right. */
+  padding: var(--tl-space-2) calc(var(--tl-space-2) + var(--tl-space-6)) var(--tl-space-2) var(--compare-pad-x);
+  border-bottom: 1px solid var(--tl-border);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--tl-font-serif);
+  font-size: var(--tl-h2-size);
+  line-height: var(--tl-h2-lh);
+  font-weight: var(--tl-h2-weight);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
+  font-variant-numeric: var(--tl-numeric);
+  overflow-wrap: anywhere;
+}
+
+/* ── Removed candidates (S7-B10) ────────────── */
+.removed {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_5);
+  padding: var(--tl-space-1_5) var(--compare-pad-x);
+  background: var(--tl-surface-alt);
+  border-bottom: 1px solid var(--tl-border);
+}
+
+.removedLine {
+  display: flex;
+  gap: var(--tl-space-1);
+  margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink);
+  text-wrap: pretty;
+}
+
+.removedIcon {
+  flex: none;
+  height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+}
+
+/* ── Scroll area and table ──────────────────── */
+/* The only part that scrolls, in both directions; long content is shown in full (S7-E6). */
+.scrollArea {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+}
+
+.labelColumn {
+  width: var(--compare-label-width);
+}
+
+/* The labels column stays in view while the columns scroll sideways (S7-B12, S7-AC16). */
+.rowLabel {
+  position: sticky;
+  left: 0;
+  z-index: var(--tl-z-sticky);
+  padding: var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-2) var(--compare-pad-x);
+  background: var(--tl-surface);
+  border-right: 1px solid var(--tl-border);
+  border-bottom: 1px solid var(--tl-stone-tint);
+  text-align: left;
+  vertical-align: top;
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+  font-weight: var(--tl-overline-weight);
+  letter-spacing: var(--tl-overline-track);
+  text-transform: uppercase;
+  color: var(--tl-ink-muted);
+}
+
+.rowLabelText {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tl-space-0_5);
+}
+
+.labelIcon {
+  flex: none;
+}
+
+/* The candidate header row stays in view while the table scrolls down (design). */
+.candidateHead,
+.corner {
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--tl-border);
+  background: var(--tl-surface);
+}
+
+.candidateHead {
+  z-index: calc(var(--tl-z-sticky) + 1);
+  padding: var(--tl-space-2);
+  text-align: left;
+  vertical-align: top;
+  font-weight: var(--tl-body-weight);
+}
+
+.corner {
+  z-index: calc(var(--tl-z-sticky) + 2);
+}
+
+/* Every candidate column has the same styles: no highlight (S7-B8). */
+.cell {
+  padding: var(--tl-space-2);
+  border-bottom: 1px solid var(--tl-stone-tint);
+  vertical-align: top;
+}
+
+.candidateHead + .candidateHead,
+.cell + .cell {
+  border-left: 1px solid var(--tl-stone-tint);
+}
+
+tbody tr:last-child .cell,
+tbody tr:last-child .rowLabel {
+  border-bottom: none;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-small-lh);
+  font-weight: var(--tl-h4-weight);
+  color: var(--tl-ink);
+  overflow-wrap: anywhere;
+}
+
+.email {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+  word-break: break-all;
+}
+
+.newerNote {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+}
+
+.noteIcon {
+  flex: none;
+}
+
+.openLink,
+.openLink:hover {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  min-height: var(--tl-space-3);
+  margin-top: var(--tl-space-0_5);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: var(--tl-h4-weight);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.openLink {
+  color: var(--tl-accent);
+}
+
+.openLink:hover {
+  color: var(--tl-accent-hover);
+}
+
+.scoreLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tl-space-1) var(--tl-space-1_5);
+}
+
+.score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--tl-space-0_5);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.scoreValue {
+  font-size: var(--tl-h3-size);
+  line-height: var(--tl-h3-lh);
+  font-weight: var(--tl-h4-weight);
+}
+
+.scoreMax {
+  font-size: var(--tl-small-size);
+  color: var(--tl-ink-muted);
+}
+
+.date {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+/* Paragraph breaks as stored, wrapped, never cut (S7-E6). */
+.summary {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  gap: var(--tl-space-1);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.bulletBox {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: var(--tl-body-lh);
+}
+
+.bullet {
+  display: block;
+  width: var(--tl-space-0_5);
+  height: var(--tl-space-0_5);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.itemText {
+  min-width: 0;
+}
+
+.noGaps {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  margin: 0;
+  color: var(--tl-ink-muted);
+}
+
+.accent {
+  color: var(--tl-accent);
+}
+
+.brass {
+  color: var(--tl-brass-text);
+}
+
+.bullet.brass {
+  color: var(--tl-brass);
+}
+
+.muted {
+  color: var(--tl-ink-muted);
+}
+
+/* ── AI notice (S7-B8) ──────────────────────── */
+.aiNotice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  margin: 0;
+  padding: var(--tl-space-1_5) var(--compare-pad-x);
+  background: var(--tl-canvas);
+  border-top: 1px solid var(--tl-border);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: var(--tl-h4-weight);
+}
+
+/* ── Loading, error, too few left ───────────── */
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: var(--compare-label-width) repeat(var(--compare-columns, 1), minmax(var(--compare-column-min), 1fr));
+}
+
+.skeletonLabel,
+.skeletonCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  padding: var(--tl-space-2);
+  border-bottom: 1px solid var(--tl-stone-tint);
+}
+
+.skeletonLabel {
+  padding-left: var(--compare-pad-x);
+  border-right: 1px solid var(--tl-border);
+}
+
+.skeletonCell + .skeletonCell {
+  border-left: 1px solid var(--tl-stone-tint);
+}
+
+.stateArea {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--tl-space-8) var(--tl-space-4);
+}
+
+/* ── Mobile ─────────────────────────────────── */
+@media (max-width: 599px) {
+  .header,
+  .removed,
+  .aiNotice,
+  .scrollArea {
+    --compare-pad-x: var(--tl-page-margin-sm);
+  }
+
+  .scrollArea {
+    --compare-label-width: calc(var(--tl-space-12) + var(--tl-space-2));
+    --compare-column-min: calc(2 * var(--tl-space-12) + var(--tl-space-3));
+  }
+
+  .header {
+    padding: var(--tl-space-1) calc(var(--tl-space-1) + var(--tl-space-6)) var(--tl-space-1_5) var(--compare-pad-x);
+  }
+
+  .title {
+    font-size: var(--tl-h3-size);
+    line-height: var(--tl-h3-lh);
+  }
+
+  .stateArea {
+    padding: var(--tl-space-5) var(--tl-page-margin-sm);
+  }
+}

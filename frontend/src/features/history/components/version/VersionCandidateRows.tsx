@@ -14,9 +14,9 @@ type VersionCandidateRowsProps = {
   rows: VersionCandidateRow[];
   layout: ScreenLayout;
   caption: string;
-  // The candidates ticked for comparison. Spec 7 uses them; until then a tick changes nothing else.
+  // The candidates ticked for comparison (S7-B1); a ticked row is tinted (design).
   selected: ReadonlySet<string>;
-  onToggle: (candidateId: string) => void;
+  onToggle: (row: VersionCandidateRow) => void;
 };
 
 // One page of a version's candidates (S6-B5, S6-B6, S6-B10): a table on desktop and tablet (tablet
@@ -27,7 +27,10 @@ export function VersionCandidateRows({ roleId, rows, layout, caption, selected, 
     return (
       <ul aria-label="Candidates evaluated with this version" className={table.cards}>
         {rows.map((row) => (
-          <li key={row.candidateId} className={styles.candidateCard}>
+          <li
+            key={row.candidateId}
+            className={`${styles.candidateCard} ${selected.has(row.candidateId) ? styles.selectedCard : ""}`}
+          >
             <SelectBox row={row} isChecked={selected.has(row.candidateId)} onToggle={onToggle} />
             <div className={styles.cardBody}>
               <div className={table.who}>
@@ -84,7 +87,7 @@ export function VersionCandidateRows({ roleId, rows, layout, caption, selected, 
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row.candidateId}>
+          <tr key={row.candidateId} className={selected.has(row.candidateId) ? styles.selectedRow : undefined}>
             <td className={styles.selectColumn}>
               <SelectBox row={row} isChecked={selected.has(row.candidateId)} onToggle={onToggle} />
             </td>
@@ -118,17 +121,18 @@ export function VersionCandidateRows({ roleId, rows, layout, caption, selected, 
 type SelectBoxProps = {
   row: VersionCandidateRow;
   isChecked: boolean;
-  onToggle: (candidateId: string) => void;
+  onToggle: (row: VersionCandidateRow) => void;
 };
 
-// The selection checkbox of S6-B10, reserved for the comparison of Spec 7.
+// The selection checkbox of S6-B10 and S7-B1. A tick beyond the limit is refused by the selection,
+// so the box stays as it was (S7-B3).
 function SelectBox({ row, isChecked, onToggle }: SelectBoxProps) {
   return (
     <label className={styles.selectHit}>
       <input
         type="checkbox"
         checked={isChecked}
-        onChange={() => onToggle(row.candidateId)}
+        onChange={() => onToggle(row)}
         aria-label={`Select ${row.name} for comparison`}
         className={styles.checkbox}
       />

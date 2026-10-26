@@ -12,18 +12,36 @@ type DialogProps = {
   descriptionId: string;
   // While the dialog's request runs it cannot be closed (Escape, scrim, and Close do nothing).
   isBusy?: boolean;
+  // "wide": up to the content width and full screen on mobile, with no padding of its own; the
+  // content lays out its own header, scroll area, and footer (the comparison popup, Spec 7).
+  size?: "standard" | "wide";
+  // The close button's screen-reader name when "Close" alone is not enough.
+  closeLabel?: string;
   onClose: () => void;
   children: ReactNode;
 };
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled])';
+// A scroll area with tabindex="0" can be focused to scroll it with the keyboard, so it is part of
+// the focus trap too.
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), [tabindex="0"]';
 
 // The one dialog of the app (NFR-22, architecture section 10). On open, focus moves to the
 // element marked data-autofocus (Cancel or Stay in the designs); Tab and Shift+Tab stay inside;
 // Escape and the scrim close it; on close, focus returns to the control that opened it.
 // It is rendered into the body, so a page's entrance animation (a transform) cannot turn the
 // full-screen layer into a box inside the page.
-export function Dialog({ role, titleId, descriptionId, isBusy = false, onClose, children }: DialogProps) {
+export function Dialog({
+  role,
+  titleId,
+  descriptionId,
+  isBusy = false,
+  size = "standard",
+  closeLabel = "Close",
+  onClose,
+  children,
+}: DialogProps) {
+  const isWide = size === "wide";
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,7 +87,7 @@ export function Dialog({ role, titleId, descriptionId, isBusy = false, onClose, 
   }
 
   return createPortal(
-    <div className={styles.layer}>
+    <div className={isWide ? `${styles.layer} ${styles.wideLayer}` : styles.layer}>
       <div aria-hidden="true" className={styles.scrim} onClick={requestClose} />
       <div
         ref={dialogRef}
@@ -78,11 +96,11 @@ export function Dialog({ role, titleId, descriptionId, isBusy = false, onClose, 
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         onKeyDown={handleKeyDown}
-        className={styles.dialog}
+        className={isWide ? `${styles.dialog} ${styles.wide}` : styles.dialog}
       >
         <button
           type="button"
-          aria-label="Close"
+          aria-label={closeLabel}
           onClick={requestClose}
           disabled={isBusy}
           className={styles.close}

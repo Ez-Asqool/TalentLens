@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Criteria } from "@/components/CriteriaList";
 import type { Evaluation } from "@/components/EvaluationResult";
 import type { FitLabelCode } from "@/components/FitLabel";
@@ -73,4 +74,26 @@ export type EvaluationDetail = Evaluation & {
   candidateId: string;
   candidateName: string;
   isLatest: boolean;
+};
+
+// What the version page gives the comparison of Spec 7, which the route puts beside it (a feature
+// never imports another one, architecture.md section 10).
+export type VersionSelection = {
+  // The ticked candidates; the route keeps them, so they survive page, filter, and sort changes.
+  selectedIds: ReadonlySet<string>;
+  onToggle: (row: VersionCandidateRow) => void;
+  // The selection bar, shown above the rows whenever the version has candidates.
+  render: (context: VersionSelectionContext) => ReactNode;
+};
+
+export type VersionSelectionContext = {
+  version: VersionDetail;
+  // The candidates in the rows on screen.
+  shownIds: ReadonlySet<string>;
+  // Every candidate evaluated with the version.
+  versionCandidateCount: number;
+  // Reads the list again with the rows kept on screen.
+  refreshList: () => void;
+  // The role or the version is gone: the page shows Not found.
+  markVersionMissing: () => void;
 };

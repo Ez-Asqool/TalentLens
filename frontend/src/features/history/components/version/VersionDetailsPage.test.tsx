@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
 import { formatDateTime, formatTime } from "@/lib/dates";
@@ -11,6 +11,7 @@ import {
   versionDetail,
   versionList,
 } from "@/test/history";
+import type { VersionSelection } from "../../types";
 import { VersionDetailsPage } from "./VersionDetailsPage";
 
 const VERSION_PATH = "/roles/role-1/history/2";
@@ -41,8 +42,14 @@ const twoRows = [
   }),
 ];
 
+// The route gives the page its selection (Spec 7); here a stand-in that records what it gets.
+const selection = vi.hoisted(() => ({ selectedIds: new Set<string>(), onToggle: vi.fn(), render: vi.fn() }));
+
 beforeEach(() => {
   navigation.search = "";
+  selection.selectedIds = new Set();
+  selection.onToggle.mockReset();
+  selection.render.mockReset().mockReturnValue(<p>Selection bar</p>);
   api.getVersion.mockResolvedValue(versionDetail());
   api.listVersions.mockResolvedValue(versionList(fourVersions()));
   api.listVersionCandidates.mockResolvedValue(versionCandidatePage(twoRows));
@@ -53,7 +60,7 @@ afterEach(() => {
 });
 
 function page(versionParam = "2") {
-  return <VersionDetailsPage roleId="role-1" versionParam={versionParam} />;
+  return <VersionDetailsPage roleId="role-1" versionParam={versionParam} selection={selection as VersionSelection} />;
 }
 
 async function renderVersion(search = "", versionParam = "2") {
@@ -67,12 +74,6 @@ async function renderWithRows(search = "") {
   const view = await renderVersion(search);
   await screen.findByText("Tomás Herrera");
   return view;
-}
-
-// The router changed the address: show the page for it, as Next.js would.
-function navigateTo(rerender: (ui: React.ReactElement) => void, address: string) {
-  navigation.search = address.split("?")[1] ?? "";
-  rerender(page());
 }
 
 function candidatesArea() {
@@ -381,8 +382,8 @@ describe("VersionDetailsPage: the candidates of the version (S6-B5 to S6-B10)", 
   });
 });
 
-describe("VersionDetailsPage: the selection checkbox reserved for Spec 7 (S6-B10)", () => {
-  it("gives every row an unchecked checkbox with its own label and nothing else", async () => {
+describe("VersionDetailsPage: the selection checkbox and the selection slot (S6-B10, S7-B1)", () => {
+  it("gives every row a checkbox with its own label that hands the row to the route (S7-AC1)", async () => {
     await renderWithRows();
     const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
     expect(boxes.map((box) => box.getAttribute("aria-label"))).toEqual([
@@ -391,21 +392,71 @@ describe("VersionDetailsPage: the selection checkbox reserved for Spec 7 (S6-B10
     ]);
     expect(boxes.every((box) => !box.checked)).toBe(true);
 
-    fireEvent.click(boxes[0]);
-    expect(boxes[0].checked).toBe(true);
-    // No count, no Compare, no limit message until Spec 7.
-    expect(screen.queryByText(/selected/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /Compare/ })).toBeNull();
+    fireEvent.click(boxes[1]);
+
+    expect(selection.onToggle).toHaveBeenCalledWith(twoRows[1]);
     expect(api.listVersionCandidates).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps a tick while the page, filters, or sort change in the same version", async () => {
-    const { rerender } = await renderWithRows();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Select Tomás Herrera for comparison" }));
+  it("ticks the rows the route says are selected", async () => {
+    selection.selectedIds = new Set(["c-8"]);
+    await renderWithRows();
 
-    navigateTo(rerender, `${VERSION_PATH}?sort=score_desc`);
+    expect((screen.getByRole("checkbox", { name: "Select Tomás Herrera for comparison" }) as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByRole("checkbox", { name: "Select Amélie Durand for comparison" }) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("puts the selection bar between the filters and the rows, with the rows on screen and the count", async () => {
+    await renderWithRows();
+
+    const bar = screen.getByText("Selection bar");
+    const table = screen.getByRole("table");
+    expect(bar.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const context = selection.render.mock.lastCall?.[0];
+    expect([...context.shownIds]).toEqual(["c-7", "c-8"]);
+    expect(context.versionCandidateCount).toBe(2);
+    expect(context.version.versionNumber).toBe(2);
+  });
+
+  it("shows the selection bar when the filters match nobody, with no rows on screen", async () => {
+    api.listVersionCandidates.mockResolvedValue(versionCandidatePage([], { totalCount: 6, matchingCount: 0 }));
+    await renderVersion("?fit=strong");
+    await screen.findByText("No candidates match");
+
+    expect(screen.getByText("Selection bar")).toBeTruthy();
+    expect([...selection.render.mock.lastCall?.[0].shownIds]).toEqual([]);
+  });
+
+  it("uses the version's count while the filters in the address are invalid", async () => {
+    await renderVersion("?score_min=high");
+    await screen.findByText("Fix the filters to see candidates.");
+
+    expect(selection.render.mock.lastCall?.[0].versionCandidateCount).toBe(6);
+  });
+
+  it("has no selection bar for a version without candidates, or while the list loads or fails", async () => {
+    api.listVersionCandidates.mockResolvedValue(versionCandidatePage([]));
+    await renderVersion();
+    await screen.findByText("No candidates were evaluated with this version yet");
+    expect(screen.queryByText("Selection bar")).toBeNull();
+  });
+
+  it("reads the list again for the route without hiding the rows", async () => {
+    await renderWithRows();
+    const context = selection.render.mock.lastCall?.[0];
+
+    act(() => context.refreshList());
+
+    expect(screen.getByText("Tomás Herrera")).toBeTruthy();
     await waitFor(() => expect(api.listVersionCandidates).toHaveBeenCalledTimes(2));
-    expect((screen.getByRole("checkbox", { name: "Select Tomás Herrera for comparison" }) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("shows Role not found when the route says the version is gone", async () => {
+    await renderWithRows();
+
+    act(() => selection.render.mock.lastCall?.[0].markVersionMissing());
+
+    expect(await screen.findByText("Role not found")).toBeTruthy();
   });
 });
 

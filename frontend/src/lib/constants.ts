@@ -49,3 +49,7 @@ export const MAX_SCORE = 100;
 export const FIT_STRONG_MIN_SCORE = 75;
 export const FIT_POSSIBLE_MIN_SCORE = 50;
 export const MAX_EVALUATIONS_PER_CANDIDATE = 5;
+
+// Spec 7. Comparison.
+export const MIN_COMPARE_CANDIDATES = 2;
+export const MAX_COMPARE_CANDIDATES = 4;

@@ -2,7 +2,7 @@
 
 import { ChevronDown, EyeOff, Lock, RefreshCw, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useState, type ChangeEvent } from "react";
+import { useCallback, type ChangeEvent } from "react";
 import { Button } from "@/components/Button";
 import { CriteriaList } from "@/components/CriteriaList";
 import { RoleNotFound } from "@/components/NotFoundStates";
@@ -12,7 +12,7 @@ import { useLoader } from "@/lib/useLoader";
 import { historyHref, parseVersionNumber, versionHref } from "../../addresses";
 import { getVersion, listVersions } from "../../api";
 import { dateAtTime, evaluatedCountText, versionTitle } from "../../labels";
-import type { VersionDetail, VersionSummary } from "../../types";
+import type { VersionDetail, VersionSelection, VersionSummary } from "../../types";
 import { HistoryHeader } from "../HistoryHeader";
 import { HistoryMarker } from "../HistoryMarker";
 import shell from "../History.module.css";
@@ -29,38 +29,38 @@ type VersionDetailsPageProps = {
   roleId: string;
   // The version number as it is in the address.
   versionParam: string;
+  // The selection for comparison (Spec 7), kept by the route.
+  selection: VersionSelection;
 };
 
 // The version details page (screen 13, S6-B2 to S6-B10): the version exactly as saved, read only,
 // with a selector to the other versions and the candidates evaluated with it. A version number
 // that names no version shows Not found without a request (S6-E9).
-export function VersionDetailsPage({ roleId, versionParam }: VersionDetailsPageProps) {
+export function VersionDetailsPage({ roleId, versionParam, selection }: VersionDetailsPageProps) {
   const versionNumber = parseVersionNumber(versionParam);
   return (
     <div className={shell.page}>
-      {versionNumber === null ? <RoleNotFound /> : <VersionPage roleId={roleId} versionNumber={versionNumber} />}
+      {versionNumber === null ? (
+        <RoleNotFound />
+      ) : (
+        <VersionPage roleId={roleId} versionNumber={versionNumber} selection={selection} />
+      )}
     </div>
   );
 }
 
-function VersionPage({ roleId, versionNumber }: { roleId: string; versionNumber: number }) {
+type VersionPageProps = {
+  roleId: string;
+  versionNumber: number;
+  selection: VersionSelection;
+};
+
+function VersionPage({ roleId, versionNumber, selection }: VersionPageProps) {
   const load = useCallback(async (): Promise<VersionPageData> => {
     const [version, list] = await Promise.all([getVersion(roleId, versionNumber), listVersions(roleId)]);
     return { version, versions: list.versions };
   }, [roleId, versionNumber]);
   const { state, retry, markNotFound } = useLoader(load);
-  // The candidates ticked for comparison (S6-B10). Kept while the page, filters, or sort change;
-  // the route gives each version its own page, so switching versions starts with none (Spec 7).
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-
-  function toggle(candidateId: string) {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (next.has(candidateId)) next.delete(candidateId);
-      else next.add(candidateId);
-      return next;
-    });
-  }
 
   if (state.kind === "loading") return <VersionSkeleton />;
   if (state.kind === "error") return <VersionLoadError onRetry={retry} />;
@@ -98,8 +98,7 @@ function VersionPage({ roleId, versionNumber }: { roleId: string; versionNumber:
       <VersionCandidates
         roleId={roleId}
         version={version}
-        selected={selected}
-        onToggle={toggle}
+        selection={selection}
         onVersionMissing={markNotFound}
       />
     </div>

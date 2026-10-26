@@ -1,10 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/Toast";
 import { EvaluationPage } from "@/features/history/components/evaluation/EvaluationPage";
-import { VersionDetailsPage } from "@/features/history/components/version/VersionDetailsPage";
 import { VersionsListPage } from "@/features/history/components/versions/VersionsListPage";
 import { CandidateDetailsWithEvaluation } from "./candidates/[candidateId]/CandidateDetailsWithEvaluation";
+import { VersionDetailsWithComparison } from "./history/[versionNumber]/VersionDetailsWithComparison";
 
 // S5-AC25, the visible half: the model and the prompt version never appear on a recruiter page.
 // The backend never sends them (Stage A tests). Here every answer of the backend carries them
@@ -78,12 +78,35 @@ const ANSWERS: Record<string, unknown> = {
         newer_version: null,
         ...INTERNAL,
       },
+      {
+        candidate_id: "cand-2",
+        evaluation_id: "eval-2",
+        name: "Lena Fischer",
+        email: "lena.fischer@mail.com",
+        score: 64,
+        fit_label: "possible",
+        estimated_years: null,
+        evaluated_at: "2026-10-24T11:15:00Z",
+        newer_version: null,
+        ...INTERNAL,
+      },
     ],
     page: 1,
     page_count: 1,
     page_size: 10,
-    matching_count: 1,
-    total_count: 1,
+    matching_count: 2,
+    total_count: 2,
+    ...INTERNAL,
+  },
+  "/roles/role-1/versions/2/comparison?candidate_id=cand-1&candidate_id=cand-2": {
+    role_title: "Senior Backend Engineer",
+    version_number: 2,
+    status: "ready",
+    candidates: [
+      { candidate_id: "cand-1", evaluation_id: "eval-1", name: "Priya Raman", email: "priya.raman@mail.com", newer_version: null, ...evaluationFields },
+      { candidate_id: "cand-2", evaluation_id: "eval-2", name: "Lena Fischer", email: "lena.fischer@mail.com", newer_version: null, ...evaluationFields },
+    ],
+    removed: [],
     ...INTERNAL,
   },
   "/roles/role-1/candidates/cand-1/evaluations": {
@@ -141,8 +164,19 @@ describe("no model or prompt version on any recruiter page (S5-AC25, S6-AC15)", 
   });
 
   it("version details with its candidates", async () => {
-    render(<VersionDetailsPage roleId="role-1" versionParam="2" />);
+    render(<VersionDetailsWithComparison roleId="role-1" versionParam="2" />);
     await screen.findByRole("link", { name: "Priya Raman" });
+    expectNoInternalFields();
+  });
+
+  it("comparison popup (Spec 7)", async () => {
+    render(<VersionDetailsWithComparison roleId="role-1" versionParam="2" />);
+    await screen.findByRole("link", { name: "Priya Raman" });
+    screen.getAllByRole("checkbox").forEach((box) => fireEvent.click(box));
+
+    fireEvent.click(screen.getByRole("button", { name: /Compare/ }));
+
+    await screen.findByRole("table", { name: /Evaluations of/ });
     expectNoInternalFields();
   });
 
