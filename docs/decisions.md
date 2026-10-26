@@ -57,6 +57,9 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-54 | Worker details: stuck check on start and poll only, a switch for local development, a test-only role scope, effort in the prompt version, the cleaner on its own | No |
 | D-55 | OpenAI requests are sent with `store=false`; abuse-monitoring logs stay up to 30 days | Maybe (fold into D-11) |
 | D-56 | The candidate list refreshes while it is open in a visible tab, not only while a candidate is processing | No |
+| D-57 | Comparison not-found rule: the role and version in the address give Not found; a candidate that is not the user's is removed by id only | Maybe (fold into D-30) |
+| D-58 | The comparison opens an evaluation in a new tab | No |
+| D-59 | Removed candidates leave the selection when the comparison closes | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -520,6 +523,30 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: Keep refreshing only while a candidate is `processing`, so a list opened before a new application or a re-evaluation in another tab shows the change only after a manual refresh (the behaviour of v2.6, observed by the owner on 2026-10-24); refresh on focus only; a push channel from the backend (server-sent events or websockets).
 - Why: The recruiter expects new candidates and changes made in another tab to appear by themselves. A slow interval plus a refresh on return covers this with the existing timer code and no new dependency; a push channel would need a new mechanism on the free host for a small gain.
 - Trade-off: One list request every 30 seconds per open, visible tab (every 5 seconds while a candidate is processing). The backend has no rate limit on recruiter endpoints and each request is one short transaction, so even several tabs stay far from any limit; checked on 2026-10-24. An open list also keeps the free backend awake while the recruiter watches it, which is the point of a recruiter looking at it (architecture.md section 3). A refresh in a tab hidden for a long time happens only when the tab comes back.
+
+## D-57: In a comparison, the role and version in the address give Not found; a candidate that is not the user's is removed by id only
+- Day: 15
+- Status: Decided
+- Decision: For a comparison request (S7-B18), a role or version in the address that is missing or not the signed-in user's gives Not found. A candidate that is one of the user's candidates but has no evaluation made with the version (another role, or another version only) also gives Not found. A candidate that is none of the user's candidates (deleted, another user's, or never existed) is removed from the comparison and reported by its id only, with no data. S7-AC13 is met under this reading: "another user's role" there is the role in the address. S7-B11 is not reworded; for a comparison request, "another user's candidate" in S7-B11 is handled as removed, while another user's role or version still gives Not found.
+- Alternatives: (A) Not found for every id that is not a comparable candidate of the user, a deleted one included; then S7-AC12 (a deleted candidate is removed with a message) cannot be met. (B) Removed for a deleted candidate and Not found for another user's; then the answer tells a deleted id from another user's id, against S1-B6.
+- Why: S7-AC12, S7-AC13, and S1-B6 cannot all be met word for word otherwise. The reading leaks nothing: the only ids the answer tells apart are the user's own candidates (Not found when they have no evaluation in this version) from every other id, and every other id gets the same answer with no data, so another user's candidate looks exactly like one that never existed. An evaluation of a version is deleted only with its candidate or its role, so an owned candidate cannot lose its evaluation in this version while it is selected.
+- Trade-off: A request naming another user's candidate, which the interface never sends, gets a comparison of the remaining candidates instead of Not found. The rule is spread over two answers (Not found and removed), which the backend tests pin down.
+
+## D-58: The comparison opens an evaluation in a new tab
+- Day: 15
+- Status: Decided
+- Decision: "Open evaluation" in each column of the comparison popup opens the full evaluation page (S6-B12) in a new browser tab, with `target="_blank"`, `rel="noopener noreferrer"`, an external-link icon, and a screen-reader name that says it opens in a new tab (S7-B14). The popup, the list, and the selection stay as they are. Decided in the design review of the Spec 7 screens.
+- Alternatives: Open the evaluation in the same tab, which leaves the version page; S7-B7 does not say which.
+- Why: The popup is not a route and the selection is held in memory only (S7-B4, NFR-14), so leaving the page would lose the popup and the selection. The recruiter reads one evaluation in full and comes back to the same comparison.
+- Trade-off: Tabs pile up if the recruiter opens many evaluations. A new tab must be announced, so the link carries the icon and the longer screen-reader name.
+
+## D-59: Removed candidates leave the selection when the comparison closes
+- Day: 15
+- Status: Decided
+- Decision: A candidate that the comparison reports as no longer available leaves the selection when the popup closes, and the version's candidate list is read again so the candidate leaves the list too (S7-B16). The message in the popup names the candidate with the name the page kept from the selection, because the backend returns only the id of a removed candidate (D-57).
+- Alternatives: Keep the removed candidate selected, so every later Compare reports it again; drop it from the selection as soon as the answer arrives, which would change the count behind the open popup.
+- Why: A candidate that no longer exists cannot be compared again, and S7-B5 keeps the selection unchanged while the popup is open. Reading the list again keeps the rows and the count in line with the backend. The kept name lets the message say who was removed without the backend returning any data for an id that may be another user's.
+- Trade-off: One extra list request after a comparison that removed someone. The selection count can drop below `MIN_COMPARE_CANDIDATES` after the close, which disables Compare until the recruiter selects again.
 
 ---
 
