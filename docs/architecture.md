@@ -294,6 +294,14 @@ Codes added by Spec 5: `evaluation_running` (409, re-evaluate while the status i
 
 The version details and its candidate list are two endpoints, so a failed or refiltered list leaves the criteria in place (Spec 6 design). `app/history/` has no `models.py`: it owns no table, and its queries name only the columns they read.
 
+**Endpoint of Spec 7** (`GET`, read only, S7-B9; the role and version are checked with the Spec 6 check, so a missing or someone else's role, a malformed role id, or a version number that is not a whole number of at least 1 gives `not_found`; the ids are checked again on every request, S7-B10; no response contains the model or the prompt version):
+
+| Method and path | Answer |
+|---|---|
+| `GET /roles/{role_id}/versions/{version_number}/comparison` with `candidate_id` repeated, in selection order | `role_title`, `version_number`, `status` (`ready`, or `too_few_left` when fewer than `MIN_COMPARE_CANDIDATES` remain), `candidates` (empty when `too_few_left`): one column per candidate in request order, each the candidate's latest evaluation made with the version: `candidate_id`, `evaluation_id`, name, email, score, fit label, estimated years, `evaluated_at`, summary, strengths, gaps, interview focus, and `newer_version` (as in Spec 6); and `removed`: `{candidate_id}` only, in request order, for each id that is none of the user's candidates (deleted, another user's, or never existed), so these look alike (S1-B6). An id that is one of the user's candidates but has no evaluation made with the version (another role, or another version only) gives `not_found`. No ranking or sorting (S7-B8) |
+
+The ids are checked before any database read, as `validation_failed` with `fields: [{"field": "candidate_id", "rule": ...}]` and the first broken rule, in this order: `too_few`, `too_many` (fewer than `MIN_COMPARE_CANDIDATES` or more than `MAX_COMPARE_CANDIDATES` entries), `duplicate` (the same id twice, in any letter case), `invalid` (not an id). `app/compare/` has no `models.py`: it owns no table.
+
 ### Settings to check in the Supabase project
 
 - **Signing keys:** verified on Day 8. The project uses one asymmetric ES256 key (ECC P-256); the legacy HS256 secret is a previous key only and is not accepted (D-44).

@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.applications.router import router as applications_router
 from app.candidates.router import router as candidates_router
+from app.compare.router import router as compare_router
 from app.core import file_cleanup
 from app.core.auth import CurrentUser, get_current_user
 from app.core.config import get_settings
@@ -96,6 +97,7 @@ app.include_router(applications_router)
 app.include_router(candidates_router)
 app.include_router(evaluations_router)
 app.include_router(history_router)
+app.include_router(compare_router)
 
 
 @app.get("/health")
