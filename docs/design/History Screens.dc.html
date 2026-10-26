@@ -121,7 +121,7 @@ class Component extends DCLogic {
           mk('versions', 'H4', 'Many versions', '12 versions in one list, no pagination', 'many'),
           mk('versions', 'H5', 'Error', 'Retry', 'error')
         ] },
-      { anchor: 'version', over: 'Screen 13 · /roles/[roleId]/history/[versionNumber]', title: 'Version details', desc: 'Header with title, Current label when it is the latest, created date and the count. A version selector switches to another version of the same role. Read-only criteria view like the Role page (description, required and preferred skills, minimum years, custom criteria); title, maximum applications and link settings are not shown. Below: the candidates evaluated with this version, with the Candidate List filter bar without Status. The selection checkbox is reserved for Spec 7 and is drawn unchecked.',
+      { anchor: 'version', over: 'Screen 13 · /roles/[roleId]/history/[versionNumber]', title: 'Version details', desc: 'Header with title, Current label when it is the latest, created date and the count. A version selector switches to another version of the same role. Read-only criteria view like the Role page (description, required and preferred skills, minimum years, custom criteria); title, maximum applications and link settings are not shown. Below: the candidates evaluated with this version, with the Candidate List filter bar without Status. The selection checkbox now works as designed in the Compare Screens canvas (Spec 7).',
         rows: [
           mk('version', 'V1', 'Loaded · older version', 'Version 2 · two rows show “Newer evaluation exists”', 'loaded'),
           mk('version', 'V2', 'Loaded · current version', 'Version 4 with the Current label', 'current'),
@@ -199,7 +199,7 @@ class Component extends DCLogic {
         'The version selector is a native select (keyboard and screen-reader behaviour come from the browser). Choosing a different version navigates to it; there is no Apply button.',
         'The description card on Version details does not show “Shown on the application page”, because an old version is no longer shown to candidates. The criteria card keeps “Never shown to candidates”.',
         'Version details rows link to that version’s evaluation of the candidate, not to the candidate.',
-        'The selection checkbox toggles in the prototype, but nothing else happens. The selection bar and comparison belong to Spec 7.',
+        'The selection checkbox now works as designed in the Compare Screens canvas (Spec 7).',
         'The Version details footer matches the Spec 4 Candidate List: Showing page {x} of {y} · total, with Previous and Next; 10 rows per page.',
         'Candidates error on Version details hides the filter bar and the list; the criteria stay visible.',
         'Empty state sample: Version 4 before anyone was evaluated with it (count 0).',

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<title>TalentLens — Spec 7 · Comparison</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:var(--tl-surface-alt);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+</style>
+</helmet>
+<section id="spec7" style="padding:var(--tl-space-12);display:flex;flex-direction:column;gap:var(--tl-space-8)">
+  <header style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-prose)">
+    <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Ivory &amp; Emerald · Spec 7 · Comparison (recruiter)</span>
+    <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Selection bar &amp; comparison dialog</h1>
+    <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Rows are states. Columns: Desktop 1280, Tablet 834, Mobile 390. Each frame is the live Version details page, scrolled to its candidates. Every frame works: tick candidates, press Compare, close with the button or Escape. Sample: Senior Backend Engineer, Version 2 (6 candidates). {MIN_COMPARE_CANDIDATES} = 2, {MAX_COMPARE_CANDIDATES} = 4.</p>
+    <nav style="display:flex;gap:var(--tl-space-2);flex-wrap:wrap;font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight)"><a href="#selection">Selection on Version details</a><a href="#dialog">Comparison dialog</a><a href="#copy">Copy</a><a href="#notes">Assumptions</a></nav>
+  </header>
+
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <div id="{{ g.anchor }}" style="display:flex;flex-direction:column;gap:var(--tl-space-6)">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-prose);padding-top:var(--tl-space-4);border-top:1px solid var(--tl-border-control)">
+        <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">{{ g.over }}</span>
+        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">{{ g.title }}</h2>
+        <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ g.desc }}</p>
+      </div>
+      <sc-for list="{{ g.rows }}" as="row" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
+          <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--tl-space-1_5);border-bottom:1px solid var(--tl-border);padding-bottom:var(--tl-space-1_5)">
+            <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);color:var(--tl-brass-text)">{{ row.num }}</span>
+            <h3 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ row.title }}</h3>
+            <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">{{ row.note }}</span>
+          </div>
+          <div style="display:flex;gap:var(--tl-space-6);align-items:flex-start">
+            <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                <span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted)">{{ c.caption }}</span>
+                <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-border);border-radius:var(--tl-radius-lg);overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+                  <dc-import name="Version Details" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" scroll="candidates" hint-size="100%,100%" style="width:100%;height:100%"></dc-import>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-for>
+
+  <div id="copy" style="max-width:var(--tl-width-content);display:flex;flex-direction:column;gap:var(--tl-space-3);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);padding:var(--tl-space-5)">
+    <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+      <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">Copy</h2>
+      <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">Every text in Spec 7. {n} = live value. {MIN_COMPARE_CANDIDATES} and {MAX_COMPARE_CANDIDATES} come from the constants (currently 2 and 4), never typed in.</p>
+    </div>
+    <sc-for list="{{ copy }}" as="grp" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
+        <h3 style="margin:var(--tl-space-2) 0 0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ grp.title }}</h3>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,0.7fr);gap:var(--tl-space-1) var(--tl-space-4)">
+          <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Element</span>
+          <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Text</span>
+          <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Status</span>
+          <sc-for list="{{ grp.items }}" as="k" hint-placeholder-count="6">
+            <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border)">{{ k.el }}</span>
+            <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border);text-wrap:pretty">{{ k.text }}</span>
+            <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);padding-top:var(--tl-space-1);border-top:1px solid var(--tl-border);color:{{ k.color }};font-weight:{{ k.weight }}">{{ k.status }}</span>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div id="notes" style="max-width:var(--tl-width-content);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--tl-space-3)">
+    <sc-for list="{{ notes }}" as="nb" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);padding:var(--tl-space-4)">
+        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ nb.title }}</h2>
+        <ol style="margin:0;padding:0 0 0 var(--tl-space-2);display:flex;flex-direction:column;gap:var(--tl-space-1)">
+          <sc-for list="{{ nb.items }}" as="it" hint-placeholder-count="5"><li style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);text-wrap:pretty">{{ it }}</li></sc-for>
+        </ol>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const DEVS = { desktop: ['Desktop 1280', '1280px', '800px'], tablet: ['Tablet 834', '834px', '1112px'], mobile: ['Mobile 390', '390px', '844px'] };
+    const mk = (num, title, note, state) => ({ num, title, note,
+      cells: ['desktop', 'tablet', 'mobile'].map(device => { const [cap, w, h] = DEVS[device]; return { device, caption: cap, label: `${num} ${title} · ${cap}`, state, w, h }; }) });
+    const groups = [
+      { anchor: 'selection', over: 'Screen 13 · Version details · S7-B1 to S7-B4', title: 'Selection on Version details', desc: 'The existing row checkbox now works. A selection bar sits directly below the filter bar and above the table on desktop and tablet (it stays in view under the top bar while the table scrolls), and is pinned to the bottom of the screen on mobile. It is always shown while the version has candidates. Compare is enabled only from {MIN_COMPARE_CANDIDATES} to {MAX_COMPARE_CANDIDATES} selected; otherwise it is greyed and marked aria-disabled, so it stays focusable and its reason is read out. Selected rows get a light emerald tint; selected mobile cards an emerald outline.',
+        rows: [
+          mk('C1', 'No selection', '0 selected · Compare disabled · hint “Select 2 to 4 candidates to compare.” · Clear selection disabled', 'loaded'),
+          mk('C2', '1 selected', 'Kwame Mensah · Compare still disabled with the same hint', 'sel1'),
+          mk('C3', '2 to 4 selected', '3 selected (Tomás, Kwame, Hannah) · Compare enabled', 'sel3'),
+          mk('C4', 'Limit reached', '4 selected; a fifth tick stays unchecked and the bar shows the limit message (also announced politely). Try ticking Ruth or Daniel.', 'selLimit'),
+          mk('C5', 'Selected candidate hidden by a filter', 'The filter Fit label: Possible match hides Ruth Abernathy, so she is not shown on this page; she stays selected and counted · “3 selected · 1 not shown on this page” · The same text is used when a selected candidate is on another page after a page change · Clear selection resets all', 'selHidden'),
+          mk('C6', 'Version with 1 candidate (S7-E1)', 'Product Designer, Version 1 · checkbox still shown · hint “At least 2 candidates are needed to compare.”', 'single')
+        ] },
+      { anchor: 'dialog', over: 'Dialog on Screen 13 · S7-B5 to S7-B13', title: 'Comparison dialog', desc: 'Opens over the page from Compare; the shared dialog behaviour: focus moves into it and is trapped, Escape and the close button close it, focus returns to Compare, and the selection is unchanged. Desktop and tablet: a centred dialog up to the content width (1200px); mobile: full screen. One column per candidate in selection order, all equal: same width, same styles, no ranking, sorting or highlight. The labels column and the candidate header row stay in view while the table scrolls in either direction. Read only: the only actions are Open evaluation, Retry and Close. Open evaluation opens the evaluation page in a new tab (external-link icon), so the dialog, the list and the selection stay as they are; in the prototype a small note shows the address instead.',
+        rows: [
+          mk('D1', 'Loading', 'Skeleton columns, one per selected candidate (3)', 'cmpLoading'),
+          mk('D2', '2 candidates', 'Kwame Mensah (no gaps: “No gaps identified”) · Amélie Durand (years “Not estimated”)', 'cmp2'),
+          mk('D3', '3 candidates', 'Tomás Herrera and Daniel Okafor carry “Newer evaluation exists (version N)” · Hannah Becker', 'cmp3'),
+          mk('D4', '4 candidates (the limit)', 'Amélie, Tomás, Kwame, Hannah · tablet and mobile scroll sideways; labels stay visible', 'cmp4'),
+          mk('D5', 'Error', 'Retry loads the comparison; the selection is kept', 'cmpError'),
+          mk('D6', 'A candidate removed', 'Hannah Becker was deleted after being selected · message above the table · comparison continues with Kwame and Tomás', 'cmpRemoved'),
+          mk('D7', 'Too few left', 'Kwame + Hannah selected, Hannah deleted · message instead of a comparison · Close', 'cmpTooFew'),
+          mk('D8', 'Very long content', 'Ruth Abernathy: three-paragraph summary, 5 strengths, 6 gaps, 5 focus areas · shown in full; the dialog content scrolls', 'cmpLong'),
+          mk('D9', 'Identical names (S7-E7)', 'Data Engineer, Version 1 · two candidates named Sara Ahmed, told apart by email', 'cmpSame')
+        ] }
+    ];
+    const NA = 'Needs approval', SP = 'From spec';
+    const it = (el, text, status) => ({ el, text, status, color: status === NA ? 'var(--tl-brass-text)' : 'var(--tl-ink-muted)', weight: status === NA ? 'var(--tl-h4-weight)' : '400' });
+    const copy = [
+      { title: 'Selection bar (Version details)', items: [
+        it('Count', '{n} selected', SP),
+        it('Not shown on this page', '{n} selected · {m} not shown on this page (mobile: on its own line under the count). Used for any selected candidate missing from the current view, whether a filter hides it or it is on another page.', NA),
+        it('Actions', 'Compare · Clear selection', SP),
+        it('Hint, fewer than {MIN_COMPARE_CANDIDATES} selected', 'Select {MIN_COMPARE_CANDIDATES} to {MAX_COMPARE_CANDIDATES} candidates to compare.', NA),
+        it('Limit message', 'You can compare up to {MAX_COMPARE_CANDIDATES} candidates.', NA),
+        it('Hint, version with fewer than {MIN_COMPARE_CANDIDATES} candidates (S7-E1)', 'At least {MIN_COMPARE_CANDIDATES} candidates are needed to compare.', NA),
+        it('Row checkbox (screen reader)', 'Select {name} for comparison', SP + ' (Spec 6)') ] },
+      { title: 'Comparison dialog', items: [
+        it('Header', 'Comparison · {role title} · Criteria version {n}', SP),
+        it('Row labels', 'Candidate · Fit score · Years of experience · Evaluated · Summary · Strengths · Gaps · Interview focus areas', NA + ' (labels as on the evaluation panel)'),
+        it('Cells', '{score} / 100 + fit label · {n} years + AI estimate / Not estimated · {date}, {time} · No gaps identified', SP),
+        it('Column note', 'Newer evaluation exists (version {n})', SP),
+        it('Column link', 'Open evaluation (opens in a new tab; new-tab icon after the text)', NA),
+        it('AI notice', 'AI-generated assessments. The decision is yours.', SP),
+        it('Removed candidate', '{name} is no longer available and was removed from the comparison.', NA),
+        it('Too few left', 'Fewer than {MIN_COMPARE_CANDIDATES} candidates are left, so there is nothing to compare. · Close', NA),
+        it('Error', 'Comparison couldn’t be loaded · The connection was interrupted before the comparison arrived. Nothing has been lost. · Retry', NA) ] },
+      { title: 'Screen reader only', items: [
+        it('Selection announcements (polite)', '{n} selected. · on the limit: You can compare up to {MAX_COMPARE_CANDIDATES} candidates. · after Clear selection: 0 selected.', NA),
+        it('Selection bar group', 'Selection for comparison', NA),
+        it('Close button', 'Close comparison', NA),
+        it('Open evaluation link', 'Open evaluation of {name} ({email}), opens in a new tab', NA),
+        it('Table caption', 'Evaluations of {n} candidates with criteria version {v}, in the order they were selected', NA),
+        it('Scroll area', 'Comparison table', NA),
+        it('Loading', 'Loading comparison', NA),
+        it('Loaded (polite)', 'Comparison of {n} candidates loaded.', NA) ] }
+    ];
+    const notes = [
+      { title: 'Assumptions', items: [
+        'Sample: Senior Backend Engineer, Version 2, the 6 candidates of the History canvas, with the same scores, years, dates and “Newer evaluation exists” notes (Tomás → version 4, Daniel → version 3). Their summaries, strengths, gaps and focus areas are new sample text.',
+        'S7-E1 uses another role, Product Designer, with one version and one candidate (Sofia Lindqvist). S7-E7 uses another role, Data Engineer, Version 1, with two candidates named Sara Ahmed.',
+        'The removed-candidate and too-few frames assume Hannah Becker was deleted after she was selected. On closing, she leaves the selection and the list (the list refresh of S7-E8).',
+        '“{m} not shown on this page” counts selected candidates that are not in the current view, whether a filter hides them or they are on another page; the page cannot tell the two apart, so one text covers both. They stay selected and counted in “{n} selected”.',
+        'The selection bar is shown whenever the version has at least one candidate; it is hidden with the empty, loading and error states of the list.',
+        'On desktop and tablet the bar sticks under the top bar while the table scrolls, so the limit message is seen even from row 10. It still sits directly above the table.',
+        'Compare is marked aria-disabled (not disabled) so it stays focusable and reads its hint. Clear selection is natively disabled at 0, as there is nothing to explain.',
+        'The limit message stays until the selection changes (a box is unticked or Clear selection).',
+        'Switching version in the selector clears the selection (S7-B4).',
+        'The candidate header row in the dialog carries name, email, the newer note and Open evaluation, and stays in view while scrolling down.',
+        'Open evaluation opens that version’s evaluation page in a new tab, marked with the external-link icon and in the screen-reader name. The dialog, the list and the selection stay as they are. In the prototype the link shows a short note with the address instead of opening a tab.',
+        'S7-E3, S7-E4, S7-E11 and S7-E12 need no own frame: the dialog shows what was loaded when Compare was pressed; session expiry and a deleted role use the existing log-in and Not found pages.',
+        'All text is rendered as plain text (S7-AC15).'
+      ] },
+      { title: 'Decided', items: [
+        'Keep the hint “Select {MIN_COMPARE_CANDIDATES} to {MAX_COMPARE_CANDIDATES} candidates to compare.” as it is.',
+        'The History canvas now says the checkbox works as designed here (Spec 7).',
+        'Open evaluation opens a new tab.'
+      ] },
+      { title: 'Sizes without a token', items: [
+        'Dialog labels column: 160px on desktop and tablet, 112px on mobile.',
+        'Dialog candidate column minimum: 240px on desktop and tablet, 220px on mobile.',
+        'Mobile page bottom padding while the bar is pinned: space-12 + space-8 (160px) so the last card clears the bar.'
+      ] }
+    ];
+    return { groups, copy, notes };
+  }
+}
+</script>
+</body>
+</html>

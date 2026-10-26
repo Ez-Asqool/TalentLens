@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="styles.css">
+<style>
+*{box-sizing:border-box}
+:focus{outline:none}
+:focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
+@keyframes tl-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+</style>
+</helmet>
+<div onKeyDown="{{ onKey }}" style="position:relative;width:100%;height:100%;display:flex;align-items:{{ align }};justify-content:center;padding:{{ overlayPad }};font-family:var(--tl-font-sans);color:var(--tl-ink);-webkit-font-smoothing:antialiased">
+  <div onClick="{{ close }}" style="position:absolute;inset:0;background:var(--tl-scrim);opacity:{{ op }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out)"></div>
+  <div ref="{{ panelRef }}" role="dialog" aria-modal="true" aria-labelledby="{{ ids.title }}" aria-describedby="{{ ids.sub }}" tabIndex="-1" style="position:relative;display:flex;flex-direction:column;width:100%;max-width:{{ maxW }};height:{{ panelH }};max-height:100%;background:var(--tl-surface);border:{{ panelBorder }};border-radius:{{ panelRadius }};box-shadow:var(--tl-shadow-3);overflow:hidden;opacity:{{ op }};transform:{{ tf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+    <span aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ announce }}</span>
+
+    <header style="flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:var(--tl-space-2);padding:{{ headPad }};border-bottom:1px solid var(--tl-border)">
+      <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+        <h2 id="{{ ids.title }}" style="margin:0;font-family:var(--tl-font-serif);font-size:{{ titleSize }};line-height:{{ titleLh }};font-weight:var(--tl-h2-weight)">Comparison</h2>
+        <p id="{{ ids.sub }}" style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric);overflow-wrap:anywhere">{{ roleTitle }} · Criteria version {{ version }}</p>
+      </div>
+      <button type="button" aria-label="Close comparison" onClick="{{ close }}" style="flex:none;width:{{ closeSz }};height:{{ closeSz }};margin:{{ closeMargin }};border:none;border-radius:var(--tl-radius-sm);background:transparent;color:var(--tl-ink-muted);display:flex;align-items:center;justify-content:center;cursor:pointer" style-hover="background:var(--tl-surface-alt);color:var(--tl-ink)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat"></span></button>
+    </header>
+
+    <sc-if value="{{ removedHas }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="flex:none;display:flex;flex-direction:column;gap:var(--tl-space-0_5);padding:var(--tl-space-1_5) {{ padX }};background:var(--tl-surface-alt);border-bottom:1px solid var(--tl-border)">
+        <sc-for list="{{ removed }}" as="m" hint-placeholder-count="1">
+          <p style="margin:0;display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink);text-wrap:pretty"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/user-x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/user-x.svg) center/contain no-repeat"></span></span><span>{{ m }}</span></p>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <div tabIndex="{{ bodyTab }}" role="{{ bodyRole }}" aria-label="{{ bodyLabel }}" aria-busy="{{ busy }}" style="flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain">
+      <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ true }}">
+        <div aria-label="Loading comparison" style="display:grid;grid-template-columns:{{ skelCols }};min-width:{{ tableMinW }}">
+          <sc-for list="{{ skelRows }}" as="sr" hint-placeholder-count="6">
+            <div style="padding:var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-2) {{ padX }};border-bottom:1px solid var(--tl-stone-tint);border-right:1px solid var(--tl-border)"><span style="position:relative;overflow:hidden;display:block;width:60%;height:12px;border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></span></div>
+            <sc-for list="{{ sr.cells }}" as="sc" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:var(--tl-space-1);padding:var(--tl-space-2);border-bottom:1px solid var(--tl-stone-tint);border-left:{{ sc.bl }}">
+                <sc-for list="{{ sr.bars }}" as="b" hint-placeholder-count="2"><span style="position:relative;overflow:hidden;display:block;width:{{ b.w }};height:{{ b.h }};border-radius:var(--tl-radius-xs);background:var(--tl-stone-tint)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:tl-shimmer 1.4s var(--tl-ease-snappy) infinite"></span></span></sc-for>
+              </div>
+            </sc-for>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isLoaded }}" hint-placeholder-val="{{ false }}">
+        <table style="width:100%;min-width:{{ tableMinW }};table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh)">
+          <caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">{{ caption }}</caption>
+          <thead>
+            <tr>
+              <th scope="col" style="position:sticky;top:0;left:0;z-index:3;width:{{ labelW }};padding:var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-2) {{ padX }};background:var(--tl-surface);border-bottom:1px solid var(--tl-border);border-right:1px solid var(--tl-border);text-align:left;vertical-align:top;font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Candidate</th>
+              <sc-for list="{{ cands }}" as="c" hint-placeholder-count="3">
+                <th scope="col" style="position:sticky;top:0;z-index:2;padding:var(--tl-space-2);background:var(--tl-surface);border-bottom:1px solid var(--tl-border);border-left:{{ c.bl }};text-align:left;vertical-align:top;font-weight:400">
+                  <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <span style="font-size:var(--tl-body-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink);overflow-wrap:anywhere">{{ c.name }}</span>
+                    <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);word-break:break-all">{{ c.email }}</span>
+                    <sc-if value="{{ c.hasNewer }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:var(--tl-space-0_5);margin-top:2px;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/history.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/history.svg) center/contain no-repeat"></span>{{ c.newer }}</span></sc-if>
+                    <a href="{{ c.href }}" target="_blank" rel="noopener noreferrer" onClick="{{ c.openTab }}" aria-label="{{ c.tabLabel }}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:var(--tl-space-0_5);min-height:{{ linkH }};margin-top:var(--tl-space-0_5);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:var(--tl-accent);text-decoration:underline;text-underline-offset:3px" style-hover="color:var(--tl-accent-hover)">Open evaluation<span aria-hidden="true" style="display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/external-link.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/external-link.svg) center/contain no-repeat"></span></a>
+                  </span>
+                </th>
+              </sc-for>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" style="position:sticky;left:0;z-index:1;padding:var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-2) {{ padX }};background:var(--tl-surface);border-bottom:1px solid var(--tl-stone-tint);border-right:1px solid var(--tl-border);text-align:left;vertical-align:top;font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Fit score</th>
+              <sc-for list="{{ cands }}" as="c" hint-placeholder-count="3">
+                <td style="padding:var(--tl-space-2);border-bottom:1px solid var(--tl-stone-tint);border-left:{{ c.bl }};vertical-align:top">
+                  <span style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-1) var(--tl-space-1_5)">
+                    <span style="display:inline-flex;align-items:baseline;gap:var(--tl-space-0_5);font-variant-numeric:var(--tl-numeric)"><span style="font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h4-weight)">{{ c.score }}</span><span style="font-size:var(--tl-small-size);color:var(--tl-ink-muted)">/ 100</span></span>
+                    <span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;border-radius:var(--tl-radius-pill);background:{{ c.fitBg }};color:{{ c.fitFg }};font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);white-space:nowrap"><span aria-hidden="true" style="width:13px;height:13px;background:currentColor;mask:{{ c.fitIcon }};-webkit-mask:{{ c.fitIcon }}"></span>{{ c.fitLabel }}</span>
+                  </span>
+                </td>
+              </sc-for>
+            </tr>
+            <tr>
+              <th scope="row" style="position:sticky;left:0;z-index:1;padding:var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-2) {{ padX }};background:var(--tl-surface);border-bottom:1px solid var(--tl-stone-tint);border-right:1px solid var(--tl-border);text-align:left;vertical-align:top;font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Years of experience</th>
+              <sc-for list="{{ cands }}" as="c" hint-placeholder-count="3">
+                <td style="padding:var(--tl-space-2);border-bottom:1px solid var(--tl-stone-tint);border-left:{{ c.bl }};vertical-align:top">
+                  <sc-if value="{{ c.hasYears }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-0_5) var(--tl-space-1)"><span style="font-weight:var(--tl-h4-weight);font-variant-numeric:var(--tl-numeric);white-space:nowrap">{{ c.years }}</span><span style="display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--tl-radius-xs);background:var(--tl-surface-alt);font-size:var(--tl-caption-size);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted);white-space:nowrap">AI estimate</span></span></sc-if>
+                  <sc-if value="{{ c.noYears }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--tl-small-size);color:var(--tl-ink-muted)">Not estimated</span></sc-if>
+                </td>
+              </sc-for>
+            </tr>
+            <tr>
+              <th scope="row" style="position:sticky;left:0;z-index:1;padding:var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-2) {{ padX }};background:var(--tl-surface);border-bottom:1px solid var(--tl-stone-tint);border-right:1px solid var(--tl-border);text-align:left;vertical-align:top;font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Evaluated</th>
+              <sc-for list="{{ cands }}" as="c" hint-placeholder-count="3">
+                <td style="padding:var(--tl-space-2);border-bottom:1px solid var(--tl-stone-tint);border-left:{{ c.bl }};vertical-align:top;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-variant-numeric:var(--tl-numeric)">{{ c.dt }}</td>
+              </sc-for>
+            </tr>
+            <tr>
+              <th scope="row" style="position:sticky;left:0;z-index:1;padding:var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-2) {{ padX }};background:var(--tl-surface);border-bottom:1px solid var(--tl-stone-tint);border-right:1px solid var(--tl-border);text-align:left;vertical-align:top;font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Summary</th>
+              <sc-for list="{{ cands }}" as="c" hint-placeholder-count="3">
+                <td style="padding:var(--tl-space-2);border-bottom:1px solid var(--tl-stone-tint);border-left:{{ c.bl }};vertical-align:top;white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty">{{ c.summary }}</td>
+              </sc-for>
+            </tr>
+            <tr>
+              <th scope="row" style="position:sticky;left:0;z-index:1;padding:var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-2) {{ padX }};background:var(--tl-surface);border-bottom:1px solid var(--tl-stone-tint);border-right:1px solid var(--tl-border);text-align:left;vertical-align:top;font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)"><span style="display:flex;align-items:center;gap:var(--tl-space-0_5)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-plus.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-plus.svg) center/contain no-repeat"></span>Strengths</span></th>
+              <sc-for list="{{ cands }}" as="c" hint-placeholder-count="3">
+                <td style="padding:var(--tl-space-2);border-bottom:1px solid var(--tl-stone-tint);border-left:{{ c.bl }};vertical-align:top">
+                  <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                    <sc-for list="{{ c.strengths }}" as="it" hint-placeholder-count="2"><li style="display:flex;gap:var(--tl-space-1);overflow-wrap:anywhere;text-wrap:pretty"><span aria-hidden="true" style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span style="display:block;width:var(--tl-space-0_5);height:var(--tl-space-0_5);border-radius:50%;background:var(--tl-accent)"></span></span><span style="min-width:0">{{ it }}</span></li></sc-for>
+                  </ul>
+                </td>
+              </sc-for>
+            </tr>
+            <tr>
+              <th scope="row" style="position:sticky;left:0;z-index:1;padding:var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-2) {{ padX }};background:var(--tl-surface);border-bottom:1px solid var(--tl-stone-tint);border-right:1px solid var(--tl-border);text-align:left;vertical-align:top;font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)"><span style="display:flex;align-items:center;gap:var(--tl-space-0_5)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:var(--tl-brass-text);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-minus.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-minus.svg) center/contain no-repeat"></span>Gaps</span></th>
+              <sc-for list="{{ cands }}" as="c" hint-placeholder-count="3">
+                <td style="padding:var(--tl-space-2);border-bottom:1px solid var(--tl-stone-tint);border-left:{{ c.bl }};vertical-align:top">
+                  <sc-if value="{{ c.hasGaps }}" hint-placeholder-val="{{ true }}">
+                    <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                      <sc-for list="{{ c.gaps }}" as="it" hint-placeholder-count="2"><li style="display:flex;gap:var(--tl-space-1);overflow-wrap:anywhere;text-wrap:pretty"><span aria-hidden="true" style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span style="display:block;width:var(--tl-space-0_5);height:var(--tl-space-0_5);border-radius:50%;background:var(--tl-brass)"></span></span><span style="min-width:0">{{ it }}</span></li></sc-for>
+                    </ul>
+                  </sc-if>
+                  <sc-if value="{{ c.noGaps }}" hint-placeholder-val="{{ false }}"><p style="margin:0;display:flex;align-items:center;gap:var(--tl-space-1);color:var(--tl-ink-muted)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat"></span>No gaps identified</p></sc-if>
+                </td>
+              </sc-for>
+            </tr>
+            <tr>
+              <th scope="row" style="position:sticky;left:0;z-index:1;padding:var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-2) {{ padX }};background:var(--tl-surface);border-right:1px solid var(--tl-border);text-align:left;vertical-align:top;font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)"><span style="display:flex;align-items:flex-start;gap:var(--tl-space-0_5)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);margin-top:1px;background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/message-circle-question.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/message-circle-question.svg) center/contain no-repeat"></span>Interview focus areas</span></th>
+              <sc-for list="{{ cands }}" as="c" hint-placeholder-count="3">
+                <td style="padding:var(--tl-space-2);border-left:{{ c.bl }};vertical-align:top">
+                  <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--tl-space-1)">
+                    <sc-for list="{{ c.focus }}" as="it" hint-placeholder-count="2"><li style="display:flex;gap:var(--tl-space-1);overflow-wrap:anywhere;text-wrap:pretty"><span aria-hidden="true" style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span style="display:block;width:var(--tl-space-0_5);height:var(--tl-space-0_5);border-radius:50%;background:var(--tl-ink-muted)"></span></span><span style="min-width:0">{{ it }}</span></li></sc-for>
+                  </ul>
+                </td>
+              </sc-for>
+            </tr>
+          </tbody>
+        </table>
+      </sc-if>
+
+      <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--tl-space-1_5);padding:{{ blockPad }}">
+          <span style="width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-md);background:var(--tl-error-tint);color:var(--tl-error);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat"></span></span>
+          <h3 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">Comparison couldn’t be loaded</h3>
+          <p style="margin:0;max-width:42ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">The connection was interrupted before the comparison arrived. Nothing has been lost.</p>
+          <button type="button" onClick="{{ retry }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};width:{{ blockBtnW }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-alt)" style-active="transform:scale(var(--tl-press-scale))"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Retry</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isTooFew }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--tl-space-1_5);padding:{{ blockPad }}">
+          <span style="width:var(--tl-space-6);height:var(--tl-space-6);border-radius:var(--tl-radius-md);background:var(--tl-surface-alt);color:var(--tl-ink-muted);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-3);height:var(--tl-space-3);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/columns-2.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/columns-2.svg) center/contain no-repeat"></span></span>
+          <p style="margin:0;max-width:36ch;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight);text-wrap:balance">{{ tooFewText }}</p>
+          <button type="button" onClick="{{ close }}" style="margin-top:var(--tl-space-1);display:inline-flex;align-items:center;justify-content:center;height:{{ ctrlH }};width:{{ blockBtnW }};padding:0 var(--tl-space-3);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)" style-active="transform:scale(var(--tl-press-scale))">Close</button>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ hasTabNote }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position:absolute;right:var(--tl-space-2);bottom:calc(var(--tl-space-6) + var(--tl-space-1));z-index:5;max-width:min(360px, calc(100% - 2 * var(--tl-space-2)));display:flex;gap:var(--tl-space-1);padding:var(--tl-space-1) var(--tl-space-1_5);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-2);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);word-break:break-word"><span aria-hidden="true" style="flex:none;margin-top:3px;display:block;width:var(--tl-space-1_5);height:var(--tl-space-1_5);background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/external-link.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/external-link.svg) center/contain no-repeat"></span><span>Prototype: opens {{ tabNote }} in a new tab</span></div>
+    </sc-if>
+
+    <sc-if value="{{ isLoaded }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:none;display:flex;align-items:center;gap:var(--tl-space-1);padding:var(--tl-space-1_5) {{ padX }};background:var(--tl-canvas);border-top:1px solid var(--tl-border);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight)"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/sparkles.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/sparkles.svg) center/contain no-repeat"></span>AI-generated assessments. The decision is yours.</div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800},&quot;phase&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loading&quot;,&quot;loaded&quot;,&quot;error&quot;,&quot;tooFew&quot;],&quot;default&quot;:&quot;loading&quot;,&quot;tsType&quot;:&quot;'loading'|'loaded'|'error'|'tooFew'&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;cands&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object[]&quot;},&quot;removed&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string[]&quot;},&quot;count&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:3,&quot;tsType&quot;:&quot;number&quot;},&quot;roleTitle&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Senior Backend Engineer&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;version&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:2,&quot;tsType&quot;:&quot;number&quot;},&quot;shown&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;focusOnOpen&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;boolean&quot;},&quot;onClose&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;},&quot;onRetry&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;}}">
+const MIN_COMPARE_CANDIDATES = 2;
+class Component extends DCLogic {
+  panelRef = React.createRef();
+  state = { announce: '' };
+  componentDidMount() {
+    if (this.props.focusOnOpen) requestAnimationFrame(() => { const p = this.panelRef.current; p && p.focus(); });
+  }
+  componentDidUpdate(prev) {
+    const P = this.props;
+    if (prev.phase !== P.phase && P.phase === 'loaded') this.say(`Comparison of ${(P.cands || []).length} candidates loaded.`);
+  }
+  componentWillUnmount() { clearTimeout(this.tabT); }
+  say(t) { this.setState({ announce: '' }); requestAnimationFrame(() => this.setState({ announce: t })); }
+  onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.props.onClose && this.props.onClose(); return; }
+    if (e.key !== 'Tab') return;
+    const root = this.panelRef.current; if (!root) return;
+    const els = Array.from(root.querySelectorAll('button:not([disabled]),[href],[tabindex="0"]'));
+    if (!els.length) { e.preventDefault(); return; }
+    const first = els[0], last = els[els.length - 1], a = document.activeElement;
+    if (e.shiftKey && (a === first || a === root)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  };
+  renderVals() {
+    const P = this.props, dev = P.device || 'desktop', mobile = dev === 'mobile', desktop = dev === 'desktop';
+    const phase = P.phase || 'loading', cands = P.cands || [], removed = P.removed || [];
+    const n = phase === 'loading' ? (P.count || 3) : Math.max(cands.length, 1);
+    const shown = P.shown !== false;
+    const uid = 'cmp-' + (P.uid || dev);
+    const labelW = mobile ? '112px' : '160px', colMin = mobile ? '220px' : '240px';
+    const padX = mobile ? '20px' : 'var(--tl-space-3)';
+    const L = (w, h) => ({ w, h });
+    const rowBars = [[L('70%', '16px'), L('90%', '12px')], [L('60%', '24px')], [L('50%', '14px')], [L('40%', '14px')], [L('100%', '12px'), L('95%', '12px'), L('80%', '12px')], [L('90%', '12px'), L('75%', '12px')], [L('85%', '12px'), L('60%', '12px')]];
+    const cells = Array.from({ length: n }, (_, i) => ({ bl: i ? '1px solid var(--tl-stone-tint)' : 'none' }));
+    return {
+      panelRef: this.panelRef, onKey: this.onKey, announce: this.state.announce,
+      close: () => P.onClose && P.onClose(), retry: () => P.onRetry && P.onRetry(),
+      ids: { title: uid + '-t', sub: uid + '-s' },
+      roleTitle: P.roleTitle || 'Senior Backend Engineer', version: P.version || 2,
+      align: mobile ? 'stretch' : 'center', overlayPad: mobile ? '0' : (desktop ? 'var(--tl-space-5)' : 'var(--tl-space-3)'),
+      maxW: mobile ? 'none' : 'var(--tl-width-content)', panelH: mobile ? '100%' : 'auto',
+      panelRadius: mobile ? '0' : 'var(--tl-radius-lg)', panelBorder: mobile ? 'none' : '1px solid var(--tl-border)',
+      op: shown ? 1 : 0, tf: shown ? 'none' : (mobile ? 'translateY(var(--tl-rise))' : 'translateY(var(--tl-rise)) scale(0.98)'),
+      headPad: mobile ? `var(--tl-space-1) var(--tl-space-1) var(--tl-space-1_5) ${padX}` : 'var(--tl-space-2) var(--tl-space-2) var(--tl-space-2) var(--tl-space-3)',
+      titleSize: mobile ? 'var(--tl-h3-size)' : 'var(--tl-h2-size)', titleLh: mobile ? 'var(--tl-h3-lh)' : 'var(--tl-h2-lh)',
+      closeSz: desktop ? 'var(--tl-space-4)' : 'var(--tl-space-6)', closeMargin: mobile ? '0' : '0',
+      padX, labelW, tableMinW: `calc(${labelW} + ${n} * ${colMin})`, skelCols: `${labelW} repeat(${n}, minmax(${colMin}, 1fr))`,
+      skelRows: rowBars.map(bars => ({ bars, cells })),
+      removedHas: removed.length > 0 && (phase === 'loaded' || phase === 'tooFew'), removed,
+      isLoading: phase === 'loading', isLoaded: phase === 'loaded', isError: phase === 'error', isTooFew: phase === 'tooFew',
+      busy: phase === 'loading' ? 'true' : 'false',
+      bodyTab: phase === 'loaded' ? 0 : undefined, bodyRole: phase === 'loaded' ? 'region' : undefined, bodyLabel: phase === 'loaded' ? 'Comparison table' : undefined,
+      caption: `Evaluations of ${cands.length} candidates with criteria version ${P.version || 2}, in the order they were selected`,
+      cands: cands.map(c => ({ ...c, tabLabel: `Open evaluation of ${c.name} (${c.email}), opens in a new tab`,
+        openTab: (e) => { e.preventDefault(); clearTimeout(this.tabT); this.setState({ tabNote: c.href }); this.tabT = setTimeout(() => this.setState({ tabNote: null }), 3200); } })),
+      hasTabNote: !!this.state.tabNote, tabNote: this.state.tabNote || '', linkH: desktop ? 'var(--tl-space-3)' : 'var(--tl-space-6)',
+      ctrlH: desktop ? 'var(--tl-space-5)' : 'var(--tl-space-6)', blockBtnW: mobile ? '100%' : 'auto',
+      blockPad: mobile ? 'var(--tl-space-5) 20px' : 'var(--tl-space-8) var(--tl-space-4)',
+      tooFewText: `Fewer than ${MIN_COMPARE_CANDIDATES} candidates are left, so there is nothing to compare.`
+    };
+  }
+}
+</script>
+</body>
+</html>

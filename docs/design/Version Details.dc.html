@@ -22,7 +22,7 @@ select:focus-visible,input[type=text]:focus-visible{outline:none}
 </style>
 </helmet>
 <div ref="{{ rootRef }}" style="position:relative;width:100%;height:{{ rootH }};background:var(--tl-canvas);overflow:hidden">
-<div style="height:{{ rootH }};overflow:{{ scrollOv }}">
+<div ref="{{ scrollRef }}" aria-hidden="{{ pageHidden }}" style="height:{{ rootH }};overflow:{{ scrollOv }}">
   <header style="position:sticky;top:0;z-index:20;height:var(--tl-topbar);background:var(--tl-canvas);border-bottom:1px solid var(--tl-border);display:flex;align-items:center;gap:var(--tl-space-4);padding:0 {{ padX }}">
     <a href="/roles" onClick="{{ noNav }}" style="font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);font-weight:var(--tl-h3-weight);line-height:var(--tl-h3-lh);color:var(--tl-ink);text-decoration:none">TalentLens</a>
     <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
@@ -65,7 +65,7 @@ select:focus-visible,input[type=text]:focus-visible{outline:none}
       <div style="display:flex;flex-direction:column;gap:var(--tl-space-1_5);padding-bottom:var(--tl-space-3);border-bottom:1px solid var(--tl-border)">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--tl-space-2);min-height:{{ backH }}">
           <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">History</span>
-          <a href="/roles/senior-backend-engineer/history" onClick="{{ goHistory }}" style="flex:none;display:inline-flex;align-items:center;gap:var(--tl-space-0_5);min-height:{{ backH }};padding:0 var(--tl-space-0_5);margin-right:calc(-1 * var(--tl-space-0_5));border-radius:var(--tl-radius-xs);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted);text-decoration:none" style-hover="color:var(--tl-accent)">Back to history<span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat"></span></a>
+          <a href="/roles/{{ roleSlug }}/history" onClick="{{ goHistory }}" style="flex:none;display:inline-flex;align-items:center;gap:var(--tl-space-0_5);min-height:{{ backH }};padding:0 var(--tl-space-0_5);margin-right:calc(-1 * var(--tl-space-0_5));border-radius:var(--tl-radius-xs);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted);text-decoration:none" style-hover="color:var(--tl-accent)">Back to history<span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat"></span></a>
         </div>
         <div style="display:flex;flex-direction:{{ headDir }};align-items:{{ headAlign }};justify-content:space-between;gap:var(--tl-space-2) var(--tl-space-4)">
           <div style="display:flex;flex-direction:column;gap:var(--tl-space-1);min-width:0">
@@ -73,7 +73,7 @@ select:focus-visible,input[type=text]:focus-visible{outline:none}
               <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:{{ h1Size }};line-height:{{ h1Lh }};font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track);font-variant-numeric:var(--tl-numeric)">{{ v.title }}</h1>
               <sc-if value="{{ v.current }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:var(--tl-radius-xs);background:var(--tl-accent-tint);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);color:var(--tl-accent);white-space:nowrap"><span aria-hidden="true" style="width:13px;height:13px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/badge-check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/badge-check.svg) center/contain no-repeat"></span>Current</span></sc-if>
             </div>
-            <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">Senior Backend Engineer · Created {{ v.created }} · {{ v.countText }}</span>
+            <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">{{ roleTitle }} · Created {{ v.created }} · {{ v.countText }}</span>
           </div>
           <div style="flex:none;width:{{ selW }};display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
             <label for="{{ ids.sel }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-caption-weight)">Version</label>
@@ -119,7 +119,7 @@ select:focus-visible,input[type=text]:focus-visible{outline:none}
         </section>
       </div>
 
-      <section aria-labelledby="{{ ids.cand }}" style="display:flex;flex-direction:column;gap:{{ mainGap }};padding-top:var(--tl-space-2)">
+      <section data-cand-anchor="1" aria-labelledby="{{ ids.cand }}" style="display:flex;flex-direction:column;gap:{{ mainGap }};padding-top:var(--tl-space-2)">
         <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--tl-space-0_5) var(--tl-space-2)">
           <h2 id="{{ ids.cand }}" style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">Candidates evaluated with this version</h2>
           <sc-if value="{{ hasCount }}" hint-placeholder-val="{{ true }}"><span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">{{ v.countText }}</span></sc-if>
@@ -194,6 +194,19 @@ select:focus-visible,input[type=text]:focus-visible{outline:none}
           </div>
         </sc-if>
 
+        <sc-if value="{{ showDeskBar }}" hint-placeholder-val="{{ true }}">
+          <div role="group" aria-label="Selection for comparison" style="position:sticky;top:var(--tl-topbar);z-index:10;display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-1) var(--tl-space-2);min-height:var(--tl-space-8);padding:var(--tl-space-1) var(--tl-space-1_5) var(--tl-space-1) var(--tl-space-3);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-2)">
+            <span style="display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:var(--tl-space-0_5);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-variant-numeric:var(--tl-numeric)"><span style="font-weight:var(--tl-h4-weight);white-space:nowrap">{{ sb.count }} selected</span><sc-if value="{{ sb.hiddenHas }}" hint-placeholder-val="{{ false }}"><span style="color:var(--tl-ink-muted);white-space:nowrap">· {{ sb.hiddenText }}</span></sc-if></span>
+            <sc-if value="{{ sb.hintHas }}" hint-placeholder-val="{{ true }}"><span id="{{ selHintId }}" style="display:flex;align-items:center;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);text-wrap:pretty"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/info.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/info.svg) center/contain no-repeat"></span>{{ sb.hint }}</span></sc-if>
+            <sc-if value="{{ sb.limitHas }}" hint-placeholder-val="{{ false }}"><span id="{{ selHintId }}" style="display:inline-flex;align-items:center;gap:var(--tl-space-1);min-height:var(--tl-space-4);padding:var(--tl-space-0_5) var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:var(--tl-brass-tint);color:var(--tl-brass-text);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-caption-weight);text-wrap:pretty"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span>{{ sb.limit }}</span></sc-if>
+            <span style="flex:1"></span>
+            <div style="display:flex;align-items:center;gap:var(--tl-space-1)">
+              <button type="button" onClick="{{ clearSel }}" disabled="{{ sb.clearDis }}" style="display:inline-flex;align-items:center;justify-content:center;height:{{ ctrlH }};padding:0 var(--tl-space-2);border:1px solid transparent;border-radius:var(--tl-radius-sm);background:transparent;color:{{ sb.clearFg }};font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:{{ sb.clearCursor }}" style-hover="background:var(--tl-surface-alt)">Clear selection</button>
+              <button ref="{{ compareRef }}" type="button" onClick="{{ openCmp }}" aria-disabled="{{ sb.cmpAria }}" aria-describedby="{{ sb.cmpDesc }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);height:{{ ctrlH }};padding:0 var(--tl-space-3);border:1px solid {{ sb.cmpBorder }};border-radius:var(--tl-radius-sm);background:{{ sb.cmpBg }};color:{{ sb.cmpFg }};font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:{{ sb.cmpCursor }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/columns-3.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/columns-3.svg) center/contain no-repeat"></span>Compare</button>
+            </div>
+          </div>
+        </sc-if>
+
         <sc-if value="{{ isListLoading }}" hint-placeholder-val="{{ false }}">
           <div aria-busy="true" aria-label="Loading candidates" style="display:flex;flex-direction:column;background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);overflow:hidden">
             <sc-for list="{{ skelRows }}" as="k" hint-placeholder-count="5">
@@ -252,7 +265,7 @@ select:focus-visible,input[type=text]:focus-visible{outline:none}
                   </thead>
                   <tbody>
                     <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
-                      <tr style="transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-hover)">
+                      <tr style="background:{{ r.rowBg }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-hover)">
                         <td style="padding:0 0 0 var(--tl-space-1_5);border-bottom:1px solid var(--tl-stone-tint);vertical-align:middle">
                           <label style="display:flex;align-items:center;justify-content:center;width:{{ cbHit }};height:{{ cbHit }};cursor:pointer"><input type="checkbox" checked="{{ r.checked }}" onChange="{{ r.toggle }}" aria-label="{{ r.cbLabel }}" style="width:18px;height:18px;margin:0;accent-color:var(--tl-accent);cursor:pointer"></label>
                         </td>
@@ -288,7 +301,7 @@ select:focus-visible,input[type=text]:focus-visible{outline:none}
             <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
               <ul aria-label="Candidates evaluated with this version" style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--tl-space-1)">
                 <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
-                  <li style="display:flex;gap:0;padding:0 var(--tl-space-2) var(--tl-space-2) 0;background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md)">
+                  <li style="display:flex;gap:0;padding:0 var(--tl-space-2) var(--tl-space-2) 0;background:var(--tl-surface);border:1px solid {{ r.cardBorder }};box-shadow:{{ r.cardRing }};border-radius:var(--tl-radius-md)">
                     <label style="flex:none;display:flex;align-items:center;justify-content:center;width:var(--tl-space-6);height:var(--tl-space-6);cursor:pointer"><input type="checkbox" checked="{{ r.checked }}" onChange="{{ r.toggle }}" aria-label="{{ r.cbLabel }}" style="width:18px;height:18px;margin:0;accent-color:var(--tl-accent);cursor:pointer"></label>
                     <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
                       <div style="display:flex;flex-direction:column;gap:2px">
@@ -323,6 +336,21 @@ select:focus-visible,input[type=text]:focus-visible{outline:none}
   </main>
 </div>
 
+<sc-if value="{{ showMobBar }}" hint-placeholder-val="{{ false }}">
+  <div role="group" aria-label="Selection for comparison" aria-hidden="{{ pageHidden }}" style="position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;gap:var(--tl-space-1);padding:var(--tl-space-1_5) 20px;background:var(--tl-surface);border-top:1px solid var(--tl-border);box-shadow:var(--tl-shadow-3)">
+    <sc-if value="{{ sb.limitHas }}" hint-placeholder-val="{{ false }}"><span id="{{ selHintId }}" style="display:flex;align-items:center;gap:var(--tl-space-1);padding:var(--tl-space-1) var(--tl-space-1_5);border-radius:var(--tl-radius-sm);background:var(--tl-brass-tint);color:var(--tl-brass-text);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-caption-weight);text-wrap:pretty"><span aria-hidden="true" style="flex:none;display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span>{{ sb.limit }}</span></sc-if>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--tl-space-1)">
+      <span style="display:flex;flex-direction:column;min-width:0;font-size:var(--tl-body-size);line-height:var(--tl-small-lh);font-variant-numeric:var(--tl-numeric)"><span style="font-weight:var(--tl-h4-weight)">{{ sb.count }} selected</span><sc-if value="{{ sb.hiddenHas }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--tl-small-size);color:var(--tl-ink-muted)">{{ sb.hiddenText }}</span></sc-if><sc-if value="{{ sb.hintHas }}" hint-placeholder-val="{{ true }}"><span id="{{ selHintId }}" style="font-size:var(--tl-small-size);color:var(--tl-ink-muted);text-wrap:pretty">{{ sb.hint }}</span></sc-if></span>
+      <button type="button" onClick="{{ clearSel }}" disabled="{{ sb.clearDis }}" style="flex:none;display:inline-flex;align-items:center;justify-content:center;height:var(--tl-space-6);padding:0 var(--tl-space-1_5);margin-right:calc(-1 * var(--tl-space-1_5));border:none;border-radius:var(--tl-radius-sm);background:transparent;color:{{ sb.clearFg }};font-family:var(--tl-font-sans);font-size:var(--tl-body-size);font-weight:var(--tl-h4-weight);cursor:{{ sb.clearCursor }}">Clear selection</button>
+    </div>
+    <button ref="{{ compareRef }}" type="button" onClick="{{ openCmp }}" aria-disabled="{{ sb.cmpAria }}" aria-describedby="{{ sb.cmpDesc }}" style="display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);width:100%;height:var(--tl-space-6);border:1px solid {{ sb.cmpBorder }};border-radius:var(--tl-radius-sm);background:{{ sb.cmpBg }};color:{{ sb.cmpFg }};font-family:var(--tl-font-sans);font-size:var(--tl-body-lg-size);font-weight:var(--tl-h4-weight);cursor:{{ sb.cmpCursor }}"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/columns-3.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/columns-3.svg) center/contain no-repeat"></span>Compare</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ cmpOpen }}" hint-placeholder-val="{{ false }}">
+  <dc-import name="Comparison Dialog" phase="{{ cmp.phase }}" cands="{{ cmp.cands }}" removed="{{ cmp.removed }}" count="{{ cmp.count }}" role-title="{{ roleTitle }}" version="{{ cmp.version }}" device="{{ dev }}" uid="{{ cmp.uid }}" shown="{{ cmp.shown }}" focus-on-open="{{ cmp.focus }}" on-close="{{ closeCmp }}" on-retry="{{ retryCmp }}" hint-size="100%,100%" style="position:absolute;inset:0;z-index:70"></dc-import>
+</sc-if>
+
 <div aria-live="polite" style="position:absolute;top:calc(var(--tl-topbar) + var(--tl-space-2));right:{{ padX }};left:{{ padX }};z-index:60;display:flex;justify-content:flex-end;pointer-events:none">
   <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
     <div role="status" style="width:100%;max-width:360px;display:flex;gap:var(--tl-space-1_5);padding:var(--tl-space-1_5) var(--tl-space-2);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);box-shadow:var(--tl-shadow-3);opacity:{{ toast.op }};transform:{{ toast.tf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
@@ -333,7 +361,7 @@ select:focus-visible,input[type=text]:focus-visible{outline:none}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;current&quot;,&quot;loading&quot;,&quot;empty&quot;,&quot;noMatch&quot;,&quot;urlInvalid&quot;,&quot;error&quot;,&quot;long&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;current&quot;,&quot;loading&quot;,&quot;empty&quot;,&quot;noMatch&quot;,&quot;urlInvalid&quot;,&quot;error&quot;,&quot;long&quot;,&quot;sel1&quot;,&quot;sel3&quot;,&quot;selLimit&quot;,&quot;selHidden&quot;,&quot;single&quot;,&quot;cmpLoading&quot;,&quot;cmp2&quot;,&quot;cmp3&quot;,&quot;cmp4&quot;,&quot;cmpError&quot;,&quot;cmpRemoved&quot;,&quot;cmpTooFew&quot;,&quot;cmpLong&quot;,&quot;cmpSame&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;scroll&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;top&quot;,&quot;candidates&quot;],&quot;default&quot;:&quot;top&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
 const ICON = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
 const VERSIONS = [
   { n: 4, created: '23 Oct 2026 at 09:12' }, { n: 3, created: '18 Oct 2026 at 14:30' },
@@ -383,13 +411,77 @@ const fitKey = (s) => s >= 75 ? 'strong' : (s >= 50 ? 'possible' : 'weak');
 const DEF = { fit: 'all', sMin: '', sMax: '', yMin: '', yMax: '', sort: 'newest' };
 const SORTS = [{ v: 'newest', l: 'Newest evaluation first' }, { v: 'high', l: 'Highest score first' }, { v: 'low', l: 'Lowest score first' }];
 const PAGE = 10;
+const MIN_COMPARE_CANDIDATES = 2, MAX_COMPARE_CANDIDATES = 4;
+const ROLES = {
+  sbe: { title: 'Senior Backend Engineer', slug: 'senior-backend-engineer', versions: VERSIONS },
+  pd: { title: 'Product Designer', slug: 'product-designer', versions: [{ n: 1 }] },
+  de: { title: 'Data Engineer', slug: 'data-engineer', versions: [{ n: 1 }] }
+};
+const PD_V1 = { n: 1, created: '20 Oct 2026 at 11:05',
+  desc: 'We’re looking for a product designer to shape how teams plan their week in our scheduling platform. You’ll work from early research to shipped screens, together with two engineers and a product manager.',
+  req: ['Interaction design', 'Prototyping', 'Design systems'], pref: ['User research'], minYears: '4 years',
+  crit: [{ name: 'Portfolio', desc: 'Shows at least two shipped projects with the reasoning behind the key decisions.' }] };
+const ROWS_PD = [{ id: 'p01', name: 'Sofia Lindqvist', email: 'sofia.lindqvist@mail.com', iso: '2026-10-22T14:10', dt: '22 Oct 2026, 14:10', score: 71, years: 6 }];
+const DE_V1 = { n: 1, created: '14 Oct 2026 at 10:30',
+  desc: 'We’re looking for a data engineer to build and run the pipelines that feed our reporting and planning features.',
+  req: ['Python', 'SQL', 'Data pipelines'], pref: ['dbt', 'Airflow'], minYears: '3 years',
+  crit: [{ name: 'Data quality', desc: 'Has added checks or monitoring that caught bad data before it reached users.' }] };
+const ROWS_DE = [
+  { id: 'd01', name: 'Jonas Berg', email: 'jonas.berg@mail.com', iso: '2026-10-20T09:15', dt: '20 Oct 2026, 09:15', score: 77, years: 9 },
+  { id: 'd02', name: 'Sara Ahmed', email: 'sara.ahmed@mail.com', iso: '2026-10-19T16:02', dt: '19 Oct 2026, 16:02', score: 68, years: 6 },
+  { id: 'd03', name: 'Sara Ahmed', email: 's.ahmed@northwind.io', iso: '2026-10-18T11:47', dt: '18 Oct 2026, 11:47', score: 55, years: 3 }
+];
+const EV_TEXT = {
+  c08: { summary: 'Backend developer with clear Go and PostgreSQL project work and a well-documented public REST API. The CV gives no dates for most roles, so years of experience could not be estimated. There is little evidence of running services in production or of on-call duty.',
+    strengths: ['Designed and documented a public REST API used by partner companies, including versioning.', 'Go and PostgreSQL appear in three recent projects with concrete descriptions.'],
+    gaps: ['No dates for most roles, so the minimum of 5 years cannot be confirmed.', 'No mention of on-call, incidents or production ownership.'],
+    focus: ['The timeline of her roles and how long she has worked with Go.', 'A service she has run in production and what happened when it failed.'] },
+  c07: { summary: 'Seven years of backend work, the last four in Go on a payments platform. He has owned services in production, including on-call, and describes an incident in detail. Distributed-systems experience is real but limited to one queue-based system.',
+    strengths: ['Owned a payments service in production for three years, with on-call and a written post-incident review.', 'Go and PostgreSQL in daily use for four years.', 'Uses gRPC between internal services.'],
+    gaps: ['Distributed-systems experience is limited to a single queue-based system.', 'No Terraform or other infrastructure-as-code mentioned.'],
+    focus: ['The incident he describes: how he found the cause and what changed afterwards.', 'How he would keep data consistent across several services.'] },
+  c06: { summary: 'Eight years as a backend engineer, covering every required skill at a working level: Go, PostgreSQL, a distributed job scheduler and internal REST APIs. The CV is brief and gives little depth on any single project, so the evidence for each criterion is thin rather than missing.',
+    strengths: ['Covers every required skill, each with at least one project.', 'Eight years of backend experience, above the minimum of 5.', 'Built and ran a distributed job scheduler.'],
+    gaps: [],
+    focus: ['One project in depth, from design to production.', 'Which parts of the job scheduler he designed himself.'] },
+  c05: { summary: 'Three years of backend work at two companies, mostly in Python with Django and, more recently, some Go for internal tools. She has used PostgreSQL in every role and describes schema changes and query work in some detail, which is the strongest match to the criteria.\n\nThe CV is long and describes many projects, but most of them are small internal services with a single user team. There is no evidence of distributed systems at the scale the role describes, of designing an API used by other teams, or of being on call for a production service. Several of the listed skills, such as Kubernetes and Kafka, appear only in a skills list without a project that shows how they were used.\n\nOverall, she meets some of the required skills at a junior-to-mid level and is below the minimum of five years.',
+    strengths: ['Has used PostgreSQL in every role for three years, including schema changes, indexing and rewriting slow queries for a reporting service that runs every night.', 'Writes about her projects clearly and in detail; the CV describes the goal, her part and the outcome for each of them.', 'Started using Go for two internal command-line tools and a small HTTP service, with tests and a short design note for each.', 'Took part in moving a monolith’s background jobs into a separate worker service, and describes the rollout plan and how it was monitored.', 'Mentored two interns over a summer, reviewing their code every day.'],
+    gaps: ['Three years of experience, below the minimum of 5.', 'Go only in small internal tools for the last year; her main language is Python.', 'No evidence of distributed systems beyond one worker service.', 'Has not designed an API used by other teams or external customers.', 'No on-call duty or production ownership described.', 'Kubernetes, Kafka and Terraform appear only in the skills list, without a project.'],
+    focus: ['The worker-service migration: what she designed herself, what went wrong and how it was monitored.', 'How she would design a REST API that other teams depend on, including versioning.', 'Her experience with production incidents, even as a supporting engineer.', 'Which of the listed tools (Kubernetes, Kafka, Terraform) she has used in practice, and for what.', 'How she has been learning Go and what she would need to work in it every day.'] },
+  c04: { summary: 'Four years of backend work in Python and, for the last year, Go. Strong PostgreSQL skills, including schema design and query tuning, and clear REST API design. Below the 5-year minimum and with little distributed-systems experience.',
+    strengths: ['Strong PostgreSQL: schema design, migrations and query tuning on large tables.', 'Designed several internal REST APIs with clear documentation.'],
+    gaps: ['Four years of experience, below the minimum of 5.', 'Go only for the last year.', 'Little distributed-systems experience.'],
+    focus: ['A PostgreSQL performance problem she solved and how she measured it.', 'How she has been learning Go and what she has built with it.'] },
+  c03: { summary: 'Two years as a backend developer, mostly in Node.js, with one Go side project. He has used PostgreSQL in production. Below the experience minimum and without evidence of distributed systems or production ownership.',
+    strengths: ['Has used PostgreSQL in a production application.', 'A small Go side project with tests and a clear README.'],
+    gaps: ['Two years of experience, well below the minimum of 5.', 'Go only in a side project.', 'No distributed-systems or on-call experience.'],
+    focus: ['What he learned from the Go side project.', 'His part in running the production application.'] },
+  d02: { summary: 'Six years in data engineering, building batch pipelines in Python and SQL for a retail analytics team. She added data-quality checks that stopped bad loads before they reached dashboards.',
+    strengths: ['Six years of Python and SQL pipelines in production.', 'Added data-quality checks with alerts to the team’s main pipeline.', 'Uses Airflow daily.'],
+    gaps: ['No dbt mentioned.'],
+    focus: ['A bad-data incident her checks caught, and what happened next.'] },
+  d03: { summary: 'Three years as an analytics engineer, moving into data engineering. Strong SQL and dbt; Python is used for small scripts. Pipeline ownership is recent and limited to one project.',
+    strengths: ['Strong SQL and dbt, with tested models.', 'Meets the minimum of 3 years.'],
+    gaps: ['Python only for small scripts.', 'Owns a pipeline in production for less than a year.'],
+    focus: ['The pipeline she owns: how it is scheduled, monitored and fixed.', 'How she would grow her Python work.'] }
+};
 
 class Component extends DCLogic {
   rootRef = React.createRef();
-  state = { ...this.preset(this.props.state), autoMode: 'desktop', checked: {}, toast: null, toastShown: false, announce: '' };
+  scrollRef = React.createRef();
+  compareRef = React.createRef();
+  state = { ...this.preset(this.props.state), autoMode: 'desktop', toast: null, toastShown: false, announce: '' };
   preset(st) {
     st = st || 'loaded';
-    const p = { page: 'ready', list: 'ready', ver: V2, data: ROWS_V2, current: false, draft: { ...DEF }, applied: { ...DEF }, showErr: false, pg: 1, panelOpen: false, urlInvalid: false, count: 6 };
+    const p = { page: 'ready', list: 'ready', ver: V2, data: ROWS_V2, current: false, draft: { ...DEF }, applied: { ...DEF }, showErr: false, pg: 1, panelOpen: false, urlInvalid: false, count: 6, role: 'sbe', sel: [], limit: false, cmp: null, gone: [], failNext: false };
+    const SEL = { sel1: ['c06'], sel3: ['c07', 'c06', 'c04'], selLimit: ['c08', 'c07', 'c06', 'c04'], selHidden: ['c07', 'c05', 'c06'] };
+    if (SEL[st]) p.sel = SEL[st];
+    if (st === 'selLimit') p.limit = true;
+    if (st === 'selHidden') { p.draft = { ...DEF, fit: 'possible' }; p.applied = { ...p.draft }; }
+    if (st === 'single') { p.role = 'pd'; p.ver = PD_V1; p.data = ROWS_PD; p.current = true; p.count = 1; }
+    if (st === 'cmpSame') { p.role = 'de'; p.ver = DE_V1; p.data = ROWS_DE; p.current = true; p.count = 3; }
+    const CMP = { cmpLoading: [['c07', 'c06', 'c04'], 'loading'], cmp2: [['c06', 'c08'], 'loaded'], cmp3: [['c07', 'c04', 'c03'], 'loaded'], cmp4: [['c08', 'c07', 'c06', 'c04'], 'loaded'], cmpError: [['c07', 'c06', 'c04'], 'error'], cmpRemoved: [['c04', 'c06', 'c07'], 'loaded', ['c04']], cmpTooFew: [['c06', 'c04'], 'tooFew', ['c04']], cmpLong: [['c05', 'c03'], 'loaded'], cmpSame: [['d02', 'd03'], 'loaded'] };
+    if (CMP[st]) { const [ids, phase, gone] = CMP[st]; p.sel = [...ids]; p.cmp = { phase, ids: [...ids], shown: true, focus: false }; p.gone = gone || []; }
     if (st === 'current') { p.ver = V4; p.data = ROWS_V4; p.current = true; p.count = 4; }
     if (st === 'empty') { p.ver = V4; p.data = []; p.current = true; p.count = 0; }
     if (st === 'loading') p.page = 'loading';
@@ -403,11 +495,87 @@ class Component extends DCLogic {
     this.ro = new ResizeObserver(() => this.measure());
     if (this.rootRef.current) this.ro.observe(this.rootRef.current);
     this.measure();
+    if (this.props.scroll === 'candidates') {
+      const go = () => { const sc = this.scrollRef.current, a = sc && sc.querySelector('[data-cand-anchor]'); if (sc && a) sc.scrollTop = a.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 72; };
+      requestAnimationFrame(go); this.scrollTs = [setTimeout(go, 400), setTimeout(go, 1200)];
+    }
+  }
+  raf2(fn) { requestAnimationFrame(() => requestAnimationFrame(fn)); }
+  toggleSel(id) {
+    const S = this.state;
+    if (S.sel.includes(id)) { const sel = S.sel.filter(x => x !== id); this.setState({ sel, limit: false }); this.say(`${sel.length} selected.`); return; }
+    if (S.sel.length >= MAX_COMPARE_CANDIDATES) { this.setState({ limit: true }); this.say(`You can compare up to ${MAX_COMPARE_CANDIDATES} candidates.`); return; }
+    const sel = [...S.sel, id]; this.setState({ sel, limit: false }); this.say(`${sel.length} selected.`);
+  }
+  clearSel = () => { this.setState({ sel: [], limit: false }); this.say('0 selected.'); };
+  openCmp = () => {
+    const n = this.state.sel.length;
+    if (n < MIN_COMPARE_CANDIDATES || n > MAX_COMPARE_CANDIDATES || this.state.cmp) return;
+    this.setState({ cmp: { phase: 'loading', ids: [...this.state.sel], shown: false, focus: true } }, () => this.raf2(() => this.setState(s => ({ cmp: s.cmp && { ...s.cmp, shown: true } }))));
+    this.loadCmp();
+  };
+  loadCmp() {
+    clearTimeout(this.cmpT);
+    this.cmpT = setTimeout(() => this.setState(s => {
+      if (!s.cmp) return null;
+      if (s.failNext) return { failNext: false, cmp: { ...s.cmp, phase: 'error' } };
+      const left = s.cmp.ids.filter(id => !s.gone.includes(id)).length;
+      return { cmp: { ...s.cmp, phase: left < MIN_COMPARE_CANDIDATES ? 'tooFew' : 'loaded' } };
+    }), 900);
+  }
+  retryCmp = () => { this.setState(s => ({ cmp: s.cmp && { ...s.cmp, phase: 'loading' } })); this.loadCmp(); };
+  closeCmp = () => {
+    if (!this.state.cmp) return;
+    clearTimeout(this.cmpT); clearTimeout(this.closeT);
+    this.setState(s => ({ cmp: { ...s.cmp, shown: false } }));
+    this.closeT = setTimeout(() => {
+      const s = this.state, C = s.cmp, known = C && (C.phase === 'loaded' || C.phase === 'tooFew');
+      const gone = known ? C.ids.filter(id => s.gone.includes(id)) : [];
+      const upd = { cmp: null };
+      if (gone.length) { upd.sel = s.sel.filter(id => !gone.includes(id)); upd.data = s.data.filter(c => !gone.includes(c.id)); upd.count = s.count - gone.length; upd.gone = s.gone.filter(id => !gone.includes(id)); }
+      this.setState(upd, () => { const b = this.compareRef.current; b && b.focus(); });
+    }, 200);
+  };
+  cmpCand(c, i, V, R) {
+    const f = FIT[fitKey(c.score)], t = EV_TEXT[c.id] || {}, gaps = t.gaps || [];
+    const href = `/roles/${R.slug}/candidates/${c.id}/evaluations/v${V.n}-${c.id}`;
+    return { key: c.id, name: c.name, email: c.email, score: c.score, dt: c.dt, href,
+      fitLabel: f[0], fitIcon: ICON(f[1]), fitBg: f[2], fitFg: f[3],
+      hasYears: c.years != null, noYears: c.years == null, years: c.years === 1 ? '1 year' : `${c.years} years`,
+      summary: t.summary || '', strengths: t.strengths || [], gaps, focus: t.focus || [], hasGaps: gaps.length > 0, noGaps: gaps.length === 0,
+      hasNewer: !!c.newer, newer: c.newer ? `Newer evaluation exists (version ${c.newer})` : '',
+      openLabel: `Open evaluation of ${c.name} (${c.email})`, bl: i ? '1px solid var(--tl-stone-tint)' : 'none',
+      open: (e) => { e.preventDefault(); this.closeCmp(); this.toast('Navigation', href, 'arrow-right'); } };
+  }
+  selVals(o) {
+    const S = this.state, { mobile, res, total, uid, V, R, barOn } = o;
+    const n = S.sel.length, resIds = res.map(c => c.id), hidden = S.sel.filter(id => !resIds.includes(id)).length;
+    const can = n >= MIN_COMPARE_CANDIDATES && n <= MAX_COMPARE_CANDIDATES;
+    const hint = S.limit ? '' : (total < MIN_COMPARE_CANDIDATES ? `At least ${MIN_COMPARE_CANDIDATES} candidates are needed to compare.` : (n < MIN_COMPARE_CANDIDATES ? `Select ${MIN_COMPARE_CANDIDATES} to ${MAX_COMPARE_CANDIDATES} candidates to compare.` : ''));
+    const hintId = uid + '-selhint', C = S.cmp;
+    const known = C && (C.phase === 'loaded' || C.phase === 'tooFew');
+    const byId = (id) => S.data.find(c => c.id === id);
+    const gone = known ? C.ids.filter(id => S.gone.includes(id)) : [];
+    const cands = C ? C.ids.filter(id => !gone.includes(id)).map(byId).filter(Boolean).map((c, i) => this.cmpCand(c, i, V, R)) : [];
+    return {
+      showDeskBar: barOn && !mobile, showMobBar: barOn && mobile,
+      sb: { count: n, hiddenHas: hidden > 0, hiddenText: `${hidden} not shown on this page`, hintHas: !!hint, hint,
+        limitHas: S.limit, limit: `You can compare up to ${MAX_COMPARE_CANDIDATES} candidates.`,
+        clearDis: n === 0, clearFg: n === 0 ? 'var(--tl-ink-disabled)' : 'var(--tl-ink-muted)', clearCursor: n === 0 ? 'default' : 'pointer',
+        cmpAria: can ? 'false' : 'true', cmpDesc: (hint || S.limit) ? hintId : undefined,
+        cmpBg: can ? 'var(--tl-accent)' : 'var(--tl-surface-alt)', cmpFg: can ? 'var(--tl-text-on-accent)' : 'var(--tl-ink-disabled)',
+        cmpBorder: can ? 'var(--tl-accent)' : 'var(--tl-border)', cmpCursor: can ? 'pointer' : 'not-allowed' },
+      selHintId: hintId, compareRef: this.compareRef, openCmp: this.openCmp, clearSel: this.clearSel,
+      closeCmp: this.closeCmp, retryCmp: this.retryCmp,
+      pageHidden: C ? 'true' : undefined, cmpOpen: !!C,
+      cmp: C ? { phase: C.phase, cands, count: C.ids.length, version: V.n, shown: C.shown, focus: C.focus, uid,
+        removed: gone.map(id => `${byId(id).name} is no longer available and was removed from the comparison.`) } : {}
+    };
   }
   componentDidUpdate(prev) {
     if (prev.state !== this.props.state) this.setState({ ...this.preset(this.props.state), toast: null });
   }
-  componentWillUnmount() { this.ro && this.ro.disconnect(); [this.toastT, this.busyT].forEach(clearTimeout); }
+  componentWillUnmount() { this.ro && this.ro.disconnect(); [this.toastT, this.busyT, this.cmpT, this.closeT, ...(this.scrollTs || [])].forEach(clearTimeout); }
   measure() {
     const el = this.rootRef.current; if (!el) return;
     const w = el.clientWidth, m = w >= 960 ? 'desktop' : (w >= 600 ? 'tablet' : 'mobile');
@@ -456,14 +624,15 @@ class Component extends DCLogic {
     const errs = S.showErr ? this.validate(D) : {}, nErr = Object.keys(errs).length;
     const setD = (k) => (e) => this.setState({ draft: { ...this.state.draft, [k]: e.target.value } });
     const listReady = S.list === 'ready';
+    const R = ROLES[S.role], barOn = listReady && total > 0;
     const rows = res.slice((pg - 1) * PAGE, pg * PAGE).map(c => {
-      const f = FIT[fitKey(c.score)], href = `/roles/senior-backend-engineer/candidates/${c.id}/evaluations/v${V.n}-${c.id}`;
+      const f = FIT[fitKey(c.score)], href = `/roles/${R.slug}/candidates/${c.id}/evaluations/v${V.n}-${c.id}`, on = S.sel.includes(c.id);
       return { name: c.name, email: c.email, dt: c.dt, score: c.score, href, open: go(href),
         fitLabel: f[0], fitIcon: ICON(f[1]), fitBg: f[2], fitFg: f[3],
         hasYears: c.years != null, noYears: c.years == null, years: c.years === 1 ? '1 year' : `${c.years} years`,
         hasNewer: !!c.newer, newer: c.newer ? `Newer evaluation exists (version ${c.newer})` : '',
-        checked: !!S.checked[c.id], cbLabel: `Select ${c.name} for comparison`,
-        toggle: () => this.setState({ checked: { ...this.state.checked, [c.id]: !this.state.checked[c.id] } }) };
+        checked: on, cbLabel: `Select ${c.name} for comparison`, toggle: () => this.toggleSel(c.id),
+        rowBg: on ? 'var(--tl-accent-tint)' : 'transparent', cardBorder: on ? 'var(--tl-accent)' : 'var(--tl-border)', cardRing: on ? 'inset 0 0 0 1px var(--tl-accent)' : 'none' };
     });
     const range = (key, legend, minPh, maxPh) => {
       const mn = key + 'Min', mx = key + 'Max';
@@ -480,11 +649,11 @@ class Component extends DCLogic {
     return {
       rootRef: this.rootRef,
       rootH: P.frame === 'natural' ? 'auto' : (P.frame === 'fixed' ? '100%' : '100vh'),
-      scrollOv: P.frame === 'natural' ? 'visible' : 'auto',
+      scrollOv: S.cmp ? 'hidden' : (P.frame === 'natural' ? 'visible' : 'auto'), dev, roleTitle: R.title, roleSlug: R.slug,
       isMobile: mobile, notMobile: !mobile, isDesktop: desktop, isTablet: tablet, padX, ctrlH,
       ctrlFs: desktop ? 'var(--tl-body-size)' : 'var(--tl-body-lg-size)',
       backH: desktop ? 'var(--tl-space-4)' : 'var(--tl-space-6)',
-      mainPad: mobile ? `var(--tl-space-3) ${padX} var(--tl-space-6)` : (desktop ? 'var(--tl-space-6) var(--tl-space-5) var(--tl-space-10)' : 'var(--tl-space-5) var(--tl-space-3) var(--tl-space-8)'),
+      mainPad: mobile ? `var(--tl-space-3) ${padX} ${barOn ? 'calc(var(--tl-space-12) + var(--tl-space-8))' : 'var(--tl-space-6)'}` : (desktop ? 'var(--tl-space-6) var(--tl-space-5) var(--tl-space-10)' : 'var(--tl-space-5) var(--tl-space-3) var(--tl-space-8)'),
       mainGap: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
       h1Size: mobile ? 'var(--tl-h2-size)' : 'var(--tl-h1-size)', h1Lh: mobile ? 'var(--tl-h2-lh)' : 'var(--tl-h1-lh)',
       headDir: mobile ? 'column' : 'row', headAlign: mobile ? 'stretch' : 'flex-end',
@@ -494,8 +663,8 @@ class Component extends DCLogic {
       skelCards: [{ col: desktop ? '1 / span 6' : '1 / -1', lines: [L('30%', '20px'), L('100%', '12px'), L('94%', '12px'), L('80%', '12px'), L('60%', '12px')] }, { col: desktop ? '7 / span 6' : '1 / -1', lines: [L('30%', '20px'), L('70%', '28px'), L('50%', '28px'), L('40%', '14px'), L('90%', '36px')] }],
       v: { title: `Version ${V.n}`, current: S.current, created: V.created, countText, desc: V.desc, req: V.req, pref: V.pref, minYears: V.minYears, crit: V.crit, selLabel: S.current ? `Version ${V.n} (Current)` : `Version ${V.n}` },
       selW: mobile ? '100%' : '280px', selVal: String(V.n),
-      selOpts: VERSIONS.map((o, i) => ({ v: String(o.n), l: i === 0 ? `Version ${o.n} (Current)` : `Version ${o.n}` })),
-      onSel: (ev) => { const n = ev.target.value; if (+n !== V.n) this.toast('Navigation', `/roles/senior-backend-engineer/history/${n}`, 'arrow-right'); },
+      selOpts: R.versions.map((o, i) => ({ v: String(o.n), l: i === 0 ? `Version ${o.n} (Current)` : `Version ${o.n}` })),
+      onSel: (ev) => { const n = ev.target.value; if (+n !== V.n) this.setState({ sel: [], limit: false }); if (+n !== V.n) this.toast('Navigation', `/roles/${R.slug}/history/${n}`, 'arrow-right'); },
       gridCols: desktop ? 'repeat(12, minmax(0, 1fr))' : 'minmax(0, 1fr)',
       descCol: desktop ? '1 / span 6' : '1 / -1', critCol: desktop ? '7 / span 6' : '1 / -1',
       cardPad: mobile ? 'var(--tl-space-3) var(--tl-space-2)' : 'var(--tl-space-4)',
@@ -544,7 +713,8 @@ class Component extends DCLogic {
       prevColor: pg <= 1 ? 'var(--tl-ink-disabled)' : 'var(--tl-ink)', nextColor: pg >= pages ? 'var(--tl-ink-disabled)' : 'var(--tl-ink)',
       prevCursor: pg <= 1 ? 'default' : 'pointer', nextCursor: pg >= pages ? 'default' : 'pointer',
       prev: () => this.setState({ pg: Math.max(1, pg - 1) }), next: () => this.setState({ pg: Math.min(pages, pg + 1) }),
-      goHistory: go('/roles/senior-backend-engineer/history'), noNav: (e) => e.preventDefault(),
+      goHistory: go(`/roles/${R.slug}/history`), noNav: (e) => e.preventDefault(),
+      ...this.selVals({ mobile, res: res.slice((pg - 1) * PAGE, pg * PAGE), total, uid, V, R, barOn }),
       announce: S.announce, hasToast: !!S.toast,
       toast: { title: S.toast ? S.toast.title : '', body: S.toast ? S.toast.body : '', icon: ICON(S.toast ? S.toast.icon : 'check'), op: S.toastShown ? 1 : 0, tf: S.toastShown ? 'translateY(0)' : 'translateY(calc(-1 * var(--tl-rise)))' }
     };
