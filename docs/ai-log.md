@@ -297,6 +297,56 @@ How AI was used to build this project, and where human judgment changed the resu
 - **Result:** commit `3d36b58` (specs v2.12)
 - **Lesson:** A candidate stuck on Processing with a valid key means the worker is not running. Check the worker before the key. Servers started inside a Claude Code session stop with it
 
+### Day 15: Spec 7 design, the comparison screens (2026-10-26)
+- **Tool:** Claude chat, Claude Design
+- **Goal:** the selection bar on the version details page and the comparison popup for 2 to 4 candidates of one criteria version (S7-B1 to S7-B13, S7-E1 to S7-E12)
+- **Prompt:** "Spec 7 design" and "Spec 7 design, corrections" (three rounds, see the archive)
+- **AI produced:** A canvas with 45 frames (the selection states and the popup states at 1280, 834 and 390), a new Comparison Dialog component, the selection bar in Version Details, and two sentences updated in History Screens, with a copy table and an assumptions list
+- **I checked:** The screens and the code against S7-B6, S7-B8 and S7-B10. All columns are equal with no "best" marker, the texts come from the MIN and MAX constants (no typed 2 or 4), Compare is `aria-disabled` so it stays focusable, the labels column and the header stay in view, and the removed, error, long-text and same-name states exist
+- **I changed or rejected:** Three corrections. The "Open evaluation" link would open in the same tab and clear the selection, so it opens a new tab. "{m} hidden by filters" was wrong because a selected candidate can also be on another page, so the text is "{m} not shown on this page". After Claude Design said it had changed the text, the two files I received were byte-identical to the round before and still had the old text (checked with a file comparison and a search); the next export was correct
+- **Result:** commit `2915c91` (four design files)
+- **Lesson:** Check an export by its content, not by the AI's description of it
+
+### Day 15: Spec 7, Stage A, the backend (2026-10-26)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** one read-only comparison endpoint with the server-side checks of S7-B10 (2 to 4 distinct candidates of one criteria version, owner only, missing candidates removed)
+- **Prompt:** "Spec 7 Stage A" and "Stage A, my decisions after the plan" (see the archive)
+- **AI produced:** A new `app/compare` feature with one GET endpoint, no table and no migration; the constants `MIN_COMPARE_CANDIDATES` and `MAX_COMPARE_CANDIDATES`; three new test files. 78 tests passed in 16 min 40 s (the new ones, the History tests and the constants test), ruff clean. I did not run the full suite
+- **I checked:** Its plan before "yes". It found that my spec contradicts itself: S7-B10 and S7-AC12 remove a deleted candidate with a message, S7-AC13 and S7-B11 say another user's candidate is Not found, and S1-B6 says a deleted id and someone else's id must get the same answer. It gave three options and recommended one. In the report I read which tests prove which ID, and which IDs are frontend only
+- **I changed or rejected:** I chose option C: an id that is one of the owner's candidates but has no evaluation in this version gives 404; an id that is not any of the owner's candidates (deleted, another user's, never existed) goes into `removed` with the id only. I rejected the two options that fail S7-AC12 or S7-AC13. I confirmed the four 422 rule codes (too_few, too_many, duplicate, invalid) as new public API and the new entry in the architecture file. The backend never returns a name for a removed candidate, so the page keeps the names of the selected rows
+- **Result:** commit `0bad783` (12 files). Proven by backend tests alone: S7-AC13, AC14 and AC17
+- **Lesson:** The contradiction was in my own spec. A plan review before any code found it, and one decision settled it
+
+### Day 15: Spec 7, Stage B, the frontend (2026-10-26)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** the selection on the version details page and the comparison popup (S7-B1 to S7-B13)
+- **Prompt:** "Spec 7 Stage B" and "Stage B, my decisions after the plan" (see the archive)
+- **AI produced:** A `features/compare` module (selection rules, the selection bar, the popup and its table), a small composer in the version route that holds the selection, a wide size for the shared Dialog, and the changes to the History feature. 721 frontend tests, lint, type check and build pass
+- **I checked:** Its plan before "yes". The selection lives in the page, not in a feature, because features do not import each other. The shared Dialog gets a wide size and a close label with unchanged defaults, and a test pins the old behaviour. It noticed that architecture section 13 says the popup uses the shared evaluation component, while the design needs an aligned table. It listed every size that has no token and the one it approximated (216 px for 220 px)
+- **I changed or rejected:** I approved its decisions: removed candidates leave the selection when the popup closes, a 404 shows the existing Role not found page, and the focus goes to the close button as in the shared Dialog. I asked for a manual checklist that names the page for every step, because of the Day 14 checkbox mix-up
+- **Result:** commit `15e42ae` (31 files). Ticked by tests: S7-AC1 to S7-AC10, AC12 and AC15. S5-AC25 can close
+- **Lesson:** A checklist that names the page is easier to follow: all eleven items passed
+
+### Day 15: Spec 7, manual checks, and four candidates stuck on Processing (2026-10-26)
+- **Tool:** Claude chat (checklist), my browser, Claude Code (servers, diagnosis)
+- **Goal:** prove the selection and the popup by hand with real data
+- **Prompt:** "Start the dev servers", "Spec 7 stuck candidates, diagnosis", "Restart with the worker on" and "Stop the dev servers" (see the archive)
+- **AI produced:** An eleven-item checklist; two items (the not-shown count after a filter and after a page change) I asked to have explained again in simpler steps
+- **I checked:** All eleven items passed: selection and limit, the not-shown count after a filter and after a page change, version switch and reload, Compare with 2, 3 and 4, a removed candidate, the new tab, Escape and focus return, sticky labels and header, tablet and mobile widths, the pinned mobile bar, and the keyboard
+- **I changed or rejected:** Four candidates I submitted during the test stayed on Processing for more than half an hour. A read-only diagnosis showed that the backend ran with the worker switched off, so no real AI call could happen, and I had not noticed. After a restart with the worker on, all four became "Timed out" at once without an AI call. I did not re-evaluate them
+- **Result:** no code change; the checks are recorded in commit `adddfaa`
+- **Lesson:** The same lesson as Day 14, from the other side: a candidate stuck on Processing with no failure means no worker is running. A start-servers prompt should say whether the worker is on
+
+### Day 15: Spec 7 recorded in the documents (2026-10-26)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** record Spec 7 in specs.md (v2.13), architecture.md (v1.20) and decisions.md (D-57 to D-59)
+- **Prompt:** "Spec 7 recorded" and "Spec 7 recorded, my decisions after the plan" (see the archive)
+- **AI produced:** New IDs S7-B14 to S7-B18 and S7-AC18 to S7-AC20; S7-AC1 to S7-AC20 ticked, each with its evidence (the backend test, the component test, or "manual by the owner, 2026-10-26"); S5-AC25 closed; architecture section 13 corrected; checklist item 17 (other browsers and a real phone); three decisions
+- **I checked:** Its plan before "yes". It found three conflicts: S7-B11 says another user's candidate is Not found, which option C changes for a comparison; specs.md describes behaviour, not endpoints, while the contract already sits in architecture.md; and the pre-deployment list had no place for Spec 7. It also checked that the sort change is proven by a component test only, and said so in the tick
+- **I changed or rejected:** I accepted all three proposals: S7-B11 is not reworded (S7-B18 and D-57 explain the change), the path and field names stay in architecture.md, and the browser check is a new checklist item. I told it to write "in the browser" and not to name a browser
+- **Result:** commit `adddfaa`
+- **Lesson:** A spec that describes behaviour stays short; the endpoint contract belongs in the architecture file
+
 ---
 
 ## Corrections
@@ -377,6 +427,12 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 14 | Claude Code | It proposed to split `specs.md` between two commits with `git add -p` | process | I am not comfortable with interactive git | One commit for both pieces |
 | 14 | Claude Code | The dev servers it started stopped with its session, so my later Re-evaluate waited about 17 minutes with no worker | process | The list stuck on Processing; a read-only diagnosis | It restarted both servers and kept the session open |
 | 14 | Chat | The checklist item for the selection checkbox did not name the page, so I looked in the normal Candidates list and thought it was missing | process | I searched the version details page myself | The wording was fixed in the chat; no defect |
+| 15 | Chat | S7-B7 says nothing about a tab, so "Open evaluation" in the same tab would clear the selection (leaving the page clears it) | spec mismatch | Reading the design against S7-B4 | New tab, new ID S7-B14, D-58 |
+| 15 | Claude Design | "{m} hidden by filters" was not accurate: a selected candidate can also be on another page, and the page cannot tell the two cases apart | wrong fact | My review of the screens against S7-B4 | "{m} not shown on this page", one text for both cases |
+| 15 | Claude Design | After its "done" reply, the two files I received were byte-identical to the round before and still had the old wording | process | A file comparison and a search for the old and new text | I asked for a new export; the next files were correct |
+| 15 | Chat | Spec 7 contradicts itself: a deleted candidate is removed with a message (S7-B10, S7-AC12), another user's candidate is Not found (S7-AC13, S7-B11), and a deleted id and someone else's must get the same answer (S1-B6) | spec mismatch | Claude Code's plan review, before any code | Option C, D-57, new ID S7-B18 |
+| 15 | Claude Code | It started the backend with the worker switched off, and I had not noticed, so four applications stayed on Processing for more than half an hour | process | The list stuck on Processing; a read-only diagnosis | Restarted with the worker on; the four became "Timed out" with no AI call. A start-servers prompt should report the worker state |
+| 15 | Claude Code | After my stop-servers prompt it said the Stage B changes were still unstaged, but they were already committed and pushed | wrong fact | `git status` showed only the three document files modified | No change; I checked git before the next commit |
 
 ---
 
@@ -416,6 +472,10 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - **Prove "read only" with a snapshot.** A test copies the role's rows in four tables before and after every History call, and a second test checks that the History code names no write.
 - **Let the plan review catch a difference between code and design.** Claude Code said the Spec 3 error differs from the design, did not change it silently, and it became a separate last step.
 - **Check the worker before the key.** A candidate stuck on Processing with a valid key meant no worker was running; the database row, a free key check and the process list showed it in minutes.
+- **Ask the plan review to list contradictions first, with options.** Claude Code found that my spec contradicts itself, gave options A, B and C with a recommendation, and waited. One decision settled it before any code.
+- **Name the page in every manual check.** After the Day 14 checkbox mix-up, each step said "Version details page of a role, not the normal Candidates list", and all eleven items passed.
+- **Check an export by its content.** A file comparison and a search for the old and new wording showed that the files I received had not changed.
+- **Read the contract, not a summary.** The Stage B prompt tells Claude Code to read the Stage A router, schemas and validation, so the frontend follows the real endpoint.
 
 ## Rejected or postponed AI suggestions
 
@@ -468,6 +528,14 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 14 | A browser check of the History pages with real data by Claude Code | Replaced by my own hand check | It cannot sign in to my account; it used mocked answers |
 | 14 | One shared "Role not found" block (the roles feature keeps its own copy, different only in the tablet touch target) | Postponed | Claude Code noticed it and left it |
 | 14 | A `.bat` file that starts both dev servers | Postponed | Optional; useful so the servers do not depend on a Claude Code session |
+| 15 | Option A for the comparison: any unknown candidate id becomes "removed" | Rejected | S7-AC13 would not be met word for word |
+| 15 | Option B for the comparison: any unknown candidate id makes the whole request Not found | Rejected | A candidate deleted after being selected would show Not found, not the message of S7-AC12 |
+| 15 | "Open evaluation" in the same tab | Rejected | Leaving the page clears the selection; it opens a new tab |
+| 15 | The text "{m} hidden by filters" | Rejected | A selected candidate can also be on another page; "{m} not shown on this page" |
+| 15 | The backend returns the name of a removed candidate | Rejected | It could not tell a deleted candidate from someone else's without leaking; the page keeps the names of the selected rows |
+| 15 | The shared evaluation component for the popup (architecture section 13) | Replaced | The design needs aligned table rows; the popup reuses only its small pieces (fit label, years text, date, state block) |
+| 15 | Run the full backend suite after Spec 7 | Postponed | It takes about 54 minutes; the Spec 7, History and constants tests ran; the full suite runs once before deployment |
+| 15 | Re-evaluate the four candidates that timed out | Not done | The manual checks passed with the data I already had; no real AI call needed |
 
 ## Open questions and follow-ups
 
@@ -493,7 +561,7 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Add to the prompt archive the verbatim Claude Design prompts for Spec 2 (the first design prompt and the eight revisions); only the Claude Code prompts and the link fix are archived below
 - Known limit: the leave-without-saving dialog cannot catch the browser Back button (S2-E21 is partly covered)
 - Check the Role form and the role dialogs with a screen reader (the tests cover ARIA attributes and live regions only). The public application page was checked with Narrator on 2026-10-20, and the candidate list, details page and delete dialog on 2026-10-22
-- Criteria still open after Spec 5: S5-AC25 (proven by a test for the History pages on 2026-10-25; it closes with Spec 7's comparison popup); S4-AC15 (more than one page of candidates), S4-AC16 to AC19, AC24 to AC27, AC29 to AC31 (final check of filters and sort with real evaluations); S1-AC13 (a signed-in user's token); S5-AC7 was proven by the settings and a mapped error, not by waiting
+- Criteria still open after Spec 5: S5-AC25 (closed 2026-10-26 with Spec 7's comparison popup, see the Spec 7 note in specs.md); S4-AC15 (more than one page of candidates), S4-AC16 to AC19, AC24 to AC27, AC29 to AC31 (final check of filters and sort with real evaluations); S1-AC13 (a signed-in user's token); S5-AC7 was proven by the settings and a mapped error, not by waiting
 - Prompt version `eval-v2` (before the public link): describe what the score ranges mean; make "years of experience" the relevant experience for the role (a nurse showed "6 years"); do not judge overqualification (one evaluation said the candidate's seniority may be above the role); optionally warn the recruiter when a CV contains an injection attempt; the years field is a whole number (3.5 years showed as 3)
 - Make a CV for the "Possible match" band (the medium CV scored 42)
 - Done in the Spec 6 design round (commit `d59949a`): update the design files: the limit of 10 in `Candidate Details.dc.html` and `Candidates Screens.dc.html` (now 5, and without "Delete the candidate to start over."), the indicator text "Updating automatically" in the list design, and the values that are not tokens (800 ms, 5 px, 52 ch)
@@ -501,10 +569,13 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Before sharing the public link: the OpenAI key without a 7-day expiry, a spending limit in OpenAI Billing, and a check of the model name and prices; the worker is on in production (`WORKER_ENABLED`); the list refresh asks the server every 30 seconds per open tab (it also keeps a free host awake)
 - Try the limit of 5 by hand (S5-AC18 was seen by hand; the real run to the limit with the new text is optional)
 - Done 2026-10-25: delete the throwaway Supabase user of the Spec 5 smoke test (emails only: the one named in the report)
-- Spec 6 must not be deployed alone: the selection checkbox does nothing until Spec 7 (S6-B10)
+- Spec 6 and Spec 7 go together: the selection checkbox of Spec 6 works since Spec 7 (built and recorded on 2026-10-26, specs v2.13), so the pair can be deployed
 - Speed up the backend tests: the full suite took 54 min 20 s (435 tests) because every database test goes over the network to the development project. The slowest are `test_filters_use_the_latest_score_and_combine_with_and` (108 s) and `test_every_closed_link_gets_the_same_answer_and_stores_nothing` (101 s), and three of the new History tests (65 to 88 s)
 - Add to the archive the first Spec 6 brief for Claude Design (only its four corrections are archived): paste it from the Claude Design chat
-- Next: Spec 7 design (selection bar, comparison popup for 2 to 4 candidates of one version), then its build. S5-AC25 closes with it
+- Spec 7 is built, checked by hand and recorded; S5-AC25 closed with it on 2026-10-26. Next: the pre-deployment items in this list
+- Run the full backend suite once before deployment (after Spec 7 only the compare, History and constants tests ran: 78 passed)
+- Check the Spec 7 screens in Firefox, Safari and Edge and on a real phone (the pinned mobile bar, the sticky labels and header, Escape, the new tab); checklist item 17 in architecture.md
+- Ask the start-servers prompt to say whether the worker is on or off, so a candidate never waits for a worker that was switched off
 - Optional: a `.bat` file that starts both dev servers, so a re-evaluation never waits for a worker that stopped with a Claude Code session
 - Case study (Day 27): use the Corrections table as its "human corrections" section
 
@@ -1739,5 +1810,208 @@ Please:
 - Add one short "manual by the owner, 2026-10-25, in the browser with real data: ..." note to each criterion above where my check really matches it, keeping the existing proof text exactly as it is. Do not tick or untick anything. If a check matches no criterion (7, 8), add it to the note of the closest one or to the S6-B10 note for 9, and say which you chose.
 - Bump specs.md to 2.12 (a "Previous" entry like the v2.6 manual-check one) and update every header or status line that the v2.6 manual-check commit updated.
 - Report the exact lines you changed and the file list for git add. Do not commit.
+
+
+
+Day 15: Spec 7 design brief (Claude Design):
+
+Spec 7 design: the Comparison (selection bar on Version details, and the comparison popup).
+
+Read first: Spec 7 in the attached specs.md (all of it: behaviours S7-B1 to S7-B13, acceptance criteria, edge cases S7-E1 to S7-E12, UI states), Spec 6 (S6-B5 to S6-B10 for the version candidate list), decision D-24, and in architecture.md sections 11 and 13 (the Version details screen, the Comparison popup, the shared dialog, the "compare" components). Use the Ivory & Emerald design system, the repository's --tl-* tokens and the same frame conventions as the History Screens canvas: rows are states, columns are Desktop 1280, Tablet 834 and Mobile 390, every frame interactive, a copy table, an assumptions list. English only.
+
+IMPORTANT, from earlier rounds:
+- Do not export or change any token file. Use only existing tokens; list at the end only sizes that really have no token.
+- A rule applies only where I say it applies. Do not carry a rule from one screen to another.
+- Keep one sample set that agrees everywhere. Use the Senior Backend Engineer role, criteria versions 1 to 4 (version 4 current) as in the History Screens canvas. For this spec use Version 2 as the sample (6 candidates evaluated, two of them with the note "Newer evaluation exists (version N)"), so the limit state can be shown. For S7-E1 use a version that has only 1 candidate (a different role is fine, say so in the assumptions).
+- Numbers come from constants, never typed in text: write {MIN_COMPARE_CANDIDATES} and {MAX_COMPARE_CANDIDATES} in the copy table (currently 2 and 4), like {MAX_EVALUATIONS_PER_CANDIDATE}.
+
+Scope: only these two parts. Everything else on Version details stays exactly as it is in the current "Version Details.dc.html" and "History Screens" (all its states V1 to V9 keep working).
+
+Part 1. Selection on Version details (S7-B1 to S7-B4, S7-E1, S7-E2, S7-E8):
+- The checkbox that is already drawn in every row (unchecked, labelled for screen readers "Select {name} for comparison") now works: a checked state in the table rows and in the mobile cards.
+- A selection bar: "{n} selected", a "Compare" button, and "Clear selection". On desktop and tablet it sits directly above the table, below the filter bar. On mobile it is pinned to the bottom of the screen. It is always visible on this page, also with nothing selected (then "Compare" is disabled).
+- "Compare" is enabled only from {MIN_COMPARE_CANDIDATES} to {MAX_COMPARE_CANDIDATES} selected. Trying to select one more than {MAX_COMPARE_CANDIDATES}: that checkbox stays unchecked and a message explains the limit; design how it shows and how a screen reader hears it (polite announcement). Do not use a disabled checkbox for this, the click must still reach the message.
+- The selection is kept when the page, filters or sort change. Show the case where a selected candidate is hidden by a filter: it stays counted ("{n} selected" includes it, say so quietly in the bar, for example "{n} selected · {m} hidden by filters"). "Clear selection" resets everything.
+- S7-E1: a version with fewer than {MIN_COMPARE_CANDIDATES} candidates: checkboxes still show, Compare stays disabled and a hint explains that at least {MIN_COMPARE_CANDIDATES} candidates are needed.
+- Selection announcements: "{n} selected." (polite), nothing noisy.
+- Frames (per device): no selection; 1 selected (Compare disabled); 2 to 4 selected (enabled); limit reached with the message; a selected candidate hidden by a filter; a version with 1 candidate (S7-E1).
+
+Part 2. The comparison popup (S7-B5 to S7-B13, S7-E3 to S7-E12):
+- It is a dialog over the page (not a route), using the same dialog behaviour as the other dialogs: focus trapped, Escape and a close button close it, focus returns to the "Compare" button. Its own wide size on desktop; full screen on mobile.
+- Header: "Comparison", the role title and "Criteria version {n}", close button.
+- One column per selected candidate, in the order they were selected, and aligned rows with a labels column that stays visible (sticky) when the candidate columns scroll horizontally on small screens. Rows, in this order: candidate name and email (email tells identical names apart); fit score and fit label; years of experience ("AI estimate" tag, or "Not estimated"); evaluation date and time; summary; strengths; gaps ("No gaps identified" when empty); interview focus areas. Each column also shows the note "Newer evaluation exists (version {n})" when it applies, and a link "Open evaluation" to the full evaluation page.
+- NO ranking, sorting, highest-score highlight, "best" marker, winner colour or any emphasis on one column. All columns look equal. Show the notice "AI-generated assessments. The decision is yours." Read only: no Re-evaluate, no other action.
+- Plain text only. Very long summaries and many items wrap and are shown in full; the popup content scrolls.
+- States: loading (skeleton columns), loaded with 2, 3 and 4 candidates, error with a retry button (selection kept), a candidate removed because it no longer exists (a message, and the comparison continues with the rest), too few left (a message instead of a comparison, with a close action), very long content, two candidates with identical names, a candidate with no gaps, a candidate with no years estimate, one with the newer-evaluation note.
+- Interactions in the prototype: tick candidates, open the popup with Compare, close it with the button and Escape, check that the selection stays.
+
+Texts: all texts from the spec exactly as written. For new texts (the limit message, the hint for fewer than {MIN_COMPARE_CANDIDATES} candidates, "hidden by filters", the removed-candidate message, the too-few message, the error message, aria labels), write them, put them in the copy table, and mark them "needs approval". My suggestions, change them if you have better wording: "You can compare up to {MAX_COMPARE_CANDIDATES} candidates." / "At least {MIN_COMPARE_CANDIDATES} candidates are needed to compare." / "{name} is no longer available and was removed from the comparison." / "Fewer than {MIN_COMPARE_CANDIDATES} candidates are left, so there is nothing to compare." / "The comparison couldn't be loaded. The connection was interrupted before it arrived. Nothing has been lost." with Retry.
+
+Deliver: a new canvas "Compare Screens", a new component "Comparison Dialog", and the updated "Version Details" (selection only). Re-export only the files you change or add. End your reply with: the assumptions list, "Two things to decide" (anything you were unsure about), the copy tables, and sizes without a token.
+
+
+
+Day 15: Spec 7 design, correction 1: new tab and History Screens sentences (Claude Design):
+
+Thank you. Two small changes, then re-export only the files you change:
+1. History Screens.dc.html: update the two sentences that still say the selection checkbox is "reserved for Spec 7". They should say the checkbox now works as designed in the Compare Screens canvas (Spec 7). Change nothing else in that file.
+2. In the comparison popup, "Open evaluation" opens the evaluation page in a NEW tab (so the popup, the list and the selection stay as they are). Add the usual new-tab cue (icon) and the screen reader text "Open evaluation of {name} ({email}), opens in a new tab". Update the copy table, the assumptions, and the frames where the link shows. Version Details and everything else stay the same.
+Also: keep the hint "Select {MIN_COMPARE_CANDIDATES} to {MAX_COMPARE_CANDIDATES} candidates to compare." as it is. Do not export any token file.
+
+
+
+Day 15: Spec 7 design, correction 2: "not shown on this page" (Claude Design):
+
+Thank you. One small copy correction, then re-export only the files you change:
+In the selection bar, "{n} selected · {m} hidden by filters" is not accurate: a selected candidate can also be missing from the current view because it is on another page, and the page cannot tell the two cases apart. Change it everywhere to "{n} selected · {m} not shown on this page" (mobile: on its own line under the count). Update frame C5's note (it should explain that a filter hides Ruth Abernathy, so she is not shown on this page, and she stays selected and counted), the copy table, the announcement text if it mentions filters, and the assumptions. Add one frame note or sentence saying the same text is used after a page change. Change nothing else. Do not export any token file.
+
+
+
+Day 15: Spec 7 Stage A, backend (Claude Code):
+
+Task: Spec 7 (Comparison), Stage A: backend only.
+
+Before anything else, read:
+- docs/specs.md: the whole Spec 7 section (S7-B1 to S7-B13, S7-AC1 to S7-AC17, S7-E1 to S7-E12), plus NFRs that apply to read endpoints.
+- docs/architecture.md, docs/decisions.md (especially D-24: comparison happens inside one criteria version).
+- backend/app/history/ (router, schemas, service, queries) and candidates.service.validate_evaluation_filters, to reuse existing patterns: ownership checks, Not found for other people's data, version number validation, response shapes.
+- docs/design/Comparison Dialog.dc.html and docs/design/Compare Screens.dc.html, only to see which fields each comparison column needs and which messages the backend must make possible. Do not touch anything under docs/design.
+
+Scope:
+1. A read-only endpoint that returns the comparison data for a selection of candidates inside one criteria version of one role. Propose the exact route, request shape and response schema in your plan, following the existing history module conventions.
+2. Server-side re-validation on every call (S7-B10): 2 to 4 distinct candidate ids, all belonging to the given role version, owner only. Constants MIN_COMPARE_CANDIDATES = 2 and MAX_COMPARE_CANDIDATES = 4 live in one place in the backend and are never typed as literals in logic, messages or tests (tests import the constants).
+3. Candidates that no longer exist or no longer belong to that version are removed from the result and reported (id and a name if still known, per spec) so the UI can show "{name} is no longer available and was removed from the comparison." If fewer than MIN remain, return a clear typed result for "too few left" instead of a comparison.
+4. Result columns keep the order of the request (selection order), one column per candidate, with exactly the fields the dialog shows: name, email, score and fit label, years of experience (AI estimate, or not estimated), evaluation date, summary, strengths, gaps (empty list when none), interview focus areas, the "newer evaluation exists (version N)" info when applicable, and what the frontend needs to link to the evaluation page. Header data: role title and criteria version number.
+5. No ranking, sorting, scoring or highlighting of any kind on the server.
+6. Strictly read-only: no writes, no new tables, no migrations, no AI calls, no change to existing endpoints.
+7. Other people's data and unknown roles, versions or candidates return Not found, the same way Spec 6 does. Duplicate ids, too many ids, too few ids and malformed ids get the validation errors the spec defines.
+8. Tests: cover every S7-B/AC/E item that the backend can prove, including ownership, order, duplicates, MIN/MAX boundaries, missing candidates, too-few-left, a candidate from another version, a candidate from another user, and read-only behaviour. Run only the new test files plus the Spec 6 history tests while working. Do NOT run the full suite (it takes about 54 minutes); tell me instead and I will decide.
+
+Out of scope: any frontend file, docs/design, docs/specs.md edits (I record specs myself later), commits.
+
+Working rules:
+- First restate your plan (route, schemas, files you will add or change, how each requirement above is covered, any ambiguity or contradiction you found) and wait for my "yes" before writing code.
+- If the spec contradicts the code, the architecture or the design files, stop and tell me instead of choosing silently.
+- At the end report: which S7 IDs are covered by which tests, which IDs are not covered (and why, for example frontend only), and which acceptance criteria you consider fully proven. Tick a criterion only when it is fully proven. Do not tick anything that needs the UI.
+- Never commit, never push, never stage files. I do git myself.
+- Do not print secrets or the OpenAI key, do not run real evaluations, and do not put candidate data in logs or docs.
+
+
+
+Day 15: Spec 7 Stage A, my decisions after the plan:
+
+yes. Go with option C.
+
+1. Contradiction: option C as you described it. Role or version missing or not owned -> 404. An id that is one of the owner's candidates but has no evaluation in this version -> 404. An id that is not any of the owner's candidates (deleted, another user's, never existed) -> listed in removed with candidate_id only. In the final report, state clearly that S7-AC13 is met under this reading ("another user's role" = the role in the URL), so I can record it as a decision.
+2. architecture.md: yes, add a short "Endpoints of Spec 7" entry to section 4, following the Spec 6 format. Do not touch anything else in that file.
+3. Validation rule codes too_few, too_many, duplicate, invalid are confirmed, in that order of checking. Say in the report that they are new public API.
+4. removed carries candidate_id only. Names stay a frontend concern (the UI keeps the name of each selected row).
+
+Everything else in your plan is approved. Run only the tests you listed. Do not commit.
+
+
+
+Day 15: Spec 7 Stage B, frontend (Claude Code):
+
+Task: Spec 7 (Comparison), Stage B: frontend only. The backend (Stage A) is done and pushed (commit 0bad783).
+
+Before anything else, read:
+- docs/specs.md: the whole Spec 7 section (S7-B1 to S7-B13, S7-AC1 to S7-AC17, S7-E1 to S7-E12), and the Spec 6 section for the Version details page it builds on.
+- docs/architecture.md (including the new "Endpoint of Spec 7" entry in section 4) and docs/decisions.md.
+- backend/app/compare/ (router.py, schemas.py, validation.py) for the exact API contract: GET /roles/{role_id}/versions/{version_number}/comparison?candidate_id=...&candidate_id=... Response: role_title, version_number, status ("ready" | "too_few_left"), candidates (columns in request order), removed (candidate_id only). 422 validation_failed with field candidate_id and rules too_few, too_many, duplicate, invalid. 404 for role/version not found or an own candidate with no evaluation in this version.
+- The design files, which are the visual and copy source of truth: docs/design/Compare Screens.dc.html (45 frames, copy table, assumptions, sizes without a token), docs/design/Comparison Dialog.dc.html (the dialog component), docs/design/Version Details.dc.html (selection bar). Also docs/design/History Screens.dc.html for context. Never copy token files or styles from docs/design; use the repository's --tl-* tokens (they are newer than the design's). For a size without a token, use the nearest existing token and tell me.
+- The existing frontend: features/history (Version details page, candidate table, per-row checkbox which is inert until now), shared components in components/ and lib/ (FilterPanel, Pagination, CriteriaList, NotFoundStates, listQuery, useScreenLayout, countText), and the shared dialog component and its behaviour (focus trap, Escape, focus return) used elsewhere in the app. Reuse them; do not build a second dialog.
+
+Scope:
+1. Selection on the Version details page (S7-B1 to S7-B4): the existing row checkbox works. Selection state is held at the version page level, keyed by candidate id, in selection order, and also keeps the name and email of each selected row so that a removed candidate can still be named. Kept across page change, filter change and sort change within the same version; cleared on version switch, on leaving the page, and on reload. A selected candidate not in the current view stays selected and counted. Selection bar per the design: "{n} selected", "{n} selected · {m} not shown on this page" (m = selected candidates missing from the current view, whatever the reason), Compare, Clear selection. Compare is enabled only from MIN_COMPARE_CANDIDATES to MAX_COMPARE_CANDIDATES (aria-disabled, stays focusable, hint read out); a fifth selection is blocked with the limit message; hint for a version with fewer than MIN candidates (S7-E1). Selection announcements (polite) as in the copy table.
+2. Constants: add MIN_COMPARE_CANDIDATES = 2 and MAX_COMPARE_CANDIDATES = 4 to frontend/src/lib/constants.ts (or wherever the existing frontend constants live). Never type 2 or 4 as literals in logic, UI text or tests; build all texts from the constants.
+3. Comparison dialog (S7-B5 to S7-B13): opens from Compare, via the shared dialog; it is NOT a route. Calls the Stage A endpoint with the selected ids in selection order. States: loading (skeleton columns), loaded, error with Retry (selection kept), removed candidates (message above the table, using the name stored in the selection; the removed candidates leave the selection and the list is refreshed), too_few_left (message + Close; the removed leave the selection). Layout per the design: sticky labels column and sticky candidate header row, candidate columns scroll sideways on small screens, mobile full screen, long content shown in full. Header: role title and "Criteria version N". Per column: name + email, score + fit label, years (AI estimate / Not estimated), evaluation date, summary, strengths, gaps ("No gaps identified" when empty), interview focus areas, "Newer evaluation exists (version N)" when newer_version is set, "Open evaluation" link, AI notice "AI-generated assessments. The decision is yours." No ranking, sorting or highlighting anywhere. All backend text rendered as plain text (S7-AC15).
+4. "Open evaluation" opens the evaluation page in a NEW TAB (target="_blank" rel="noopener noreferrer", external-link icon, screen-reader name "Open evaluation of {name} ({email}), opens in a new tab"), so the dialog, list and selection stay. Note: S7-B7 does not mention a new tab; this was decided in the design review. Do not edit specs.md; list it in your report so I can record it as a new ID.
+5. Escape and the close button close the dialog; focus returns to Compare; the selection is unchanged. 422 or 404 from the endpoint: show the error state or the existing Not found page as appropriate, and tell me which you chose.
+6. All copy comes from the "Copy" table in Compare Screens.dc.html, in English. Screen-reader texts too.
+7. Tests: follow the frontend test conventions already in the repo. Cover selection rules (limits, MIN/MAX boundaries from the constants, order, kept across page/filter/sort, cleared on version switch and Clear selection, not-shown count), the dialog states (loading, loaded, error + Retry, removed, too few left), no-ranking, plain-text rendering, new-tab link attributes, Escape and focus return. Run lint, typecheck and the frontend tests. Do not run the backend test suite.
+
+Out of scope: any backend file, docs/specs.md, docs/design, commits.
+
+Working rules:
+- First restate your plan (files you will add or change, how selection state is structured, how the dialog calls the API, how each requirement above is covered, any ambiguity or contradiction you found, any size without a token) and wait for my "yes" before writing code.
+- If the spec, the design files, the backend contract or the existing code contradict each other, stop and tell me instead of choosing silently.
+- At the end report: which S7 IDs are covered by which tests, which are not covered (and why), and which acceptance criteria you consider fully proven. Tick a criterion only when it is fully proven; things that need a real browser check go on a manual checklist that names the page and the exact steps.
+- Never commit, never push, never stage files. I do git myself.
+- Do not print secrets or the OpenAI key, do not run real evaluations, and do not put candidate data in logs or docs.
+- Servers you start stop when this session ends; if you start them for checks, tell me and keep the session open until I confirm.
+
+
+
+Day 15: Spec 7 Stage B, my decisions after the plan:
+
+yes. Go ahead with the plan exactly as written, with these confirmations:
+- All decisions in "Decisions to confirm" are approved. Keep the existing dialogs' behaviour unchanged, and add a test that proves it if one is not already there.
+- Architecture §13 vs the design: follow the design. Do not edit architecture.md; list the deviation in your report so I can update it.
+- 216px for the mobile column minimum is approved. List every size you approximated in the report.
+- Do not stage, commit, or start servers. If you want to start servers for a check, ask me first.
+- In the report, include a manual checklist that names the page for each step (Version details page of a role, not the normal Candidates list), with exact steps for: selection and limit, not-shown count after a filter and after a page change, Compare with 2, 3 and 4, a removed candidate, Open evaluation in a new tab, Escape and focus return, sticky labels column and header, sideways scroll on tablet and mobile, mobile pinned bar, and keyboard use.
+
+
+
+Day 15: start the dev servers (Claude Code):
+
+Start the backend and the frontend dev servers for manual testing, and keep this session open until I say I'm done. Also start the worker if the app needs it for evaluations. Tell me the two addresses. Do not run tests, do not run real evaluations, do not edit files, do not commit.
+
+
+
+Day 15: Spec 7 stuck candidates, read-only diagnosis (Claude Code):
+
+Read-only diagnosis, no edits, no commits, no real evaluations beyond what is already queued:
+1. Check whether the backend, the frontend and the evaluation worker are running right now (processes and ports).
+2. Check WORKER_ENABLED in the local env (report only whether it is true or false, never print the OpenAI key or any secret).
+3. Look at the 4 candidates stuck in Processing (applied today): report their status and any job or error info, without printing candidate data beyond status and timestamps.
+4. If the worker is not running, start it (and the backend if needed), keep this session open, and tell me. Say whether the stuck candidates are picked up by themselves or need a re-queue, and ask me before re-queuing anything.
+
+
+
+Day 15: restart with the worker on (Claude Code):
+
+Yes. Restart the backend with the worker on, as you described. Do not re-queue or re-evaluate anything, I will decide that myself. Keep both servers running and this session open, and tell me when the four candidates show "Timed out".
+
+
+
+Day 15: stop the dev servers (Claude Code):
+
+I'm done testing. Stop the backend, the frontend and the worker you started (only your own processes, by PID), confirm ports 8000 and 3000 are free, then end. Do not edit files and do not commit.
+
+
+
+Day 15: Spec 7 recorded (Claude Code):
+
+Task: record Spec 7 (Comparison) in the docs. Docs only: docs/specs.md, docs/architecture.md, docs/decisions.md. No code, no tests, no docs/design, no ai-log (I do that myself), no commits, no staging.
+
+Read first: the Spec 7 section and the open-criteria list in docs/specs.md, section 4 and section 13 in docs/architecture.md, the end of docs/decisions.md, and git log for commits 0bad783 (Stage A) and 15e42ae (Stage B).
+
+Rules: append new IDs, never renumber or reword existing ones. Check each item below against the current text first; if something already says it, do not duplicate it. If anything contradicts the existing text or the code, stop and tell me.
+
+1. specs.md, new IDs for Spec 7 (continue the numbering after the last existing S7-B/AC/E):
+   - Open evaluation in the comparison dialog opens the evaluation page in a NEW TAB (target _blank, rel noopener noreferrer, external-link icon, screen-reader name says it opens in a new tab); the dialog, the list and the selection stay as they are. (Decided in the design review; S7-B7 says nothing about a tab.)
+   - The selection bar shows "{n} selected", and "{n} selected · {m} not shown on this page" where m counts selected candidates missing from the current view for any reason (a filter or another page). They stay selected and counted.
+   - Removed candidates (deleted after being selected) leave the selection when the dialog closes, and the list is read again; the removed-candidate message uses the name the UI kept from the selection, because the backend returns the candidate id only.
+   - Backend contract: GET /roles/{role_id}/versions/{version_number}/comparison?candidate_id=... repeated. 422 validation_failed on field candidate_id with rules too_few, too_many, duplicate, invalid, checked in that order, first broken rule only. Response: role_title, version_number, status ready or too_few_left, candidates in request order, removed (candidate_id only).
+   - Not-found rule (option C): role or version missing or not owned -> 404; an id that is one of the owner's candidates but has no evaluation in this version -> 404; an id that is not any of the owner's candidates (deleted, another user's, never existed) -> listed in removed with the id only, no data. State that S7-AC13 is met under this reading ("another user's role" means the role in the URL), consistent with S1-B6.
+2. specs.md, criteria: tick only what is fully proven. Evidence: Stage A report (78 backend tests passed), Stage B report (721 frontend tests, lint, typecheck and build passed), and my manual checks on 26 Oct 2026: all 11 checklist items passed (selection and limit, not-shown after filter and after page change, version switch and reload, Compare with 2/3/4, removed candidate, new tab, Escape and focus return, sticky labels and header, tablet and mobile, pinned mobile bar, keyboard). Tick S7-AC1 to S7-AC17 that are proven by that evidence. Record the manual checks the same way earlier specs did. Safari, Firefox, Edge and a real phone were not checked; keep them in the existing pre-deployment list, do not tick anything on their behalf. Close S5-AC25 (the comparison popup now exists and noInternalEvaluationFields.test opens it). Leave every other open criterion untouched.
+3. specs.md: bump the version (v2.12 -> v2.13) and add a changelog line in the existing style.
+4. architecture.md: bump the version; fix section 13: the comparison popup does NOT use the shared "Evaluation result" component; it uses the design's aligned table and reuses FitLabel, yearsText, formatDateTime and StateBlock. Note that the shared Dialog gained size="wide" and closeLabel with unchanged defaults, and that the selection lives in features/compare and is owned by the page in app/ (features do not import each other).
+5. decisions.md: add decisions in the existing format (next free numbers): (a) option C reading of S7-AC13 and why (S7-AC12, S7-AC13 and S1-B6 cannot all be met word for word otherwise; no leak, because only the owner's own data is distinguished); (b) the comparison opens evaluations in a new tab; (c) removed candidates leave the selection on close.
+
+Working rules: first restate your plan (which files, which new IDs with their numbers, which criteria you will tick) and wait for my "yes". At the end report what you changed per file. Do not commit, do not stage.
+
+
+
+Day 15: Spec 7 recorded, my decisions after the plan:
+
+yes. Go ahead with proposals A, B and C and the full plan as written.
+- A: do not reword S7-B11; S7-B18 and D-57 state that for a comparison request another user's candidate is handled as "removed", while a role or version in the address that is not the user's still gives Not found.
+- B: behavior only in specs.md, with a pointer to architecture.md section 4 for the path and field names.
+- C: add checklist item 17 for Spec 7 in Firefox, Safari, Edge and a real phone. Say "Chrome" only if the manual-check evidence says Chrome; I did not tell you which browser I used, so write "in the browser" in the evidence lines and keep the item 17 wording browser-neutral about what was already checked.
+- New criteria S7-AC18 to S7-AC20 may be ticked only with the same evidence rule: tests or my manual checks, named in the tick.
+Do not commit, do not stage. At the end report per file what changed, the new IDs and decision numbers, and which criteria are ticked.
 
 ````
