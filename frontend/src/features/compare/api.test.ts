@@ -5,7 +5,7 @@ const request = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock("@/lib/api/request", () => request);
 
 // Internal fields a backend must never send (S5-AC25); if one ever did, the mapper drops it.
-const INTERNAL = { model: "gpt-5.6-terra", prompt_version: "eval-v1/low" };
+const INTERNAL = { model: "gpt-5.6-terra", prompt_version: "eval-v2/low" };
 
 const columnBody = {
   candidate_id: "c-9",
@@ -81,7 +81,7 @@ describe("comparison API (architecture.md section 4, endpoint of Spec 7)", () =>
       ],
       removedCandidateIds: ["c-5"],
     });
-    expect(JSON.stringify(result)).not.toContain("eval-v1");
+    expect(JSON.stringify(result)).not.toMatch(/eval-v\d/);
   });
 
   it("maps too_few_left (S7-B10)", async () => {

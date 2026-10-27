@@ -378,6 +378,6 @@ describe("EvaluationPanel: plain text only (S5-AC23, S4-E10)", () => {
 describe("EvaluationPanel: the model and the prompt version never appear (S5-AC25)", () => {
   it.each(Object.entries(STATES))("shows no model or prompt text in the %s state", (_name, state) => {
     const { container } = renderPanel(state);
-    expect(container.textContent).not.toMatch(/model|prompt|gpt|eval-v1/i);
+    expect(container.textContent).not.toMatch(/model|prompt|gpt|eval-v\d/i);
   });
 });

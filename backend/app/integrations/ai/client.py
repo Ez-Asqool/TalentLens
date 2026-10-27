@@ -13,7 +13,9 @@ id, and the token counts (NFR-27, D-36). Never the CV text, the prompt, or the a
 
 import asyncio
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, date, datetime
 from functools import lru_cache
 from typing import Any
 
@@ -25,8 +27,9 @@ from openai.types.responses import Response, ResponseUsage
 from app.core.config import get_settings
 from app.core.constants import AI_CALL_TIMEOUT_SECONDS, EVALUATION_MAX_ATTEMPTS
 from app.integrations.ai.prompt import (
-    PROMPT_TEMPLATE_VERSION,
+    CURRENT_PROMPT,
     PromptInput,
+    PromptTemplate,
     build_prompt,
 )
 from app.integrations.ai.results import (
@@ -83,6 +86,10 @@ def invalid(category: str) -> AttemptOutcome:
     return AttemptOutcome(None, "invalid_result", retry=True, category=category)
 
 
+def utc_today() -> date:
+    return datetime.now(UTC).date()
+
+
 class OpenAiEvaluator:
     def __init__(
         self,
@@ -90,22 +97,26 @@ class OpenAiEvaluator:
         model: str,
         reasoning_effort: str,
         retry_delay_seconds: float,
+        prompt_template: PromptTemplate = CURRENT_PROMPT,
+        today: Callable[[], date] = utc_today,
     ) -> None:
         self.client = client
         self.model = model
         self.reasoning_effort = reasoning_effort
         self.retry_delay_seconds = retry_delay_seconds
+        self.prompt_template = prompt_template
+        self.today = today
 
     @property
     def prompt_version(self) -> str:
         # The effort is a setting and is not stored on its own (section 8, Rules).
-        return f"{PROMPT_TEMPLATE_VERSION}/{self.reasoning_effort}"
+        return f"{self.prompt_template.version}/{self.reasoning_effort}"
 
     async def evaluate(
         self, role: RoleBrief, cv_text: str, trace_id: str
     ) -> AiEvaluation | AiFailure:
         """When attempts differ, the reason of the last one is the one returned."""
-        prompt = build_prompt(role, cv_text)
+        prompt = build_prompt(role, cv_text, self.prompt_template, self.today())
         outcome = unavailable("not_attempted", retry=False)
         for attempt in range(1, EVALUATION_MAX_ATTEMPTS + 1):
             if attempt > 1:

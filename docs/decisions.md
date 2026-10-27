@@ -60,6 +60,8 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-57 | Comparison not-found rule: the role and version in the address give Not found; a candidate that is not the user's is removed by id only | Maybe (fold into D-30) |
 | D-58 | The comparison opens an evaluation in a new tab | No |
 | D-59 | Removed candidates leave the selection when the comparison closes | No |
+| D-60 | Prompt `eval-v2` sends today's date and sits next to `eval-v1` until the owner switches | Maybe (prompt iteration) |
+| D-61 | `eval-v2` is the current prompt from 2026-10-27, after a comparison on five real CVs | Yes (fold into D-60: measured prompt iteration) |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -547,6 +549,22 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: Keep the removed candidate selected, so every later Compare reports it again; drop it from the selection as soon as the answer arrives, which would change the count behind the open popup.
 - Why: A candidate that no longer exists cannot be compared again, and S7-B5 keeps the selection unchanged while the popup is open. Reading the list again keeps the rows and the count in line with the backend. The kept name lets the message say who was removed without the backend returning any data for an id that may be another user's.
 - Trade-off: One extra list request after a comparison that removed someone. The selection count can drop below `MIN_COMPARE_CANDIDATES` after the close, which disables Compare until the recruiter selects again.
+
+## D-60: Prompt `eval-v2` sends today's date and sits next to `eval-v1` until the owner switches
+- Day: 12 (plan day "Improve evaluation output")
+- Status: Decided
+- Decision: A second prompt template, `eval-v2`, rewrites the evaluation wording (score ranges matched to the label thresholds, a two-sentence summary, done-only strengths, distinct gaps, interview areas that are not a copy of the gaps, and years computed from the CV's dates). It ends its instructions with today's date (UTC, taken when the evaluation runs), so the years can be computed from dates that run to the present; the date sits with the instructions, not in a data block, because it comes from the system. `eval-v1` stays in code unchanged and is still the template used for new evaluations (`CURRENT_PROMPT` in `integrations/ai/prompt.py`); the owner switches after comparing both on real CVs. The stored prompt version tells them apart (`eval-v1/low`, `eval-v2/low`). The schema does not change. This amends the Spec 5 Input sentence and `architecture.md` section 8, step 3.
+- Alternatives: Leave the date out and let the model guess it, which gives wrong totals for entries that run to the present; put the date in a data block; replace `eval-v1` in place, which removes the comparison and the way back; a setting that selects the template.
+- Why: Real evaluations showed noisy wording and inconsistent years. The date is not personal data and is needed for the years estimate. Keeping both templates lets the owner compare on the same CVs before any new evaluation changes; the label is kept in code, as section 8 says.
+- Trade-off: Two templates in code until one is removed. With `eval-v2`, the same CV can get a different years estimate on a later day, which is correct but adds to S5-B17. Strengths still need at least one item, so a CV with nothing relevant gets one strength worded as limited.
+
+## D-61: `eval-v2` is the current prompt from 2026-10-27, after a comparison on five real CVs
+- Day: 12 (plan day "Improve evaluation output")
+- Status: Decided
+- Decision: From 2026-10-27, new evaluations and re-evaluations use `eval-v2` (`CURRENT_PROMPT = EVAL_V2`); they are stored as `eval-v2/<effort>`. Stored evaluations keep their `eval-v1/<effort>` label and are never re-run; a recruiter who wants the new wording presses Re-evaluate. `eval-v2` was refined in place in three passes before it produced any stored evaluation. The last pass added three prompt rules chosen by the owner: years are rounded to the nearest whole year (6 months or more rounds up); when the exact total is within 6 months of the role's minimum years, the summary gives the exact figure; a document that is not a CV gets a score from 0 to 5. These numbers live in the prompt text only: no code checks them, so they are not constants.
+- Alternatives: Keep `eval-v1`; switch without a comparison; re-run the stored evaluations with `eval-v2`, which would spend AI calls and evaluation slots (S5-B14) the recruiter did not ask for.
+- Why: The owner compared both templates on the same five real CVs (a strong CV, a medium CV, a weak CV with injected instructions, a plan document instead of a CV, and a long CV from a staff-level Python and Go engineer), with the stored `eval-v1` result next to `eval-v2` on the same text and criteria version, read-only on the database. Results: `eval-v2` names the deciding factor, mentions the injected text as ignored (v1 did not), says a plan document is not a CV, keeps the CV's own figures, leaves gaps empty for the strong CV (v1 gave two that were not about the criteria), stops asking about "unlisted projects", and computes the years from the dates (v1 took the CV's stated totals: 9, 4, and 1 years where the dates give 11, 5, and 2). Labels did not change on any CV. Two runs per CV gave a score spread of 0 to 5 points. The last pass, run twice on the plan document and the medium CV, gave 2 and 2 for the plan document and the same years (3) for the medium CV. Cost of all comparison runs: 19 real calls, every one valid on its first attempt, about $0.21 in total (51,700 input and 9,100 output tokens, measured from the logged counts).
+- Trade-off: Recruiters see two writing styles side by side in History and in a comparison until older candidates are re-evaluated. The comparison is five CVs for one role, so it shows the wording works, not that it is calibrated across roles. A few rules are still followed only most of the time (some strengths bundle related acts, an interview item now and then names two tools).
 
 ---
 

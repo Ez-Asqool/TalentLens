@@ -41,7 +41,7 @@ def ai_result(
         ),
         text_truncated=text_truncated,
         model="test-model",
-        prompt_version="eval-v1/low",
+        prompt_version="eval-v2/low",
     )
 
 

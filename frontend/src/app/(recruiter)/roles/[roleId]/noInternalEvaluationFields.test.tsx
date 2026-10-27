@@ -12,7 +12,7 @@ import { VersionDetailsWithComparison } from "./history/[versionNumber]/VersionD
 // its Evaluations section shows them.
 
 const MODEL = "gpt-5.6-terra";
-const PROMPT_VERSION = "eval-v1/low";
+const PROMPT_VERSION = "eval-v2/low";
 const INTERNAL = { model: MODEL, prompt_version: PROMPT_VERSION };
 
 const request = vi.hoisted(() => ({ apiRequest: vi.fn() }));

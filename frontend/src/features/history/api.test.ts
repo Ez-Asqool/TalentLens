@@ -6,7 +6,7 @@ const request = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock("@/lib/api/request", () => request);
 
 // Internal fields a backend must never send (S5-AC25); if one ever did, the mappers drop it.
-const INTERNAL = { model: "gpt-5.6-terra", prompt_version: "eval-v1/low" };
+const INTERNAL = { model: "gpt-5.6-terra", prompt_version: "eval-v2/low" };
 
 beforeEach(() => {
   request.apiRequest.mockReset();
@@ -188,6 +188,6 @@ describe("History API (architecture.md section 4, Spec 6 endpoints)", () => {
       criteriaOutdated: true,
       isLatest: false,
     });
-    expect(JSON.stringify(evaluation)).not.toMatch(/gpt|eval-v1|model|prompt/);
+    expect(JSON.stringify(evaluation)).not.toMatch(/gpt|eval-v\d|model|prompt/);
   });
 });

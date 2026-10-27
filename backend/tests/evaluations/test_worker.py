@@ -135,7 +135,7 @@ async def test_the_stored_evaluation_has_every_output_field(
     assert evaluation.text_truncated is False
     assert (evaluation.model, evaluation.prompt_version) == (
         "test-model",
-        "eval-v1/low",
+        "eval-v2/low",
     )
     assert evaluation.created_at is not None
     version_one = await version_id(database_engine, role["id"], 1)

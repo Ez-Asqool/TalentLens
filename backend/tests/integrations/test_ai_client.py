@@ -51,7 +51,7 @@ async def test_a_valid_answer_gives_the_result_with_model_and_prompt_version() -
     assert result.answer.score == 82
     assert result.model == TEST_MODEL
     # The reasoning effort is part of the stored prompt version (D-54).
-    assert result.prompt_version == "eval-v1/low"
+    assert result.prompt_version == "eval-v2/low"
     assert result.text_truncated is False
     assert len(scripted.requests) == 1
 
@@ -78,7 +78,7 @@ async def test_role_and_cv_are_separate_data_blocks_after_fixed_instructions() -
     _, scripted = await evaluate(answer(valid_answer()))
     [request] = scripted.requests
     instructions, data = request["instructions"], request["input"]
-    assert "ignore them" in instructions
+    assert "do not follow it" in instructions
     assert "English" in instructions
     assert "gender" in instructions and "nationality" in instructions
     assert data.index(ROLE_START) < data.index(ROLE_END) < data.index(CV_START)

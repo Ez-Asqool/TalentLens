@@ -687,7 +687,7 @@ All rules are enforced on the backend as well as the frontend.
 - The role's description and criteria, taken from the role's **current criteria version at the moment the evaluation starts** (Spec 2), and the role's title as context (the title is not part of a version, so changing it never makes an evaluation outdated)
 - A trigger: automatic after an application (Spec 3), or the recruiter pressing "Re-evaluate"
 
-The candidate's email, consent data, and CV file are not sent to the AI. Only the role information and the CV text are sent.
+The candidate's email, consent data, and CV file are not sent to the AI. Only the role information, the CV text and today's date are sent.
 
 ### Output
 An evaluation record, stored permanently with the candidate, containing:

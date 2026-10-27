@@ -4,16 +4,19 @@ layer maps (architecture.md section 8)."""
 
 import json
 from collections.abc import Callable
+from datetime import date
 from typing import Any
 
 import httpx2
 
 from app.integrations.ai.client import OpenAiEvaluator, create_openai_client
+from app.integrations.ai.prompt import CURRENT_PROMPT, PromptTemplate
 from app.integrations.ai.results import CustomCriterionBrief, RoleBrief
 
 Step = Callable[[httpx2.Request], httpx2.Response]
 TEST_MODEL = "test-model"
 TEST_EFFORT = "low"
+TEST_TODAY = date(2026, 10, 27)
 REQUEST_ID = "req_test_123"
 
 ROLE = RoleBrief(
@@ -124,11 +127,15 @@ class ScriptedOpenAi:
         self.requests.append(json.loads(request.content))
         return self.steps.pop(0)(request)
 
-    def evaluator(self) -> OpenAiEvaluator:
+    def evaluator(
+        self, prompt_template: PromptTemplate = CURRENT_PROMPT
+    ) -> OpenAiEvaluator:
         http_client = httpx2.AsyncClient(transport=httpx2.MockTransport(self.handle))
         return OpenAiEvaluator(
             client=create_openai_client("test-openai-key", http_client),
             model=TEST_MODEL,
             reasoning_effort=TEST_EFFORT,
             retry_delay_seconds=0,
+            prompt_template=prompt_template,
+            today=lambda: TEST_TODAY,
         )
