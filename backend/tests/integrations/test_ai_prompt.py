@@ -1,6 +1,7 @@
-"""The prompt versions side by side (D-23, D-60, architecture.md section 8): `eval-v1`
-stays exactly as it was and is still used for new evaluations; `eval-v2` holds the
-Day 12 wording rules and today's date; the schema is the same for both."""
+"""The prompt versions side by side (D-23, D-60, D-61, architecture.md section 8):
+`eval-v1` stays exactly as it was for the evaluations it produced; `eval-v2` holds the
+Day 12 wording rules and today's date and is used for new evaluations; the schema is the
+same for both."""
 
 import hashlib
 import json
@@ -116,6 +117,22 @@ EVAL_V2_RULES = {
     "would change the result against the role's minimum years",
     "F repeated entries": "If experience entries are repeated word for word across "
     "several roles",
+    # The owner's last pass: seniority, relevant years, and a document that is not a CV.
+    "A seniority never lowers the score": "The candidate's seniority never lowers the "
+    "score. The score depends only on the role's required skills, minimum years of "
+    "experience, and criteria",
+    "F relevant field only": "years of professional experience in the role's field",
+    "F unrelated field not counted": "Years in an unrelated field (for example "
+    "nursing, teaching, or retail) are not counted; if the CV shows none in the role's "
+    "field, use 0",
+    "F minimum uses relevant years": "The comparison with the role's minimum years of "
+    "experience uses these relevant years",
+    "F both figures": "When the difference changes the result against the role's "
+    'minimum years of experience, the summary gives both figures (for example "The CV '
+    'states 1 year; its dates give about 2.25.")',
+    "E not a CV asks for the real CV": "If the document is not a CV, give exactly one "
+    "item, asking for the candidate's real CV or work history. No item about the "
+    "document's own content",
 }
 
 
@@ -162,6 +179,12 @@ def test_empty_gaps_are_valid_but_strengths_still_cannot_be_empty() -> None:
 @pytest.mark.parametrize("phrase", EVAL_V2_RULES.values(), ids=EVAL_V2_RULES.keys())
 def test_eval_v2_states_each_rule(phrase: str) -> None:
     assert phrase in EVAL_V2.instructions
+
+
+def test_eval_v2_no_longer_counts_the_total_of_every_field() -> None:
+    assert "the candidate's total years of professional experience" not in (
+        EVAL_V2.instructions
+    )
 
 
 def test_eval_v2_keeps_the_safety_rules_of_eval_v1() -> None:

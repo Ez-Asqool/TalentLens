@@ -111,6 +111,8 @@ are mostly met, but some required skills are missing.
 in the CV.
 - A document that is not a CV (for example a plan or a checklist) gets a score from 0 \
 to 5.
+- The candidate's seniority never lowers the score. The score depends only on the \
+role's required skills, minimum years of experience, and criteria.
 
 Summary: at most {EVALUATION_SUMMARY_MAX_LENGTH} characters.
 - Two short sentences: the first gives the fit, the second the one thing that decides \
@@ -168,6 +170,8 @@ strategy) or probes a real unknown.
 - Each item is one sentence with no list of tools; name at most one.
 - When the candidate's seniority is clearly above or below the role's level (for \
 example a staff engineer for a mid-level role), give exactly one item about it.
+- If the document is not a CV, give exactly one item, asking for the candidate's real \
+CV or work history. No item about the document's own content.
 - Tie each item to something specific in the CV or the criteria.
 - Do not ask about something the CV already answers (for example no request for \
 automated test examples when the CV shows contract tests).
@@ -177,15 +181,23 @@ decisions and error handling."
 
 Each list item: one short sentence of at most {EVALUATION_ITEM_MAX_LENGTH} characters.
 
-Estimated years: the candidate's total years of professional experience as a whole \
-number from 0 to {MAX_EXPERIENCE_YEARS}, or null if the CV does not allow an estimate.
+Estimated years: the candidate's years of professional experience in the role's \
+field (for example software development for a software role) as a whole number from 0 \
+to {MAX_EXPERIENCE_YEARS}, or null if the CV does not allow an estimate.
+- Count only experience in the role's field. Years in an unrelated field (for example \
+nursing, teaching, or retail) are not counted; if the CV shows none in the role's \
+field, use 0.
+- The comparison with the role's minimum years of experience uses these relevant years.
 - When the CV gives dates, compute the estimate from the dates and today's date; an \
 entry that runs to the present ends today.
 - Round the total to the nearest whole year: 6 months or more rounds up, so 2.5 \
 years gives 3 and 2.4 years gives 2.
-- If the CV states a total that disagrees with its dates, use the dates.
+- If the CV states a total that disagrees with its dates, use the dates. When the \
+difference changes the result against the role's minimum years of experience, the \
+summary gives both figures (for example "The CV states 1 year; its dates give about \
+2.25.").
 - Use this one number everywhere: the summary and the strengths never give another, \
-except the exact figure of the next rule.
+except the figures of the rules on the minimum years.
 - When the exact total is within 6 months of the role's minimum years of experience, \
 above or below it, give the exact figure in the summary (for example "about 2.5 years \
 against the 3-year minimum").
