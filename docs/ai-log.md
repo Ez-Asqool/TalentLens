@@ -377,6 +377,26 @@ How AI was used to build this project, and where human judgment changed the resu
 - **Result:** commit `f499269`. Not checked yet: one popup that holds an `eval-v1` and an `eval-v2` evaluation of the same criteria version side by side
 - **Lesson:** Before I write the rules of a prompt, I read my own open list. I wrote the new rules from the evaluations and forgot two of the four items that were already written down
 
+### Day 16: prompt architecture, read-only review (2026-10-28)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** the plan's Day 16, "Prompt architecture" (reusable structure, less duplication, consistent output, prompts stored clearly; proof: templates centralized)
+- **Prompt:** "Day 16: prompt architecture review, read-only" (see the archive)
+- **AI produced:** A report with file and line references for the four checklist items, and three options (document only; document plus fingerprints, a registry and a comparison tool; the same plus a `prompts/` package). Findings: all model-facing text is in `prompt.py` and nowhere else; no written procedure for adding a prompt version existed; `eval-v2` had no fingerprint although it was already the current prompt; a comment in `prompt.py` said the label changes when the schema changes, but all templates share one schema; a template could be chosen only by object, not by label
+- **I checked:** The report against my own list of the four items. I asked whether sharing text between v1 and v2 was possible; the answer was that a fingerprint makes it safe but not useful, because every later change to a shared piece would break v1's fingerprint
+- **I changed or rejected:** I took option B and left the `prompts/` package for the day a v3 exists. I rejected shared fragments between v1 and v2. I answered its one question: `eval-v2` rows exist in the development database, so v2 is frozen and any change to its text now needs a new label
+- **Result:** the plan for the next entry
+- **Lesson:** A read-only review before a refactor showed that the real gaps (no fingerprint for the current prompt, no repeatable measurement) were not the ones the plan's wording suggests
+
+### Day 16: fingerprints, a template registry and a comparison tool (2026-10-28)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** option B of the review (D-62)
+- **Prompt:** "Day 16: prompt architecture, option B", "Day 16: prompt architecture, my decisions after the plan" and "Day 16: first real run of the comparison tool" (see the archive)
+- **AI produced:** A SHA-256 test for `EVAL_V2`; a fingerprint of the full request (instructions, data blocks, date line) for each template; `TEMPLATES` and `template_for`; `backend/scripts/compare_prompts.py` (a dry run by default, `--yes` to call OpenAI, no database); an example role and `.gitignore` rules for local test CVs; a new subsection "How to add a prompt version" in architecture section 8; D-62; one command line in `CLAUDE.md`. 16 new tests; `tests/integrations` and `tests/scripts` passed (172)
+- **I checked:** Its plan before "yes". It found a conflict inside my own brief: the table needs a fit label, but the function that makes it sits in a file that imports the database queries, and my brief forbids that import. I chose a five-line copy in the script with a test that it agrees with the service for every score. I asked it to prove the fingerprints bite: one changed character in the v2 text, one in the "Required skills:" label and one threshold each made the tests fail, and reverting each made them pass. v1 does not fail on the threshold, which is correct because its text has no thresholds. The first real run: 6 test CVs, `eval-v2` only, 2 runs, 12 calls, all valid on the first attempt, about 0.13 dollars (33,392 input and 5,412 output tokens). The largest score spread was 5 points, no label changed, and the years matched between the two runs on five of six CVs (the sixth gave 11, then 12)
+- **I changed or rejected:** I made the tool a dry run by default, so the cost is shown and nothing is sent without `--yes`. I kept `eval-v1` and `eval-v2` text unchanged, character by character. I did not split `prompt.py`
+- **Result:** commit `2acc969`. Not fully proven: the first real run used `example_role.json`, not my own role, so its scores cannot be compared with my earlier checks (the spread between runs is what it measures)
+- **Lesson:** A tool that costs money should show the cost first. And a fingerprint is only believed after I have seen it fail
+
 ---
 
 ## Corrections
@@ -468,6 +488,9 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 12 | Claude Code | It doubted the 12-year estimate of a staff CV, reading the whole range from 2011 (15.8 years) | wrong fact | I read the CV text: 2011 to 2015 is study | No change; the model was right |
 | 12 | Chat | The schema requires at least one strength, so a checklist document got a strength built on its plans | spec mismatch | The first evaluation I read | One limited strength rule in v2; empty strengths stay a later choice |
 | 12 | Claude Code | The "not a CV" rule leaked once to a real CV from another field (the nurse), which got "Please provide a CV or work history..." | process | Its own report of the second run | Accepted as small; an open item |
+| 16 | Chat | My brief asked for a fit label column and also for no import of any queries module, but the function that makes the label sits in a file that imports the queries | spec mismatch | Claude Code's plan review, before any code | A five-line copy in the script, with a test that it agrees with the service for every score |
+| 16 | Claude Code (Day 12) | A comment in `prompt.py` said the label changes whenever the template or the schema changes, but there is one schema shared by all templates and nothing links a template to it | wrong fact | The Day 16 read-only review | Comment-only fix: the label changes when the text sent changes, and the schema is shared |
+| 16 | Me | `eval-v2` became the current prompt and produced stored evaluations with no fingerprint, so a changed threshold would have changed its text under the same label | process | The Day 16 read-only review | Fingerprints for v2 and for the full request of both templates (D-62) |
 
 ---
 
@@ -515,6 +538,9 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - **Compare a new prompt on the stored CV text, read-only.** The script runs the new prompt on the text of the candidate already in the database, prints it beside the old result and writes no row.
 - **Keep the old prompt and switch with one line.** `EVAL_V1` stays byte for byte (a fingerprint test), and `CURRENT_PROMPT` names the one in use.
 - **Read the open list before writing rules.** My own list had two items that the first draft of the rules left out.
+- **Prove a guard by breaking it.** "Change one character, show the test fail, revert, show it pass." The three fingerprint checks showed that the tests catch a text change, a label change and a threshold change.
+- **Show the cost before spending it.** The comparison tool is a dry run by default: counts and an estimated price, and nothing is sent until `--yes`.
+- **Review before refactoring.** A read-only report with line references first, then a choice between options with their risk to the frozen prompts.
 
 ## Rejected or postponed AI suggestions
 
@@ -581,6 +607,9 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 12 | Lower the score of a candidate whose seniority is above the role | Rejected | The level is a neutral note; the score depends on required skills, years and criteria |
 | 12 | Round the years down | Replaced | Nearest year, and the exact figure when the total is within 6 months of the minimum |
 | 12 | One more wording pass for the points still partly followed (skill lists in two summaries, one strength with three ideas, the not-a-CV leak) | Postponed | Small effect; every pass needs a real comparison |
+| 16 | Share text between `EVAL_V1` and `EVAL_V2` through fragments | Rejected | A fingerprint makes it safe, not useful: every change to a shared piece would break v1's fingerprint |
+| 16 | Split `prompt.py` into a `prompts/` package now | Postponed to the day a v3 is added | Two templates in about 285 lines are still clear; the trigger is written in architecture section 8 |
+| 16 | Move `fit_label_for_score` into `core/` so the tool can import it | Rejected | A refactor of three features for a five-line need; a copy with an agreement test instead |
 
 ## Open questions and follow-ups
 
@@ -625,6 +654,9 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Check one popup that holds an `eval-v1` and an `eval-v2` evaluation of the same criteria version (for example Omar's older evaluation with two new ones)
 - Watch two small points of `eval-v2`: the not-a-CV item leaking to a real CV from another field, and a strong CV scoring between 92 and 100 on different runs; look again only if they keep happening
 - Still no CV for the "Possible match" band (50 to 74): every test CV is below 50 or above 90
+- Day 16: run the comparison tool on my own role, not `example_role.json`, before the next change to a prompt (the first real run measured the spread between runs only; its scores cannot be compared with the earlier checks)
+- Day 16: the tool prints no attempt counts, so Claude Code wrapped it to count calls; add an attempts column if it is needed again
+- Day 16: the test CVs sit in `backend/scripts/cvs/` (git-ignored); use them for the Day 21 testing
 - Case study (Day 27): use the Corrections table as its "human corrections" section
 
 ---
@@ -2206,5 +2238,62 @@ New behaviours (one ID each, in this order):
 Also: add one note in the existing Spec 5 notes ("checks" style) that these behaviours were checked on 2026-10-27 on six test CVs (a strong one, a medium one, a weak one with injection text, a CV from another field, a staff-level CV and a plan document), with real AI calls, two runs for part of them, and that some points were only partly followed (skill lists in two summaries, one strength with three ideas, the not-a-CV item once leaking to a real CV from another field, and a strong CV scoring between 92 and 100 on different runs). Add them to the traceability table in the Evaluation row. Bump specs.md to the next version (2.14) with a changelog line in the existing style and move 2.13 to Previous; update every header or status line the earlier version bumps updated.
 
 First restate your plan (the new IDs with their numbers, where each goes, and anything you would add or leave out) and wait for my "yes". At the end report the exact lines you changed and the file list for git add. Do not commit.
+
+
+Day 16: prompt architecture review, read-only (Claude Code):
+
+Task: Day 16 of the plan, "Prompt architecture" (reusable prompt structure, reduce prompt duplication, improve output consistency, store prompts clearly; proof: prompt templates centralized). This first step is READ-ONLY: no edits, no tests run beyond reading, no AI calls, no commits, no staging.
+
+Read: backend/app/integrations/ai/ (prompt.py, schema.py, validation.py, client.py, results.py), their tests (test_ai_prompt.py, test_ai_client.py, scripted_openai.py), architecture.md section 8, decisions D-23, D-54, D-60, D-61, and the "How to add a prompt version" knowledge that exists anywhere in the docs (if none, say so). Also search the whole repository for any other prompt or instruction text sent to a model (including frontend, scripts and docs) so we know whether anything lives outside prompt.py.
+
+Report, for each of the four checklist items, what exists now and what is missing, with file and line references:
+1. Reusable structure: how templates, the builder, the data blocks and the version label fit together; anything awkward.
+2. Duplication: which text is shared between EVAL_V1 and EVAL_V2 (quote the shared sentences or rule numbers, not the whole prompt), and whether it is justified. EVAL_V1 is frozen as a record (a fingerprint test) and must stay byte for byte; tell me if sharing text with it is even possible without touching it.
+3. Output consistency: what already enforces consistency (schema, validation, rules in the text), what measures it (today a throwaway comparison script outside the repository), and the gaps. In particular say whether a repeatable comparison tool inside the repository is feasible without the database: it would read PDF files from a folder, extract the text with the app's own reader, run the chosen template twice, and print the scores, labels, years and counts side by side. Say what it would need (a role definition, the folder of test CVs, the API key from the environment) and whether it could be run with no write to any table.
+4. Storage: whether one file for all templates is still clear, or whether splitting (templates in their own module or folder, the builder separate, a registry that names the current version) would help, and what a short written procedure "how to add a prompt version" should contain (add the template, tests, fingerprint, compare, switch, record the decision).
+
+Then give me two or three options for what to change (including "change nothing but document the procedure"), each with the files it touches, the risk to eval-v1 and eval-v2 text, and your recommendation. Do not start any of them. Do not touch docs/design.
+
+
+Day 16: prompt architecture, option B (Claude Code):
+
+Go with option B from your report, with these changes. Restate your plan first (files, order, tests) and WAIT for my "yes". No commits, no staging, no real AI calls while building; tests use the scripted client only. Do not touch docs/design. Do not change any character of EVAL_V1 or EVAL_V2 instructions. If anything contradicts the plan, stop and report.
+
+Answer to your question: yes, eval-v2/low rows exist in the development database, so EVAL_V2 is frozen from now on.
+
+Order of work:
+1. Fingerprints first. Add a SHA-256 test for EVAL_V2 instructions (same style as v1). Add one more fingerprint for each template over the FULL build_prompt output (instructions + data blocks + date line) using a fixed sample role, fixed CV text and a fixed date, so a change to the data blocks, the date line or a threshold constant fails a test. Existing v1 fingerprint stays untouched.
+2. Registry. Add a TEMPLATES mapping (label -> template) next to CURRENT_PROMPT, plus a small lookup that raises a clear error for an unknown label. Fix the comment at prompt.py:211 so it says only what is true (one shared schema, no link between template and schema). Comment-only change there.
+3. Comparison tool: backend/scripts/compare_prompts.py.
+   - Inputs: --role path.json (mapped to RoleBrief), --cv-dir folder of PDFs, --templates eval-v1,eval-v2 (default: current only), --runs N (default 2), --yes.
+   - Text extraction with the app's own read_pdf, exactly like applications/service.py.
+   - Without --yes it is a dry run: print the number of CVs, templates, runs, total calls and an estimated cost (use ~$0.011 per call as the stated basis, say it is an estimate), and exit without calling OpenAI.
+   - With --yes: run evaluate per CV per template per run and print a table: CV file name, template label, run, valid/failure reason, score, fit label, years, strengths/gaps/interview counts, prompt_version; then per CV and template the score spread (max-min). Never print summary/strength/gap text and never print CV text or the API key.
+   - No writes to any table, no database import. Add a test that the script imports neither app.core.db nor any queries module (same idea as D-54), plus tests for the registry, the dry-run output (no OpenAI client created), and the table formatting using the scripted client.
+   - Add an example role JSON in backend/scripts/ (fictional data) and a .gitignore rule so a local CV folder and *.pdf under scripts are never committed. Tell me the exact rule you add.
+4. Docs: architecture §8 gets a subsection "How to add a prompt version" with the steps from your report (when a new label is needed, add never edit, fingerprint, tests, compare, switch, record, freeze, and the trigger "split into a prompts/ package when v3 is added"). Add D-62 in decisions.md (fingerprint of v2 and of full prompts, registry, comparison tool, dry-run by default, v2 frozen). Add the command line to CLAUDE.md §6. Do not write the ai-log entry; I do that.
+
+At the end report: files changed, tests added, the dry-run output for a sample command, and which acceptance points are fully proven. Do not run the full backend suite; run only the tests in backend/tests/integrations and the new ones.
+
+
+Day 16: prompt architecture, my decisions after the plan:
+
+yes — option (a) for the fit label, and the whole plan as restated. Two small additions:
+1. After the fingerprints are in, prove they bite: temporarily change one character in the EVAL_V2 text, one in role_block's "Required skills:" label, and FIT_STRONG_MIN_SCORE by one, run the fingerprint tests each time, show me that each fails, then revert every change and show that they pass again. Report this in the final summary.
+2. In the final report list the exact .gitignore lines added and the dry-run output.
+Same rules: no commits, no staging, no real AI calls, stop on contradictions.
+
+
+Day 16: first real run of the comparison tool (Claude Code):
+
+Task: first real run of backend/scripts/compare_prompts.py. This is the one approved real-AI run: exactly 12 calls, about $0.13 estimated. No commits, no staging, no code changes (if the tool fails, report the error and stop; do not fix it). Do not print the OpenAI key or any CV text.
+
+Steps:
+1. Copy (do not move) the PDFs from D:\IT\test-cvs into backend/scripts/cvs/ (this folder is git-ignored, D-62). Run `git status --short` and confirm nothing under backend/scripts/cvs appears. List the file names you copied; I expect 6.
+2. Role: use backend/scripts/example_role.json as is. Tell me its title and required skills in one line so I can judge whether it fits the test CVs (a software role; one CV is a nurse and one is a non-CV document, so low scores for those are expected).
+3. Run the dry run first: python -m scripts.compare_prompts --role scripts/example_role.json --cv-dir scripts/cvs --templates eval-v2 --runs 2
+   Confirm the numbers are: N CVs x 1 template x 2 runs, with the total calls and cost shown. If the call total is not 2 x the number of CVs, or above 12, stop and tell me.
+4. If the dry run matches, run the same command with --yes, once. Do not re-run on failure; report it.
+5. Report: the full table and spread lines exactly as printed, the actual number of calls made, and any row that failed or was rejected with its reason. Then add a short reading in 5 lines max: which CV has the biggest score spread, whether any result was invalid on the first attempt, and whether the years values are stable between the two runs.
 
 ````
