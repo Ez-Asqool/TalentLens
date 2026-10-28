@@ -752,12 +752,27 @@ When attempts differ, the reason of the **last** attempt is the one stored. "Tim
 
 ### Implementation notes (Spec 5)
 
-- **Files.** `integrations/ai/`: `prompt.py` (the fixed instructions and the label of each template, `CURRENT_PROMPT`, today's date for `eval-v2`, the two data blocks with the markers `<<<ROLE_DATA>>>`, `<<<END_ROLE_DATA>>>`, `<<<CV_TEXT>>>`, `<<<END_CV_TEXT>>>`, removed from the CV text until none is left), `schema.py`, `validation.py`, `results.py` (plain values in and out), and `client.py` with the one function `OpenAiEvaluator.evaluate(role, cv_text, trace_id)`.
+- **Files.** `integrations/ai/`: `prompt.py` (the fixed instructions and the label of each template, `CURRENT_PROMPT`, the registry `TEMPLATES` with `template_for(label)` (D-62), today's date for `eval-v2`, the two data blocks with the markers `<<<ROLE_DATA>>>`, `<<<END_ROLE_DATA>>>`, `<<<CV_TEXT>>>`, `<<<END_CV_TEXT>>>`, removed from the CV text until none is left), `schema.py`, `validation.py`, `results.py` (plain values in and out), and `client.py` with the one function `OpenAiEvaluator.evaluate(role, cv_text, trace_id)`.
 - **Request.** The Responses API: `instructions` (the fixed text), `input` (the data blocks), `text.format` (`json_schema`, strict), `reasoning.effort` from `AI_REASONING_EFFORT`, `model` from `AI_MODEL`, `store=false`. No tools, no temperature, no output limit. The client is the official `openai` package with `max_retries=0` and `timeout=AI_CALL_TIMEOUT_SECONDS`.
 - **Answer.** A response with status `incomplete` (cut off) or a content item of type `refusal` is an invalid answer; otherwise `output_text` goes through the validation table above.
 - **Errors.** A timeout, a connection error, a 5xx, and a 429 that is not about billing are retried ("AI service unavailable" if last). A 429 whose code or type is `insufficient_quota`, `credit_balance_exhausted`, `organization_spend_limit_exceeded`, `project_spend_limit_exceeded`, or `organization_usage_limit_exceeded` is not retried (OpenAI's error codes guide: retrying billing errors does not restore access), and neither is any other 4xx; both are logged as errors.
 - **Log.** One line per attempt: the trace id (the candidate id), the attempt, an outcome category, OpenAI's request id (the SDK exposes the `x-request-id` header), and the input, output, and reasoning token counts. Never the CV text, the prompt, or the answer. The SDK's own logger is held at WARNING, because at debug level it logs request bodies.
 - **Tests.** The SDK runs against a mock transport with scripted answers (valid, wrong shape, string score, years 200, non-Latin text, refusal, cut off, timeout, 5xx, rate limit, quota, authentication), so no test calls OpenAI. The real checks are marked slow (`tests/evaluations/test_real_openai.py`).
+
+### How to add a prompt version
+
+Stored evaluations name the prompt version that produced them, so the text behind a label never changes once it has produced one (D-60, D-61, D-62).
+
+1. **Decide whether a new label is needed.** Any change to the text sent needs one once the label has produced a stored evaluation in any database: the template string, the date line, the data blocks, the marker removal, or a constant inserted in the text (a fit threshold, a length limit). Before that, the template may be edited in place under its label (the D-61 precedent). A schema change affects every template at once, because they share `schema.py`; it needs its own decision.
+2. **Add, never edit.** Add `EVAL_VN_INSTRUCTIONS` and `EVAL_VN` in `prompt.py` next to the others, with its own label `eval-vN`, and add it to `TEMPLATES`. Older templates stay byte for byte.
+3. **Fingerprint.** The outgoing template keeps its two SHA-256 tests in `tests/integrations/test_ai_prompt.py` (its instructions, and the full request text for the fixed role, CV text, and date). Add them if it has none.
+4. **Tests.** One phrase per new rule; the schema is unchanged; the data blocks are the same as the other templates'; the date line, if the template sends one; the stored label `eval-vN/<effort>`, through the scripted client. Every template in `TEMPLATES` has a full-request fingerprint (a test checks this).
+5. **Compare.** Run `python -m scripts.compare_prompts` from `backend/` with the role file and the folder of test CVs, the old and the new label, and two runs each. It is a dry run first (calls and estimated cost); add `--yes` to spend the calls. Read the labels, years, list counts, and score spread, and read the texts of a few results in the app if needed.
+6. **Switch.** Set `CURRENT_PROMPT` to the new template and update the test that names the current one. Stored evaluations are never re-run; a recruiter presses Re-evaluate (D-61).
+7. **Record.** A new decision with the comparison numbers and the cost; update step 1 of "Request" and the Rules row of this section, and the Spec 5 behaviours if they describe the wording. The owner writes the ai-log entry.
+8. **Freeze.** Once the new label has produced a stored evaluation, add its two fingerprints.
+
+When a third template is added, move the templates into a `prompts/` package (one file per template, the registry and `CURRENT_PROMPT` in its `__init__.py`) and keep the builder in `prompt.py`.
 
 ### Limits and known gaps
 
@@ -920,6 +935,7 @@ backend/
       storage.py       #   Private bucket, signed links, file cleanup (Section 6)
       ai/              #   Prompt, schema, client, validation, retries (Section 8)
   migrations/          # Alembic migration files, applied in order (Section 5)
+  scripts/             # Tools run by hand, never by the app: compare_prompts.py and example_role.json (Section 8, D-62)
   tests/               # Mirrors the folders above
   pyproject.toml       # Dependencies and tool settings
 ```

@@ -46,6 +46,10 @@ coverage/
 tmp/
 .vercel/
 
+# ---- Local test CVs for the prompt comparison (personal data, D-62) ----
+backend/scripts/cvs/
+backend/scripts/**/*.pdf
+
 # ---- Design tool output ----
 # Preview image the design tool writes next to the exported design files.
 docs/design/.thumbnail

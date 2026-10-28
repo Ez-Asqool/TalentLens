@@ -208,8 +208,10 @@ result against the role's minimum years of experience.
 
 @dataclass(frozen=True)
 class PromptTemplate:
-    # Changes whenever the template or the schema changes. The stored prompt version
-    # adds the reasoning effort, which is a setting (architecture.md section 8, Rules).
+    # A new label whenever the text sent changes (architecture.md section 8, "How to
+    # add a prompt version"). Every template shares the one schema of `schema.py`;
+    # nothing links a template to it. The stored prompt version adds the reasoning
+    # effort, which is a setting (section 8, Rules).
     version: str
     instructions: str
     sends_today: bool
@@ -220,6 +222,21 @@ EVAL_V2 = PromptTemplate("eval-v2", EVAL_V2_INSTRUCTIONS, sends_today=True)
 # The template used for new evaluations (D-61). eval-v1 stays so the label of the
 # evaluations it produced keeps a matching text in code (D-60).
 CURRENT_PROMPT = EVAL_V2
+# Every template by its label, so a tool can choose one by name (D-62).
+TEMPLATES = {template.version: template for template in (EVAL_V1, EVAL_V2)}
+
+
+class UnknownPromptVersionError(ValueError):
+    def __init__(self, label: str) -> None:
+        known = ", ".join(sorted(TEMPLATES))
+        super().__init__(f"Unknown prompt version {label!r}; known: {known}")
+
+
+def template_for(label: str) -> PromptTemplate:
+    try:
+        return TEMPLATES[label]
+    except KeyError:
+        raise UnknownPromptVersionError(label) from None
 
 
 @dataclass(frozen=True)

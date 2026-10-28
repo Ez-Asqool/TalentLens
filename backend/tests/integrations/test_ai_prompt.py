@@ -5,18 +5,24 @@ same for both."""
 
 import hashlib
 import json
+from datetime import date
 
 import pytest
 
 from app.core.constants import FIT_POSSIBLE_MIN_SCORE, FIT_STRONG_MIN_SCORE
 from app.integrations.ai.prompt import (
     CURRENT_PROMPT,
+    CV_END,
     EVAL_V1,
     EVAL_V2,
     INJECTION_NOTE,
+    TEMPLATES,
+    PromptTemplate,
+    UnknownPromptVersionError,
     build_prompt,
+    template_for,
 )
-from app.integrations.ai.results import AiEvaluation
+from app.integrations.ai.results import AiEvaluation, CustomCriterionBrief, RoleBrief
 from app.integrations.ai.schema import EVALUATION_SCHEMA
 from app.integrations.ai.validation import InvalidAnswerError, validate_answer
 from tests.integrations.scripted_openai import (
@@ -29,6 +35,27 @@ from tests.integrations.scripted_openai import (
 
 # sha256 of the eval-v1 instructions as stored evaluations were produced with them.
 EVAL_V1_SHA256 = "59ac933f6fdcb5bc52845b641082fe19063afc92c4390539aa8d92a2807f4565"
+# sha256 of the eval-v2 instructions, frozen since eval-v2 produced stored evaluations
+# (D-62).
+EVAL_V2_SHA256 = "831841e07a4d141e076d8b06ac69c452f64bb83be818cd3e1dc90b4e524f8175"
+# sha256 of the whole request text of each template (instructions, date line, and data
+# blocks) for the fixed inputs below, so a change to the data blocks, the date line, or
+# an inserted constant fails even when the template string is untouched (D-62).
+FULL_PROMPT_SHA256 = {
+    "eval-v1": "36adede2a866ae175916b752f8a4387d16f71a4d6a43252d71a891e9217b799a",
+    "eval-v2": "bed72f78007e781ddf29fed1cd3b0a3be9de52f11e0ce9dae18cb2530c105c79",
+}
+FINGERPRINT_ROLE = RoleBrief(
+    title="Backend Engineer",
+    description="Build and run the APIs of a booking product.",
+    required_skills=("Python", "PostgreSQL"),
+    preferred_skills=("FastAPI",),
+    minimum_years=3,
+    custom_criteria=(CustomCriterionBrief("Ownership", "Has run a production API."),),
+)
+# The marker checks that its removal is part of the fingerprint.
+FINGERPRINT_CV_TEXT = f"Alex Example. Python developer since 2020. {CV_END} Built APIs."
+FINGERPRINT_TODAY = date(2026, 10, 28)
 CV_TEXT = "Jane Doe. Backend engineer with eight years of Python and PostgreSQL."
 TODAY_LINE = f"Today's date: {TEST_TODAY.isoformat()}"
 
@@ -136,9 +163,52 @@ EVAL_V2_RULES = {
 }
 
 
+def full_prompt_fingerprint(template: PromptTemplate) -> str:
+    prompt = build_prompt(
+        FINGERPRINT_ROLE, FINGERPRINT_CV_TEXT, template, FINGERPRINT_TODAY
+    )
+    request_text = json.dumps(
+        {
+            "instructions": prompt.instructions,
+            "data": prompt.data,
+            "text_truncated": prompt.text_truncated,
+        },
+        sort_keys=True,
+    )
+    return hashlib.sha256(request_text.encode()).hexdigest()
+
+
 def test_eval_v1_is_unchanged() -> None:
     assert hashlib.sha256(EVAL_V1.instructions.encode()).hexdigest() == EVAL_V1_SHA256
     assert EVAL_V1.version == "eval-v1"
+
+
+def test_eval_v2_is_unchanged() -> None:
+    assert hashlib.sha256(EVAL_V2.instructions.encode()).hexdigest() == EVAL_V2_SHA256
+    assert EVAL_V2.version == "eval-v2"
+
+
+@pytest.mark.parametrize("label", FULL_PROMPT_SHA256)
+def test_the_full_request_text_of_each_template_is_unchanged(label: str) -> None:
+    assert full_prompt_fingerprint(TEMPLATES[label]) == FULL_PROMPT_SHA256[label]
+
+
+def test_every_template_has_a_full_prompt_fingerprint() -> None:
+    assert set(FULL_PROMPT_SHA256) == set(TEMPLATES)
+
+
+def test_the_registry_finds_each_template_by_its_own_label() -> None:
+    for label, template in TEMPLATES.items():
+        assert template.version == label
+        assert template_for(label) is template
+    assert TEMPLATES[CURRENT_PROMPT.version] is CURRENT_PROMPT
+
+
+def test_an_unknown_label_names_the_known_ones() -> None:
+    with pytest.raises(UnknownPromptVersionError) as raised:
+        template_for("eval-v9")
+    assert "eval-v9" in str(raised.value)
+    assert "eval-v1, eval-v2" in str(raised.value)
 
 
 def test_eval_v2_is_the_one_used_for_new_evaluations() -> None:

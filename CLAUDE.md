@@ -149,6 +149,7 @@ alembic upgrade head                   # apply migrations to the database in DAT
 pytest                                 # needs APP_ENV=development; uses the development database over the network (D-48)
 ruff check .
 ruff format --check .
+python -m scripts.compare_prompts --role scripts/example_role.json --cv-dir scripts/cvs   # dry run; add --yes to call OpenAI (costs money, D-62)
 
 # Frontend (from frontend/)
 npm install                            # dependencies (exact versions in package-lock.json)

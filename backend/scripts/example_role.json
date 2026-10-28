@@ -1,0 +1,13 @@
+{
+  "title": "Backend Engineer",
+  "description": "Fictional example role for the prompt comparison. Build and run the APIs behind a booking product for small hotels, and look after their data in PostgreSQL.",
+  "required_skills": ["Python", "PostgreSQL", "REST API design"],
+  "preferred_skills": ["FastAPI", "Docker"],
+  "minimum_years": 3,
+  "custom_criteria": [
+    {
+      "name": "Ownership",
+      "description": "Has run a service in production and handled its incidents."
+    }
+  ]
+}
