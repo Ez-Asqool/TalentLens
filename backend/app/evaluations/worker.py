@@ -73,7 +73,7 @@ class Worker:
             job = await self.claim()
             if job is None:
                 return
-            task = asyncio.create_task(self.process(job))
+            task = asyncio.create_task(self.run_evaluation(job))
             self.running.add(task)
             task.add_done_callback(self.running.discard)
 
@@ -96,7 +96,7 @@ class Worker:
                 session, self.lease_seconds, role_scope=self.role_scope
             )
 
-    async def process(self, job: EvaluationJob) -> None:
+    async def run_evaluation(self, job: EvaluationJob) -> None:
         try:
             await self.evaluate_and_store(job)
         except Exception as error:  # noqa: BLE001  (one candidate must not stop the loop)

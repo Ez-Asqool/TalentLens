@@ -43,17 +43,21 @@ async def compare_candidates(
         role, version = await history_service.find_owned_version(
             session, user_id, role_id, version_number
         )
-        compared = await queries.list_compared_evaluations(
+        compared_evaluations = await queries.list_compared_evaluations(
             session, role.id, version.id, candidate_ids
         )
-        found = {item.candidate_id: item for item in compared}
-        missing = [item for item in candidate_ids if item not in found]
+        found = {compared.candidate_id: compared for compared in compared_evaluations}
+        missing = [
+            candidate_id for candidate_id in candidate_ids if candidate_id not in found
+        ]
         if missing and await queries.find_owned_candidate_ids(
             session, user_id, missing
         ):
             raise NotFoundError()
     # Selection order, never a ranking (S7-B6, S7-B8).
-    columns = [found[item] for item in candidate_ids if item in found]
+    columns = [
+        found[candidate_id] for candidate_id in candidate_ids if candidate_id in found
+    ]
     status: ComparisonStatus
     if len(columns) < MIN_COMPARE_CANDIDATES:
         # A message instead of a comparison (S7-B10).
@@ -65,28 +69,33 @@ async def compare_candidates(
         role_title=role.title,
         version_number=version.version_number,
         status=status,
-        candidates=[column_response(item, version.version_number) for item in columns],
-        removed=[RemovedCandidateResponse(candidate_id=item) for item in missing],
+        candidates=[
+            column_response(compared, version.version_number) for compared in columns
+        ],
+        removed=[
+            RemovedCandidateResponse(candidate_id=candidate_id)
+            for candidate_id in missing
+        ],
     )
 
 
 def column_response(
-    item: ComparedEvaluation, version_number: int
+    compared: ComparedEvaluation, version_number: int
 ) -> ComparisonColumnResponse:
     return ComparisonColumnResponse(
-        candidate_id=item.candidate_id,
-        evaluation_id=item.evaluation_id,
-        name=item.name,
-        email=item.email,
-        score=item.score,
-        fit_label=candidates_service.fit_label_for_score(item.score),
-        estimated_years=item.estimated_years,
-        evaluated_at=item.created_at,
-        summary=item.summary,
-        strengths=item.strengths,
-        gaps=item.gaps,
-        interview_focus=item.interview_focus,
-        newer_version=item.latest_version
-        if item.latest_version > version_number
+        candidate_id=compared.candidate_id,
+        evaluation_id=compared.evaluation_id,
+        name=compared.name,
+        email=compared.email,
+        score=compared.score,
+        fit_label=candidates_service.fit_label_for_score(compared.score),
+        estimated_years=compared.estimated_years,
+        evaluated_at=compared.created_at,
+        summary=compared.summary,
+        strengths=compared.strengths,
+        gaps=compared.gaps,
+        interview_focus=compared.interview_focus,
+        newer_version=compared.latest_version
+        if compared.latest_version > version_number
         else None,
     )

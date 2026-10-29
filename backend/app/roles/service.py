@@ -28,6 +28,11 @@ FIRST_EDIT_REVISION = 1
 # 32 random bytes from the operating system's secure generator (architecture.md §5).
 PUBLIC_TOKEN_BYTES = 32
 
+# Description, required skills, preferred skills, minimum years, custom criteria.
+VersionComparisonKey = tuple[
+    str, tuple[str, ...], tuple[str, ...], int | None, tuple[tuple[str, str], ...]
+]
+
 
 def new_public_token() -> str:
     return secrets.token_urlsafe(PUBLIC_TOKEN_BYTES)
@@ -61,7 +66,9 @@ def criteria_document(criteria: CriteriaContent) -> dict[str, Any]:
     }
 
 
-def version_comparison_key(description: str, criteria: dict[str, Any]) -> tuple:
+def version_comparison_key(
+    description: str, criteria: dict[str, Any]
+) -> VersionComparisonKey:
     """Normalized content of a version (S2-B4): values are already trimmed when saved,
     and the order of skills in a list is ignored. Custom criteria keep their order,
     and letter case counts."""
