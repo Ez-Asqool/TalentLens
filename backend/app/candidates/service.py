@@ -7,13 +7,13 @@ inside that role, so a missing candidate and another user's look the same (S4-B1
 
 import logging
 import math
-import unicodedata
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.candidates import queries
+from app.candidates.cv_file_name import cv_file_name
 from app.candidates.queries import CandidateRecord, LatestEvaluation
 from app.candidates.schemas import (
     CandidateDetailResponse,
@@ -46,29 +46,6 @@ from app.roles.models import Role
 logger = logging.getLogger(__name__)
 
 SECONDS_PER_MINUTE = 60
-CV_FILE_PREFIX = "CV"
-CV_FILE_EXTENSION = ".pdf"
-# Latin letters that Unicode does not split into a base letter and an accent.
-LETTERS_WITHOUT_DECOMPOSITION = str.maketrans(
-    {
-        "ß": "ss",
-        "æ": "ae",
-        "Æ": "AE",
-        "œ": "oe",
-        "Œ": "OE",
-        "ø": "o",
-        "Ø": "O",
-        "ł": "l",
-        "Ł": "L",
-        "đ": "d",
-        "Đ": "D",
-        "ð": "d",
-        "Ð": "D",
-        "þ": "th",
-        "Þ": "Th",
-        "ı": "i",
-    }
-)
 
 
 # --- Fit label (Spec 5 Output, D-22); public, so later specs use the same rule -------
@@ -177,24 +154,6 @@ async def list_candidates(
 
 
 # --- Details and the CV link -----------------------------------------------------
-
-
-def cv_file_name(candidate_name: str) -> str:
-    """For example "CV - Jane Doe.pdf": accents folded to plain letters, and only letters, spaces,
-    and hyphens kept, so the name is safe in a download header (architecture.md
-    section 6)."""
-    folded = unicodedata.normalize(
-        "NFKD", candidate_name.translate(LETTERS_WITHOUT_DECOMPOSITION)
-    )
-    kept = "".join(
-        character
-        for character in folded
-        if (character.isascii() and character.isalpha()) or character in " -"
-    )
-    words = " ".join(kept.split())
-    if not words:
-        return f"{CV_FILE_PREFIX}{CV_FILE_EXTENSION}"
-    return f"{CV_FILE_PREFIX} - {words}{CV_FILE_EXTENSION}"
 
 
 async def find_owned_candidate(
