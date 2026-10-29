@@ -922,6 +922,7 @@ backend/
       auth.py          #   Token verification and the signed-in user (Section 4)
       errors.py        #   Error responses, all with the body {"error": {"code", "message"}} (Section 4, D-44)
       file_cleanup.py  #   The `file_cleanup` list and the cleaner (Section 6); used by roles, candidates, and applications
+      path_params.py   #   Ids and version numbers from the address; a malformed one is Not found (S1-E8, S6-E9)
       logging.py       #   Request id and reason categories (NFR-27)
     roles/             # Spec 2: roles, criteria versions, public link controls
     applications/      # Spec 3: public form; rate_limit.py (Section 9)
