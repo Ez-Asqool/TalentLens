@@ -14,7 +14,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.candidates import queries
-from app.candidates.queries import CandidateRecord, LatestEvaluation, ScoreRange
+from app.candidates.queries import CandidateRecord, LatestEvaluation
 from app.candidates.schemas import (
     CandidateDetailResponse,
     CandidateListQuery,
@@ -25,6 +25,7 @@ from app.candidates.schemas import (
     EvaluationResponse,
     FitLabel,
     LastFailureResponse,
+    ScoreRange,
 )
 from app.candidates.validation import CandidateListRequest, validate_list_query
 from app.core import file_cleanup

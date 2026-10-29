@@ -34,7 +34,12 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.candidates.schemas import CandidateStatus, FailureReason, SortOrder
+from app.candidates.schemas import (
+    CandidateStatus,
+    FailureReason,
+    ScoreRange,
+    SortOrder,
+)
 from app.candidates.validation import CandidateFilters
 
 candidates_table = table(
@@ -76,12 +81,6 @@ role_versions_table = table(
 candidate = candidates_table.c
 evaluation = evaluations_table.c
 role_version = role_versions_table.c
-
-
-@dataclass(frozen=True)
-class ScoreRange:
-    minimum: int
-    maximum: int
 
 
 @dataclass(frozen=True)

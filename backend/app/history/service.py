@@ -162,10 +162,11 @@ def evaluation_filters(
 ) -> EvaluationFilters:
     """The fit label filter is a filter on the score (architecture.md section 5)."""
     filters = request.filters
-    fit_range = None
-    if filters.fit_label is not None:
-        score_range = candidates_service.score_range_for_fit_label(filters.fit_label)
-        fit_range = (score_range.minimum, score_range.maximum)
+    fit_range = (
+        None
+        if filters.fit_label is None
+        else candidates_service.score_range_for_fit_label(filters.fit_label)
+    )
     return EvaluationFilters(
         fit_range=fit_range,
         score_min=filters.score_min,

@@ -4,6 +4,7 @@ The list query is read as plain text, so every broken filter rule is reported by
 `validation.py` with its own field and rule code (S4-B17).
 """
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
@@ -18,6 +19,12 @@ CvLinkPurpose = Literal["view", "download"]
 # Codes of "AI service unavailable", "Could not produce a valid result", "Timed out"
 # (S5-B8); the frontend shows the texts. Technical text never leaves the backend.
 FailureReason = Literal["ai_unavailable", "invalid_result", "timed_out"]
+
+
+@dataclass(frozen=True)
+class ScoreRange:
+    minimum: int
+    maximum: int
 
 
 class CandidateListQuery(BaseModel):

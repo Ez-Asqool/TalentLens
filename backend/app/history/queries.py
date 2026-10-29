@@ -32,7 +32,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.candidates.schemas import SortOrder
+from app.candidates.schemas import ScoreRange, SortOrder
 
 role_versions_table = table(
     "role_versions",
@@ -89,7 +89,7 @@ class VersionRecord:
 class EvaluationFilters:
     """Already validated by the Spec 4 rules; all combine with AND (S6-B7)."""
 
-    fit_range: tuple[int, int] | None = None
+    fit_range: ScoreRange | None = None
     score_min: int | None = None
     score_max: int | None = None
     years_min: int | None = None
@@ -233,7 +233,9 @@ def version_candidates(
         candidate.role_id == role_id,
     ]
     if filters.fit_range is not None:
-        conditions.append(row.score.between(*filters.fit_range))
+        conditions.append(
+            row.score.between(filters.fit_range.minimum, filters.fit_range.maximum)
+        )
     if filters.score_min is not None:
         conditions.append(row.score >= filters.score_min)
     if filters.score_max is not None:

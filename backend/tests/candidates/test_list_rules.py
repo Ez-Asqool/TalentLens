@@ -5,8 +5,7 @@ import sys
 
 import pytest
 
-from app.candidates.queries import ScoreRange
-from app.candidates.schemas import CandidateListQuery
+from app.candidates.schemas import CandidateListQuery, ScoreRange
 from app.candidates.service import (
     cv_file_name,
     fit_label_for_score,
