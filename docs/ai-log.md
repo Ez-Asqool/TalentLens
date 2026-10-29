@@ -397,6 +397,26 @@ How AI was used to build this project, and where human judgment changed the resu
 - **Result:** commit `2acc969`. Not fully proven: the first real run used `example_role.json`, not my own role, so its scores cannot be compared with my earlier checks (the spread between runs is what it measures)
 - **Lesson:** A tool that costs money should show the cost first. And a fingerprint is only believed after I have seen it fail
 
+### Day 17: audit of the logic layer, read-only (2026-10-29)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** the plan's Day 17, "Refactor logic layer" (reduce giant functions, separate concerns, improve naming, remove unnecessary complexity; proof: core logic cleaner)
+- **Prompt:** "Day 17: logic layer audit, read-only" (see the archive)
+- **AI produced:** A measured report. Backend: 5 functions over 40 lines (the longest 72), none above complexity 8, no import that breaks the feature rules, no circular imports. Frontend: 20 functions over 80 lines and 31 above complexity 8 (most of them components that render one block per state). 14 backend findings (B1 to B14) and 6 frontend findings (F1 to F6), a ranked list of 10 targets, and a list of things not to touch (the frozen prompt, the exact SQL of D-39, the refresh timers, the fit-label rules, the explicit-SQL statements)
+- **I checked:** The findings against the rules in `CLAUDE.md` and the architecture. Most of the backend was already in good shape; the real targets were copies (the same id parser in five routers, the same version-number parser in two) and a few vague names. The three-times rule left the findings with only two copies (B8 to B11, F3) alone
+- **I changed or rejected:** I moved every frontend target (F1 to F4) to after Day 18, because Day 18 changes the screens and those hooks handle loading and errors; they go to Day 22 (code cleanup). I skipped B7 (a typed criteria reader that saves little). I kept the four backend steps as four separate commits
+- **Result:** the audit only, no files changed
+- **Lesson:** Measure first. The audit showed a short list of real targets, and a list of what not to touch is as useful as the targets
+
+### Day 17: four backend steps and a documentation fix (2026-10-29)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** the four backend targets of the audit, then the documents that the refactor and the audit showed to be wrong
+- **Prompt:** "Day 17: backend targets, in four steps", "Day 17: my decisions after the plans" and "Day 17: full backend suite" (see the archive)
+- **AI produced:** `core/path_params.py` with the id and version-number parsers (48 lines added, 95 removed in the five routers); clearer names in compare (`candidate_id`, `compared_evaluations`), `Worker.process` renamed `run_evaluation`, a `VersionComparisonKey` type; one `ScoreRange` in `candidates/schemas.py` that history uses directly; `candidates/cv_file_name.py` moved out of the candidates service; the core and integrations trees of architecture section 10 and `CLAUDE.md` corrected; a new pre-deployment item 18
+- **I checked:** Each plan before "yes". After each step: only the tests it named plus ruff, and a search of the repository for the old names (the search after step 3 showed no tuple form of the range left). For the moved file-name code, a diff of the old lines against the new file showed them identical. The full backend suite at the end: 535 passed, 0 failed, 0 skipped, in 58 min 49 s, with no real OpenAI call (its 2 tests were left out) and the real-bucket tests included
+- **I changed or rejected:** I refused `run_job` for the worker method, because the PDF reader already has a function with that name. When the audit proposed to delete the `logging.py` line from the architecture tree, I saw that no request id exists for unexpected server errors; I chose to remove the line and record the gap as pre-deployment item 18 instead of hiding it. I left the real-storage test for the full suite, and I kept `.gitattributes` and line endings untouched after a read-only check showed the committed files are LF
+- **Result:** commits `4b7692d`, `6742fe1`, `7a64231`, `71e5a6d`, `622fd15`
+- **Lesson:** When code only moves, diff it against the original. And a document that disagrees with the code is sometimes the only place a gap is visible
+
 ---
 
 ## Corrections
@@ -491,6 +511,10 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 16 | Chat | My brief asked for a fit label column and also for no import of any queries module, but the function that makes the label sits in a file that imports the queries | spec mismatch | Claude Code's plan review, before any code | A five-line copy in the script, with a test that it agrees with the service for every score |
 | 16 | Claude Code (Day 12) | A comment in `prompt.py` said the label changes whenever the template or the schema changes, but there is one schema shared by all templates and nothing links a template to it | wrong fact | The Day 16 read-only review | Comment-only fix: the label changes when the text sent changes, and the schema is shared |
 | 16 | Me | `eval-v2` became the current prompt and produced stored evaluations with no fingerprint, so a changed threshold would have changed its text under the same label | process | The Day 16 read-only review | Fingerprints for v2 and for the full request of both templates (D-62) |
+| 17 | Claude Code | The audit proposed `run_job` for `Worker.process` and `compared` for each element in compare; both names clash with existing ones (a PDF function with the same name, and the list that was already called `compared`) | wrong fact | The search in its own step plan | `run_evaluation`, and `compared_evaluations` for the list |
+| 17 | Claude Code | The audit table named `test_roles_api.py` as the test of `version_comparison_key`; the test that calls it directly is `test_status_rules.py` | wrong fact | I asked which test reaches it | It ran the right test and corrected its table |
+| 17 | Claude Code | It said the committed backend files had CRLF line endings (a count of carriage returns) | wrong fact | I asked for a read-only `git ls-files --eol` check | The committed files are all LF; Windows converts the checkout; no change |
+| 17 | Claude Code | The architecture tree listed a `logging.py` that does not exist, and the NFR-27 request id is not built for unexpected server errors | spec mismatch | Its comparison of the tree with the files, before any edit | Line removed, and the gap recorded as pre-deployment item 18 |
 
 ---
 
@@ -541,6 +565,9 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - **Prove a guard by breaking it.** "Change one character, show the test fail, revert, show it pass." The three fingerprint checks showed that the tests catch a text change, a label change and a threshold change.
 - **Show the cost before spending it.** The comparison tool is a dry run by default: counts and an estimated price, and nothing is sent until `--yes`.
 - **Review before refactoring.** A read-only report with line references first, then a choice between options with their risk to the frozen prompts.
+- **Measure before refactoring.** The audit used the tools with command-line flags only (ruff mccabe, eslint rules, a script for function lengths), so the targets came from numbers and not from impressions.
+- **Write the do-not-touch list.** Frozen prompt text, exact SQL, refresh timers and fit-label rules were named before any step started.
+- **One step, one plan, one commit.** Each refactor was restated before "yes", tested with only its named tests, searched for the old names and committed alone.
 
 ## Rejected or postponed AI suggestions
 
@@ -610,6 +637,10 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 16 | Share text between `EVAL_V1` and `EVAL_V2` through fragments | Rejected | A fingerprint makes it safe, not useful: every change to a shared piece would break v1's fingerprint |
 | 16 | Split `prompt.py` into a `prompts/` package now | Postponed to the day a v3 is added | Two templates in about 285 lines are still clear; the trigger is written in architecture section 8 |
 | 16 | Move `fit_label_for_score` into `core/` so the tool can import it | Rejected | A refactor of three features for a five-line need; a copy with an agreement test instead |
+| 17 | Refactor the frontend findings F1 to F4 now | Postponed to Day 22 | Day 18 changes the screens and the loading and error handling that those hooks hold |
+| 17 | B7: a typed criteria reader shared by three services | Skipped | Each caller still maps the fields into its own type, so it saves little |
+| 17 | B8 to B11 and F3: shared code for paging, filters, ranked SQL, unit constants and the list address | Left as they are | Two copies only, and the three-times rule says wait; the SQL is the requirement (D-39) |
+| 17 | Remove the `logging.py` line from the architecture tree and say nothing | Replaced | The missing request id is a real gap; it is now pre-deployment item 18 |
 
 ## Open questions and follow-ups
 
@@ -647,7 +678,7 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Speed up the backend tests: the full suite took 54 min 20 s (435 tests) because every database test goes over the network to the development project. The slowest are `test_filters_use_the_latest_score_and_combine_with_and` (108 s) and `test_every_closed_link_gets_the_same_answer_and_stores_nothing` (101 s), and three of the new History tests (65 to 88 s)
 - Add to the archive the first Spec 6 brief for Claude Design (only its four corrections are archived): paste it from the Claude Design chat
 - Spec 7 is built, checked by hand and recorded; S5-AC25 closed with it on 2026-10-26. Next: the pre-deployment items in this list
-- Run the full backend suite once before deployment (after Spec 7 only the compare, History and constants tests ran: 78 passed)
+- Run the full backend suite once before deployment (done on 2026-10-29 at `622fd15`: 535 passed; see the Day 17 note below, and run it again before deployment)
 - Check the Spec 7 screens in Firefox, Safari and Edge and on a real phone (the pinned mobile bar, the sticky labels and header, Escape, the new tab); checklist item 17 in architecture.md
 - Ask the start-servers prompt to say whether the worker is on or off, so a candidate never waits for a worker that was switched off
 - Optional: a `.bat` file that starts both dev servers, so a re-evaluation never waits for a worker that stopped with a Claude Code session
@@ -657,6 +688,9 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Day 16: run the comparison tool on my own role, not `example_role.json`, before the next change to a prompt (the first real run measured the spread between runs only; its scores cannot be compared with the earlier checks)
 - Day 16: the tool prints no attempt counts, so Claude Code wrapped it to count calls; add an attempts column if it is needed again
 - Day 16: the test CVs sit in `backend/scripts/cvs/` (git-ignored); use them for the Day 21 testing
+- Day 22 (code cleanup), from the Day 17 audit: F1 `isNotFound()` in `lib/api/errors.ts` (the same check is written 10 times), F2 the list views reuse `LoadState`, F3 the list-address code copied between the candidate list and the version candidates (decide on the three-times rule), F4 a `useRoleSave` hook out of `RoleForm`. Not F5 (the refresh timers: S4-B6, S4-B19, S4-B27, S4-E24, D-56). Redo the measurement after Day 18, because the screens will have changed
+- Pre-deployment item 18 in architecture.md: unexpected server errors have no request id (NFR-27); add one, or change NFR-27
+- The full backend suite ran on 2026-10-29 at `622fd15`: 535 passed in 58 min 49 s, without the 2 real OpenAI tests (`test_real_openai.py`); run the suite again after Day 18 to Day 22 and before deployment
 - Case study (Day 27): use the Corrections table as its "human corrections" section
 
 ---
@@ -2295,5 +2329,77 @@ Steps:
    Confirm the numbers are: N CVs x 1 template x 2 runs, with the total calls and cost shown. If the call total is not 2 x the number of CVs, or above 12, stop and tell me.
 4. If the dry run matches, run the same command with --yes, once. Do not re-run on failure; report it.
 5. Report: the full table and spread lines exactly as printed, the actual number of calls made, and any row that failed or was rejected with its reason. Then add a short reading in 5 lines max: which CV has the biggest score spread, whether any result was invalid on the first attempt, and whether the years values are stable between the two runs.
+
+
+Day 17: logic layer audit, read-only (Claude Code):
+
+Task: Day 17 of the plan, "Refactor logic layer" (reduce giant functions, separate concerns, improve naming, remove unnecessary complexity; proof: core logic cleaner). This first step is a READ-ONLY AUDIT: no edits, no commits, no staging, no AI calls, no full test run. Do not touch docs/design. Do not change any config file (measure with command-line flags only).
+
+Measure, with numbers, in backend/app (all features: roles, applications, candidates, evaluations/worker, history, compare, core, integrations) and frontend/src (features, lib):
+1. Long functions: list every Python function over 40 lines and every TS/TSX function or component over 80 lines, with file, name, line count.
+2. Complexity: run ruff with the mccabe rule through flags only (for example `ruff check backend --select C901 --config "lint.mccabe.max-complexity=8"`; adjust if the ruff version needs another spelling) and, for the frontend, eslint's `complexity` and `max-lines-per-function` rules through command-line --rule flags if eslint is installed. If a tool is not available, say so and use a simple script that counts branches instead. Do not install anything.
+3. Separation of concerns: for each service module, say whether it mixes things that belong apart (HTTP/validation, business rules, database access, formatting of results, background work). Check the rules in CLAUDE.md and architecture.md (feature layout, who may import whom) and list any import that breaks them.
+4. Naming: names that are vague (data, result, item, handle, process, do_), inconsistent between features for the same idea, or that disagree with the words used in specs.md and architecture.md.
+5. Unnecessary complexity: duplicated blocks across features (quote file and line ranges, not the code), dead code or unused parameters/constants (ruff F401/F841/ARG flags are fine), layers that only forward a call, flags that change behaviour.
+
+For every finding give: file:line, what is wrong in one sentence, the proposed change in one sentence, risk (low/medium/high), and which existing tests cover it (name the test files; if none, say "no direct coverage").
+
+Then give me a ranked list of at most 10 targets, best value for lowest risk first, and for the top 5 a short plan: what moves where, what stays public, which tests to run. Say clearly which candidates I should NOT touch (frozen prompt texts, anything an acceptance criterion pins down, anything with no test coverage) and why. Rules for the later work, to confirm in your report: behaviour must stay identical, no new libraries, no new abstraction layer unless the same pattern already appears three times, each refactor is its own small step that I commit separately.
+
+
+Day 17: backend targets, in four steps (Claude Code):
+
+Go ahead with the backend targets only, in four steps. Frontend findings F1, F2, F3 and F4 are postponed until after Day 18 (the UI will change) and will be done in Day 22; do not touch frontend/ at all. Skip B7, B8–B13 and everything on the do-not-touch list.
+
+Steps (each one is a separate small step that I commit before the next):
+1. B1 + B2: core/path_params.py with parse_id, parse_version_number and the three version constants; delete the copies in the five routers (roles' parse_role_id becomes parse_id); one line in architecture §10 core tree.
+2. B3 + B6 + B14: names in compare (candidate_id, compared), Worker.process -> run_job (check every caller, test double and doc mention with a search), element types for version_comparison_key.
+3. B4: one ScoreRange in candidates/schemas.py, history uses it directly, update the import in test_list_rules.py.
+4. B5: move the file-name table and function into candidates/cv_file_name.py, update imports in tests; mention it in architecture §10 if that tree lists candidate modules.
+
+Also, in step 4 or as a tiny docs fix on its own: architecture §10 says the router "shapes the response" while all services build the *Response schemas; correct the wording to match the code (docs only, tell me the exact change).
+
+Rules: behaviour identical, no response shape or rule code changes, no new libraries, no new abstraction. For each step first restate the exact files and lines you will change and the tests you will run, and WAIT for my "yes". After the step run only the tests you named, plus ruff check and ruff format --check. Report: files changed (the exact list for git add), test results, and anything you found that did not match your audit. Do not run the full backend suite, do not commit, do not stage. Start with step 1 only; I will say "next" after I commit.
+
+
+Day 17: my decisions after the plans (Claude Code):
+
+Step 1:
+yes — go ahead with step 1 exactly as planned. One addition: after the change, search the whole repository (backend, docs, tests) for parse_role_id and for the three version constants outside core/path_params.py and roles/service.py's own FIRST_VERSION, and show me the result of that search. Same rules: run only the named tests plus ruff, report the exact git add list, no commit, no staging.
+
+Line endings, no change:
+Noted. Do not touch the logging.py / latin_script.py lines now. Keep the architecture §10 fixes for the final docs-only step (together with the "router shapes the response" wording): at that step, check §10's core tree against the real files in backend/app/core/ and list every difference (missing, extra, misnamed) before changing anything.
+
+Wait for the five test files to finish, then report the pass/fail counts and the exact failures if any. If everything passes, confirm the git add list is final.
+
+Step 2:
+yes — use run_evaluation for the worker method, and compared_evaluations / compared in compare as planned. One check before you finish: tell me which test actually exercises version_comparison_key in roles/service.py (the audit said test_roles_api.py, your list has test_status_rules.py). If neither of your named tests reaches it, say so; since the change is a type alias only, an import of the module in the tests you run is enough, and I do not need the slow roles API file. Same rules: run only the named tests plus ruff, report the exact git add list, no commit, no staging.
+
+Noted on the line endings. Do not change any file for it. When the tests finish, run this read-only check and report the output in a few lines: `git ls-files --eol backend docs | sort | uniq -c` style summary (count of files by index eol / working-tree eol, for example i/lf w/crlf versus i/crlf w/crlf), and show .gitattributes. I only want to know whether the committed (index) versions are LF or CRLF. Then, as before, report the test counts and the final git add list.
+
+Step 3:
+yes — go ahead with step 3 exactly as planned. One addition: after the change, search the repository (backend, tests, docs) once more for "fit_range" and "ScoreRange" and show me the lines, so I can see no tuple form is left. Same rules: run only the named tests plus ruff, report the exact git add list, no commit, no staging.
+
+Step 4:
+yes — go ahead with step 4 without the real-storage file (the full suite at the end of the day will include it). After the change, search once for "unicodedata", "LETTERS_WITHOUT_DECOMPOSITION", "CV_FILE_PREFIX" and "CV_FILE_EXTENSION" across backend and tests and show me the lines, so I can see nothing still points at the old place. Same rules: run only the named tests plus ruff, report the exact git add list, no commit, no staging.
+
+Docs step:
+Go with (a), and include CLAUDE.md:104 and the integrations pdf_job.py line. All the exact changes you proposed are approved, plus:
+1. Remove the logging.py line from the §10 core tree and from CLAUDE.md:104; add latin_script and path_params to the CLAUDE.md core list so it matches the tree.
+2. Add pdf_job.py to the §10 integrations tree with a one-line description taken from the file itself.
+3. Record the NFR-27 gap as a new item at the end of the pre-deployment checklist in architecture.md (next number after the current last one): "Unexpected server errors are logged by Starlette's traceback with no request id; NFR-27 asks for a request id and a reason category. Decide before deployment: add a request id to the error handler and the log lines, or accept the gap and change NFR-27." Do not write anything about implementing it now, and do not edit the NFR text itself.
+4. Do not touch anything else; do not touch docs/design, specs.md, decisions.md or ai-log.md.
+Then show me git diff --stat and the exact changed lines, and the git add list. No commit, no staging.
+
+Yes, add pdf_job to the integrations list on CLAUDE.md line 104, nothing else. Then show me the one changed line and confirm the git add list is still CLAUDE.md and docs/architecture.md. No commit, no staging.
+
+
+Day 17: full backend suite (Claude Code):
+
+Task: run the full backend test suite once, to check the four Day 17 refactor commits (4b7692d, 6742fe1, 7a64231, 71e5a6d) and the docs commit 622fd15 together. No edits, no commits, no staging.
+
+Before starting, tell me in two lines: (1) whether any test in the full suite makes a REAL OpenAI call (test_real_openai.py or any other) and whether it is skipped by default; if any would call OpenAI, do NOT run those, deselect them and tell me which. (2) The exact command you will use. Then run it in the background, writing the output to a file in your scratchpad, from backend/ with APP_ENV=development, with the same options as the last full run (501 tests, about 55-60 minutes). Keep this session open until it finishes; do not stop any server I may have running.
+
+When it finishes report: passed / failed / skipped / errors, the duration, and for every failure the test name and the first lines of the error. If a test fails, do NOT fix it: tell me whether it looks related to the refactors (names, imports, moved code) or to the known flaky Spec 3 "closed page" test. Also run ruff check . and ruff format --check . once and report.
 
 ````
