@@ -101,7 +101,7 @@ backend/     FastAPI
 
 **Backend** (`backend/app/`)
 - Feature folders: `roles`, `applications`, `candidates`, `evaluations`, `history`, `compare`. Each has `router.py`, `schemas.py`, `models.py`, `service.py`, `queries.py`.
-- Shared code: `core/` (config, constants, db, auth, errors, file_cleanup, logging) and `integrations/` (pdf_reader, language, storage, ai).
+- Shared code: `core/` (config, constants, db, auth, errors, file_cleanup, latin_script, path_params) and `integrations/` (pdf_reader, pdf_job, language, storage, ai).
 - Import rules: a feature may import only `core/`, `integrations/`, and the **public service functions** of earlier features. Never import another feature's `queries.py` or `models.py` to write to its tables.
 - Routers are thin: parse the request, call a service function, return a schema. No business logic in routers.
 - Services own the transaction. One request, one transaction, committed by the service.

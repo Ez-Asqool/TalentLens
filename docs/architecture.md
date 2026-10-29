@@ -922,8 +922,8 @@ backend/
       auth.py          #   Token verification and the signed-in user (Section 4)
       errors.py        #   Error responses, all with the body {"error": {"code", "message"}} (Section 4, D-44)
       file_cleanup.py  #   The `file_cleanup` list and the cleaner (Section 6); used by roles, candidates, and applications
+      latin_script.py  #   Whether a text has letters outside the Latin script; the English-only checks of roles, applications, and the AI result
       path_params.py   #   Ids and version numbers from the address; a malformed one is Not found (S1-E8, S6-E9)
-      logging.py       #   Request id and reason categories (NFR-27)
     roles/             # Spec 2: roles, criteria versions, public link controls
     applications/      # Spec 3: public form; rate_limit.py (Section 9)
     candidates/        # Spec 4: list, filters, details, delete, CV link
@@ -932,6 +932,7 @@ backend/
     compare/           # Spec 7: comparison of 2 to 4 candidates
     integrations/      # Everything outside our code
       pdf_reader.py    #   PDF checks and text, in a child process (Section 7)
+      pdf_job.py       #   One PDF check-and-extract job, run as its own short-lived process (D-33)
       language.py      #   English check (Section 7)
       storage.py       #   Private bucket, signed links, file cleanup (Section 6)
       ai/              #   Prompt, schema, client, validation, retries (Section 8)
@@ -945,10 +946,10 @@ Inside each feature folder the same five files are used, so any feature can be r
 
 | File | Contains |
 |---|---|
-| `router.py` | The endpoints. Reads the request, calls the service, shapes the response. No rules and no database code |
+| `router.py` | The endpoints. Reads the request, calls the service, returns the response schema the service built. No rules and no database code |
 | `schemas.py` | The shapes of requests and responses, with the validation rules of the spec |
 | `models.py` | The table classes of the feature's own tables (columns, keys, constraints) |
-| `service.py` | The rules and decisions of the feature (what the spec's Behavior list says) |
+| `service.py` | The rules and decisions of the feature (what the spec's Behavior list says), and the response schemas built from their results |
 | `queries.py` | All database access of the feature, ORM and explicit SQL (see Database access below). Every recruiter-side query takes the user id and filters on it (Section 4) |
 
 ### Rules
@@ -1312,5 +1313,6 @@ Collected from the sections above, so none is forgotten. Each item names the sec
 | 15 | Production Supabase project (D-48): created new; schema applied with `alembic upgrade head` only, never the tests; `APP_ENV=production` on Render; the Auth settings repeated there (password requirements, email confirmation off, token lifetime, site and redirect URLs, ES256 signing keys) | 2, 4 | At deployment |
 | 16 | Spec 4 candidate screens in Firefox, Safari, and Edge (NFR-3) and on a real phone: the CV viewer shows the framed link, a multi-page PDF still scrolls after `CV_LINK_EXPIRY_MINUTES` (if not, the blob fallback of Section 6 and item 11), Open in new tab and Download CV, and the mobile file card with Open PDF. Chrome was checked by hand on 2026-10-22 | 6, 10 | Before sharing the public link |
 | 17 | Spec 7 comparison screens in Firefox, Safari, and Edge (NFR-3) and on a real phone: the selection bar pinned on mobile, the sticky labels column and header of the popup with horizontal scroll, Escape and the return of focus, and Open evaluation in a new tab. The owner checked them by hand in one browser on 2026-10-26 (`specs.md`, Spec 7 notes) | 10, 13 | Before sharing the public link |
+| 18 | Unexpected server errors are logged by Starlette's traceback with no request id; NFR-27 asks for a request id and a reason category. Decide before deployment: add a request id to the error handler and the log lines, or accept the gap and change NFR-27 | 4, NFR-27 | Before deployment |
 
 **Serves:** S1-B5, S1-B6, NFR-20, the build order of the specs ("How to read" in `specs.md`).
