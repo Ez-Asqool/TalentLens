@@ -22,7 +22,7 @@ a:hover{color:var(--tl-accent-hover)}
   <header style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-prose)">
     <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Ivory &amp; Emerald · Spec 6 · History (recruiter)</span>
     <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Versions, version details &amp; evaluations</h1>
-    <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Rows are states. Columns: Desktop 1280, Tablet 834, Mobile 390. History is read only: no screen here has an Edit, Delete or Re-evaluate control. Sample role: Senior Backend Engineer, criteria versions 1 to 4.</p>
+    <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Rows are states. Columns: 1280 with the sidebar, 1280 with the rail, 834 (rail) and 360, all inside the App Shell; one drawer-open row per page. History is read only: no screen here has an Edit, Delete or Re-evaluate control. Sample role: Senior Backend Engineer, criteria versions 1 to 4.</p>
     <nav style="display:flex;gap:var(--tl-space-2);flex-wrap:wrap;font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight)"><a href="#versions">12 · Versions list</a><a href="#version">13 · Version details</a><a href="#evaluation">11 · Evaluation page</a><a href="#evaluations">Evaluations on Candidate Details</a><a href="#rolepage">Role page check</a><a href="#copy">Copy</a><a href="#notes">Assumptions</a></nav>
   </header>
 
@@ -45,21 +45,23 @@ a:hover{color:var(--tl-accent-hover)}
               <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
                 <span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted)">{{ c.caption }}</span>
                 <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-border);border-radius:var(--tl-radius-lg);overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+<sc-if value="{{ c.useShell }}" hint-placeholder-val="{{ true }}"><dc-import name="App Shell" device="{{ c.device }}" page="{{ c.page }}" role="{{ c.role }}" version="{{ c.version }}" sidebar="{{ c.sidebar }}" drawer="{{ c.drawer }}" hint-size="100%,100%" style="width:100%;height:100%">
                   <sc-if value="{{ c.isVersions }}" hint-placeholder-val="{{ true }}">
-                    <dc-import name="History Versions" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,700px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                    <dc-import name="History Versions" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" hint-size="100%,700px" style="flex:1;min-height:0;width:100%;height:100%"></dc-import>
                   </sc-if>
                   <sc-if value="{{ c.isVersion }}" hint-placeholder-val="{{ false }}">
-                    <dc-import name="Version Details" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,1400px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                    <dc-import name="Version Details" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" hint-size="100%,1400px" style="flex:1;min-height:0;width:100%;height:100%"></dc-import>
                   </sc-if>
                   <sc-if value="{{ c.isEval }}" hint-placeholder-val="{{ false }}">
-                    <dc-import name="Evaluation Page" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,1100px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                    <dc-import name="Evaluation Page" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" hint-size="100%,1100px" style="flex:1;min-height:0;width:100%;height:100%"></dc-import>
                   </sc-if>
                   <sc-if value="{{ c.isDetails }}" hint-placeholder-val="{{ false }}">
-                    <dc-import name="Candidate Details" state="{{ c.state }}" evaluation="{{ c.evaluation }}" evaluations="{{ c.evs }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,1800px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                    <dc-import name="Candidate Details" shell="{{ true }}" tab="evaluations" state="{{ c.state }}" evaluation="{{ c.evaluation }}" evaluations="{{ c.evs }}" device="{{ c.device }}" frame="fixed" hint-size="100%,1800px" style="flex:1;min-height:0;width:100%;height:100%"></dc-import>
                   </sc-if>
                   <sc-if value="{{ c.isRole }}" hint-placeholder-val="{{ false }}">
-                    <dc-import name="Role Page" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,900px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                    <dc-import name="Role Page" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" hint-size="100%,900px" style="flex:1;min-height:0;width:100%;height:100%"></dc-import>
                   </sc-if>
+</dc-import></sc-if>
                 </div>
               </div>
             </sc-for>
@@ -102,6 +104,10 @@ a:hover{color:var(--tl-accent-hover)}
 </section>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+const SHELL_COLS = { xl: ['desktop', '1280px', '1280 · sidebar', 'expanded', 'closed'], rail: ['desktop', '1280px', '1280 · rail', 'collapsed', 'closed'], tab: ['tablet', '834px', '834 · rail', 'collapsed', 'closed'], ph: ['mobile', '360px', '360', 'collapsed', 'closed'], tabOpen: ['tablet', '834px', '834 · drawer open', 'collapsed', 'open'], phOpen: ['mobile', '360px', '360 · drawer open', 'collapsed', 'open'] };
+const SHELL_H = { desktop: '900px', tablet: '1100px', mobile: '780px' };
+const shellCell = (c, k, info) => { const [device, w, cap, sidebar, drawer] = SHELL_COLS[k]; const i = info(c) || {}; const keepH = c.h && c.h !== 'auto' && c.device === device; return { ...c, device, w, h: keepH ? c.h : SHELL_H[device], frame: 'fixed', ih: '100%', sidebar, drawer, caption: cap, label: String(c.label || '').replace(c.caption, cap), page: i.page, role: i.role || 'sbe', version: i.version || 2, kind: i.kind || i.page, useShell: i.page !== 'none', noShell: i.page === 'none' }; };
+const shellRows = (rows, info, seen = {}) => { const out = []; rows.forEach(row => { const cells = []; (row.cells || []).forEach(c => { const i = info(c) || {}; if (i.page === 'none') { cells.push({ ...c, useShell: false, noShell: true }); return; } const ks = c.device === 'desktop' ? ['xl', 'rail'] : (c.device === 'tablet' ? ['tab'] : ['ph']); ks.forEach(k => cells.push(shellCell(c, k, info))); }); out.push({ ...row, cells }); const first = (row.cells || []).find(c => { const i = info(c) || {}; return i.page !== 'none' && !seen[i.kind || i.page]; }); if (first) { const i = info(first); seen[i.kind || i.page] = 1; out.push({ ...row, num: row.num + '·D', title: (row.title || '') + ' · drawer open', note: 'Sidebar as a drawer over the page', hasSwitch: false, cells: ['tabOpen', 'phOpen'].map(k => shellCell(first, k, info)) }); } }); return out; };
 class Component extends DCLogic {
   renderVals() {
     const DEVS = { desktop: ['Desktop 1280', '1280px', '800px'], tablet: ['Tablet 834', '834px', '1112px'], mobile: ['Mobile 390', '390px', '844px'] };
@@ -113,7 +119,7 @@ class Component extends DCLogic {
           frame: opts.fixed ? 'fixed' : 'natural', w, h: opts.fixed ? h : 'auto', ih: opts.fixed ? '100%' : 'auto' };
       }) });
     const groups = [
-      { anchor: 'versions', over: 'Screen 12 · /roles/[roleId]/history', title: 'Versions list', desc: 'Same header as the other role screens: HISTORY label, role title, “N versions”, Back to role on the right. One row per criteria version, newest first; the whole row is a link to the version. The newest version carries the Current label (word and icon). Desktop: one card with divided rows; tablet folds the date under the version; mobile uses stacked cards. No pagination, even with many versions.',
+      { anchor: 'versions', over: 'Screen 12 · /roles/[roleId]/history', title: 'Versions list', desc: 'Inside the App Shell (History is the current item). Page header with the role title as the context line above the “History” title, then “N versions”. No breadcrumb and no back link: the sidebar shows where you are. One row per criteria version, newest first; the whole row is a link to the version. The newest version carries the Current label (word and icon). Desktop: one card with divided rows; tablet folds the date under the version; mobile uses stacked cards. No pagination, even with many versions.',
         rows: [
           mk('versions', 'H1', 'Loaded', '4 versions · Version 4 is current', 'loaded'),
           mk('versions', 'H2', 'Loading', 'Skeleton rows', 'loading'),
@@ -154,12 +160,12 @@ class Component extends DCLogic {
     ];
     const copy = [
       { title: 'Versions list (Screen 12)', items: [
-        { el: 'Header', text: 'Label: History · {role title} · {n} versions / 1 version · Back to role →' },
+        { el: 'Header', text: 'Context line: {role title} · Title: History · {n} versions / 1 version' },
         { el: 'Row', text: 'Version {n} · Current (newest only) · Created {date} at {time} · {n} candidates evaluated / 1 candidate evaluated' },
         { el: 'Error', text: 'History couldn’t be loaded · The connection was interrupted before the versions arrived. Nothing has been lost. · Retry' },
         { el: 'Screen reader', text: 'List name: Criteria versions, newest first · Loading versions · Announced after Retry: Versions loaded.' } ] },
       { title: 'Version details (Screen 13)', items: [
-        { el: 'Header', text: 'Label: History · Version {n} · Current · {role title} · Created {date} at {time} · {n} candidates evaluated · Back to history →' },
+        { el: 'Header', text: 'Context line: {role title} · Title: Version {n} · Current · Created {date} at {time} · {n} candidates evaluated' },
         { el: 'Version selector', text: 'Native select · Label: Version · Options: Version 4 (Current) · Version 3 · Version 2 · Version 1 (newest first; “(Current)” on the latest)' },
         { el: 'Read-only line', text: 'This is the version as it was saved. It cannot be changed.' },
         { el: 'Criteria view', text: 'Description · Criteria · Never shown to candidates · Required skills · Preferred skills · Minimum experience: {n} years · Custom criteria' },
@@ -219,7 +225,8 @@ class Component extends DCLogic {
         'Version list row height 72px on desktop; checkbox column 52px / 64px.'
       ] }
     ];
-    return { groups, copy, notes };
+    const SEEN = {}, INFO = c => c.isVersions ? { page: c.state === 'notFound' ? 'notFound' : 'history', kind: 'history' } : c.isVersion ? { page: c.state === 'notFound' ? 'history' : 'version', version: c.state === 'current' ? 4 : 2, kind: 'version' } : c.isEval ? { page: 'evaluation', kind: 'evaluation' } : c.isDetails ? { page: 'candidate', kind: 'candidate' } : { page: 'role', kind: 'role' };
+    return { groups: groups.map(g => ({ ...g, rows: shellRows(g.rows || [], INFO, SEEN) })), copy, notes };
   }
 }
 </script>

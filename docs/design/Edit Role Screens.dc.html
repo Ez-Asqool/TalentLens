@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<title>TalentLens — Edit role</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:#EDE3DA;color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+</style>
+</helmet>
+<section id="1" style="padding:96px;display:flex;flex-direction:column;gap:64px">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--tl-accent)">Peach &amp; Orange · Roles</span>
+    <h1 style="margin:0;font-size:40px;line-height:46px;font-weight:600;letter-spacing:-0.01em">Edit role</h1>
+    <p style="margin:0;max-width:800px;font-size:15px;line-height:24px;color:var(--tl-ink-muted);text-wrap:pretty">Desktop: form and a sticky overview panel (progress, section nav, live evaluation summary, readiness line and the actions). Tablet and mobile: one column with a sticky section strip and a floating action bar 16 px from the edges; the summary is hidden. “Step 1 of 3” is only an indicator: the form is one page with one submit, and the section nav and strip follow scrolling. The readiness line counts required fields that are filled (not whether they are valid) and never shows an error before the first submit. Frames are real viewports: the page scrolls inside them, and some frames open scrolled to the part that matters. Same components as Create role; differences: title with the role as context line, no role counter, “Save changes”, “Ready to save”, the version note and the conflict banner. Inside the App Shell (the role is open and current; Candidates and History visible). Every state at 1280 with the sidebar, 1280 with the rail, 834 (rail) and 360; the drawer open once at 834 and 360.</p>
+  </header>
+  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="9">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--tl-card-edge);padding-bottom:12px">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;color:var(--tl-accent)">{{ row.num }}</span>
+        <h2 style="margin:0;font-size:23px;line-height:30px;font-weight:600">{{ row.title }}</h2>
+      </div>
+      <div style="display:flex;gap:48px;align-items:flex-start">
+        <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;line-height:16px;color:var(--tl-ink-muted)">{{ c.caption }}</span>
+            <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-card-edge);border-radius:10px;overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+              <dc-import name="App Shell" device="{{ c.device }}" page="{{ c.page }}" role="sbe" nav="{{ c.nav }}" sidebar="{{ c.sidebar }}" drawer="{{ c.drawer }}" menu="{{ c.menu }}" full-name="{{ c.fullName }}" hint-size="100%,100%" style="width:100%;height:100%"><dc-import name="Create Role" mode="edit" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" scroll-to="{{ c.scrollTo }}" hint-size="100%,100%" style="flex:1;min-height:0;width:100%;height:100%"></dc-import></dc-import>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const COL = { xl: ['desktop', '1280px', '1280 · sidebar', 'expanded', 'closed'], rail: ['desktop', '1280px', '1280 · rail', 'collapsed', 'closed'], tab: ['tablet', '834px', '834 · rail', 'collapsed', 'closed'], ph: ['mobile', '360px', '360', 'collapsed', 'closed'], tabOpen: ['tablet', '834px', '834 · drawer open', 'collapsed', 'open'], phOpen: ['mobile', '360px', '360 · drawer open', 'collapsed', 'open'] };
+    const SH = (k) => ({ device: COL[k][0], w: COL[k][1], cap: COL[k][2], sidebar: COL[k][3], drawer: COL[k][4] });
+    const FOUR = ['xl', 'rail', 'tab', 'ph'], TWOC = ['xl', 'ph'], OPEN = ['tabOpen', 'phOpen'];
+    const H = { desktop: '900px', tablet: '1000px', mobile: '780px' };
+    const def = [
+      ['empty', 'Unchanged · role as saved, “No changes yet”', ''],
+      ['filled', 'Edited · version note shows what saving does', ''],
+      ['errors', 'Field errors · summary, inline errors, red dots in the section nav', ''],
+      ['duplicate', 'Duplicate skill', 'criteria'],
+      ['critMax', '10 / 10 criteria', 'crit-add'],
+      ['submitting', 'Submitting · button loading, form disabled', ''],
+      ['server', 'Server error · error toast, nothing lost', ''],
+      ['discard', 'Cancel with unsaved changes · discard dialog', ''],
+      ['conflict', 'Conflict · role changed since you opened it', ''],
+      ['titleOnly', 'Edit · only title and maximum changed · “Saving keeps version 2”', 'ver', TWOC],
+      ['success', 'After success · role page with “Changes saved”', ''],
+      ['empty', 'Sidebar · drawer open', '', OPEN]
+    ];
+    const SCR = { criteria: 'Criteria', 'crit-add': 'Add criterion', ver: 'the version note' };
+    return { rows: def.map(([state, title, scrollTo, keys], i) => { const num = String(i + 1).padStart(2, '0'); return { num, title, cells: (keys || FOUR).map(k => { const sh = SH(k); return { ...sh, state, scrollTo, nav: 'ready', menu: 'closed', fullName: 'Sara Lindqvist', page: state === 'success' ? 'role' : 'edit', h: H[sh.device], caption: sh.cap + (scrollTo && (scrollTo !== 'ver' || sh.device === 'mobile') ? ' · scrolled to ' + SCR[scrollTo] : ''), label: `${num} ${title.split(' · ')[0]} · ${sh.cap}` }; }) }; }) };
+  }
+}
+</script>
+</body>
+</html>

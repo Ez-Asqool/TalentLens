@@ -1,30 +1,47 @@
-/* TalentLens — "Ivory & Emerald" design tokens v1.0
-   Fonts: Cormorant Garamond (headings ≥ 20px), Source Sans 3 (UI/body), IBM Plex Mono (extracted text, code) */
+/* TalentLens — "Peach & Orange" design tokens v3.1 (round 3: warm peach-cream page, white cards with soft shadow, pill shapes)
+   Fonts: Fira Sans 400/600 only (headings 600, UI and body 400/600), system mono (code only). Instrument Serif retired in v3. */
 
 :root {
   /* ── Color: base ─────────────────────────────── */
-  --tl-canvas: #FAF7F2;
-  --tl-surface: #FFFFFF;
-  --tl-surface-alt: #F3EEE5;
-  --tl-surface-hover: #F7F3EC;
-  --tl-border: #E4DDD0;           /* dividers, card outlines */
-  --tl-border-control: #958C7D;   /* input/checkbox outlines — 3.3:1 on white (WCAG 1.4.11) */
-  --tl-ink: #1C1B19;              /* 16.0:1 on canvas */
-  --tl-ink-muted: #5F5A52;        /* 6.4:1 on canvas, 5.9:1 on surface-alt */
+  --tl-canvas: #FCEFE5;           /* v3: was #FFFFFF — warm peach-cream page (sampled from the reference, lightened) */
+  --tl-surface: #FFFFFF;          /* cards, panels, dialogs */
+  --tl-card-edge: rgba(150, 96, 56, 0.10);   /* v3 new — 1px card outline on peach */
+  --tl-seg-track: #F5DCCB;        /* v3 new — tab segment line base, timeline line (decorative) */
+  --tl-surface-alt: #F2F1EE;      /* v2: was #F3EEE5 — wells, hover fills, icon tiles */
+  --tl-surface-hover: #F5F4F1;    /* v2: was #F7F3EC */
+  --tl-band: #F8F8F6;             /* v2 new — table headers, pagination, toolbars, panel footers */
+  --tl-border: #E6E4DF;           /* v2: was #E4DDD0 — hairlines, card outlines */
+  --tl-border-control: #8A8378;   /* v3.1: was #958C7D (2.94:1 on canvas) — inputs, secondary buttons, switch off track. 3.75:1 on white, 3.33:1 on canvas, 3.05:1 on ai-card */
+  --tl-ink: #1C1B19;              /* 17.2:1 on white */
+  --tl-ink-warm: #4A3B31;        /* v3 new — soft warm ink for the score and years numbers (Fira Sans 400). 11.0:1 on white */
+  --tl-ink-muted: #5F5A52;        /* 6.8:1 on white, 6.4:1 on band, 6.0:1 on surface-alt */
   --tl-ink-disabled: #8A8378;     /* disabled text only (exempt from AA) */
   --tl-stone-tint: #ECE8E0;
 
-  --tl-accent: #0F5A46;           /* 8.2:1 white text on accent */
-  --tl-accent-hover: #0B4636;
-  --tl-accent-tint: #E3F0EA;      /* accent text on tint: 7.0:1 */
+  /* Accent (v2.1): orange. Two strengths — graphic for marks, deep for text and filled buttons. */
+  --tl-accent-graphic: #C4622D;   /* v2.1 new — ring fill, tab underline, dots. 4.1:1 on white (≥3:1 non-text). Never body text. */
+  --tl-accent: #AE4F1E;           /* v2.1: was #0F5A46 — buttons, links, accent text. 5.3:1 on white, 5.0:1 on band; white on it 5.3:1; on accent-tint 4.7:1 */
+  --tl-accent-hover: #933F15;     /* v2.1: was #0B4636 — 7.0:1 on white */
+  --tl-accent-tint: #FBEFE7;      /* v2.1: was #E3F0EA — active tab pill, AI summary bubble, focus tiles. Accent text on tint: 4.7:1; ink 15.3:1 */
+  --tl-accent-track: #F1E6DE;     /* soft ring track, skeleton blocks, progress track */
+  --tl-ai-card: #F9E4D5;          /* v3 new — the AI summary card, set directly on the peach page. Ink 14.0:1. --tl-accent text 4.34:1 FAILS: accent text only on a white chip/button here; if text must sit on the card itself use --tl-accent-hover (5.77:1) */
+
+  /* Success (v2.1 new): Strong match, Evaluated, confirmations, consent, Strengths markers */
+  --tl-success: #17694D;          /* 6.4:1 on white, 6.0:1 on band, 5.8:1 on success-tint */
+  --tl-success-hover: #105640;
+  --tl-success-tint: #E5F2EB;
+
+  /* Neutral marker (v2.1 new): Gaps bullets — no hue, so it never reads as warning or error */
+  --tl-marker-neutral: #8A8378;   /* 3.7:1 on white (non-text) */
 
   --tl-brass: #A8843A;            /* decoration only — rules, marks. Never text. */
   --tl-brass-text: #7A5C1E;       /* 5.2:1 on brass-tint */
   --tl-brass-tint: #F4EBD6;
 
-  --tl-error: #A63A2B;            /* errors only. 6.4:1 on white */
-  --tl-error-hover: #8E3124;
-  --tl-error-tint: #F7E6E2;       /* error text on tint: 5.3:1 */
+  /* Error (v2.1): cooler crimson — separates from orange by hue (≈348° vs ≈21°) */
+  --tl-error: #B4233F;            /* v2.1: was #A63A2B — 6.5:1 on white, 6.1:1 on band, 5.6:1 on error-tint */
+  --tl-error-hover: #941A33;      /* v2.1: was #8E3124 — 8.4:1 on white */
+  --tl-error-tint: #FCEAEE;       /* v2.1: was #F7E6E2 */
 
   --tl-scrim: rgba(28, 27, 25, 0.32);
 
@@ -37,8 +54,8 @@
   --tl-text-link: var(--tl-accent);
   --tl-text-on-accent: #FFFFFF;
 
-  --tl-fit-strong-bg: var(--tl-accent-tint);
-  --tl-fit-strong-fg: var(--tl-accent);
+  --tl-fit-strong-bg: var(--tl-success-tint);   /* v2.1: was accent */
+  --tl-fit-strong-fg: var(--tl-success);
   --tl-fit-possible-bg: var(--tl-brass-tint);
   --tl-fit-possible-fg: var(--tl-brass-text);
   --tl-fit-weak-bg: var(--tl-stone-tint);
@@ -47,15 +64,17 @@
   --tl-status-failed-bg: var(--tl-error-tint);
   --tl-status-failed-fg: var(--tl-error);
 
-  /* Focus: 2px emerald outline, 2px offset. Inputs: emerald border + 3px tint halo */
+  --tl-status-done-fg: var(--tl-success);       /* v2.1 new — Evaluated check */
+
+  /* Focus: 2px deep-orange outline, 2px offset. Inputs: accent border + 3px tint halo */
   --tl-focus-outline: 2px solid var(--tl-accent);
   --tl-focus-offset: 2px;
   --tl-focus-halo: 0 0 0 3px var(--tl-accent-tint);
 
   /* ── Typography ──────────────────────────────── */
-  --tl-font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --tl-font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --tl-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --tl-font-serif: var(--tl-font-sans);   /* v3: retired alias — was 'Instrument Serif'. Remove once no page references it. */
+  --tl-font-sans: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tl-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; /* system mono, no webfont */
   --tl-numeric: tabular-nums lining-nums;
 
   /* size / line-height / weight / tracking */
@@ -67,7 +86,7 @@
   --tl-body-lg-size: 17px;  --tl-body-lg-lh: 28px;
   --tl-body-size: 15px;     --tl-body-lh: 24px;     --tl-body-weight: 400;
   --tl-small-size: 13px;    --tl-small-lh: 20px;
-  --tl-caption-size: 12px;  --tl-caption-lh: 16px;  --tl-caption-weight: 500; --tl-caption-track: 0.01em;
+  --tl-caption-size: 12px;  --tl-caption-lh: 16px;  --tl-caption-weight: 400; --tl-caption-track: 0.01em;
   --tl-overline-size: 11px; --tl-overline-lh: 16px; --tl-overline-weight: 600; --tl-overline-track: 0.12em;
   --tl-mono-size: 13.5px;   --tl-mono-lh: 24px;
 
@@ -87,13 +106,23 @@
 
   /* ── Layout ──────────────────────────────────── */
   --tl-width-prose: 680px;
-  --tl-width-form: 560px;
+  --tl-width-form: 560px;         /* auth card, system pages */
+  --tl-width-form-lg: 680px;      /* v3.2 new — public application form column */
   --tl-width-content: 1200px;
   --tl-width-wide: 1440px;
+  --tl-width-dialog: 480px;       /* v3.1 new — standard dialog */
+  --tl-width-dialog-wide: 1200px; /* v3.1 new — Comparison dialog */
+  --tl-font-title: 'Bricolage Grotesque', var(--tl-font-sans); /* v3.4 — page titles (h1) only, weight 600, self-hosted in fonts.css */
+  --tl-title-size-lg: 40px; --tl-title-lh-lg: 46px; /* v3.4 new — h1 at ≥ 960 */
+  --tl-title-size-md: 36px; --tl-title-lh-md: 42px; /* v3.4 new — h1 at 600–959 */
+  --tl-title-size-sm: 30px; --tl-title-lh-sm: 36px; /* v3.4 new — h1 below 600 */
+  --tl-width-toast: 360px;        /* v3.1 new */
+  --tl-dur-toast: 10000ms;        /* v3.3 new — toast lifetime and progress bar duration */
+  --tl-gutter-lg: 40px;           /* v3.1 new — page + top bar side gutter ≥ 960 */
+  --tl-gutter-md: 24px;           /* v3.1 new — 600–959 */
+  --tl-gutter-sm: 20px;           /* v3.1 new — < 600 */
   --tl-sidebar: 216px;
   --tl-topbar: 56px;
-  --tl-control-h: 40px;     /* buttons and inputs */
-  --tl-control-h-lg: 48px;  /* buttons and inputs on small screens: touch target */
   --tl-grid-cols: 12;  --tl-grid-gutter: 24px; --tl-grid-margin: 40px;   /* ≥ 1280 */
   /* 960–1279: 12 cols / 24 gutter / 32 margin · 600–959: 8 / 16 / 24 · < 600: 4 / 16 / 20 */
   --tl-bp-sm: 600px; --tl-bp-md: 960px; --tl-bp-lg: 1280px;
@@ -103,12 +132,16 @@
   --tl-radius-sm: 6px;    /* buttons, inputs, chips */
   --tl-radius-md: 8px;    /* cards, panels */
   --tl-radius-lg: 10px;   /* dialogs, app frames */
+  --tl-radius-xl: 14px;   /* v2.1 new — initials tile, AI bubble, evaluation tiles, panels */
+  --tl-radius-card: 22px; /* v3 new — white cards and dialogs on the peach page */
   --tl-radius-pill: 999px;/* fit labels only */
 
   /* ── Elevation ───────────────────────────────── */
   --tl-shadow-1: 0 1px 2px rgba(28, 27, 25, 0.04), 0 1px 1px rgba(28, 27, 25, 0.03);              /* resting card */
   --tl-shadow-2: 0 6px 16px -4px rgba(28, 27, 25, 0.08), 0 2px 4px rgba(28, 27, 25, 0.04);        /* hover lift, dropdown */
   --tl-shadow-3: 0 20px 48px -12px rgba(28, 27, 25, 0.18), 0 4px 12px rgba(28, 27, 25, 0.06);     /* dialog, toast */
+  --tl-shadow-card: 0 1px 2px rgba(150, 80, 40, 0.04), 0 18px 44px -18px rgba(150, 80, 40, 0.22); /* v3 new — white card on peach */
+  --tl-shadow-pill: 0 1px 2px rgba(120, 72, 40, 0.10), 0 3px 10px -3px rgba(120, 72, 40, 0.18);  /* v3 new — active tab pill, switch thumb */
 
   /* ── Motion ──────────────────────────────────── */
   --tl-dur-press: 90ms;
@@ -117,8 +150,10 @@
   --tl-dur-dialog: 280ms;
   --tl-dur-exit: 200ms;
   --tl-dur-success: 600ms;
-  --tl-dur-shimmer: 1400ms;
-  --tl-dur-spin: 900ms;     /* one turn of a loading spinner */
+  --tl-dur-brand: 900ms;          /* new — lens sweep, once when Log in / Sign up opens */
+  --tl-dur-ring: 900ms;           /* v2 new — score ring fill, once per evaluation */
+  --tl-dur-tab: 240ms;            /* v2.1 new — active tab pill slide (transform only) */
+  --tl-dur-pulse: 1600ms;         /* Processing pulse (already an app token, now in the design file) */
   --tl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* entrances, movement */
   --tl-ease-snappy: cubic-bezier(0.4, 0, 0.2, 1);     /* hover, press, exits */
   --tl-ease-success: cubic-bezier(0.34, 1.2, 0.64, 1);/* success check only — ~2% overshoot */

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+:focus{outline:none}
+:focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
+@keyframes tl-spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="height:100%;min-height:100%;overflow:auto;background:var(--tl-canvas);display:flex;flex-direction:column">
+  <sc-if value="{{ isCheck }}" hint-placeholder-val="{{ false }}">
+    <main aria-busy="true" style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--tl-space-3);padding:var(--tl-space-8) {{ gutter }};opacity:{{ checkOp }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out)">
+      <h1 aria-busy="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0">Checking your session</h1><span style="display:inline-flex;align-items:center;gap:10px;transform:translateX({{ lockShift }})"><span aria-hidden="true" style="position:relative;flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid var(--tl-accent);box-sizing:border-box"><span style="position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:50%;background:var(--tl-accent)"></span><span style="position:absolute;right:-5px;bottom:-5px;width:8px;height:2.5px;border-radius:2px;background:var(--tl-accent);transform:rotate(45deg)"></span></span><span style="font-size:19px;line-height:26px;letter-spacing:-0.02em;color:var(--tl-accent);white-space:nowrap"><span style="font-weight:600">Talent</span><span style="font-weight:400">Lens</span></span></span>
+      <div role="status" style="display:flex;align-items:center;gap:var(--tl-space-1_5);height:44px;padding:0 var(--tl-space-3) 0 var(--tl-space-2);border-radius:var(--tl-radius-pill);background:var(--tl-surface);border:1px solid var(--tl-card-edge);box-shadow:var(--tl-shadow-card);font-size:var(--tl-small-size);color:var(--tl-ink)">
+        <span aria-hidden="true" style="display:block;width:18px;height:18px;background:var(--tl-accent-graphic);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span>
+        Checking your session…
+      </div>
+    </main>
+  </sc-if>
+  <sc-if value="{{ notCheck }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ noShell }}" hint-placeholder-val="{{ true }}"><dc-import name="Top Bar" device="{{ device }}" active="none" lockup="{{ true }}" hint-size="100%,56px"></dc-import></sc-if>
+    <main style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:{{ justify }};padding:{{ mainPad }}">
+      <section aria-labelledby="sys-title" style="width:100%;max-width:var(--tl-width-form);display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--tl-space-1_5);padding:{{ cardPad }};background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:var(--tl-radius-card);box-shadow:var(--tl-shadow-card);opacity:{{ cardOp }};transform:{{ cardTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+        <sc-if value="{{ isNotFound }}" hint-placeholder-val="{{ true }}">
+          <span style="width:48px;height:48px;border-radius:var(--tl-radius-xl);background:var(--tl-accent-tint);color:var(--tl-accent);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:22px;height:22px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/map-pin-off.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/map-pin-off.svg) center/contain no-repeat"></span></span>
+          <h1 id="sys-title" style="margin:var(--tl-space-1) 0 0;font-size:{{ h1Size }};line-height:{{ h1Lh }};font-weight:600;letter-spacing:-0.005em;font-family:var(--tl-font-title);color:var(--tl-accent);font-weight:600">Page not found</h1>
+          <p style="margin:0;max-width:44ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">There’s no page at this address. The link may be incomplete, or the page may have been removed.</p>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:var(--tl-space-1);padding-top:var(--tl-space-2);width:{{ ctaW }}">
+            <a href="/roles" onClick="{{ noNav }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);width:100%;height:{{ btnH }};padding:0 22px;border-radius:var(--tl-radius-pill);background:var(--tl-accent);color:var(--tl-text-on-accent);font-size:var(--tl-small-size);font-weight:600;white-space:nowrap;text-decoration:none;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);color:var(--tl-text-on-accent)" style-active="transform:scale(0.98)">Go to Roles</a>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+          <span style="width:48px;height:48px;border-radius:var(--tl-radius-xl);background:var(--tl-error-tint);color:var(--tl-error);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="display:block;width:22px;height:22px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat"></span></span>
+          <h1 id="sys-title" style="margin:var(--tl-space-1) 0 0;font-size:{{ h1Size }};line-height:{{ h1Lh }};font-weight:600;letter-spacing:-0.005em;font-family:var(--tl-font-title);color:var(--tl-accent);font-weight:600">Something went wrong</h1>
+          <p role="alert" style="margin:0;max-width:44ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ errText }}</p>
+          <div style="display:flex;flex-direction:{{ ctaDir }};align-items:center;justify-content:center;gap:var(--tl-space-1);padding-top:var(--tl-space-2);width:{{ ctaW }}">
+            <button type="button" onClick="{{ retry }}" aria-disabled="{{ busyAria }}" aria-busy="{{ busyAria }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--tl-space-1);width:{{ btnW }};height:{{ btnH }};padding:0 22px;border:1px solid var(--tl-accent);border-radius:var(--tl-radius-pill);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;white-space:nowrap;cursor:{{ btnCursor }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)" style-active="transform:scale(0.98)"><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:{{ retryIcon }};-webkit-mask:{{ retryIcon }};animation:{{ retryAnim }}"></span>{{ retryLabel }}</button>
+            <a href="/roles" onClick="{{ noNav }}" style="display:inline-flex;align-items:center;justify-content:center;width:{{ btnW }};height:{{ btnH }};padding:0 18px;border-radius:var(--tl-radius-pill);color:var(--tl-accent);font-size:var(--tl-small-size);font-weight:600;white-space:nowrap;text-decoration:none;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-tint);color:var(--tl-accent-hover)">Go to Roles</a>
+          </div>
+        </sc-if>
+      </section>
+    </main>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800},&quot;page&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;sessionCheck&quot;,&quot;notFound&quot;,&quot;unexpected&quot;],&quot;default&quot;:&quot;notFound&quot;,&quot;tsType&quot;:&quot;'sessionCheck' | 'notFound' | 'unexpected'&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;'desktop' | 'tablet' | 'mobile'&quot;},&quot;shell&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  state = { shown: false, busy: false, tries: 0 };
+  componentDidMount() { this.t = setTimeout(() => this.setState({ shown: true }), this.props.page === 'sessionCheck' ? 300 : 0); }
+  componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.r); }
+  renderVals() {
+    const page = this.props.page || 'notFound', dev = this.props.device || 'desktop', mobile = dev === 'mobile';
+    const S = this.state;
+    const icon = n => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
+    return { lockShift: this.props.device === 'mobile' ? '-12px' : '-16px',
+      device: dev, noShell: !this.props.shell, isCheck: page === 'sessionCheck', notCheck: page !== 'sessionCheck',
+      isNotFound: page === 'notFound', isError: page === 'unexpected',
+      gutter: mobile ? 'var(--tl-gutter-sm)' : (dev === 'tablet' ? 'var(--tl-gutter-md)' : 'var(--tl-gutter-lg)'),
+      mainPad: mobile ? 'var(--tl-space-5) var(--tl-gutter-sm)' : `var(--tl-space-10) ${dev === 'tablet' ? 'var(--tl-gutter-md)' : 'var(--tl-gutter-lg)'}`,
+      justify: mobile ? 'flex-start' : 'center',
+      cardPad: mobile ? 'var(--tl-space-4) var(--tl-space-3)' : 'var(--tl-space-6)',
+      h1Size: mobile ? '26px' : 'var(--tl-h2-size)', h1Lh: mobile ? '32px' : 'var(--tl-h2-lh)',
+      btnH: mobile ? '48px' : '40px', ctaW: mobile ? '100%' : 'auto', btnW: mobile ? '100%' : 'auto', ctaDir: mobile ? 'column' : 'row',
+      checkOp: S.shown ? 1 : 0, cardOp: S.shown ? 1 : 0, cardTf: S.shown ? 'translateY(0)' : 'translateY(var(--tl-rise))',
+      errText: S.tries > 0 ? 'It still couldn’t be loaded. Nothing you’ve saved has been lost. Try again in a minute.' : 'This page couldn’t be loaded. Nothing you’ve saved has been lost.',
+      busyAria: S.busy ? 'true' : 'false', btnCursor: S.busy ? 'progress' : 'pointer',
+      retryIcon: icon(S.busy ? 'loader-circle' : 'refresh-cw'), retryAnim: S.busy ? 'tl-spin 0.9s linear infinite' : 'none',
+      retryLabel: S.busy ? 'Trying again…' : 'Try again',
+      retry: () => { if (S.busy) return; this.setState({ busy: true }); this.r = setTimeout(() => this.setState(s => ({ busy: false, tries: s.tries + 1 })), 1200); },
+      noNav: e => e.preventDefault()
+    };
+  }
+}
+</script>
+</body>
+</html>

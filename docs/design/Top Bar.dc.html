@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+:focus{outline:none}
+:focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
+</style>
+</helmet>
+<header ref="{{ rootRef }}" style="position:relative;z-index:20;height:var(--tl-topbar);background:var(--tl-canvas);border-bottom:1px solid var(--tl-card-edge);display:flex;align-items:center;gap:var(--tl-space-4);padding:0 {{ padX }} 0 {{ padL }};font-family:var(--tl-font-sans)">
+
+  <sc-if value="{{ shell }}" hint-placeholder-val="{{ false }}"><a href="/roles" onClick="{{ noNav }}" aria-label="TalentLens, Roles" style="flex:none;display:flex;align-items:center;gap:10px;text-decoration:none;border-radius:8px"><span aria-hidden="true" style="position:relative;flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid var(--tl-accent);box-sizing:border-box"><span style="position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:50%;background:var(--tl-accent)"></span><span style="position:absolute;right:-5px;bottom:-5px;width:8px;height:2.5px;border-radius:2px;background:var(--tl-accent);transform:rotate(45deg)"></span></span><span aria-hidden="true" style="font-size:19px;line-height:26px;letter-spacing:-0.02em;color:var(--tl-accent);white-space:nowrap"><span style="font-weight:600">Talent</span><span style="font-weight:400">Lens</span></span></a></sc-if>
+  <sc-if value="{{ lockupMark }}" hint-placeholder-val="{{ false }}"><a href="/roles" onClick="{{ noNav }}" aria-label="TalentLens, Roles" style="flex:none;display:flex;align-items:center;gap:10px;text-decoration:none;border-radius:8px"><span aria-hidden="true" style="position:relative;flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid var(--tl-accent);box-sizing:border-box"><span style="position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:50%;background:var(--tl-accent)"></span><span style="position:absolute;right:-5px;bottom:-5px;width:8px;height:2.5px;border-radius:2px;background:var(--tl-accent);transform:rotate(45deg)"></span></span><span aria-hidden="true" style="font-size:19px;line-height:26px;letter-spacing:-0.02em;color:var(--tl-accent);white-space:nowrap"><span style="font-weight:600">Talent</span><span style="font-weight:400">Lens</span></span></a></sc-if>
+  <sc-if value="{{ plainMark }}" hint-placeholder-val="{{ true }}"><a href="/roles" onClick="{{ noNav }}" style="font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:600;color:var(--tl-ink);text-decoration:none;border-radius:var(--tl-radius-xs)">TalentLens</a></sc-if>
+  <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ notShell }}" hint-placeholder-val="{{ true }}"><nav aria-label="Primary" style="position:relative;align-self:stretch;display:flex">
+      <a href="/roles" aria-current="{{ currentAttr }}" onClick="{{ noNav }}" style="display:flex;align-items:center;padding:0 2px;font-size:var(--tl-small-size);font-weight:600;color:{{ navFg }};text-decoration:none;transition:color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="color:var(--tl-ink)">Roles</a>
+      <span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--tl-accent-graphic);transform-origin:left;transform:{{ barTf }};transition:transform var(--tl-dur-dialog) var(--tl-ease-out)"></span>
+    </nav></sc-if>
+    <div style="flex:1"></div>
+    <div style="position:relative;flex:none;min-width:0">
+      <button type="button" aria-haspopup="menu" aria-expanded="{{ openAria }}" aria-controls="{{ menuId }}" aria-label="Account: {{ fullName }}" onClick="{{ toggle }}" style="display:inline-flex;align-items:center;gap:var(--tl-space-1);height:var(--tl-space-5);padding:0 var(--tl-space-1_5) 0 4px;border:1px solid {{ btnBd }};border-radius:var(--tl-radius-pill);background:{{ btnBg }};color:var(--tl-ink-muted);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),border-color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface);border-color:var(--tl-card-edge)">
+        <span aria-hidden="true" style="width:var(--tl-space-4);height:var(--tl-space-4);border-radius:50%;background:var(--tl-accent);color:var(--tl-text-on-accent);display:flex;align-items:center;justify-content:center;font-size:var(--tl-caption-size);font-weight:600">{{ initials }}</span>
+        <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><span style="flex:0 1 auto;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tl-ink);font-weight:600;padding-right:1px">{{ fullName }}</span></sc-if>
+        <span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat;transform:{{ chevTf }};transition:transform var(--tl-dur-dropdown) var(--tl-ease-out)"></span>
+      </button>
+      <div id="{{ menuId }}" role="menu" aria-label="Account" style="position:absolute;right:0;top:calc(100% + 8px);width:264px;background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:var(--tl-radius-xl);box-shadow:var(--tl-shadow-card);padding:6px;transform-origin:top right;opacity:{{ m.op }};transform:{{ m.tf }};visibility:{{ m.vis }};pointer-events:{{ m.pe }};transition:{{ m.tr }}">
+        <div style="padding:10px 12px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--tl-border);margin-bottom:6px"><span aria-hidden="true" style="flex:none;width:var(--tl-space-5);height:var(--tl-space-5);border-radius:50%;background:var(--tl-accent);color:var(--tl-text-on-accent);display:flex;align-items:center;justify-content:center;font-size:var(--tl-small-size);font-weight:600">{{ initials }}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600;color:var(--tl-ink);overflow-wrap:anywhere">{{ fullName }}</span><sc-if value="{{ hasName }}" hint-placeholder-val="{{ true }}"><span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);color:var(--tl-ink-muted);overflow-wrap:anywhere">{{ email }}</span></sc-if></span></div>
+        <button type="button" role="menuitem" onClick="{{ close }}" style="width:100%;display:flex;align-items:center;gap:10px;height:var(--tl-space-5);padding:0 12px;border:none;border-radius:10px;background:transparent;font-family:var(--tl-font-sans);font-size:var(--tl-small-size);color:var(--tl-ink);cursor:pointer;text-align:left" style-hover="background:var(--tl-surface-alt)"><span aria-hidden="true" style="width:16px;height:16px;background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/log-out.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/log-out.svg) center/contain no-repeat"></span>Log out</button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+    <div style="flex:1"></div>
+    <button type="button" aria-label="Menu, account: {{ fullName }}" aria-expanded="{{ openAria }}" aria-controls="{{ menuId }}" onClick="{{ toggle }}" style="display:flex;align-items:center;gap:4px;height:var(--tl-space-6);margin-right:calc(-1 * var(--tl-space-1));padding:0 6px 0 6px;border:1px solid {{ btnBd }};border-radius:var(--tl-radius-pill);background:{{ btnBg }};color:var(--tl-ink);cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface)"><span aria-hidden="true" style="flex:none;width:var(--tl-space-4);height:var(--tl-space-4);border-radius:50%;background:var(--tl-accent);color:var(--tl-text-on-accent);display:flex;align-items:center;justify-content:center;font-size:var(--tl-caption-size);font-weight:600">{{ initials }}</span><span aria-hidden="true" style="display:block;width:20px;height:20px;background:currentColor;mask:{{ mobIcon }};-webkit-mask:{{ mobIcon }}"></span></button>
+    <sc-if value="{{ showNavBtn }}" hint-placeholder-val="{{ false }}"><button type="button" ref="{{ navBtnRef }}" onClick="{{ navToggle }}" aria-label="{{ navLabel }}" aria-expanded="{{ navExpanded }}" aria-controls="{{ navControls }}" title="{{ navLabel }}" style="flex:none;width:{{ navBtnS }};height:{{ navBtnS }};margin-right:-6px;border:1px solid transparent;border-radius:var(--tl-radius-pill);background:transparent;color:var(--tl-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface);border-color:var(--tl-card-edge)" style-active="transform:scale(0.94)"><span aria-hidden="true" style="width:20px;height:20px;background:currentColor;mask:{{ navIcon }};-webkit-mask:{{ navIcon }}"></span></button></sc-if>
+    <div id="{{ menuId }}" style="position:absolute;top:calc(100% + 1px);left:0;right:0;background:var(--tl-surface);border-bottom:1px solid var(--tl-card-edge);border-radius:0 0 var(--tl-radius-card) var(--tl-radius-card);box-shadow:var(--tl-shadow-card);padding:12px 20px 20px;display:flex;flex-direction:column;gap:4px;transform-origin:top;opacity:{{ m.op }};transform:{{ m.tf }};visibility:{{ m.vis }};pointer-events:{{ m.pe }};transition:{{ m.tr }}">
+      <sc-if value="{{ notShell }}" hint-placeholder-val="{{ true }}"><a href="/roles" aria-current="{{ currentAttr }}" onClick="{{ close }}" style="display:flex;align-items:center;gap:12px;height:var(--tl-space-6);padding:0 14px;border-radius:var(--tl-radius-xl);background:{{ mobRowBg }};color:var(--tl-ink);text-decoration:none;font-size:var(--tl-body-size);font-weight:600"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{ mobDot }}"></span>Roles</a>
+      <div style="height:1px;background:var(--tl-border);margin:12px 0"></div></sc-if>
+      <div style="display:flex;align-items:center;gap:12px;padding:0 14px 8px"><span aria-hidden="true" style="flex:none;width:var(--tl-space-4);height:var(--tl-space-4);border-radius:50%;background:var(--tl-accent);color:var(--tl-text-on-accent);display:flex;align-items:center;justify-content:center;font-size:var(--tl-caption-size);font-weight:600">{{ initials }}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600;overflow-wrap:anywhere">{{ fullName }}</span><sc-if value="{{ hasName }}" hint-placeholder-val="{{ true }}"><span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);color:var(--tl-ink-muted);overflow-wrap:anywhere">{{ email }}</span></sc-if></span></div>
+      <button type="button" onClick="{{ close }}" style="display:flex;align-items:center;gap:12px;height:var(--tl-space-6);padding:0 14px;border:none;border-radius:var(--tl-radius-xl);background:transparent;font-family:var(--tl-font-sans);font-size:var(--tl-body-size);color:var(--tl-ink);cursor:pointer;text-align:left" style-hover="background:var(--tl-surface-alt)"><span aria-hidden="true" style="width:18px;height:18px;background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/log-out.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/log-out.svg) center/contain no-repeat"></span>Log out</button>
+    </div>
+  </sc-if>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:360},&quot;lockup&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;active&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;roles&quot;,&quot;none&quot;],&quot;default&quot;:&quot;roles&quot;,&quot;tsType&quot;:&quot;'roles' | 'none'&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;'desktop' | 'tablet' | 'mobile'&quot;},&quot;menu&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;closed&quot;,&quot;open&quot;],&quot;default&quot;:&quot;closed&quot;,&quot;tsType&quot;:&quot;'closed' | 'open'&quot;},&quot;fullName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Sara Lindqvist&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;email&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;sara.lindqvist@example.com&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = { open: null, shown: false };
+  rootRef = React.createRef();
+  componentDidMount() {
+    this.lastMenu = this.props.menu;
+    setTimeout(() => this.setState({ shown: true }), 32);
+    this.onDoc = (e) => { if (this.isOpen() && this.rootRef.current && !this.rootRef.current.contains(e.target)) this.setState({ open: false }); };
+    this.onKey = (e) => { if (e.key === 'Escape' && this.isOpen()) this.setState({ open: false }); };
+    document.addEventListener('mousedown', this.onDoc); document.addEventListener('keydown', this.onKey);
+  }
+  componentWillUnmount() { document.removeEventListener('mousedown', this.onDoc); document.removeEventListener('keydown', this.onKey); }
+  componentDidUpdate() { if (this.lastMenu !== this.props.menu) { this.lastMenu = this.props.menu; this.setState({ open: null }); } }
+  isOpen() { return this.state.open ?? (this.props.menu === 'open'); }
+  renderVals() {
+    const dev = this.props.device || 'desktop', open = this.isOpen();
+    const active = (this.props.active ?? 'roles') === 'roles';
+    const email = this.props.email || 'sara.lindqvist@example.com';
+    const fullName = (this.props.fullName ?? 'Sara Lindqvist').trim();
+    const words = fullName ? fullName.split(/\s+/).filter(Boolean) : email.split('@')[0].split(/[._\-+]+/).filter(Boolean);
+    const initials = words.length > 1 ? (Array.from(words[0])[0] + Array.from(words[words.length - 1])[0]).toUpperCase() : (Array.from(words[0] || '?')[0]).toUpperCase();
+    const shownName = fullName || email, hasName = !!fullName;
+    const m = { op: open ? 1 : 0, tf: open ? 'translateY(0)' : 'translateY(-4px)', vis: open ? 'visible' : 'hidden', pe: open ? 'auto' : 'none',
+      tr: open ? 'opacity var(--tl-dur-dropdown) var(--tl-ease-out), transform var(--tl-dur-dropdown) var(--tl-ease-out), visibility 0s'
+               : 'opacity 140ms var(--tl-ease-snappy), transform 140ms var(--tl-ease-snappy), visibility 0s linear 140ms' };
+    return {
+      lockupMark: !this.props.shell && !!this.props.lockup, plainMark: !this.props.shell && !this.props.lockup,
+      rootRef: this.rootRef, email, fullName: shownName, initials, hasName,
+      padX: dev === 'mobile' ? '20px' : (dev === 'tablet' ? '24px' : '40px'),
+      isMobile: dev === 'mobile', notMobile: dev !== 'mobile', isDesktop: dev === 'desktop',
+      currentAttr: active ? 'page' : undefined, navFg: active ? 'var(--tl-ink)' : 'var(--tl-ink-muted)',
+      barTf: active && this.state.shown ? 'scaleX(1)' : 'scaleX(0)',
+      openAria: open ? 'true' : 'false', menuId: 'tl-menu-' + dev,
+      btnBg: open ? 'var(--tl-surface)' : 'transparent', btnBd: open ? 'var(--tl-card-edge)' : 'transparent',
+      chevTf: open ? 'rotate(180deg)' : 'rotate(0deg)', m,
+      mobIcon: `url(https://unpkg.com/lucide-static@0.460.0/icons/${this.props.shell ? 'chevron-down' : (open ? 'x' : 'menu')}.svg) center/contain no-repeat`,
+      shell: !!this.props.shell, notShell: !this.props.shell, padL: this.props.shell ? (dev === 'mobile' ? '20px' : '24px') : (dev === 'mobile' ? '20px' : (dev === 'tablet' ? '24px' : '40px')), showNavBtn: !!this.props.shell && this.props.navBtn !== false, navBtnRef: this.props.navBtnRef, navToggle: () => this.props.onNavToggle && this.props.onNavToggle(),
+      navLabel: this.props.navLabel || 'Sidebar', navExpanded: this.props.navExpanded ? 'true' : 'false', navControls: this.props.navControls,
+      navIcon: `url(https://unpkg.com/lucide-static@0.460.0/icons/${this.props.navIcon || 'panel-left'}.svg) center/contain no-repeat`, navBtnS: dev === 'mobile' ? '44px' : '40px',
+      mobRowBg: active ? 'var(--tl-accent-tint)' : 'transparent', mobDot: active ? 'var(--tl-accent-graphic)' : 'transparent',
+      toggle: () => this.setState({ open: !open }), close: () => this.setState({ open: false }),
+      noNav: (e) => e.preventDefault()
+    };
+  }
+}
+</script>
+</body>
+</html>

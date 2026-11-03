@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <meta name="design_doc_mode" content="canvas">
-<title>TalentLens — Spec 4 + 5 · Candidates &amp; evaluation</title>
+<title>TalentLens — Candidates, details redesign (Peach &amp; Orange)</title>
 <link rel="stylesheet" href="styles.css">
 <style>
 html,body{margin:0;background:var(--tl-surface-alt);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
@@ -20,10 +20,10 @@ a:hover{color:var(--tl-accent-hover)}
 </helmet>
 <section id="spec4" style="padding:var(--tl-space-12);display:flex;flex-direction:column;gap:var(--tl-space-8)">
   <header style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-prose)">
-    <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Ivory &amp; Emerald · Spec 4 + 5 · Candidates (recruiter)</span>
-    <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Candidate list, details, evaluation &amp; delete</h1>
-    <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Rows are states. Columns: Desktop 1280, Tablet 834, Mobile 390. Frames are interactive: filter, sort, page, refresh, download, open and close the dialog.</p>
-    <nav style="display:flex;gap:var(--tl-space-2);flex-wrap:wrap;font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight)"><a href="#list">1 · Candidate list</a><a href="#details">2 · Candidate details</a><a href="#evaluation">3 · Evaluation (Spec 5)</a><a href="#dialog">4 · Delete dialog</a><a href="#rolepage">Role page update</a><a href="#copy">Copy</a><a href="#notes">Assumptions</a></nav>
+    <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Peach &amp; Orange · Spec 4 + 5 + 6 · Candidates (recruiter)</span>
+    <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Candidate details in four tabs, the score ring, and the peach page</h1>
+    <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Rows are states. Columns: 1280 with the sidebar, 1280 with the rail, 834 (rail) and 360, all inside the App Shell; one drawer-open row per page. Every frame is the live component.</p>
+    <nav style="display:flex;gap:var(--tl-space-2);flex-wrap:wrap;font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight)"><a href="#page">A · Page states</a><a href="#evaluation">A · Evaluation tab</a><a href="#cv">A · CV tab</a><a href="#evaluations">A · Evaluations tab</a><a href="#candidate">A · Candidate tab</a><a href="#dialog">Delete dialog</a><a href="#evalpage">B · Past evaluation page</a><a href="#pageref">C · Peach page reference</a><a href="#list">Candidate list</a><a href="#copy">Copy</a><a href="#notes">Assumptions</a></nav>
   </header>
 
   <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
@@ -50,15 +50,23 @@ a:hover{color:var(--tl-accent-hover)}
               <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
                 <span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted)">{{ c.caption }}</span>
                 <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-border);border-radius:var(--tl-radius-lg);overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+                  <sc-if value="{{ c.isRef }}" hint-placeholder-val="{{ false }}">
+                    <dc-import name="Peach Page Reference" hint-size="1280px,1400px" style="width:100%;height:auto"></dc-import>
+                  </sc-if>
+<sc-if value="{{ c.useShell }}" hint-placeholder-val="{{ true }}"><dc-import name="App Shell" device="{{ c.device }}" page="{{ c.page }}" role="{{ c.role }}" version="{{ c.version }}" sidebar="{{ c.sidebar }}" drawer="{{ c.drawer }}" hint-size="100%,100%" style="width:100%;height:100%">
                   <sc-if value="{{ c.isList }}" hint-placeholder-val="{{ true }}">
-                    <dc-import name="Candidate List" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,900px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                    <dc-import name="Candidate List" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" hint-size="100%,900px" style="flex:1;min-height:0;width:100%;height:100%"></dc-import>
                   </sc-if>
                   <sc-if value="{{ c.isDetails }}" hint-placeholder-val="{{ false }}">
-                    <dc-import name="Candidate Details" state="{{ c.state }}" evaluation="{{ c.evaluation }}" fail-reason="{{ c.reason }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,900px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                    <dc-import name="Candidate Details" shell="{{ true }}" state="{{ c.state }}" tab="{{ c.tab }}" evaluation="{{ c.evaluation }}" evaluations="{{ c.evs }}" variant="{{ c.variant }}" ring-at="{{ c.ringAt }}" fail-reason="{{ c.reason }}" device="{{ c.device }}" frame="fixed" hint-size="100%,900px" style="flex:1;min-height:0;width:100%;height:100%"></dc-import>
+                  </sc-if>
+                  <sc-if value="{{ c.isEvalPage }}" hint-placeholder-val="{{ false }}">
+                    <dc-import name="Evaluation Page" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" hint-size="100%,900px" style="flex:1;min-height:0;width:100%;height:100%"></dc-import>
                   </sc-if>
                   <sc-if value="{{ c.isRole }}" hint-placeholder-val="{{ false }}">
-                    <dc-import name="Role Page" state="{{ c.state }}" device="{{ c.device }}" frame="{{ c.frame }}" hint-size="100%,900px" style="width:100%;height:{{ c.ih }}"></dc-import>
+                    <dc-import name="Role Page" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" hint-size="100%,900px" style="flex:1;min-height:0;width:100%;height:100%"></dc-import>
                   </sc-if>
+</dc-import></sc-if>
                 </div>
               </div>
             </sc-for>
@@ -101,169 +109,111 @@ a:hover{color:var(--tl-accent-hover)}
 </section>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+const SHELL_COLS = { xl: ['desktop', '1280px', '1280 · sidebar', 'expanded', 'closed'], rail: ['desktop', '1280px', '1280 · rail', 'collapsed', 'closed'], tab: ['tablet', '834px', '834 · rail', 'collapsed', 'closed'], ph: ['mobile', '360px', '360', 'collapsed', 'closed'], tabOpen: ['tablet', '834px', '834 · drawer open', 'collapsed', 'open'], phOpen: ['mobile', '360px', '360 · drawer open', 'collapsed', 'open'] };
+const SHELL_H = { desktop: '900px', tablet: '1100px', mobile: '780px' };
+const shellCell = (c, k, info) => { const [device, w, cap, sidebar, drawer] = SHELL_COLS[k]; const i = info(c) || {}; const keepH = c.h && c.h !== 'auto' && c.device === device; return { ...c, device, w, h: keepH ? c.h : SHELL_H[device], frame: 'fixed', ih: '100%', sidebar, drawer, caption: cap, label: String(c.label || '').replace(c.caption, cap), page: i.page, role: i.role || 'sbe', version: i.version || 2, kind: i.kind || i.page, useShell: i.page !== 'none', noShell: i.page === 'none' }; };
+const shellRows = (rows, info, seen = {}) => { const out = []; rows.forEach(row => { const cells = []; (row.cells || []).forEach(c => { const i = info(c) || {}; if (i.page === 'none') { cells.push({ ...c, useShell: false, noShell: true }); return; } const ks = c.device === 'desktop' ? ['xl', 'rail'] : (c.device === 'tablet' ? ['tab'] : ['ph']); ks.forEach(k => cells.push(shellCell(c, k, info))); }); out.push({ ...row, cells }); const first = (row.cells || []).find(c => { const i = info(c) || {}; return i.page !== 'none' && !seen[i.kind || i.page]; }); if (first) { const i = info(first); seen[i.kind || i.page] = 1; out.push({ ...row, num: row.num + '·D', title: (row.title || '') + ' · drawer open', note: 'Sidebar as a drawer over the page', hasSwitch: false, cells: ['tabOpen', 'phOpen'].map(k => shellCell(first, k, info)) }); } }); return out; };
 class Component extends DCLogic {
   state = { reason: 'unavailable' };
   renderVals() {
-    const DEVS = { desktop: ['Desktop 1280', '1280px', '800px'], tablet: ['Tablet 834', '834px', '1112px'], mobile: ['Mobile 390', '390px', '844px'] };
+    const DEVS = { desktop: ['Desktop 1280', '1280px', '900px', 'desktop'], tablet: ['Tablet 834', '834px', '1100px', 'tablet'], m390: ['Mobile 390', '390px', '844px', 'mobile'], m360: ['Mobile 360', '360px', '780px', 'mobile'] };
+    const ALL = ['desktop', 'tablet', 'm360'], DT = ['desktop', 'tablet'], MOB = ['m360'], DM = ['desktop', 'm360'];
     const R = this.state.reason;
-    const mk = (kind, num, title, note, state, opts = {}) => ({ num, title, note, hasSwitch: !!opts.switcher,
-      switchOpts: opts.switcher ? [['unavailable', 'AI service unavailable'], ['invalid', 'Could not produce a valid result'], ['timeout', 'Timed out']].map(([v, label]) => ({ label, pressed: R === v ? 'true' : 'false', bg: R === v ? 'var(--tl-accent)' : 'transparent', fg: R === v ? 'var(--tl-text-on-accent)' : 'var(--tl-ink)', pick: () => this.setState({ reason: v }) })) : [],
-      cells: (opts.devices || ['desktop', 'tablet', 'mobile']).map(device => {
-      const [cap, w, h] = DEVS[device];
-      return { device, caption: cap, label: num + ' ' + title + ' · ' + cap, state, evaluation: opts.ev || 'evaluated', reason: opts.switcher ? R : 'unavailable',
-        isList: kind === 'list', isDetails: kind === 'details', isRole: kind === 'role',
-        frame: opts.fixed ? 'fixed' : 'natural', w, h: opts.fixed ? h : 'auto', ih: opts.fixed ? '100%' : 'auto' };
-    }) });
-    const E = (num, title, note, ev, o = {}) => mk('details', num, title, note, 'loaded', { ev, ...o });
-    const DT = { devices: ['desktop', 'tablet'] };
+    const cell = (kind, num, title, d, o) => { const [cap, w, h, device] = DEVS[d]; const fixed = o.natural ? false : true;
+      return { device, caption: o.caption || cap, label: num + ' ' + title + ' · ' + cap, state: o.state || 'loaded', tab: o.tab || 'evaluation', evaluation: o.ev || 'evaluated', evs: o.evs || '', ringAt: o.ringAt || 'live', variant: o.variant || 'A', reason: o.reason || (o.switcher ? R : 'unavailable'),
+        isList: kind === 'list', isDetails: kind === 'details', isRole: kind === 'role', isEvalPage: kind === 'evalpage', isRef: kind === 'ref',
+        frame: fixed ? 'fixed' : 'natural', w, h: fixed ? (o.h || h) : 'auto', ih: fixed ? '100%' : 'auto' }; };
+    const mk = (kind, num, title, note, o = {}) => ({ num, title, note, hasSwitch: !!o.switcher,
+      switchOpts: o.switcher ? [['unavailable', 'AI service unavailable'], ['invalid', 'Could not produce a valid result']].map(([v, label]) => ({ label, pressed: R === v ? 'true' : 'false', bg: R === v ? 'var(--tl-accent)' : 'transparent', fg: R === v ? 'var(--tl-text-on-accent)' : 'var(--tl-ink)', pick: () => this.setState({ reason: v }) })) : [],
+      cells: o.cells ? o.cells.map(c => cell(kind, num, title, c.d, { ...o, ...c })) : (o.devices || ALL).map(d => cell(kind, num, title, d, o)) });
+    const D = (num, title, note, o) => mk('details', num, title, note, o);
     const groups = [
-      { anchor: 'list', over: '1 · /roles/[roleId]/candidates', title: 'Candidate list', desc: 'Header: eyebrow, serif title, count line with Refresh on the right, hairline below; Back to role sits top right. Filter panel in four groups (Status and fit, Score, Years of experience · AI estimate, Sort) with Apply and Clear filters in its own footer. Table on desktop and tablet (tablet folds the date under the name), cards on mobile. 10 per page. Status and fit always carry a word and an icon.',
+      { anchor: 'page', over: 'A · /roles/[roleId]/candidates/[candidateId] · every tab', title: 'Page states', desc: 'Loading, load error and not found happen before the candidate arrives, so there is no header and no tab row yet: the frames are the same whichever tab the link opens. Cards are white on the peach page.',
+        rows: [D('A1', 'Loading skeleton', 'Tile, name, tab row, card with ring and lines', { state: 'loading' }), D('A2', 'Load error', 'Retry', { state: 'loadError' }), D('A3', 'Not found', 'Back to candidates', { state: 'notFound' })] },
+      { anchor: 'evaluation', over: 'A · Tab 1 of 4 · default', title: 'Evaluation tab', desc: 'Row 1: Score card (ring with the verdict and source line, centred as one group) and Years card. Row 2: the AI summary card with Re-evaluate at its top right. Row 3: Strengths and Gaps, half each. Row 4: Interview focus areas. Tabs are four equal columns; the active pill and its orange segment sit in the same column.',
         rows: [
-          mk('list', 'L1', 'Loaded', 'Strong, Possible, Weak, Processing, Failed and Not estimated · auto-update note visible', 'loaded'),
-          mk('list', 'L2', 'Loading', 'Skeleton rows', 'loading'),
-          mk('list', 'L3', 'Empty · accepting', 'Public link with Copy', 'empty'),
-          mk('list', 'L4', 'Empty · applications off', 'No link to share; points to the role page', 'emptyDisabled'),
-          mk('list', 'L5', 'No matches', 'Fit Strong match, score ≥ 90', 'noMatch'),
-          mk('list', 'L6', 'Error', 'Retry', 'error'),
-          mk('list', 'L7', 'Refresh failed', 'Last list stays; small message with Retry', 'refreshFailed'),
-          mk('list', 'L8', 'Filter validation · format and range', 'Whole numbers only · score 0–100 · years 0–60', 'filterErrors'),
-          mk('list', 'L9', 'Filter validation · minimum over maximum', 'Both groups', 'filterErrorsRange'),
-          mk('list', 'L10', 'Mobile · filters open', 'Same fields, stacked', 'filtersOpen', { devices: ['mobile'] }),
-          mk('list', 'L11', 'Row re-evaluating', 'Mei Tanaka has an earlier result but shows as Processing; score and fit hidden while it runs', 'reevaluating'),
-          mk('list', 'L12', 'Invalid filters from the page address', 'Inline errors in the panel; no list, only “Fix the filters to see candidates.”', 'urlInvalid')
+          D('E1', 'Evaluated', 'Loaded', {}),
+          D('E2', 'Processing · first evaluation', 'Pulsing dot and shimmer on the ring; placeholders in the other cards; no Re-evaluate', { ev: 'processing' }),
+          D('E3', 'Re-evaluation running', 'Previous result kept · Re-evaluate unavailable with its reason · in-progress note', { ev: 'reevaluating' }),
+          D('E4', 'Failed · no result', 'No score · reason card with Re-evaluate · switch the reason above', { ev: 'failed', switcher: true }),
+          D('E5', 'Timed out · no result', 'Same layout, reason Timed out', { ev: 'failed', reason: 'timeout', devices: DM }),
+          D('E9', 'Failed or timed out · earlier result kept', 'Error note above the summary text; the previous result stays', { ev: 'reevalFailed' }),
+          D('E10', 'Limit reached', 'Re-evaluate unavailable · reason beside it (under it on mobile)', { ev: 'limit' }),
+          D('E7', 'Older criteria', 'Quiet note in the summary card', { ev: 'older', devices: DM }),
+          D('E8', 'Truncated CV', 'Quiet note in the summary card', { ev: 'truncated', devices: DM }),
+          D('E11', 'No gaps', 'Gaps card shows “No gaps identified”', { ev: 'noGaps', devices: DM }),
+          D('E1·ring', 'Ring fill · frame sequence', 'Same ring at 0 ms, about 250 ms and 900 ms. The number is the final value from the first frame.', { cells: [{ d: 'desktop', ringAt: 'zero', caption: '0 ms', h: '520px' }, { d: 'desktop', ringAt: 'half', caption: '~250 ms', h: '520px' }, { d: 'desktop', ringAt: 'final', caption: '900 ms', h: '520px' }] })
         ] },
-      { anchor: 'details', over: '2 · /roles/[roleId]/candidates/[candidateId]', title: 'Candidate details', desc: 'Evaluation panel first (Spec 5, see section 3), then the CV viewer with CV and Extracted text tabs and a slim toolbar (file name, Open in new tab, Download). Candidate card with consent record on the right. Mobile has no embedded viewer: a file card with Open PDF, then the extracted text. The Evaluations section (Spec 6) is shown in the History Screens canvas. Times are in the viewer’s local time. Extracted text is always plain text, never HTML.',
+      { anchor: 'cv', over: 'A · Tab 2 of 4', title: 'CV tab', desc: 'Desktop and tablet: one white card with the PDF | Extracted text pill switch, the file name, Open in new tab and Download, and the PDF on the peach well. Mobile: the file card with Open PDF, then the extracted text card.',
         rows: [
-          mk('details', 'C1', 'Loaded', 'Viewer on the CV tab · mobile shows the file card', 'loaded'),
-          mk('details', 'C2', 'Loading', 'Page skeleton including the evaluation panel and viewer', 'loading'),
-          mk('details', 'C3', 'PDF loading', 'Page ready; the viewer is still fetching the file', 'pdfLoading'),
-          mk('details', 'C4', 'Extracted text with literal HTML', 'Extracted text tab · tags shown as typed; nothing runs', 'htmlText'),
-          mk('details', 'C5', 'Download CV · preparing', 'Button busy with spinner; toolbar Download disabled', 'downloading'),
-          mk('details', 'C6', 'File unavailable', 'Message inside the viewer · both Download buttons hidden · page still usable', 'fileUnavailable'),
-          mk('details', 'C7', 'Not found', 'Same pattern as Role not found', 'notFound'),
-          mk('details', 'C8', 'Load error', 'Error block with Retry · not the Not found page', 'loadError'),
-          mk('details', 'C9a', 'No built-in PDF viewer · page opens', 'Opens on Extracted text · mobile has no embedded viewer, so not shown', 'noPdfViewer', DT),
-          mk('details', 'C9b', 'No built-in PDF viewer · CV tab', 'Short notice; Open in new tab and Download stay in the toolbar', 'noPdfViewerCv', DT),
-          mk('details', 'C10', 'Viewer storage error', 'The file exists but couldn’t be fetched · Retry · differs from File unavailable', 'storageError', DT),
-          mk('details', 'C11', 'CV action error', 'Open in new tab or Download failed, or the new tab was blocked · inline under the page header', 'actionError')
+          D('C1', 'Ready', 'Mobile column shows the mobile file card', { tab: 'cv' }),
+          D('C5', 'File unavailable', 'Download CV, Download and Open in new tab hidden · View extracted text', { tab: 'cv', state: 'fileUnavailable' }),
+          D('C6', 'No built-in PDF viewer', 'Opens on Extracted text · the PDF view shows the notice (mobile never shows the PDF inline)', { tab: 'cv', state: 'noPdfViewer', devices: DT }),
+          D('C7', 'No built-in PDF viewer · PDF selected', 'Short notice; Open in new tab and Download stay', { tab: 'cv', state: 'noPdfViewerCv', devices: ['desktop'] }),
+          D('C2', 'Extracted text', 'Plain text, never HTML', { tab: 'cv', state: 'extractedText', devices: ['desktop'] }),
+          D('C3', 'PDF loading', 'Toolbar actions disabled', { tab: 'cv', state: 'pdfLoading', devices: ['desktop'] }),
+          D('C4', 'Link failed', 'Retry', { tab: 'cv', state: 'storageError', devices: ['desktop'] }),
+          D('C8', 'Download CV · preparing', 'Header button busy', { tab: 'cv', state: 'downloading', devices: DM }),
+          D('C9', 'CV action error', 'Inline under the header', { tab: 'cv', state: 'actionError', devices: DM })
         ] },
-      { anchor: 'evaluation', over: '3 · Spec 5 · evaluation panel on the candidate details page', title: 'Evaluation', desc: 'Main column, above the CV on desktop; full width on tablet and mobile. Order: fit score with bar and fit label, summary, strengths, gaps, interview focus areas, years of experience, then the meta line and the notice. The notice is always visible. Notes sit quietly above the result. Re-evaluate is a secondary button in the panel header; only the failed-with-no-result state uses a primary one. All evaluation text is plain text.',
-        rows: [
-          E('E1', 'Processing · first evaluation', 'Progress bar and Evaluating… · no result, no Re-evaluate', 'processing'),
-          E('E2', 'Evaluated', 'Score 86 · Strong match (75+) · 4 strengths, 2 gaps, 3 focus areas', 'evaluated'),
-          E('E3', 'Evaluated · no gaps', 'Gaps shows “No gaps identified”', 'noGaps'),
-          E('E4', 'Re-evaluating', 'Previous result stays · Re-evaluate disabled with the reason', 'reevaluating'),
-          E('E5', 'Failed · no result', 'Switch the reason above the frames · primary Re-evaluate', 'failed', { switcher: true }),
-          E('E6', 'Re-evaluation failed · previous result exists', 'Failure note with reason and time · Re-evaluate available', 'reevalFailed'),
-          E('E7', 'Re-evaluate unavailable · limit reached', '5 of 5 successful evaluations used', 'limit'),
-          E('E8', 'Older criteria', 'Meta line shows the criteria version used', 'older'),
-          E('E9', 'Truncated CV', 'Only part of the CV was assessed', 'truncated'),
-          E('E10', 'Older criteria + truncated', 'Notes stack above the result', 'olderTruncated'),
-          E('E11', 'Re-evaluate pressed', 'Button busy (Starting…), then the panel becomes E4', 'pressed'),
-          E('E12', 'Re-evaluate request failed', 'Network error with Retry; the panel is otherwise unchanged', 'requestFailed')
-        ] },
-      { anchor: 'dialog', over: '4 · Focus trapped, Esc closes, focus returns to Delete candidate', title: 'Delete candidate dialog', desc: 'Alert dialog, max 480px. Cancel gets first focus. On mobile it sits at the bottom with full-width buttons, destructive on top. After a successful delete the app goes back to the candidate list and shows the Candidate deleted toast there.',
-        rows: [
-          mk('details', 'D1', 'Confirm', 'Delete candidate → back to the list with the toast', 'deleteConfirm', { fixed: true }),
-          mk('details', 'D2', 'Deleting', 'Buttons disabled, spinner · on success: back to the list with the toast', 'deleting', { fixed: true }),
-          mk('details', 'D3', 'Error', 'Candidate stays; Delete candidate retries', 'deleteError', { fixed: true })
-        ] },
-      { anchor: 'rolepage', over: 'Update to Spec 2', title: 'Role page', desc: 'Only change: the Candidates link shows the count in brackets.',
-        rows: [mk('role', 'R1', 'Candidates (38)', 'Everything else unchanged', 'accepting', { devices: ['desktop'] })] }
+      { anchor: 'evaluations', over: 'A · Tab 3 of 4', title: 'Evaluations tab', desc: 'One full-width card. Each evaluation is one soft row and one link: dot, date and time, Latest on the left; score, fit chip, criteria version and chevron in fixed columns on the right.',
+        rows: [D('V1', 'Loaded · two evaluations', 'Newest first', { tab: 'evaluations' }), D('V5', 'Five evaluations · at the limit', '', { tab: 'evaluations', evs: 'five', devices: ['desktop'] }), D('V2', 'Loading', 'Skeleton rows', { tab: 'evaluations', evs: 'loading' }), D('V3', 'Error', 'Retry', { tab: 'evaluations', evs: 'error' }), D('V4', 'Empty', 'No evaluations yet', { tab: 'evaluations', evs: 'none', ev: 'failed' })] },
+      { anchor: 'candidate', over: 'A · Tab 4 of 4', title: 'Candidate tab', desc: 'Details card and Consent record card, equal height on desktop and tablet, stacked on mobile.',
+        rows: [D('K1', 'Loaded', 'Name, email, applied · consent given, consent text version', { tab: 'candidate' })] },
+      { anchor: 'dialog', over: 'Unchanged behaviour · focus trapped, Esc closes, focus returns to the trash button', title: 'Delete candidate dialog', desc: 'White rounded dialog over the peach page.',
+        rows: [D('D1', 'Confirm', '', { state: 'deleteConfirm', devices: DM }), D('D2', 'Deleting', '', { state: 'deleting', devices: DM }), D('D3', 'Error', '', { state: 'deleteError', devices: DM })] },
+      { anchor: 'evalpage', over: 'B · /roles/[roleId]/candidates/[candidateId]/evaluations/[evaluationId]', title: 'Past evaluation page', desc: 'A stored result: same header, Score card, Years card and the evaluation cards, with “Evaluated by criteria version 3, 20 Oct 2026” and Back to evaluations. No tab row and no Re-evaluate.',
+        rows: [mk('evalpage', 'P1', 'Loaded', '20 Oct 2026 · 62 · Possible match', { state: 'loaded', devices: DM }), mk('evalpage', 'P2', 'Loading', '', { state: 'loading', devices: DM }), mk('evalpage', 'P3', 'Error', 'Retry', { state: 'error', devices: DM }), mk('evalpage', 'P4', 'Not found', 'Back to evaluations', { state: 'notFound', devices: DM })] },
+      { anchor: 'pageref', over: 'C · Check every other page against this', title: 'Peach page reference', desc: 'White cards on the peach page: section, card, table with header band, pagination, sticky bottom bar, form field, dialog and toast.',
+        rows: [mk('ref', 'W1', 'Reference', 'Desktop 1280', { cells: [{ d: 'desktop', natural: true }] })] },
+      { anchor: 'list', over: '/roles/[roleId]/candidates', title: 'Candidate list', desc: 'Redesigned; every state is on the Candidate list board.',
+        rows: [mk('list', 'L1', 'Loaded', '', { state: 'loaded', devices: DM, natural: true })] }
     ];
     const copy = [
-      { title: 'New in this round · Evaluation (Spec 5)', items: [
-        { el: 'Panel title', text: 'Evaluation' },
-        { el: 'Score', text: 'Fit score · {n} / 100 · scale 0 · 50 · 75 · 100 · Fit label: Strong match (75+), Possible match (50–74), Weak match (below 50)' },
-        { el: 'Sections', text: 'Summary · Strengths {n} · Gaps {n} · Interview focus areas {n} · Gaps empty: No gaps identified' },
-        { el: 'Years', text: 'Years of experience · {n} years + AI estimate · Not estimated' },
-        { el: 'Meta line', text: 'Evaluated {date} at {time} · Criteria version {n}' },
-        { el: 'Notice (always)', text: 'AI-generated assessment. The decision is yours.' },
-        { el: 'Processing', text: 'Evaluating… · The result appears here automatically.' },
-        { el: 'Re-evaluate', text: 'Re-evaluate · pressed: Starting… · announced: Starting re-evaluation. / Re-evaluation in progress. / Evaluation updated.' },
-        { el: 'Re-evaluating', text: 'Note: Re-evaluation in progress · Reason under the disabled button: A re-evaluation is already running.' },
-        { el: 'Limit', text: 'This candidate has reached the limit of {MAX_EVALUATIONS_PER_CANDIDATE} evaluations. ({MAX_EVALUATIONS_PER_CANDIDATE} is a constant, currently 5.)' },
-        { el: 'Failed · no result', text: 'Evaluation failed · AI service unavailable — The AI service didn’t respond. No result was saved. Try again in a few minutes. · Could not produce a valid result — The AI’s answer couldn’t be used. No result was saved. Try again. · Timed out — The evaluation took too long and was stopped. No result was saved. Try again. · Re-evaluate' },
-        { el: 'Re-evaluation failed', text: 'Re-evaluation failed: {reason} · {date} at {time}. The previous result is shown below.' },
-        { el: 'Notes', text: 'Based on an older version of the criteria · Only part of this CV was assessed because it is very long.' },
-        { el: 'Request failed', text: 'The re-evaluation couldn’t be started because the connection failed. · Retry' } ] },
-      { title: 'New in this round · Spec 4', items: [
-        { el: 'List · invalid filters in address', text: 'Fix the filters to see candidates.' },
-        { el: 'Details · no PDF viewer', text: 'This browser can’t show the PDF here. Use Open in new tab or Download CV.' },
-        { el: 'Details · storage error', text: 'The CV couldn’t be loaded right now. · Retry' },
-        { el: 'Details · CV action error', text: 'Open blocked: The CV couldn’t be opened. Your browser may have blocked the new tab. · Open failed: The CV couldn’t be opened. · Download failed: The CV couldn’t be downloaded. · Retry' },
-        { el: 'Details · load error', text: 'Candidate couldn’t be loaded · The connection was interrupted before the candidate arrived. Nothing has been lost. · Retry' },
-        { el: 'File name', text: 'CV - {candidate name}.pdf' },
-        { el: 'Consent', text: 'Consent text version · {stored value, e.g. 2026-10-01}' } ] },
-      { title: 'Candidate list', items: [
-        { el: 'Header', text: 'Eyebrow: Candidates · Back to role → · Senior Backend Engineer · {n} candidates (1 candidate)' },
-        { el: 'Refresh', text: 'Refresh / Refreshing… · Note (shown whenever the list is open, with the pulsing dot): Updating automatically · Announced: List updated.' },
-        { el: 'Refresh failed', text: 'Could not refresh. The list may be out of date. · Retry' },
-        { el: 'Filters', text: 'Group captions: Status and fit · Score · Years of experience · AI estimate · Sort · Status: All, Processing, Evaluated, Failed · Fit label: All, Strong match, Possible match, Weak match · Score and Years: Min / Max · Sort (Order): Newest first, Highest score first, Lowest score first · Apply · Clear filters' },
-        { el: 'Mobile toggle', text: 'Filters · {n} active · {current sort}' },
-        { el: 'Filter errors', text: 'Min: / Max: prefix + Enter a whole number. · Enter a score from 0 to 100. · Enter years from 0 to 60. · Minimum must not be more than maximum. · Summary: 1 filter needs a fix before it can be applied. / {n} filters need a fix before they can be applied.' },
-        { el: 'Table headers', text: 'Candidate · Applied · Status · Score · Fit · Experience' },
-        { el: 'Row values', text: 'Status: Evaluated, Processing, Failed · Fit: Strong match, Possible match, Weak match · {n} years + AI estimate · Not estimated (mobile: Years not estimated) · Processing score: screen reader “Score pending” · Failed/Processing: — (No score / No fit label / No estimate)' },
-        { el: 'Pagination', text: 'Showing page {x} of {y} · {n} candidates (filtered: {m} of {n} candidates match) · Previous · Next' },
-        { el: 'Empty · accepting', text: 'No candidates yet · Share the public link to start receiving applications. Each candidate appears here as soon as they apply. · Copy link → Copied' },
-        { el: 'Empty · applications off', text: 'No candidates yet · Applications are turned off for this role, so no one can apply. Turn them on from the role page to start receiving candidates. · Go to role page' },
-        { el: 'No matches', text: 'No candidates match · None of the {n} candidates match these filters. Try wider ranges, or clear the filters. · Clear filters' },
-        { el: 'Error', text: 'Candidates couldn’t be loaded · The connection was interrupted before the list arrived. Nothing has been lost. · Retry' } ] },
-      { title: 'Candidate details', items: [
-        { el: 'Header', text: 'Eyebrow: {role title} · Back to candidates → · {name} · Status label · Applied {date} at {time} (local time)' },
-        { el: 'Actions', text: 'Download CV / Preparing… (screen reader: Preparing CV download) · Delete candidate · Toast: Download started — {file name}' },
-        { el: 'Viewer tabs', text: 'CV · Extracted text' },
-        { el: 'Viewer toolbar', text: '{file name} · Open in new tab · Download · Toast: Opened in a new tab — {file name}, using a secure link that expires shortly.' },
-        { el: 'PDF loading', text: 'Loading PDF…' },
-        { el: 'File unavailable (viewer)', text: 'File unavailable · The CV file can’t be shown or downloaded right now. The extracted text is still available, and the rest of this page works as usual. · View extracted text' },
-        { el: 'Extracted text', text: 'The plain text the AI read from the PDF. Layout is not kept.' },
-        { el: 'Mobile file card', text: '{file name} · PDF · Open PDF · Unavailable: File unavailable. The CV file can’t be shown or downloaded right now. The extracted text below is still available. · Section: Extracted text' },
-        { el: 'Candidate card', text: 'Candidate · Name · Email · Applied {date, time} · Consent record: Consent given {date, time} · Consent text version {stored value}' },
-        { el: 'Evaluations section', text: 'Replaced the placeholder; see the Spec 6 canvas (History Screens)' },
-        { el: 'Not found', text: 'Candidate not found · This candidate doesn’t exist, or you don’t have access to it. · Back to candidates' } ] },
-      { title: 'Delete dialog', items: [
-        { el: 'Dialog', text: 'Delete this candidate? · {name} · {email} · Senior Backend Engineer · This permanently removes the candidate’s CV file and all evaluations of this candidate. This can’t be undone. · Cancel · Delete candidate / Deleting…' },
-        { el: 'Error', text: 'The candidate couldn’t be deleted because the connection failed. Nothing was removed. Try again.' },
-        { el: 'Toast (on the list, after delete)', text: 'Candidate deleted — {name}’s CV file and all evaluations were deleted.' } ] },
-      { title: 'Role page', items: [{ el: 'Candidates link', text: 'Candidates ({n})' }] }
+      { title: 'New in this round · details header and tabs', items: [
+        { el: 'Header', text: 'Page header: Back to candidates (above) · {role title} as the context line · initials tile (from the name; a person icon when the name has no letters) · {name} · status label · Applied {date} at {time}' },
+        { el: 'Ring', text: '{score} · / 100 · fit label: Strong match, Possible match, Weak match · screen reader: “Fit score {score} / 100”, ring hidden' },
+        { el: 'Ring · Processing', text: 'Evaluating · mobile adds: The score appears here automatically.' },
+        { el: 'Ring · Failed', text: '— · No score · Evaluation failed · {reason}' },
+        { el: 'Tabs', text: 'Evaluation · CV · Evaluations · Candidate (tab list name: Candidate sections)' },
+        { el: 'Evaluation tab', text: 'AI-generated assessment. The decision is yours. · Evaluated {date} at {time} · Criteria version {n} · Summary · Strengths {n} · Gaps {n} · Interview focus areas {n} · Years of experience · AI estimate' },
+        { el: 'CV tab', text: 'Switch (group name: CV view): PDF · Extracted text · {file name} · Open in new tab · Download' },
+        { el: 'Evaluations tab', text: '{n} evaluations · newest first · {date, time} · Latest · {score} · {fit label} · Criteria version {n}' },
+        { el: 'Candidate tab', text: 'Name · Email · Applied · Consent record: Consent given · Consent text version' } ] },
+      { title: 'Unchanged', items: [
+        { el: 'Evaluation states', text: 'Evaluating… · The result appears here automatically. · Re-evaluation in progress · Re-evaluation failed: {reason} · {date} at {time}. The previous result is shown below. · Based on an older version of the criteria · Only part of this CV was assessed because it is very long. · A re-evaluation is already running. · This candidate has reached the limit of {MAX_EVALUATIONS_PER_CANDIDATE} evaluations.' },
+        { el: 'Failure reasons', text: 'AI service unavailable · Could not produce a valid result · Timed out, each with its sentence' },
+        { el: 'CV states', text: 'Loading PDF… · File unavailable + View extracted text · This browser can’t show the PDF here. Use Open in new tab or Download CV. · The CV couldn’t be loaded right now. + Retry · The plain text the AI read from the PDF. Layout is not kept.' },
+        { el: 'Page states', text: 'Candidate couldn’t be loaded · Candidate not found · Evaluations couldn’t be loaded. · No evaluations yet' },
+        { el: 'Dialog and toasts', text: 'Delete this candidate? … · Download started · Opened in a new tab · Candidate deleted' },
+        { el: 'Announcements', text: 'Starting re-evaluation. · Re-evaluation in progress. · Evaluation updated. · Preparing CV download.' } ] }
     ];
     const notes = [
       { title: 'Assumptions', items: [
-        'Spec 5: the score bar fill animates with transform only (scaleX); the processing bar slides with transform. Ticks at 50 and 75 mark the fit thresholds.',
-        'Spec 5: the page header status follows the evaluation: Processing while evaluating or re-evaluating, Failed when there is no result, otherwise Evaluated.',
-        'Spec 5: while re-evaluating, the previous result stays at full contrast; the note and the disabled button carry the state.',
-        'Spec 5: Re-evaluate after a failed first evaluation goes to Processing; after a result it goes to Re-evaluating. The prototype finishes after 3.5 s.',
-        'Spec 5: the role’s current criteria version is 4. Evaluated frames show Criteria version 4; the older-criteria frames (E8, E10) show Criteria version 3.',
-        'Spec 5: the re-evaluation failure note uses Timed out as sample reason; the Re-evaluate button stays in the header, enabled.',
-        'Spec 5: the limit of {MAX_EVALUATIONS_PER_CANDIDATE} (5) counts successful evaluations only; a failed attempt never counts.',
-        'List: a re-evaluating row counts as Processing for the Status filter and drops out of score and years ranges; with score sorts it goes last.',
-        'List: with invalid filters from the address, Refresh is hidden; Apply with valid values or Clear filters shows the list.',
-        'Details: no-PDF-viewer and storage-error frames are shown at desktop and tablet only; mobile has no embedded viewer.',
-        'Details: the storage error keeps Open in new tab and Download in the toolbar, because the file exists.',
-        'Details: the CV action error frame shows the blocked-tab message; the other two messages are in the copy table.',
-        'Consent text version sample is 2026-10-01 (earlier than the consent date, 20 Oct 2026).',
-        'Back links sit top right with a right-pointing arrow, as requested.',
-        'Page size is 10. Page resets to 1 on Apply and Clear filters. Sort applies on Apply.',
-        'Score and years filters only match Evaluated candidates with a value.',
-        'Validation runs on Apply, then live as you type. Focus moves to the first invalid field.',
-        'Download CV and Open in new tab use a short-lived signed link created on click.',
-        'The PDF viewer is drawn as an embedded document (browser PDF rendering). No page indicator, zoom or page-jump controls.',
-        'File unavailable hides both Download buttons and Open in new tab, and offers “View extracted text”.',
-        'Extracted text uses Source Sans 3, not IBM Plex Mono, as requested earlier.',
-        'Sample data is invented: candidates, the CV and the evaluation text.',
-        'The Delete candidate button uses an outlined destructive style (new).'
+        'Tabs follow the ARIA tabs pattern with automatic activation: Left and Right move and select, Home and End jump to the first and last tab; only the selected tab is in the Tab order, and the panel is focusable.',
+        'At 360 px the four tabs fit in one row at 15px with 16px gaps (about 300 of the 320 px). The tab bar scrolls sideways as a fallback when text is enlarged; it never wraps.',
+        'The tab is not in the page address in this round; the prototype keeps it in memory and opens on Evaluation.',
+        'The tab content slides down only after the user switches tab, not on the first load.',
+        'The header is the same on every tab and is not sticky.',
+        'The ring fills once per evaluation id: on page load, when Processing becomes Evaluated, and when a re-evaluation brings a new score (the prototype gives 88). Switching tabs or reading the page again with the same evaluation id does not replay it.',
+        'While re-evaluating, the ring keeps the previous score at full contrast; only the status label pulses.',
+        'Failed with no result and Timed out show the reason both under the ring and in the Evaluation tab.',
+        'The AI notice moves from the panel footer to the top of the Evaluation tab, next to the meta line.',
+        'The summary is set in the heading serif (23/30, mobile 20/28) to give the page its editorial voice; all lists stay in the sans.',
+        'The CV viewer, the CV tab and the mobile cards keep a 1px border; every other section is flat with hairlines.',
+        'In the app the CV tab should stay mounted while hidden so the PDF does not reload when you come back (S4-B24).',
+        'Extracted text stays in the sans, as decided earlier. The mono font is the system stack and is used only for code on the design system page.'
       ] },
       { title: 'Non-token values', items: [
-        'Score bar 8px high, 2px threshold ticks. Score fill: scaleX over --tl-dur-success (600ms), class tl-grow-x in code. Processing bar: the indeterminate bar, --tl-space-0_5 (4px) high, 40% segment over 1.6s, transform only.',
-        'Status label and fit pill 24px, AI estimate tag 20px; list bullets 4px (--tl-space-0_5); failure-reason switcher buttons 32px (review canvas only).',
-        'Mock PDF page: max 560px wide, A4 ratio, 44 × 48px margins, document type 8.5–28px and ink #2A2926 (inside the document only). Viewer height 680px desktop, 600px tablet.',
-        'Processing dot 7px with a 1.6s pulse; skeleton shimmer rgba(255,255,255,0.6) over 1.4s.',
-        'Reason text under a disabled Re-evaluate uses --tl-width-reason (36ch); failed-state text uses --tl-width-measure (repository tokens).',
-        'Dialog max width 480px; toast width 360px.',
-        'Simulated delays: 900–1,400 ms; re-evaluation 3.5 s (prototype only).'
+        'Ring: 128 / 112 / 88 px; stroke 8 in a 120 viewBox; marks are a 2.5 white cut across the stroke plus a 1.5 ink-muted tick outside, at 50 (6 o’clock) and 75 (9 o’clock).',
+        'Initials tile: 64 / 56 / 48 px, serif 28 / 24 / 21 px.',
+        'Timeline: 11 px dot, 1 px rail in --tl-border, 24 px rail column.',
+        'Switch buttons 32 px high on desktop, 40 px on tablet.',
+        'Fixed frames scroll inside; heights: 900, 1100, 844, 780.'
       ] }
     ];
-    return { groups, copy, notes };
+    const SEEN = {}, INFO = c => c.isRef ? { page: 'none' } : c.isList ? { page: c.state === 'notFound' ? 'notFound' : 'candidates', kind: 'candidates' } : c.isDetails ? { page: 'candidate', kind: 'candidate' } : c.isEvalPage ? { page: 'evaluation', kind: 'evaluation' } : { page: 'role', kind: 'role' };
+    return { groups: groups.map(g => ({ ...g, rows: shellRows(g.rows || [], INFO, SEEN) })), copy, notes };
   }
 }
 </script>

@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>TalentLens — Create role</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;height:100%;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent);text-underline-offset:3px}
+a:hover{color:var(--tl-accent-hover)}
+:focus{outline:none}
+:focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
+::placeholder{color:var(--tl-ink-muted);opacity:1}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+@keyframes tl-spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="position:relative;height:100%;min-height:100%;background:var(--tl-canvas);overflow:visible">
+<div ref="{{ scrollRef }}" onScroll="{{ onScroll }}" style="height:100%;overflow:auto;display:flex;flex-direction:column">
+
+  <sc-if value="{{ isSuccess }}" hint-placeholder-val="{{ false }}">
+    <main style="flex:1;padding:{{ headPad }};display:flex;flex-direction:column;gap:10px">
+      <dc-import name="Page Header" variant="title" title="{{ roleTitle }}" device="{{ device }}" hint-size="100%,46px"></dc-import>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ notSuccess }}" hint-placeholder-val="{{ true }}">
+    <header style="padding:{{ headPad }};display:flex;flex-direction:column;gap:10px;opacity:{{ enterOp }};transform:{{ enterTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+      <dc-import name="Page Header" variant="{{ phVariant }}" title="{{ heading }}" context="{{ roleTitle }}" h1-id="{{ ids.h1 }}" device="{{ device }}" hint-size="100%,46px"></dc-import>
+      <p style="margin:0;max-width:62ch;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ subtitle }}</p>
+      
+    </header>
+
+    <sc-if value="{{ showStrip }}" hint-placeholder-val="{{ false }}">
+      <nav aria-label="Form sections" style="position:sticky;top:0;z-index:15;padding:10px {{ gutter }};background:var(--tl-canvas);border-bottom:1px solid var(--tl-card-edge)">
+        <div style="display:grid;grid-template-columns:{{ stripCols }};justify-content:space-between;gap:2px;padding:4px;border-radius:var(--tl-radius-pill);background:var(--tl-surface);border:1px solid var(--tl-card-edge);box-shadow:var(--tl-shadow-1)">
+          <sc-for list="{{ nav }}" as="n" hint-placeholder-count="3">
+            <a href="{{ n.href }}" onClick="{{ n.go }}" aria-current="{{ n.cur }}" aria-label="{{ n.aria }}" style="position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:{{ stripH }};padding:0 {{ stripPadX }};border-radius:var(--tl-radius-pill);background:{{ n.bg }};color:{{ n.fg }};font-size:var(--tl-small-size);font-weight:600;text-decoration:none;white-space:nowrap;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)">
+              <span aria-hidden="true" style="position:relative;flex:none;width:20px;height:20px;margin-right:-1px;border-radius:50%;background:{{ n.tileBg }};color:{{ n.tileFg }};display:flex;align-items:center;justify-content:center;font-size:11px;line-height:20px"><sc-if value="{{ n.showNum }}" hint-placeholder-val="{{ true }}">{{ n.num }}</sc-if><sc-if value="{{ n.done }}" hint-placeholder-val="{{ false }}"><span style="width:12px;height:12px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat"></span></sc-if><sc-if value="{{ n.hasErr }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--tl-error);box-shadow:0 0 0 2px var(--tl-surface)"></span></sc-if></span>
+              <span style="overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span>
+            </a>
+          </sc-for>
+        </div>
+      </nav>
+    </sc-if>
+
+    <main style="flex:1;padding:{{ mainPad }};display:grid;grid-template-columns:{{ cols }};gap:{{ colGap }};align-items:start">
+      <form noValidate="{{ true }}" aria-labelledby="{{ ids.h1 }}" aria-busy="{{ busyAria }}" onSubmit="{{ save }}" style="min-width:0;display:flex;flex-direction:column;gap:{{ cardGap }}">
+        <span aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ announce }}</span>
+
+        <sc-if value="{{ isConflict }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="display:flex;flex-direction:{{ bannerDir }};align-items:{{ bannerAlign }};gap:12px 16px;padding:16px 18px;border-radius:var(--tl-radius-xl);background:var(--tl-brass-tint);color:var(--tl-brass-text)">
+            <span style="flex:1;min-width:0;display:flex;gap:10px"><span style="flex:none;height:22px;display:flex;align-items:center"><span aria-hidden="true" style="width:18px;height:18px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat"></span></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:var(--tl-body-size);line-height:22px;font-weight:600">This role changed since you opened it. Reload to continue.</span><span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh)">Reloading shows the latest saved version. Edits you made on this page will be lost.</span></span></span>
+            <button type="button" onClick="{{ reload }}" style="flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:{{ btnH }};padding:0 20px;border:1px solid var(--tl-border-control);border-radius:var(--tl-radius-pill);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;cursor:pointer" style-hover="background:var(--tl-surface-hover)"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Reload</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasSummary }}" hint-placeholder-val="{{ false }}">
+          <div id="{{ ids.summary }}" role="alert" tabIndex="-1" style="display:flex;gap:12px;padding:16px 18px;border-radius:var(--tl-radius-xl);background:var(--tl-error-tint);color:var(--tl-error)">
+            <span style="flex:none;height:22px;display:flex;align-items:center"><span aria-hidden="true" style="width:18px;height:18px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>
+            <div style="min-width:0;display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:var(--tl-body-size);line-height:22px;font-weight:600">{{ summaryText }}</span>
+              <ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:2px;font-size:var(--tl-small-size);line-height:var(--tl-small-lh)">
+                <sc-for list="{{ errLinks }}" as="el" hint-placeholder-count="3"><li><a href="{{ el.href }}" onClick="{{ el.go }}" style="color:var(--tl-error);text-decoration:underline;font-weight:600;overflow-wrap:anywhere">{{ el.text }}</a></li></sc-for>
+              </ul>
+            </div>
+          </div>
+        </sc-if>
+
+        <section id="{{ ids.basics }}" aria-labelledby="{{ ids.basicsH }}" style="display:flex;flex-direction:column;gap:22px;padding:{{ cardPad }};background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:var(--tl-radius-card);box-shadow:var(--tl-shadow-card);scroll-margin-top:72px">
+          <div style="display:flex;align-items:flex-start;gap:14px">
+            <span style="position:relative;flex:none;width:44px;height:44px;border-radius:14px;background:var(--tl-accent-tint);color:var(--tl-accent);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="width:20px;height:20px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-text.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/file-text.svg) center/contain no-repeat"></span></span>
+            <div style="min-width:0;display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:600;letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Step 1 of 3</span><div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px"><h2 id="{{ ids.basicsH }}" style="margin:0;font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:600">Basics</h2><span title="Shown on the application page" style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 7px;border-radius:var(--tl-radius-pill);background:var(--tl-surface-alt);color:var(--tl-ink);font-size:var(--tl-caption-size);font-weight:600"><span aria-hidden="true" style="width:13px;height:13px;background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/globe.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/globe.svg) center/contain no-repeat"></span>Public<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">: shown on the application page</span></span></div>
+              <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">What candidates see on the application page.</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label for="{{ ids.title }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600">Title</label>
+            <input id="{{ ids.title }}" type="text" placeholder="e.g. Senior Backend Engineer" value="{{ f.title }}" onChange="{{ on.title }}" readOnly="{{ busy }}" aria-invalid="{{ t.inv }}" aria-describedby="{{ ids.titleDesc }}" style="width:100%;height:{{ ctrlH }};padding:0 14px;border:1px solid {{ t.border }};border-radius:var(--tl-radius-xl);background:{{ fieldBg }};color:{{ fieldFg }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+            <sc-if value="{{ t.has }}" hint-placeholder-val="{{ false }}"><span id="{{ ids.titleMsg }}" style="display:flex;gap:8px;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ t.err }}</span></sc-if>
+            <sc-if value="{{ t.ok }}" hint-placeholder-val="{{ true }}"><span id="{{ ids.titleMsg }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">2 to 250 characters.</span></sc-if>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label for="{{ ids.desc }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600">Description</label>
+            <div style="position:relative">
+              <textarea id="{{ ids.desc }}" rows="{{ descRows }}" value="{{ f.desc }}" onChange="{{ on.desc }}" readOnly="{{ busy }}" aria-invalid="{{ d.inv }}" aria-describedby="{{ ids.descDesc }}" style="display:block;width:100%;padding:12px 14px 34px;border:1px solid {{ d.border }};border-radius:var(--tl-radius-xl);background:{{ fieldBg }};color:{{ fieldFg }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};line-height:24px;resize:vertical;outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)"></textarea>
+              <span id="{{ ids.descCount }}" aria-hidden="true" style="position:absolute;right:14px;bottom:10px;font-size:var(--tl-caption-size);line-height:16px;font-weight:{{ d.countWeight }};color:{{ d.countColor }};font-variant-numeric:var(--tl-numeric);pointer-events:none">{{ d.countText }}</span>
+            </div>
+            <sc-if value="{{ d.has }}" hint-placeholder-val="{{ false }}"><span id="{{ ids.descMsg }}" style="display:flex;gap:8px;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ d.err }}</span></sc-if>
+            <sc-if value="{{ d.ok }}" hint-placeholder-val="{{ true }}"><span id="{{ ids.descMsg }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">20 to 5,000 characters.</span></sc-if>
+            <span id="{{ ids.descFormat }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">A blank line starts a new paragraph. Start a line with “- ” for a bullet.</span>
+          </div>
+        </section>
+
+        <section id="{{ ids.criteria }}" aria-labelledby="{{ ids.criteriaH }}" style="display:flex;flex-direction:column;gap:24px;padding:{{ cardPad }};background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:var(--tl-radius-card);box-shadow:var(--tl-shadow-card);scroll-margin-top:72px">
+          <div style="display:flex;align-items:flex-start;gap:14px">
+            <span style="position:relative;flex:none;width:44px;height:44px;border-radius:14px;background:var(--tl-brass-tint);color:var(--tl-brass-text);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="width:20px;height:20px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/list-checks.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/list-checks.svg) center/contain no-repeat"></span></span>
+            <div style="min-width:0;display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:600;letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Step 2 of 3</span><div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px"><h2 id="{{ ids.criteriaH }}" style="margin:0;font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:600">Criteria</h2><span title="Never shown to candidates. Every application is evaluated against them." style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 7px;border-radius:var(--tl-radius-pill);background:var(--tl-surface-alt);color:var(--tl-ink);font-size:var(--tl-caption-size);font-weight:600"><span aria-hidden="true" style="width:13px;height:13px;background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/eye-off.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/eye-off.svg) center/contain no-repeat"></span>Private<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">: never shown to candidates. Every application is evaluated against them.</span></span></div>
+              <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">What every application is evaluated against.</span>
+            </div>
+          </div>
+
+          <sc-for list="{{ skills }}" as="k" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:8px"><label for="{{ k.inputId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600">{{ k.label }}<span style="font-weight:400;color:var(--tl-ink-muted)">{{ k.optional }}</span></label><span aria-label="{{ k.countAria }}" style="display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--tl-radius-pill);background:var(--tl-surface-alt);color:var(--tl-ink-muted);font-size:11px;font-weight:600;font-variant-numeric:var(--tl-numeric)">{{ k.count }} / 20</span></div>
+              <input id="{{ k.inputId }}" type="text" value="{{ k.value }}" onChange="{{ k.onChange }}" onKeyDown="{{ k.onKeyDown }}" readOnly="{{ busy }}" placeholder="{{ k.ph }}" aria-invalid="{{ k.inv }}" aria-describedby="{{ k.msgId }}" style="width:100%;height:{{ ctrlH }};padding:0 14px;border:1px solid {{ k.border }};border-radius:var(--tl-radius-xl);background:{{ fieldBg }};color:{{ fieldFg }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+              <sc-if value="{{ k.has }}" hint-placeholder-val="{{ false }}"><span id="{{ k.msgId }}" role="alert" style="display:flex;gap:8px;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ k.err }}</span></sc-if>
+              <sc-if value="{{ k.ok }}" hint-placeholder-val="{{ true }}"><span id="{{ k.msgId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">{{ k.helper }}</span></sc-if>
+              <sc-if value="{{ k.hasChips }}" hint-placeholder-val="{{ true }}">
+                <ul aria-label="{{ k.label }}" style="margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-for list="{{ k.chips }}" as="c" hint-placeholder-count="4">
+                    <li style="display:inline-flex;align-items:center;gap:2px;height:{{ chipH }};padding:0 2px 0 12px;border-radius:var(--tl-radius-pill);background:{{ k.chipBg }};color:{{ k.chipFg }};font-size:var(--tl-small-size);font-weight:600;max-width:100%"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.text }}</span><button type="button" onClick="{{ c.remove }}" aria-label="{{ c.rmLabel }}" aria-disabled="{{ busyAria }}" style="flex:none;width:{{ chipX }};height:{{ chipH }};border:none;border-radius:50%;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="background:rgba(28,27,25,0.06)"><span aria-hidden="true" style="width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat"></span></button></li>
+                  </sc-for>
+                </ul>
+              </sc-if>
+            </div>
+          </sc-for>
+
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label for="{{ ids.years }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600">Minimum years of experience<span style="font-weight:400;color:var(--tl-ink-muted)"> (optional)</span></label>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:6px">
+                <button type="button" onClick="{{ yearsDec }}" aria-label="Decrease minimum years" aria-disabled="{{ yearsDecDis }}" aria-controls="{{ ids.years }}" style="flex:none;width:44px;height:44px;border:1px solid var(--tl-border-control);border-radius:50%;background:var(--tl-surface);color:{{ yearsDecFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-hover)" style-active="transform:scale(0.94)"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/minus.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/minus.svg) center/contain no-repeat"></span></button>
+                <input id="{{ ids.years }}" type="number" inputMode="numeric" min="0" max="60" placeholder="None" value="{{ f.years }}" onChange="{{ on.years }}" readOnly="{{ busy }}" aria-invalid="{{ y.inv }}" aria-describedby="{{ ids.yearsMsg }}" style="width:84px;height:44px;padding:0 10px;border:1px solid {{ y.border }};border-radius:var(--tl-radius-xl);background:{{ fieldBg }};color:{{ fieldFg }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-variant-numeric:var(--tl-numeric);text-align:center;outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+                <button type="button" onClick="{{ yearsInc }}" aria-label="Increase minimum years" aria-disabled="{{ yearsIncDis }}" aria-controls="{{ ids.years }}" style="flex:none;width:44px;height:44px;border:1px solid var(--tl-border-control);border-radius:50%;background:var(--tl-surface);color:{{ yearsIncFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-hover)" style-active="transform:scale(0.94)"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/plus.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/plus.svg) center/contain no-repeat"></span></button>
+              </div>
+              <span style="font-size:var(--tl-small-size);color:var(--tl-ink-muted)">years</span>
+            </div>
+            <sc-if value="{{ y.has }}" hint-placeholder-val="{{ false }}"><span id="{{ ids.yearsMsg }}" style="display:flex;gap:8px;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ y.err }}</span></sc-if>
+            <sc-if value="{{ y.ok }}" hint-placeholder-val="{{ true }}"><span id="{{ ids.yearsMsg }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">Whole number from 0 to 60. Leave empty for no minimum.</span></sc-if>
+          </div>
+
+          <div role="group" aria-labelledby="{{ ids.critLabel }}" aria-describedby="{{ ids.critHelp }}" style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <div style="display:flex;align-items:center;gap:8px"><span id="{{ ids.critLabel }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600">Custom criteria<span style="font-weight:400;color:var(--tl-ink-muted)"> (optional)</span></span><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--tl-radius-pill);background:var(--tl-surface-alt);color:var(--tl-ink-muted);font-size:11px;font-weight:600;font-variant-numeric:var(--tl-numeric)">{{ critCount }} / 10</span></div>
+              <span id="{{ ids.critHelp }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">What skills don’t cover. Up to 10, each with a unique name and a description.</span>
+            </div>
+            <sc-for list="{{ crit }}" as="c" hint-placeholder-count="2">
+              <fieldset style="margin:0;min-width:0;display:flex;flex-direction:column;gap:14px;padding:{{ critPad }};border:1px solid var(--tl-border);border-radius:var(--tl-radius-xl);background:var(--tl-surface)">
+                <legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ c.groupLabel }}</legend>
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+                  <span style="display:flex;align-items:flex-start;gap:10px;min-width:0;padding-top:{{ critHeadPt }}"><span aria-hidden="true" style="flex:none;width:28px;height:28px;border-radius:9px;background:var(--tl-accent-tint);color:var(--tl-accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">{{ c.n }}</span><span style="min-width:0;padding-top:3px;font-size:var(--tl-body-size);line-height:22px;font-weight:600;overflow-wrap:break-word;text-wrap:pretty">{{ c.title }}</span></span>
+                  <button type="button" onClick="{{ c.remove }}" aria-label="{{ c.rmLabel }}" aria-disabled="{{ busyAria }}" style="flex:none;display:inline-flex;align-items:center;gap:6px;height:{{ quietH }};min-width:{{ quietH }};margin:-6px -8px -6px 0;padding:0 {{ quietPx }};justify-content:center;border:none;border-radius:var(--tl-radius-pill);background:transparent;color:var(--tl-ink-muted);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="background:var(--tl-error-tint);color:var(--tl-error)"><span aria-hidden="true" style="width:15px;height:15px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/trash-2.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/trash-2.svg) center/contain no-repeat"></span><sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">Remove</sc-if></button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <label for="{{ c.nameId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600">Name</label>
+                  <input id="{{ c.nameId }}" type="text" value="{{ c.name }}" onChange="{{ c.onName }}" readOnly="{{ busy }}" aria-invalid="{{ c.nameInv }}" aria-describedby="{{ c.nameMsgId }}" style="width:100%;height:{{ ctrlH }};padding:0 14px;border:1px solid {{ c.nameBorder }};border-radius:var(--tl-radius-xl);background:{{ fieldBg }};color:{{ fieldFg }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+                  <sc-if value="{{ c.nameHas }}" hint-placeholder-val="{{ false }}"><span id="{{ c.nameMsgId }}" style="display:flex;gap:8px;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ c.nameErr }}</span></sc-if>
+                  <sc-if value="{{ c.nameOk }}" hint-placeholder-val="{{ true }}"><span id="{{ c.nameMsgId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">Up to 150 characters. Must be unique.</span></sc-if>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <label for="{{ c.descId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600">Description</label>
+                  <div style="position:relative">
+                    <textarea id="{{ c.descId }}" rows="3" value="{{ c.desc }}" onChange="{{ c.onDesc }}" readOnly="{{ busy }}" aria-invalid="{{ c.descInv }}" aria-describedby="{{ c.descMsgId }}" style="display:block;width:100%;padding:10px 14px 30px;border:1px solid {{ c.descBorder }};border-radius:var(--tl-radius-xl);background:{{ fieldBg }};color:{{ fieldFg }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};line-height:22px;resize:vertical;outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)"></textarea>
+                    <span aria-hidden="true" style="position:absolute;right:14px;bottom:8px;font-size:var(--tl-caption-size);line-height:16px;font-weight:{{ c.countWeight }};color:{{ c.countColor }};font-variant-numeric:var(--tl-numeric);pointer-events:none">{{ c.countText }}</span>
+                  </div>
+                  <sc-if value="{{ c.descHas }}" hint-placeholder-val="{{ false }}"><span id="{{ c.descMsgId }}" style="display:flex;gap:8px;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ c.descErr }}</span></sc-if>
+                  <sc-if value="{{ c.descOk }}" hint-placeholder-val="{{ true }}"><span id="{{ c.descMsgId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">Up to 550 characters.</span></sc-if>
+                </div>
+              </fieldset>
+            </sc-for>
+            <sc-if value="{{ canAddCrit }}" hint-placeholder-val="{{ true }}">
+              <button id="{{ ids.critAdd }}" type="button" onClick="{{ addCrit }}" aria-disabled="{{ busyAria }}" style="width:100%;min-height:48px;padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--tl-border-control);border-radius:var(--tl-radius-xl);background:transparent;color:var(--tl-accent);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),border-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-tint);border-color:var(--tl-accent)" style-active="transform:scale(0.99)"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/plus.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/plus.svg) center/contain no-repeat"></span>Add criterion</button>
+            </sc-if>
+            <sc-if value="{{ critFull }}" hint-placeholder-val="{{ false }}">
+              <button id="{{ ids.critAdd }}" type="button" aria-disabled="true" style="width:100%;min-height:48px;padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--tl-border);border-radius:var(--tl-radius-xl);background:var(--tl-band);color:var(--tl-ink-muted);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;text-align:center;cursor:not-allowed"><span aria-hidden="true" style="flex:none;width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat"></span>You’ve added the maximum of 10 criteria.</button>
+            </sc-if>
+          </div>
+        </section>
+
+        <section id="{{ ids.apps }}" aria-labelledby="{{ ids.appsH }}" style="display:flex;flex-direction:column;gap:22px;padding:{{ cardPad }};background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:var(--tl-radius-card);box-shadow:var(--tl-shadow-card);scroll-margin-top:72px">
+          <div style="display:flex;align-items:flex-start;gap:14px">
+            <span style="position:relative;flex:none;width:44px;height:44px;border-radius:14px;background:var(--tl-success-tint);color:var(--tl-success);display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="width:20px;height:20px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/inbox.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/inbox.svg) center/contain no-repeat"></span></span>
+            <div style="min-width:0;display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:600;letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Step 3 of 3</span><h2 id="{{ ids.appsH }}" style="margin:0;font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:600">Applications</h2>
+              <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">How many people can apply before the role is full.</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label for="{{ ids.max }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600">Maximum applications</label>
+            <div style="display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:6px">
+                <button type="button" onClick="{{ maxDec }}" aria-label="Decrease maximum applications" aria-disabled="{{ maxDecDis }}" aria-controls="{{ ids.max }}" style="flex:none;width:44px;height:44px;border:1px solid var(--tl-border-control);border-radius:50%;background:var(--tl-surface);color:{{ maxDecFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-hover)" style-active="transform:scale(0.94)"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/minus.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/minus.svg) center/contain no-repeat"></span></button>
+                <input id="{{ ids.max }}" type="number" inputMode="numeric" min="1" max="100" value="{{ f.max }}" onChange="{{ on.max }}" readOnly="{{ busy }}" aria-invalid="{{ m.inv }}" aria-describedby="{{ ids.maxMsg }}" style="width:84px;height:44px;padding:0 10px;border:1px solid {{ m.border }};border-radius:var(--tl-radius-xl);background:{{ fieldBg }};color:{{ fieldFg }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-variant-numeric:var(--tl-numeric);text-align:center;outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+                <button type="button" onClick="{{ maxInc }}" aria-label="Increase maximum applications" aria-disabled="{{ maxIncDis }}" aria-controls="{{ ids.max }}" style="flex:none;width:44px;height:44px;border:1px solid var(--tl-border-control);border-radius:50%;background:var(--tl-surface);color:{{ maxIncFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="background:var(--tl-surface-hover)" style-active="transform:scale(0.94)"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/plus.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/plus.svg) center/contain no-repeat"></span></button>
+                <span style="font-size:var(--tl-small-size);color:var(--tl-ink-muted)">applications</span>
+              </div>
+              <div role="group" aria-label="Quick values" style="display:flex;gap:6px">
+                <sc-for list="{{ quick }}" as="q" hint-placeholder-count="3">
+                  <button type="button" onClick="{{ q.pick }}" aria-pressed="{{ q.pressed }}" aria-label="{{ q.aria }}" style="min-width:52px;height:{{ quickH }};padding:0 14px;border:1px solid {{ q.bd }};border-radius:var(--tl-radius-pill);background:{{ q.bg }};color:{{ q.fg }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;font-variant-numeric:var(--tl-numeric);cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),border-color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="border-color:var(--tl-accent)">{{ q.v }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <sc-if value="{{ m.has }}" hint-placeholder-val="{{ false }}"><span id="{{ ids.maxMsg }}" style="display:flex;gap:8px;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error)"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ m.err }}</span></sc-if>
+            <sc-if value="{{ m.ok }}" hint-placeholder-val="{{ true }}"><span id="{{ ids.maxMsg }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">1 to 100. When this number is reached, the role shows as Full.</span></sc-if>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--tl-radius-xl);background:var(--tl-brass-tint);color:var(--tl-brass-text);font-size:var(--tl-small-size);line-height:var(--tl-small-lh)">
+            <span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-pause.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-pause.svg) center/contain no-repeat"></span></span>
+            <span style="text-wrap:pretty">New roles start with applications turned off. Turn them on from the role page when you are ready.</span>
+          </div>
+        </section>
+        <sc-if value="{{ showVerInline }}" hint-placeholder-val="{{ false }}"><p id="{{ ids.ver }}" style="margin:0;scroll-margin-top:16px;display:flex;gap:8px;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:{{ verIconColor }};mask:url(https://unpkg.com/lucide-static@0.460.0/icons/git-commit-horizontal.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/git-commit-horizontal.svg) center/contain no-repeat"></span></span><span><strong style="font-weight:600;color:var(--tl-ink)">{{ verLead }}</strong> {{ verRest }}</span></p></sc-if>
+      </form>
+
+      <sc-if value="{{ showPanel }}" hint-placeholder-val="{{ true }}">
+        <aside aria-label="Form overview" style="position:sticky;top:24px;min-width:0;display:flex;flex-direction:column;background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:var(--tl-radius-card);box-shadow:var(--tl-shadow-card);overflow:hidden">
+          <div style="padding:18px 20px 4px;display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600;font-variant-numeric:var(--tl-numeric)">{{ progressText }}</span>
+            <span role="progressbar" aria-label="Sections done" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{{ doneCount }}" style="display:block;height:4px;border-radius:999px;background:var(--tl-accent-track);overflow:hidden"><span style="display:block;height:100%;border-radius:999px;background:var(--tl-accent-graphic);transform-origin:left;transform:{{ progressTf }};transition:transform 600ms var(--tl-ease-out)"></span></span>
+          </div>
+          <nav aria-label="Form sections" style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px">
+            <sc-for list="{{ nav }}" as="n" hint-placeholder-count="3">
+              <a href="{{ n.href }}" onClick="{{ n.go }}" aria-current="{{ n.cur }}" aria-label="{{ n.aria }}" style="display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 12px;border-radius:var(--tl-radius-xl);background:{{ n.bg }};color:{{ n.fg }};font-size:var(--tl-body-size);font-weight:600;text-decoration:none;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-tint)">
+                <span aria-hidden="true" style="position:relative;flex:none;width:26px;height:26px;border-radius:50%;background:{{ n.tileBg }};color:{{ n.tileFg }};display:flex;align-items:center;justify-content:center;font-size:12px"><sc-if value="{{ n.showNum }}" hint-placeholder-val="{{ true }}">{{ n.num }}</sc-if><sc-if value="{{ n.done }}" hint-placeholder-val="{{ false }}"><span style="width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat"></span></sc-if><sc-if value="{{ n.hasErr }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:var(--tl-error);box-shadow:0 0 0 2px var(--tl-surface)"></span></sc-if></span>
+                <span style="flex:1;min-width:0">{{ n.label }}</span>
+                <sc-if value="{{ n.hasErr }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--tl-caption-size);font-weight:600;color:var(--tl-error);white-space:nowrap">{{ n.errText }}</span></sc-if>
+              </a>
+            </sc-for>
+          </nav>
+          <div style="border-top:1px solid var(--tl-border);padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px">
+            <h2 style="margin:0;font-size:var(--tl-body-size);line-height:22px;font-weight:600">How applications will be evaluated</h2>
+            <dl style="margin:0;display:flex;flex-direction:column;gap:10px">
+              <sc-for list="{{ sumRows }}" as="r" hint-placeholder-count="5">
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+                    <dt style="display:flex;align-items:center;gap:8px;min-width:0;font-size:var(--tl-caption-size);line-height:20px;color:var(--tl-ink-muted)"><span aria-hidden="true" style="flex:none;width:14px;height:14px;background:currentColor;mask:{{ r.icon }};-webkit-mask:{{ r.icon }}"></span>{{ r.label }}</dt>
+                    <dd style="margin:0;font-size:var(--tl-small-size);line-height:20px;font-weight:{{ r.w }};color:{{ r.fg }};text-align:right;font-variant-numeric:var(--tl-numeric);white-space:nowrap">{{ r.value }}</dd>
+                  </div>
+                  <sc-if value="{{ r.hasChips }}" hint-placeholder-val="{{ false }}"><dd style="margin:0 0 0 22px;display:flex;flex-wrap:wrap;align-items:center;gap:6px"><sc-for list="{{ r.chips }}" as="rc" hint-placeholder-count="3"><span style="display:inline-flex;align-items:center;height:22px;max-width:140px;padding:0 9px;border-radius:var(--tl-radius-pill);background:var(--tl-accent-tint);color:var(--tl-accent);font-size:var(--tl-caption-size);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ rc }}</span></sc-for><sc-if value="{{ r.more }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--tl-caption-size);font-weight:600;color:var(--tl-ink-muted)">{{ r.moreText }}</span></sc-if></dd></sc-if>
+                  <sc-if value="{{ r.hasNames }}" hint-placeholder-val="{{ false }}"><dd style="margin:0 0 0 22px;font-size:var(--tl-caption-size);line-height:18px;color:var(--tl-ink);text-wrap:pretty">{{ r.names }}</dd></sc-if>
+                </div>
+              </sc-for>
+            </dl>
+          </div>
+          <div style="border-top:1px solid var(--tl-border);padding:16px 20px 18px;display:flex;flex-direction:column;gap:10px;background:var(--tl-surface)">
+            <div style="display:flex;gap:8px;align-items:flex-start;min-width:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh)">
+                <sc-if value="{{ rd.ready }}" hint-placeholder-val="{{ false }}"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:var(--tl-success);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat"></span></span><span style="font-weight:600;color:var(--tl-success)">{{ rd.readyText }}</span></sc-if>
+                <sc-if value="{{ rd.notReady }}" hint-placeholder-val="{{ true }}"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:{{ rd.iconFg }};mask:{{ rd.icon }};-webkit-mask:{{ rd.icon }}"></span></span><span style="min-width:0;color:{{ rd.restFg }};text-wrap:pretty"><strong style="font-weight:600;color:{{ rd.leadFg }}">{{ rd.lead }}</strong>{{ rd.rest }}</span></sc-if>
+              </div>
+            <sc-if value="{{ showVerPanel }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--tl-caption-size);line-height:18px;color:var(--tl-ink-muted);text-wrap:pretty"><strong style="font-weight:600;color:var(--tl-ink)">{{ verLead }}</strong> {{ verRest }}</span></sc-if>
+            <div style="display:flex;flex-direction:column;gap:4px;padding-top:4px">
+              <sc-if value="{{ notBusy }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ save }}" aria-disabled="{{ ctaDis }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;min-width:140px;padding:0 22px;border:1px solid {{ ctaBd }};border-radius:var(--tl-radius-pill);background:{{ ctaBg }};color:{{ ctaFg }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;white-space:nowrap;cursor:{{ ctaCursor }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="{{ ctaHover }}" style-active="transform:scale(0.98)">{{ cta }}</button></sc-if>
+              <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><button type="button" aria-disabled="true" aria-busy="true" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;min-width:140px;padding:0 22px;border:1px solid var(--tl-accent);border-radius:var(--tl-radius-pill);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;white-space:nowrap;cursor:progress"><span role="progressbar" aria-label="{{ busyLabel }}" style="display:flex"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span></span>{{ busyText }}</button></sc-if>
+              <button type="button" onClick="{{ cancel }}" aria-disabled="{{ busyAria }}" style="display:inline-flex;align-items:center;justify-content:center;width:100%;height:40px;padding:0 18px;border:none;border-radius:var(--tl-radius-pill);background:transparent;color:{{ cancelFg }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;white-space:nowrap;cursor:{{ cancelCursor }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-tint)">Cancel</button>
+            </div>
+          </div>
+        </aside>
+      </sc-if>
+    </main>
+
+    <sc-if value="{{ showFloat }}" hint-placeholder-val="{{ false }}">
+      <div data-float-bar="true" style="position:sticky;bottom:16px;z-index:16;margin:auto 16px 16px;background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:var(--tl-radius-card);box-shadow:var(--tl-shadow-card);padding:{{ fbPad }};display:flex;flex-direction:{{ fbDir }};align-items:{{ fbAlign }};gap:{{ fbGap }}">
+        <div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:flex-start;min-width:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh)">
+                <sc-if value="{{ rd.ready }}" hint-placeholder-val="{{ false }}"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:var(--tl-success);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat"></span></span><span style="font-weight:600;color:var(--tl-success)">{{ rd.readyText }}</span></sc-if>
+                <sc-if value="{{ rd.notReady }}" hint-placeholder-val="{{ true }}"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:{{ rd.iconFg }};mask:{{ rd.icon }};-webkit-mask:{{ rd.icon }}"></span></span><span style="min-width:0;color:{{ rd.restFg }};text-wrap:pretty;white-space:{{ rdWs }};overflow:hidden;text-overflow:ellipsis"><strong style="font-weight:600;color:{{ rd.leadFg }}">{{ rd.lead }}</strong>{{ rd.rest }}</span></sc-if>
+              </div><sc-if value="{{ showVerBar }}" hint-placeholder-val="{{ false }}"><span style="display:block;margin-top:4px;font-size:var(--tl-caption-size);line-height:18px;color:var(--tl-ink-muted);text-wrap:pretty"><strong style="font-weight:600;color:var(--tl-ink)">{{ verLead }}</strong> {{ verShort }}</span></sc-if></div>
+        <div style="flex:none;display:flex;flex-direction:{{ fbBtnDir }};align-items:center;gap:{{ fbBtnGap }}">
+          <button type="button" onClick="{{ cancel }}" aria-disabled="{{ busyAria }}" style="order:{{ cancelOrder }};display:inline-flex;align-items:center;justify-content:center;width:{{ fbBtnW }};height:{{ btnH }};padding:0 18px;border:none;border-radius:var(--tl-radius-pill);background:transparent;color:{{ cancelFg }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;white-space:nowrap;cursor:{{ cancelCursor }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy)" style-hover="background:var(--tl-accent-tint)">Cancel</button>
+          <sc-if value="{{ notBusy }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ save }}" aria-disabled="{{ ctaDis }}" style="order:{{ ctaOrder }};flex:{{ ctaFlex }};display:inline-flex;align-items:center;justify-content:center;gap:8px;width:{{ fbBtnW }};height:{{ btnH }};min-width:140px;padding:0 22px;border:1px solid {{ ctaBd }};border-radius:var(--tl-radius-pill);background:{{ ctaBg }};color:{{ ctaFg }};font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;white-space:nowrap;cursor:{{ ctaCursor }};transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy)" style-hover="{{ ctaHover }}" style-active="transform:scale(0.98)">{{ cta }}</button></sc-if>
+              <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><button type="button" aria-disabled="true" aria-busy="true" style="order:{{ ctaOrder }};flex:{{ ctaFlex }};display:inline-flex;align-items:center;justify-content:center;gap:8px;width:{{ fbBtnW }};height:{{ btnH }};min-width:140px;padding:0 22px;border:1px solid var(--tl-accent);border-radius:var(--tl-radius-pill);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;white-space:nowrap;cursor:progress"><span role="progressbar" aria-label="{{ busyLabel }}" style="display:flex"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span></span>{{ busyText }}</button></sc-if>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+</div>
+
+<dc-import name="Toast Stack" shell="{{ true }}" item="{{ toastItem }}" device="{{ toastDev }}" closable="{{ true }}" hint-size="0px,0px" style="position:absolute;inset:0;pointer-events:none;z-index:40"></dc-import>
+
+<sc-if value="{{ dlgOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;top:calc(-1 * var(--tl-shell-top, 0px));left:calc(-1 * var(--tl-shell-left, 0px));right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px">
+    <div onClick="{{ keep }}" style="position:absolute;inset:0;background:var(--tl-scrim);opacity:{{ dlg.op }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out)"></div>
+    <div ref="{{ dialogRef }}" role="dialog" aria-modal="true" aria-labelledby="{{ ids.dlgT }}" aria-describedby="{{ ids.dlgD }}" onKeyDown="{{ onDlgKey }}" style="position:relative;width:100%;max-width:var(--tl-width-dialog);background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:var(--tl-radius-card);box-shadow:var(--tl-shadow-3);padding:28px;display:flex;flex-direction:column;gap:12px;opacity:{{ dlg.op }};transform:{{ dlg.tf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out),transform var(--tl-dur-dialog) var(--tl-ease-out)">
+      <h2 id="{{ ids.dlgT }}" style="margin:0;font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:600">{{ dlgTitle }}</h2>
+      <p id="{{ ids.dlgD }}" style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)">Your changes will be lost.</p>
+      <div style="display:flex;flex-direction:{{ dlgDir }};justify-content:flex-end;gap:8px;padding-top:12px">
+        <button type="button" data-autofocus="" onClick="{{ keep }}" style="display:inline-flex;align-items:center;justify-content:center;height:{{ btnH }};padding:0 20px;border:1px solid var(--tl-border-control);border-radius:var(--tl-radius-pill);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;cursor:pointer;outline:{{ dlg.focusRing }};outline-offset:2px" style-hover="background:var(--tl-surface-hover)">Keep editing</button>
+        <button type="button" onClick="{{ discard }}" style="display:inline-flex;align-items:center;justify-content:center;height:{{ btnH }};padding:0 20px;border:1px solid var(--tl-error);border-radius:var(--tl-radius-pill);background:var(--tl-error);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;cursor:pointer" style-hover="background:var(--tl-error-hover);border-color:var(--tl-error-hover)">Discard</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;create&quot;,&quot;edit&quot;],&quot;default&quot;:&quot;create&quot;,&quot;tsType&quot;:&quot;'create' | 'edit'&quot;},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;empty&quot;,&quot;filled&quot;,&quot;errors&quot;,&quot;duplicate&quot;,&quot;critMax&quot;,&quot;submitting&quot;,&quot;server&quot;,&quot;discard&quot;,&quot;conflict&quot;,&quot;titleOnly&quot;,&quot;success&quot;],&quot;default&quot;:&quot;empty&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;'desktop' | 'tablet' | 'mobile'&quot;},&quot;roleCount&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:4,&quot;min&quot;:0,&quot;max&quot;:4,&quot;tsType&quot;:&quot;number&quot;},&quot;scrollTo&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const SAMPLE = {
+  title: 'Senior Backend Engineer',
+  desc: 'We’re looking for a senior backend engineer to design, build and run the services behind our scheduling platform. You’ll own APIs that thousands of teams use every day, work closely with product and design, and help shape how we build reliable systems.\n\nYou’ll join a team of six engineers. We work in small, focused projects, review each other’s code, and share on-call duty fairly.',
+  req: ['Go', 'PostgreSQL', 'Distributed systems', 'REST API design', 'Kubernetes'],
+  pref: ['gRPC', 'Terraform', 'Event-driven architecture'],
+  years: '5',
+  crit: [
+    { name: 'Production ownership', desc: 'Has run a service in production, including on-call, and can describe an incident they helped resolve.' },
+    { name: 'Code review practice', desc: 'Reviews code with clear, kind feedback and has helped teammates grow through review.' }
+  ],
+  max: '50'
+};
+const TEN = [['Production ownership', 'Has run a service in production, including on-call.'], ['Code review practice', 'Reviews code with clear, kind feedback.'], ['Incident response', 'Has led or supported the response to a real incident.'], ['Mentoring', 'Has helped a less experienced engineer grow.'], ['Written communication', 'Writes clear design documents and updates.'], ['Data modelling', 'Designs schemas that hold up as the product grows.'], ['Testing discipline', 'Writes tests that catch real regressions.'], ['Security awareness', 'Considers security when designing and reviewing.'], ['Cost awareness', 'Weighs infrastructure cost in technical decisions.'], ['Cross-team collaboration', 'Works well with product, design and other teams.']];
+const BLANK = { title: '', desc: '', req: [], pref: [], years: '', crit: [], max: '50' };
+const ENG = 'Only English is supported. Please write this field in English.';
+const LISTS = { req: 'Required skills', pref: 'Preferred skills' };
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const nonLatin = (s) => /[^\P{L}\p{Script=Latin}]/u.test(s);
+const fmt = (n) => n.toLocaleString('en-US');
+const ICON = n => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
+let seq = 0;
+const withIds = (f) => ({ ...f, crit: f.crit.map(c => ({ ...c, id: c.id || 'c' + (++seq) })) });
+
+class Component extends DCLogic {
+  scrollRef = React.createRef(); dialogRef = React.createRef();
+  state = { ...this.preset(this.props), shown: false, dlgShown: false, current: 'basics', announce: '', focusKey: null };
+  preset(p) {
+    const A = { saving: 'submitting', network: 'server', leave: 'discard', editCriteria: 'filled', editTitle: 'filled', nearLimit: 'filled' };
+    const st = A[p.state] || p.state || 'empty', edit = p.mode === 'edit';
+    let f = clone(st === 'empty' && !edit ? BLANK : SAMPLE);
+    if (edit && ['filled', 'submitting', 'server', 'discard', 'conflict'].includes(st)) f.pref.push('Kafka');
+    const x = { submitted: false, phase: 'idle', chipErr: {}, reqIn: '', prefIn: '', dialog: null, toast: null };
+    if (st === 'errors') {
+      f.title = 'B'; f.desc = 'Backend role.'; f.req = []; f.years = '75'; f.max = '150';
+      f.crit = [{ name: 'Production ownership', desc: SAMPLE.crit[0].desc }, { name: 'Production ownership', desc: '' }];
+      x.submitted = true;
+    }
+    if (st === 'duplicate') { x.reqIn = 'go'; x.prefIn = 'Kubernetes'; x.chipErr = { req: '“go” is already in this list.', pref: '“Kubernetes” is already in Required skills. A skill can be in only one list.' }; }
+    if (st === 'critMax') f.crit = TEN.map(([name, desc]) => ({ name, desc }));
+    if (st === 'submitting') { x.phase = 'saving'; x.submitted = true; }
+    if (st === 'server') { x.phase = 'idle'; x.submitted = true; x.toast = { kind: 'err', title: edit ? 'Your changes couldn’t be saved.' : 'The role couldn’t be created.', body: 'Check your connection and try again. Everything you entered is still here.' }; }
+    if (st === 'discard') { if (!edit) f.title = 'Senior Backend Engineer'; x.dialog = 'discard'; }
+    if (st === 'conflict') x.phase = 'conflict';
+    if (st === 'titleOnly') { f.title = 'Senior Backend Engineer, Payments'; f.max = '60'; }
+    if (st === 'success') { x.phase = 'done'; x.toast = edit ? { kind: 'ok', title: 'Changes saved', body: 'Version 3 is now the current version.' } : { kind: 'ok', title: 'Role created', body: 'Its public link is ready on the role page.' }; }
+    return { f: withIds(f), baseline: withIds(clone(edit ? SAMPLE : BLANK)), version: 2, ...x };
+  }
+  componentDidMount() {
+    this.lastKey = this.props.state;
+    setTimeout(() => this.setState({ shown: true, dlgShown: !!this.state.dialog }), 32);
+    const to = this.props.scrollTo;
+    if (to) setTimeout(() => { const sc = this.scrollRef.current, el = sc && sc.querySelector(`#${this.uid}-${to}`); if (sc && el) { sc.scrollTop = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - (to === 'crit-add' ? sc.clientHeight - 200 : 16); this.onScroll(); } }, 120);
+  }
+  componentWillUnmount() { clearTimeout(this.saveT); }
+  componentDidUpdate() {
+    if (this.lastKey !== this.props.state) { this.lastKey = this.props.state; this.setState({ ...this.preset(this.props), dlgShown: false }, () => setTimeout(() => this.setState({ dlgShown: !!this.state.dialog }), 32)); }
+    if (this.state.focusKey) { const el = document.getElementById(this.state.focusKey); this.setState({ focusKey: null }); el && el.focus(); }
+  }
+  onScroll = () => {
+    const sc = this.scrollRef.current; if (!sc) return;
+    const top = sc.getBoundingClientRect().top + 120;
+    let cur = 'basics';
+    ['basics', 'criteria', 'apps'].forEach(k => { const el = document.getElementById(`${this.uid}-${k}`); if (el && el.getBoundingClientRect().top <= top) cur = k; });
+    if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) cur = 'apps';
+    if (cur !== this.state.current) this.setState({ current: cur });
+  };
+  say(t) { this.setState({ announce: '' }); setTimeout(() => this.setState({ announce: t }), 30); }
+  validate(f) {
+    const e = {};
+    const t = f.title.trim();
+    if (nonLatin(t)) e.title = ENG;
+    else if (t.length < 2) e.title = 'Title must be at least 2 characters.';
+    else if (t.length > 250) e.title = `Title must be 250 characters or fewer. It’s now ${fmt(t.length)}.`;
+    const d = f.desc.trim();
+    if (nonLatin(d)) e.desc = ENG;
+    else if (d.length < 20) e.desc = `Description must be at least 20 characters. It’s now ${fmt(d.length)}.`;
+    else if (d.length > 5000) e.desc = `Description must be 5,000 characters or fewer. It’s now ${fmt(d.length)}.`;
+    if (f.req.length < 1) e.req = 'Add at least 1 required skill.';
+    if (f.years.trim() !== '' && (!/^\d+$/.test(f.years.trim()) || +f.years > 60)) e.years = 'Enter a whole number from 0 to 60.';
+    if (!/^\d+$/.test(String(f.max).trim()) || +f.max < 1 || +f.max > 100) e.max = 'Enter a whole number from 1 to 100.';
+    const seen = {};
+    e.crit = f.crit.map(c => {
+      const r = {}, n = c.name.trim(), ds = c.desc.trim(), key = n.toLowerCase();
+      if (nonLatin(n)) r.name = ENG;
+      else if (!n) r.name = 'Enter a name for this criterion.';
+      else if (n.length > 150) r.name = `Name must be 150 characters or fewer. It’s now ${fmt(n.length)}.`;
+      else if (seen[key]) r.name = `Another criterion is already named “${n}”. Names must be unique.`;
+      if (n) seen[key] = true;
+      if (nonLatin(ds)) r.desc = ENG;
+      else if (!ds) r.desc = 'Add a description for this criterion.';
+      else if (ds.length > 550) r.desc = `Description must be 550 characters or fewer. It’s now ${fmt(ds.length)}.`;
+      return r;
+    });
+    return e;
+  }
+  errList(e) {
+    const out = [];
+    if (e.title) out.push(['title', e.title, 'basics']);
+    if (e.desc) out.push(['desc', e.desc, 'basics']);
+    if (e.req) out.push(['req', e.req, 'criteria']);
+    if (e.years) out.push(['years', e.years, 'criteria']);
+    (e.crit || []).forEach((r, i) => { if (r.name) out.push(['crit-name-' + i, `Criterion ${i + 1}: ${r.name}`, 'criteria']); if (r.desc) out.push(['crit-desc-' + i, `Criterion ${i + 1}: ${r.desc}`, 'criteria']); });
+    if (e.max) out.push(['max', e.max, 'apps']);
+    return out;
+  }
+  sig(f, ks) { return JSON.stringify(ks.map(k => k === 'crit' ? f.crit.map(c => [c.name.trim(), c.desc.trim()]) : (Array.isArray(f[k]) ? f[k] : String(f[k]).trim()))); }
+  diff(f) { const b = this.state.baseline, C = ['desc', 'req', 'pref', 'years', 'crit'], O = ['title', 'max']; const crit = this.sig(f, C) !== this.sig(b, C), other = this.sig(f, O) !== this.sig(b, O); return { crit, other, any: crit || other }; }
+  dirty(f) { return this.diff(f).any; }
+  setF(k, v) { this.setState(s => ({ f: { ...s.f, [k]: v } })); }
+  addSkill(key) {
+    const S = this.state, raw = S[key + 'In'].replace(/,+$/, '').trim();
+    if (!raw) return;
+    const other = key === 'req' ? 'pref' : 'req', low = raw.toLowerCase();
+    let err = '';
+    if (nonLatin(raw)) err = ENG;
+    else if (raw.length > 150) err = `Each skill must be 150 characters or fewer. This one is ${fmt(raw.length)}.`;
+    else if (S.f[key].some(s => s.toLowerCase() === low)) err = `“${raw}” is already in this list.`;
+    else if (S.f[other].some(s => s.toLowerCase() === low)) err = `“${raw}” is already in ${LISTS[other]}. A skill can be in only one list.`;
+    else if (S.f[key].length >= 20) err = `You can add up to 20 ${LISTS[key].toLowerCase()}.`;
+    if (err) { this.setState({ chipErr: { ...S.chipErr, [key]: err } }); return; }
+    this.setState({ f: { ...S.f, [key]: [...S.f[key], raw] }, [key + 'In']: '', chipErr: { ...S.chipErr, [key]: '' } });
+    this.say(`${raw} added to ${LISTS[key]}.`);
+  }
+  removeSkill(key, i) {
+    if (this.state.phase === 'saving') return;
+    const v = this.state.f[key][i];
+    this.setState(s => ({ f: { ...s.f, [key]: s.f[key].filter((_, j) => j !== i) }, chipErr: { ...s.chipErr, [key]: '' } }));
+    this.say(`${v} removed.`);
+  }
+  step(k, d, lo, hi) {
+    if (this.state.phase === 'saving') return;
+    const cur = String(this.state.f[k]).trim();
+    let n = cur === '' ? (d > 0 ? lo : null) : Math.min(hi, Math.max(lo, (parseInt(cur, 10) || 0) + d));
+    if (k === 'years' && cur === '0' && d < 0) n = '';
+    this.setF(k, n === null ? '' : String(n));
+  }
+  goTo(key) {
+    const sc = this.scrollRef.current, el = document.getElementById(key);
+    if (sc && el) sc.scrollTo({ top: el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 72, behavior: 'smooth' });
+  }
+  save = (e) => {
+    e && e.preventDefault && e.preventDefault();
+    const S = this.state;
+    const edit = this.props.mode === 'edit';
+    if (S.phase === 'saving' || S.phase === 'conflict') return;
+    if (edit && !this.dirty(S.f)) return;
+    const list = this.errList(this.validate(S.f));
+    if (list.length) {
+      this.setState({ submitted: true, focusKey: this.uid + '-summary' });
+      this.say(`${list.length} ${list.length === 1 ? 'field needs' : 'fields need'} changes before this role can be saved.`);
+      return;
+    }
+    this.setState({ submitted: true, phase: 'saving', toast: null });
+    clearTimeout(this.saveT);
+    const d = this.diff(S.f), v = d.crit ? S.version + 1 : S.version;
+    this.saveT = setTimeout(() => this.setState({ phase: 'done', toast: edit ? { kind: 'ok', title: 'Changes saved', body: d.crit ? `Version ${v} is now the current version.` : `Still version ${v}.` } : { kind: 'ok', title: 'Role created', body: 'Its public link is ready on the role page.' } }), 1400);
+  };
+  openDlg() { this.returnFocus = document.activeElement; this.setState({ dialog: 'discard', dlgShown: false }, () => setTimeout(() => { this.setState({ dlgShown: true }); const el = this.dialogRef.current && this.dialogRef.current.querySelector('[data-autofocus]'); el && el.focus(); }, 32)); }
+  closeDlg(after) { this.setState({ dlgShown: false }); setTimeout(() => { this.setState({ dialog: null }); this.returnFocus && this.returnFocus.focus && this.returnFocus.focus(); after && after(); }, 200); }
+  onDlgKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); this.closeDlg(); return; }
+    if (e.key !== 'Tab') return;
+    const els = Array.from(this.dialogRef.current.querySelectorAll('button'));
+    const first = els[0], last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+  renderVals() {
+    const S = this.state, P = this.props, dev = P.device || 'desktop';
+    const mobile = dev === 'mobile', desktop = dev === 'desktop';
+    const edit = P.mode === 'edit';
+    const uid = this.uid = `cr-${edit ? 'e' : 'c'}-${P.state || 'x'}-${dev}`;
+    const f = S.f, busy = S.phase === 'saving';
+    const all = this.validate(f);
+    const errs = S.submitted ? all : { crit: [] };
+    const list = S.submitted ? this.errList(errs) : [];
+    const field = (err) => ({ has: !!err, ok: !err, err: err || '', inv: err ? 'true' : 'false', border: err ? 'var(--tl-error)' : (busy ? 'var(--tl-border)' : 'var(--tl-border-control)') });
+    const dLen = f.desc.length;
+    const d = { ...field(errs.desc), countText: `${fmt(dLen)} / 5,000`, countColor: dLen > 5000 ? 'var(--tl-error)' : 'var(--tl-ink-muted)', countWeight: dLen > 5000 ? '600' : '400' };
+    const skills = ['req', 'pref'].map(key => {
+      const err = S.chipErr[key] || (key === 'req' ? errs.req : '') || '';
+      return {
+        label: LISTS[key], optional: key === 'pref' ? ' (optional)' : '', count: f[key].length, countAria: `${f[key].length} of 20`,
+        helper: key === 'req' ? '1 to 20 skills, up to 150 characters each. Press Enter or comma to add.' : 'Up to 20 skills. A skill can be in only one of the two lists.',
+        ph: key === 'req' ? 'e.g. PostgreSQL' : 'e.g. Terraform',
+        inputId: `${uid}-${key}`, msgId: `${uid}-${key}-msg`, value: S[key + 'In'],
+        has: !!err, ok: !err, err, inv: err ? 'true' : 'false', border: err ? 'var(--tl-error)' : (busy ? 'var(--tl-border)' : 'var(--tl-border-control)'),
+        chipBg: key === 'req' ? 'var(--tl-accent-tint)' : 'var(--tl-brass-tint)', chipFg: key === 'req' ? 'var(--tl-accent)' : 'var(--tl-brass-text)',
+        hasChips: f[key].length > 0,
+        chips: f[key].map((text, i) => ({ text, rmLabel: `Remove ${text}`, remove: () => this.removeSkill(key, i) })),
+        onChange: (e) => { const v = e.target.value; this.setState(s => ({ [key + 'In']: v, chipErr: { ...s.chipErr, [key]: '' } }), () => { if (v.endsWith(',')) this.addSkill(key); }); },
+        onKeyDown: (e) => { if (e.key === 'Enter') { e.preventDefault(); this.addSkill(key); } else if (e.key === 'Backspace' && !S[key + 'In'] && f[key].length) this.removeSkill(key, f[key].length - 1); }
+      };
+    });
+    const crit = f.crit.map((c, i) => {
+      const r = (errs.crit && errs.crit[i]) || {}, len = c.desc.length;
+      const update = (k) => (e) => { const v = e.target.value; this.setState(s => ({ f: { ...s.f, crit: s.f.crit.map((x, j) => j === i ? { ...x, [k]: v } : x) } })); };
+      return {
+        n: i + 1, name: c.name, desc: c.desc, title: c.name.trim() || `Criterion ${i + 1}`, groupLabel: `Criterion ${i + 1}`,
+        rmLabel: `Remove criterion ${i + 1}${c.name ? ': ' + c.name : ''}`, remove: () => { if (busy) return; this.setState(s => ({ f: { ...s.f, crit: s.f.crit.filter((_, j) => j !== i) } })); this.say(`Criterion ${i + 1} removed.`); },
+        nameId: `${uid}-crit-name-${i}`, nameMsgId: `${uid}-crit-name-${i}-msg`, descId: `${uid}-crit-desc-${i}`, descMsgId: `${uid}-crit-desc-${i}-msg`,
+        nameHas: !!r.name, nameOk: !r.name, nameErr: r.name || '', nameInv: r.name ? 'true' : 'false', nameBorder: r.name ? 'var(--tl-error)' : (busy ? 'var(--tl-border)' : 'var(--tl-border-control)'),
+        descHas: !!r.desc, descOk: !r.desc, descErr: r.desc || '', descInv: r.desc ? 'true' : 'false', descBorder: r.desc ? 'var(--tl-error)' : (busy ? 'var(--tl-border)' : 'var(--tl-border-control)'),
+        countText: `${fmt(len)} / 550`, countColor: len > 550 ? 'var(--tl-error)' : 'var(--tl-ink-muted)', countWeight: len > 550 ? '600' : '400',
+        onName: update('name'), onDesc: update('desc')
+      };
+    });
+    const secErr = { basics: 0, criteria: 0, apps: 0 }; list.forEach(x => secErr[x[2]]++);
+    const allList = this.errList(all), secBad = { basics: 0, criteria: 0, apps: 0 }; allList.forEach(x => secBad[x[2]]++);
+    const touchedApps = this.dirty(f);
+    const filled = { basics: !!f.title.trim() && !!f.desc.trim(), criteria: f.req.length > 0, apps: String(f.max).trim() !== '' && touchedApps };
+    const nav = [['basics', '1', 'Basics', 'Basics'], ['criteria', '2', 'Criteria', 'Criteria'], ['apps', '3', 'Applications', 'Applications']].map(([k, num, label]) => {
+      const cur = S.current === k, ec = secErr[k], done = !ec && !secBad[k] && filled[k];
+      const id = `${uid}-${k}`;
+      return { key: k, num, label: mobile ? label : `${label}`, href: '#' + id, cur: cur ? 'step' : undefined,
+        aria: `${num}. ${label}${ec ? `, ${ec} ${ec === 1 ? 'error' : 'errors'}` : (done ? ', complete' : '')}`,
+        bg: cur ? 'var(--tl-accent-tint)' : 'transparent', fg: cur ? 'var(--tl-accent-hover)' : 'var(--tl-ink)',
+        tileBg: ec ? 'var(--tl-error-tint)' : (done ? 'var(--tl-success-tint)' : (cur ? 'var(--tl-accent)' : 'var(--tl-surface-alt)')),
+        tileFg: ec ? 'var(--tl-error)' : (done ? 'var(--tl-success)' : (cur ? 'var(--tl-text-on-accent)' : 'var(--tl-ink-muted)')),
+        showNum: !done, done, hasErr: ec > 0, errText: `${ec} ${ec === 1 ? 'error' : 'errors'}`,
+        go: (e) => { e.preventDefault(); this.setState({ current: k }); this.goTo(id); } };
+    });
+    const reqN = f.req.length, cN = f.crit.length, yv = f.years.trim(), mv = String(f.max).trim();
+    const namedCrit = f.crit.map(c => c.name.trim()).filter(Boolean);
+    const sum = {
+      reqEmpty: reqN === 0, reqHas: reqN > 0, reqCount: String(reqN), reqChips: f.req.slice(0, 3), reqMore: reqN > 3, reqMoreText: `+${reqN - 3} more`,
+      pref: f.pref.length ? String(f.pref.length) : 'Not set yet', prefW: f.pref.length ? '600' : '400', prefFg: f.pref.length ? 'var(--tl-ink)' : 'var(--tl-ink-muted)',
+      years: yv === '' ? 'No minimum' : (/^\d+$/.test(yv) && +yv <= 60 ? `${yv}+ years` : '—'),
+      crit: cN ? String(cN) : 'Not set yet', critW: cN ? '600' : '400', critFg: cN ? 'var(--tl-ink)' : 'var(--tl-ink-muted)',
+      critHasNames: namedCrit.length > 0, critNames: namedCrit.slice(0, 3).join(' · ') + (namedCrit.length > 3 ? ` · +${namedCrit.length - 3} more` : ''),
+      max: mv === '' ? 'Not set yet' : mv, maxW: mv ? '600' : '400', maxFg: mv ? 'var(--tl-ink)' : 'var(--tl-ink-muted)'
+    };
+    const used = P.roleCount ?? 4, MAX = 5;
+    const ticks = Array.from({ length: MAX }, (_, i) => ({ bg: i < used ? 'var(--tl-accent-graphic)' : (i === used ? 'var(--tl-accent-graphic)' : 'var(--tl-seg-track)'), op: i === used ? 0.45 : 1 }));
+    const yN = yv === '' ? null : parseInt(yv, 10), mN = mv === '' ? null : parseInt(mv, 10);
+    const dlgOn = S.dialog && S.dlgShown;
+    const gutter = mobile ? '20px' : (desktop ? '40px' : '24px');
+    const T = S.toast, ok = T && T.kind === 'ok';
+    const toastOn = !!T && S.shown;
+    const dis = 'var(--tl-ink-disabled)', en = 'var(--tl-ink)';
+    const conflict = S.phase === 'conflict', df = this.diff(f), noChanges = edit && !df.any;
+    const missing = []; if (!f.title.trim()) missing.push('Title'); if (!f.desc.trim()) missing.push('Description'); if (!f.req.length) missing.push('Required skills'); if (!String(f.max).trim()) missing.push('Maximum applications');
+    const rd0 = conflict ? { ready: false, notReady: true, lead: 'This role changed since you opened it. ', rest: 'Reload to continue.', icon: ICON('triangle-alert'), tone: 'warn' } : noChanges ? { ready: false, notReady: true, lead: 'No changes yet', rest: '', icon: ICON('pencil') }
+      : (missing.length ? { ready: false, notReady: true, lead: `${missing.length} ${missing.length === 1 ? 'thing' : 'things'} left: `, rest: missing.join(', '), icon: ICON('circle-dashed') }
+      : { ready: true, notReady: false, readyText: edit ? 'Ready to save' : 'Ready to create', lead: '', rest: '', icon: '' });
+    const warn = rd0.tone === 'warn';
+    const rd = { ...rd0, leadFg: warn ? 'var(--tl-brass-text)' : 'var(--tl-ink)', restFg: warn ? 'var(--tl-brass-text)' : 'var(--tl-ink-muted)', iconFg: warn ? 'var(--tl-brass-text)' : 'var(--tl-ink-muted)' };
+    const doneCount = nav.filter(n => n.done).length;
+    const blocked = conflict || noChanges;
+    const next = S.version + 1;
+    let verLead, verRest;
+    if (df.crit) { verLead = `Saving will create version ${next}.`; verRest = 'You changed the description or criteria.'; }
+    else if (df.other) { verLead = `Saving keeps version ${S.version}.`; verRest = 'Changing only the title or maximum applications doesn’t create a new version.'; }
+    else { verLead = `Version ${S.version}.`; verRest = `Changing the description or any criteria creates version ${next}. Changing only the title or maximum applications doesn’t.`; }
+    const set = (v) => ({ w: '600', fg: 'var(--tl-ink)', value: v }), unset = (t) => ({ w: '400', fg: 'var(--tl-ink-muted)', value: t || 'Not set yet' });
+    const sumRows = [
+      { label: 'Required skills', icon: ICON('circle-check'), ...(reqN ? set(String(reqN)) : unset()), hasChips: reqN > 0, chips: f.req.slice(0, 3), more: reqN > 3, moreText: `+${reqN - 3} more`, hasNames: false, names: '' },
+      { label: 'Preferred skills', icon: ICON('circle-plus'), ...(f.pref.length ? set(String(f.pref.length)) : unset()), hasChips: false, chips: [], more: false, moreText: '', hasNames: false, names: '' },
+      { label: 'Minimum experience', icon: ICON('briefcase'), ...(yv === '' ? unset('No minimum') : (/^\d+$/.test(yv) && +yv <= 60 ? set(`${yv}+ years`) : unset('—'))), hasChips: false, chips: [], more: false, moreText: '', hasNames: false, names: '' },
+      { label: 'Custom criteria', icon: ICON('list-checks'), ...(cN ? set(String(cN)) : unset()), hasChips: false, chips: [], more: false, moreText: '', hasNames: namedCrit.length > 0, names: sum.critNames },
+      { label: 'Maximum applications', icon: ICON('inbox'), ...(mv ? set(mv) : unset()), hasChips: false, chips: [], more: false, moreText: '', hasNames: false, names: '' }
+    ];
+    const toastItem = this.state.toast || null, toastDev = dev;
+    return { toastItem, toastDev, phVariant: edit ? 'context' : 'title',
+      isEdit: edit, isCreate: !edit, roleTitle: S.baseline.title || f.title || 'Senior Backend Engineer', crumbCur: edit ? 'Edit' : 'Create role',
+      heading: edit ? 'Edit role' : 'Create role',
+      subtitle: edit ? 'Changes apply to new evaluations. Earlier versions stay in History.' : 'Describe the role and set the criteria every application is evaluated against.',
+      isConflict: conflict, bannerDir: mobile ? 'column' : 'row', bannerAlign: mobile ? 'stretch' : 'center',
+      reload: () => { this.setState({ ...this.preset({ mode: P.mode, state: 'empty' }), phase: 'idle', toast: { kind: 'nav', title: 'Role reloaded', body: 'You’re now editing the latest version.' } }); },
+      showVerPanel: edit && desktop && !conflict, showVerInline: edit && !desktop, showVerBar: edit && !desktop && !mobile && !conflict && !noChanges, verShort: df.crit ? '' : (df.other ? '' : ''), verLead, verRest, verIconColor: df.crit ? 'var(--tl-accent)' : 'var(--tl-ink-muted)',
+      progressText: `${doneCount} of 3 sections done`, doneCount: String(doneCount), progressTf: `scaleX(${doneCount / 3})`,
+      sumRows, rd,
+      cta: edit ? 'Save changes' : 'Create role', busyText: edit ? 'Saving…' : 'Creating…', busyLabel: edit ? 'Saving changes' : 'Creating role',
+      ctaDis: blocked ? 'true' : 'false', ctaBd: blocked ? 'var(--tl-border)' : 'var(--tl-accent)', ctaBg: blocked ? 'var(--tl-surface-alt)' : 'var(--tl-accent)', ctaFg: blocked ? 'var(--tl-ink-disabled)' : 'var(--tl-text-on-accent)',
+      ctaCursor: blocked ? 'not-allowed' : 'pointer', ctaHover: blocked ? '' : 'background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)',
+      showFloat: !desktop, fbPad: mobile ? '8px 8px 8px 16px' : '12px 12px 12px 20px', fbDir: mobile ? 'column' : 'row', fbAlign: mobile ? 'stretch' : 'center', fbGap: mobile ? '4px' : '16px',
+      fbBtnDir: 'row', fbBtnGap: mobile ? '4px' : '8px', fbBtnW: 'auto', ctaFlex: mobile ? '1 1 auto' : '0 0 auto', rdWs: mobile ? 'nowrap' : 'normal',
+      dlgTitle: edit ? 'Discard your changes?' : 'Discard this role?',
+      scrollRef: this.scrollRef, dialogRef: this.dialogRef, onScroll: this.onScroll, device: dev, gutter,
+      isSuccess: S.phase === 'done', notSuccess: S.phase !== 'done',
+      headPad: mobile ? `24px ${gutter} 16px` : `32px ${gutter} 20px`,
+      mainPad: mobile ? `16px ${gutter} 28px` : (desktop ? `8px ${gutter} 40px` : `20px ${gutter} 36px`),
+      cols: desktop ? 'minmax(0,1fr) 340px' : 'minmax(0,1fr)', colGap: desktop ? '40px' : '0', showPanel: desktop, showStrip: !desktop,
+      stripH: mobile ? '44px' : '40px', stripCols: mobile ? 'auto auto auto' : 'repeat(3,minmax(0,1fr))', stripPadX: mobile ? '7px' : '6px', cardGap: mobile ? '16px' : '24px', cardPad: mobile ? '20px 16px' : '28px', critPad: mobile ? '14px' : '18px',
+      enterOp: S.shown ? 1 : 0, enterTf: S.shown ? 'translateY(0)' : 'translateY(var(--tl-rise))',
+      h1Size: mobile ? '30px' : 'var(--tl-h1-size)', h1Lh: mobile ? '36px' : 'var(--tl-h1-lh)',
+      roleOf: `This will be role ${Math.min(used + 1, MAX)} of ${MAX}`, ticks,
+      ids: { h1: uid + '-h1', summary: uid + '-summary', basics: uid + '-basics', basicsH: uid + '-basics-h', criteria: uid + '-criteria', criteriaH: uid + '-criteria-h', apps: uid + '-apps', appsH: uid + '-apps-h', title: uid + '-title', titleMsg: uid + '-title-msg', titleDesc: uid + '-title-msg', desc: uid + '-desc', descMsg: uid + '-desc-msg', descPublic: uid + '-desc-public', descCount: uid + '-desc-count', descFormat: uid + '-desc-format', descDesc: [uid + '-desc-msg', uid + '-desc-format'].join(' '), years: uid + '-years', yearsMsg: uid + '-years-msg', max: uid + '-max', maxMsg: uid + '-max-msg', critLabel: uid + '-crit-label', critHelp: uid + '-crit-help', critAdd: uid + '-crit-add', ver: uid + '-ver', dlgT: uid + '-dlg-t', dlgD: uid + '-dlg-d' },
+      f, t: field(errs.title), d, y: field(errs.years), m: field(errs.max), skills, crit, nav, sum,
+      critCount: f.crit.length, canAddCrit: f.crit.length < 10, critFull: f.crit.length >= 10,
+      addCrit: () => { if (busy) return; const id = 'c' + (++seq); this.setState(s => ({ f: { ...s.f, crit: [...s.f.crit, { id, name: '', desc: '' }] } }), () => this.setState({ focusKey: uid + '-crit-name-' + (this.state.f.crit.length - 1) })); },
+      on: { title: (e) => this.setF('title', e.target.value), desc: (e) => this.setF('desc', e.target.value), years: (e) => this.setF('years', e.target.value), max: (e) => this.setF('max', e.target.value) },
+      yearsDec: () => this.step('years', -1, 0, 60), yearsInc: () => this.step('years', 1, 0, 60),
+      yearsDecDis: yN === null || busy ? 'true' : 'false', yearsIncDis: (yN !== null && yN >= 60) || busy ? 'true' : 'false',
+      yearsDecFg: yN === null || busy ? dis : en, yearsIncFg: (yN !== null && yN >= 60) || busy ? dis : en,
+      maxDec: () => this.step('max', -1, 1, 100), maxInc: () => this.step('max', 1, 1, 100),
+      maxDecDis: (mN !== null && mN <= 1) || busy ? 'true' : 'false', maxIncDis: (mN !== null && mN >= 100) || busy ? 'true' : 'false',
+      maxDecFg: (mN !== null && mN <= 1) || busy ? dis : en, maxIncFg: (mN !== null && mN >= 100) || busy ? dis : en,
+      quick: [25, 50, 100].map(v => { const on = mv === String(v); return { v: String(v), aria: `${v} applications`, pressed: on ? 'true' : 'false', bg: on ? 'var(--tl-accent-tint)' : 'var(--tl-surface)', fg: on ? 'var(--tl-accent-hover)' : 'var(--tl-ink)', bd: on ? 'var(--tl-accent)' : 'var(--tl-border-control)', pick: () => { if (!busy) this.setF('max', String(v)); } }; }),
+      quickH: mobile ? '44px' : '36px',
+      busy, notBusy: !busy, busyAria: busy ? 'true' : 'false', fieldBg: busy ? 'var(--tl-surface-alt)' : 'var(--tl-surface)', fieldFg: busy ? 'var(--tl-ink-muted)' : 'var(--tl-ink)',
+      ctrlH: mobile ? '48px' : '44px', ctrlFs: mobile ? '16px' : 'var(--tl-body-size)', descRows: mobile ? 8 : 7,
+      chipH: mobile ? '44px' : '32px', chipX: mobile ? '40px' : '28px', quietH: mobile ? '44px' : '36px', quietPx: mobile ? '0' : '12px', notMobile: !mobile, critHeadPt: '0',
+      hasSummary: list.length > 0, summaryText: `${list.length} ${list.length === 1 ? 'field needs' : 'fields need'} changes before this role can be saved.`,
+      errLinks: list.map(([k, text]) => ({ text, href: `#${uid}-${k}`, go: (e) => { e.preventDefault(); const el = document.getElementById(`${uid}-${k}`); el && el.focus(); } })),
+      barPad: mobile ? `12px ${gutter} 16px` : `14px ${gutter}`, barDir: mobile ? 'column' : 'row', barGap: mobile ? '8px' : '10px',
+      btnH: mobile ? '44px' : '40px', ctaOrder: 1, cancelOrder: 0,
+      cancelFg: busy ? dis : en, cancelCursor: busy ? 'not-allowed' : 'pointer',
+      save: this.save,
+      cancel: (e) => { e && e.preventDefault && e.preventDefault(); if (busy) return; if (this.dirty(f)) this.openDlg(); else this.setState({ toast: { kind: 'nav', title: 'Back to Roles', body: '/roles' } }); },
+      dlgOpen: !!S.dialog, dlg: { op: dlgOn ? 1 : 0, tf: dlgOn ? 'translateY(0) scale(1)' : 'translateY(var(--tl-rise)) scale(0.98)', focusRing: P.state === 'discard' ? 'var(--tl-focus-outline)' : 'none' },
+      dlgDir: mobile ? 'column-reverse' : 'row', onDlgKey: this.onDlgKey,
+      keep: () => this.closeDlg(), discard: () => this.closeDlg(() => this.setState({ toast: { kind: 'nav', title: 'Back to Roles', body: '/roles' } })),
+      announce: S.announce, noNav: (e) => e.preventDefault(),
+      toastBottom: S.phase === 'done' || desktop ? '20px' : (mobile ? '120px' : '108px'), toastL: mobile ? '20px' : 'auto',
+      dismissToast: () => this.setState({ toast: null }),
+      toast: { role: T && T.kind === 'err' ? 'alert' : 'status', title: T ? T.title : '', body: T ? T.body : '',
+        bg: ok ? 'var(--tl-success-tint)' : (T && T.kind === 'err' ? 'var(--tl-error-tint)' : 'var(--tl-surface-alt)'),
+        fg: ok ? 'var(--tl-success)' : (T && T.kind === 'err' ? 'var(--tl-error)' : 'var(--tl-ink-muted)'),
+        icon: ICON(ok ? 'check' : (T && T.kind === 'err' ? 'circle-alert' : 'arrow-right')),
+        op: toastOn ? 1 : 0, tf: toastOn ? 'translateY(0)' : 'translateY(var(--tl-rise))', pe: toastOn ? 'auto' : 'none' }
+    };
+  }
+}
+</script>
+</body>
+</html>

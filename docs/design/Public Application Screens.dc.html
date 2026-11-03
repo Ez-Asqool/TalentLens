@@ -20,8 +20,8 @@ a:hover{color:var(--tl-accent-hover)}
 </helmet>
 <section id="spec3" style="padding:var(--tl-space-12);display:flex;flex-direction:column;gap:var(--tl-space-8)">
   <header style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-content)">
-    <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Ivory &amp; Emerald · Spec 3 · Public application</span>
-    <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-display-size);line-height:var(--tl-display-lh);font-weight:var(--tl-display-weight);letter-spacing:var(--tl-display-track)">Public application page</h1>
+    <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Peach &amp; Orange · Spec 3 · Public application</span>
+    <h1 style="margin:0;font-size:var(--tl-display-size);line-height:var(--tl-display-lh);font-weight:var(--tl-display-weight);letter-spacing:var(--tl-display-track)">Public application page</h1>
     <p style="margin:0;max-width:var(--tl-width-prose);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Route /apply/{token}. Rows are states; columns are Desktop 1280, Tablet 834 and Mobile 390. Every frame is live: type, choose or drop a PDF, remove it, tick the consent box and submit. Jump to <a href="#copy">Copy</a>, <a href="#notes">Assumptions, gaps &amp; non-token values</a>.</p>
   </header>
 
@@ -29,14 +29,14 @@ a:hover{color:var(--tl-accent-hover)}
     <div id="{{ g.anchor }}" style="display:flex;flex-direction:column;gap:var(--tl-space-6)">
       <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5);border-bottom:1px solid var(--tl-border-control);padding-bottom:var(--tl-space-1_5)">
         <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">{{ g.kicker }}</span>
-        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight)">{{ g.title }}</h2>
+        <h2 style="margin:0;font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight)">{{ g.title }}</h2>
         <p style="margin:0;max-width:var(--tl-width-prose);font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)">{{ g.note }}</p>
       </div>
       <sc-for list="{{ g.rows }}" as="row" hint-placeholder-count="4">
         <div id="{{ row.anchor }}" style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
           <div style="display:flex;align-items:baseline;gap:var(--tl-space-1_5);border-bottom:1px solid var(--tl-border);padding-bottom:var(--tl-space-1_5)">
             <span style="font-size:var(--tl-overline-size);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);color:var(--tl-brass-text)">{{ row.num }}</span>
-            <h3 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ row.title }}</h3>
+            <h3 style="margin:0;font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ row.title }}</h3>
             <span style="font-size:var(--tl-small-size);color:var(--tl-ink-muted)">{{ row.sub }}</span>
           </div>
           <div style="display:flex;gap:var(--tl-space-6);align-items:flex-start">
@@ -56,7 +56,7 @@ a:hover{color:var(--tl-accent-hover)}
 
   <div id="copy" style="max-width:var(--tl-width-content);display:flex;flex-direction:column;gap:var(--tl-space-3);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);padding:var(--tl-space-5)">
     <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
-      <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">Copy</h2>
+      <h2 style="margin:0;font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight)">Copy</h2>
       <p style="margin:0;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted)">Every text, label and message on this page. {curly} parts are filled in at runtime. English only.</p>
     </div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,2.6fr);gap:var(--tl-space-1) var(--tl-space-4)">
@@ -74,7 +74,7 @@ a:hover{color:var(--tl-accent-hover)}
   <div id="notes" style="max-width:var(--tl-width-content);display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--tl-space-3)">
     <sc-for list="{{ notes }}" as="n" hint-placeholder-count="3">
       <div style="display:flex;flex-direction:column;gap:var(--tl-space-2);background:var(--tl-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius-md);padding:var(--tl-space-4)">
-        <h2 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ n.title }}</h2>
+        <h2 style="margin:0;font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight)">{{ n.title }}</h2>
         <ol style="margin:0;padding-left:var(--tl-space-3);display:flex;flex-direction:column;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh)">
           <sc-for list="{{ n.items }}" as="it" hint-placeholder-count="6"><li style="text-wrap:pretty">{{ it }}</li></sc-for>
         </ol>
@@ -86,7 +86,7 @@ a:hover{color:var(--tl-accent-hover)}
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   renderVals() {
-    const D = { desktop: ['Desktop 1280', '1280px', '800px'], tablet: ['Tablet 834', '834px', '1000px'], mobile: ['Mobile 390', '390px', '844px'] };
+    const D = { desktop: ['Desktop 1280', '1280px', '800px'], tablet: ['Tablet 834', '834px', '1000px'], mobile: ['Mobile 360', '360px', '780px'] };
     const cell = (num, title, device, state, o = {}) => {
       const [cap, w, h] = D[device];
       return { device, state, caption: o.caption ? `${cap} · ${o.caption}` : cap, label: `${num} ${title} · ${cap}`, desc: o.desc || 'normal', scrollY: o.scrollY || 0,
@@ -95,7 +95,7 @@ class Component extends DCLogic {
     const R = (num, title, sub, state, devs = ['desktop', 'tablet', 'mobile'], o) => ({ anchor: 'r-' + num, num, title, sub, cells: devs.map(d => cell(num, title, d, state, o)) });
     const DM = ['desktop', 'mobile'];
     const groups = [
-      { anchor: 'page', kicker: '1 · Page', title: 'Loading, form and submit', note: 'Desktop: role text in 6 of 12 columns (reading measure 27em, about 64–68 characters per line), one empty column, form card in 5, both starting on the same top line; the card is sticky 16px from the top. Tablet and mobile: one column, title with an Apply now button, the description, a divider and “Ready to apply?”, then the form; fields are 48px tall. The description is rendered as text only: paragraphs, kept line breaks and bullet lines.',
+      { anchor: 'page', kicker: '1 · Page', title: 'Loading, form and submit', note: 'Desktop: role text in 6 of 12 columns (reading measure 27em), one empty column, form card in 5, both starting on the same top line; the card is sticky 16 px from the top while a long description scrolls. Tablet and mobile: one centred 680 px column with the 24 / 20 px gutters: title with an Apply now button, the description, a divider and “Ready to apply?”, then the form; fields are 48 px tall. Own header with the TalentLens wordmark (not a link). The description is rendered as text only: paragraphs, kept line breaks and bullet lines.',
         rows: [
           R('A01', 'Loading', 'Skeleton for title, description and form', 'loading'),
           R('A02', 'Form · empty', 'Drop area on desktop, Choose PDF button on tablet and mobile', 'empty'),

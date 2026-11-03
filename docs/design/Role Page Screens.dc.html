@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<title>TalentLens — Role page</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:#EDE3DA;color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+</style>
+</helmet>
+<section id="1" style="padding:96px;display:flex;flex-direction:column;gap:64px">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--tl-accent)">Peach &amp; Orange · Roles</span>
+    <h1 style="margin:0;font-size:40px;line-height:46px;font-weight:600;letter-spacing:-0.01em">Role page</h1>
+    <p style="margin:0;max-width:820px;font-size:15px;line-height:24px;color:var(--tl-ink-muted);text-wrap:pretty">Header like Candidate Details: title, status and created date on the left; Candidates (primary), Edit and Delete on the right. Desktop: Description and Criteria on the left (7 of 12), Public link and Applications on the right (5 of 12). Tablet and mobile: one column, link card first. Status rule: Paused (applications off) wins over Full; otherwise Full when the maximum is reached; otherwise Accepting. Page states at 1280 with the sidebar, 1280 with the rail, 834 (rail) and 360; the drawer open once at 834 and 360; dialogs and toasts at 1280 and 360. Inside the App Shell: the role is the open and current item, its Candidates and History visible. Toasts sit at the top of the content area, centred on the content (not the viewport) 16 px under the header (full content width minus the gutter on tablet and phone), below the sidebar and the drawer in stacking order, stack downward with a 12 px gap, newest first, and stay 10 s; the bar along the bottom runs right to left and pauses on hover or focus. Toast frames on the boards loop so they stay visible.</p>
+  </header>
+  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="16">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--tl-card-edge);padding-bottom:12px">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;color:var(--tl-accent)">{{ row.num }}</span>
+        <h2 style="margin:0;font-size:23px;line-height:30px;font-weight:600">{{ row.title }}</h2>
+      </div>
+      <div style="display:flex;gap:48px;align-items:flex-start">
+        <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;line-height:16px;color:var(--tl-ink-muted)">{{ c.caption }}</span>
+            <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-card-edge);border-radius:10px;overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+              <dc-import name="App Shell" device="{{ c.device }}" page="{{ c.page }}" role="sbe" nav="{{ c.nav }}" sidebar="{{ c.sidebar }}" drawer="{{ c.drawer }}" menu="{{ c.menu }}" role-status="{{ c.roleStatus }}" full-name="{{ c.fullName }}" hint-size="100%,100%" style="width:100%;height:100%"><dc-import name="Role Page" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" toast-demo="{{ c.toastDemo }}" hint-size="100%,100%" style="flex:1;min-height:0;width:100%;height:100%"></dc-import></dc-import>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const COL = { xl: ['desktop', '1280px', '1280 · sidebar', 'expanded', 'closed'], rail: ['desktop', '1280px', '1280 · rail', 'collapsed', 'closed'], tab: ['tablet', '834px', '834 · rail', 'collapsed', 'closed'], ph: ['mobile', '360px', '360', 'collapsed', 'closed'], tabOpen: ['tablet', '834px', '834 · drawer open', 'collapsed', 'open'], phOpen: ['mobile', '360px', '360 · drawer open', 'collapsed', 'open'] };
+    const SH = (k) => ({ device: COL[k][0], w: COL[k][1], cap: COL[k][2], sidebar: COL[k][3], drawer: COL[k][4] });
+    const FOUR = ['xl', 'rail', 'tab', 'ph'], TWOC = ['xl', 'ph'], OPEN = ['tabOpen', 'phOpen'];
+    const H = { desktop: '900px', tablet: '1000px', mobile: '780px' };
+    const ALL = FOUR, TWO = TWOC;
+    const def = [
+      ['loading', 'Loading', ALL], ['error', 'Error · Try again', ALL], ['notFound', 'Role not found', ALL],
+      ['accepting', 'Loaded · Accepting', ALL], ['accepting', 'Sidebar · drawer open', OPEN], ['paused', 'Loaded · Paused (applications turned off)', ALL], ['full', 'Loaded · Full (50 / 50)', ALL],
+      ['copied', 'Copy link · “Link copied”', TWO],
+      ['deleteConfirm', 'Delete role · confirm (Cancel focused first)', TWO], ['deleteNone', 'Delete role · no candidates yet', TWO], ['deleteBusy', 'Delete role · busy', TWO], ['deleteFailed', 'Delete role · failed', TWO],
+      ['regenConfirm', 'Regenerate link · confirm', TWO], ['regenBusy', 'Regenerate link · busy', TWO], ['regenFailed', 'Regenerate link · failed', TWO],
+      ['toastSuccess', 'Toast · success (new link created)', TWO], ['toastError', 'Toast · error (switch couldn’t be updated)', TWO],
+      ['toastSuccess', 'Toast · running (bar shrinks right to left over 10 s)', ['xl'], ''], ['toastSuccess', 'Toast · paused on hover (bar stopped at 60%)', ['xl'], 'hover'], ['toastSuccess', 'Toast · paused on focus (focus on Dismiss, bar stopped at 60%)', ['xl'], 'focus']
+    ];
+    return { rows: def.map(([state, title, keys, toastDemo], i) => { const num = String(i + 1).padStart(2, '0'); return { num, title, cells: keys.map(k => { const sh = SH(k); return { ...sh, state, toastDemo: toastDemo || '', nav: 'ready', menu: 'closed', roleStatus: state === 'paused' ? 'paused' : (state === 'full' ? 'full' : 'accepting'), fullName: 'Sara Lindqvist', page: state === 'notFound' ? 'notFound' : 'role', h: H[sh.device], caption: sh.cap, label: `${num} ${title.split(' · ')[0]} · ${sh.cap}` }; }) }; }) };
+  }
+}
+</script>
+</body>
+</html>

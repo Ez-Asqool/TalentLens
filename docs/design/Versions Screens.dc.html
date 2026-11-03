@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<title>TalentLens — Versions</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:#EDE3DA;color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+</style>
+</helmet>
+<section id="1" style="padding:96px;display:flex;flex-direction:column;gap:64px">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--tl-accent)">Peach &amp; Orange · History</span>
+    <h1 style="margin:0;font-size:40px;line-height:46px;font-weight:600;letter-spacing:-0.01em">Versions list and Version details</h1>
+    <p style="margin:0;max-width:820px;font-size:15px;line-height:24px;color:var(--tl-ink-muted);text-wrap:pretty">Inside the App Shell: History is current on the versions list, the version itself on Version details. Page header with the role title as the context line, then the title, status and meta line; no breadcrumb, no back link. Content to the right of the sidebar with the 40 / 24 / 20 px gutters. Version details: the criteria card, then the candidates evaluated with this version in one white card of soft white rows (same row language as the Candidate list), score and fit in aligned columns, a checkbox on every row (“Select {name} for comparison”). The selection bar is pinned to the bottom on mobile. Frames are real viewports; rows marked “candidates” open scrolled to the list. Every state at 1280, 834 and 360.</p>
+  </header>
+  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="12">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--tl-card-edge);padding-bottom:12px">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;color:var(--tl-accent)">{{ row.num }}</span>
+        <h2 style="margin:0;font-size:23px;line-height:30px;font-weight:600">{{ row.title }}</h2>
+      </div>
+      <div style="display:flex;gap:48px;align-items:flex-start">
+        <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;line-height:16px;color:var(--tl-ink-muted)">{{ c.caption }}</span>
+            <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-card-edge);border-radius:10px;overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+<sc-if value="{{ c.useShell }}" hint-placeholder-val="{{ true }}"><dc-import name="App Shell" device="{{ c.device }}" page="{{ c.page }}" role="{{ c.role }}" version="{{ c.version }}" sidebar="{{ c.sidebar }}" drawer="{{ c.drawer }}" hint-size="100%,100%" style="width:100%;height:100%">
+              <sc-if value="{{ c.isList }}" hint-placeholder-val="{{ true }}"><dc-import name="History Versions" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" hint-size="100%,100%" style="flex:1;min-height:0;width:100%;height:100%"></dc-import></sc-if>
+              <sc-if value="{{ c.isVer }}" hint-placeholder-val="{{ false }}"><dc-import name="Version Details" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" scroll="{{ c.scroll }}" hint-size="100%,100%" style="flex:1;min-height:0;width:100%;height:100%"></dc-import></sc-if></dc-import></sc-if>
+
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const SHELL_COLS = { xl: ['desktop', '1280px', '1280 · sidebar', 'expanded', 'closed'], rail: ['desktop', '1280px', '1280 · rail', 'collapsed', 'closed'], tab: ['tablet', '834px', '834 · rail', 'collapsed', 'closed'], ph: ['mobile', '360px', '360', 'collapsed', 'closed'], tabOpen: ['tablet', '834px', '834 · drawer open', 'collapsed', 'open'], phOpen: ['mobile', '360px', '360 · drawer open', 'collapsed', 'open'] };
+const SHELL_H = { desktop: '900px', tablet: '1100px', mobile: '780px' };
+const shellCell = (c, k, info) => { const [device, w, cap, sidebar, drawer] = SHELL_COLS[k]; const i = info(c) || {}; const keepH = c.h && c.h !== 'auto' && c.device === device; return { ...c, device, w, h: keepH ? c.h : SHELL_H[device], frame: 'fixed', ih: '100%', sidebar, drawer, caption: cap, label: String(c.label || '').replace(c.caption, cap), page: i.page, role: i.role || 'sbe', version: i.version || 2, kind: i.kind || i.page, useShell: i.page !== 'none', noShell: i.page === 'none' }; };
+const shellRows = (rows, info, seen = {}) => { const out = []; rows.forEach(row => { const cells = []; (row.cells || []).forEach(c => { const i = info(c) || {}; if (i.page === 'none') { cells.push({ ...c, useShell: false, noShell: true }); return; } const ks = c.device === 'desktop' ? ['xl', 'rail'] : (c.device === 'tablet' ? ['tab'] : ['ph']); ks.forEach(k => cells.push(shellCell(c, k, info))); }); out.push({ ...row, cells }); const first = (row.cells || []).find(c => { const i = info(c) || {}; return i.page !== 'none' && !seen[i.kind || i.page]; }); if (first) { const i = info(first); seen[i.kind || i.page] = 1; out.push({ ...row, num: row.num + '·D', title: (row.title || '') + ' · drawer open', note: 'Sidebar as a drawer over the page', hasSwitch: false, cells: ['tabOpen', 'phOpen'].map(k => shellCell(first, k, info)) }); } }); return out; };
+class Component extends DCLogic {
+  renderVals() {
+    const D = { desktop: ['1280px', '900px', '1280'], tablet: ['834px', '1000px', '834'], mobile: ['360px', '780px', '360'] };
+    const def = [
+      ['list', 'loading', 'Versions list · Loading', 'top'], ['list', 'error', 'Versions list · Error · Try again', 'top'], ['list', 'notFound', 'Versions list · Role not found', 'top'], ['list', 'loaded', 'Versions list · Loaded', 'top'],
+      ['ver', 'loading', 'Version details · Loading', 'top'], ['ver', 'pageError', 'Version details · Error · Try again', 'top'], ['ver', 'notFound', 'Version details · Version not found', 'top'],
+      ['ver', 'loaded', 'Version details · Criteria card', 'top'],
+      ['ver', 'loaded', 'Candidates · Filters closed · no filters', 'candidates'], ['ver', 'filtersOpen', 'Candidates · Filters open', 'candidates'], ['ver', 'filtered', 'Candidates · Filters closed · 2 active', 'candidates'], ['ver', 'listLoading', 'Candidates · Loading', 'candidates'], ['ver', 'error', 'Candidates · Error', 'candidates'], ['ver', 'empty', 'Candidates · Empty', 'candidates'], ['ver', 'noMatch', 'Candidates · No matches · filters closed', 'candidates'],
+      ['ver', 'sel3', 'Selection · 3 selected · Compare', 'candidates'], ['ver', 'selLimit', 'Selection · limit reached', 'candidates'], ['ver', 'selHidden', 'Selection · “not shown on this page” note', 'candidates']
+    ];
+    return { rows: shellRows(def.map(([kind, state, title, scroll], i) => { const num = String(i + 1).padStart(2, '0'); return { num, title, cells: ['desktop', 'tablet', 'mobile'].map(d => ({ isList: kind === 'list', isVer: kind === 'ver', state, scroll, device: d, w: D[d][0], h: D[d][1], caption: D[d][2] + (scroll === 'candidates' ? ' · candidates' : ''), label: `${num} ${title.split(' · ')[0]} · ${D[d][2]}` })) }; }), c => c.isList ? { page: c.state === 'notFound' ? 'notFound' : 'history', kind: 'history' } : { page: c.state === 'notFound' ? 'history' : 'version', version: 2, kind: 'version' }) };
+  }
+}
+</script>
+</body>
+</html>

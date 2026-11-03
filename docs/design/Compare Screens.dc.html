@@ -22,7 +22,7 @@ a:hover{color:var(--tl-accent-hover)}
   <header style="display:flex;flex-direction:column;gap:var(--tl-space-1);max-width:var(--tl-width-prose)">
     <span style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-brass-text)">Ivory &amp; Emerald · Spec 7 · Comparison (recruiter)</span>
     <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h1-size);line-height:var(--tl-h1-lh);font-weight:var(--tl-h1-weight);letter-spacing:var(--tl-h1-track)">Selection bar &amp; comparison dialog</h1>
-    <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Rows are states. Columns: Desktop 1280, Tablet 834, Mobile 390. Each frame is the live Version details page, scrolled to its candidates. Every frame works: tick candidates, press Compare, close with the button or Escape. Sample: Senior Backend Engineer, Version 2 (6 candidates). {MIN_COMPARE_CANDIDATES} = 2, {MAX_COMPARE_CANDIDATES} = 4.</p>
+    <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted);text-wrap:pretty">Rows are states. Columns: 1280 with the sidebar, 1280 with the rail, 834 (rail) and 360, all inside the App Shell; one drawer-open row per page. Each frame is the live Version details page, scrolled to its candidates. Every frame works: tick candidates, press Compare, close with the button or Escape. Sample: Senior Backend Engineer, Version 2 (6 candidates). {MIN_COMPARE_CANDIDATES} = 2, {MAX_COMPARE_CANDIDATES} = 4.</p>
     <nav style="display:flex;gap:var(--tl-space-2);flex-wrap:wrap;font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight)"><a href="#selection">Selection on Version details</a><a href="#dialog">Comparison dialog</a><a href="#copy">Copy</a><a href="#notes">Assumptions</a></nav>
   </header>
 
@@ -45,7 +45,9 @@ a:hover{color:var(--tl-accent-hover)}
               <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
                 <span style="font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink-muted)">{{ c.caption }}</span>
                 <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-border);border-radius:var(--tl-radius-lg);overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
-                  <dc-import name="Version Details" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" scroll="candidates" hint-size="100%,100%" style="width:100%;height:100%"></dc-import>
+<sc-if value="{{ c.useShell }}" hint-placeholder-val="{{ true }}"><dc-import name="App Shell" device="{{ c.device }}" page="{{ c.page }}" role="{{ c.role }}" version="{{ c.version }}" sidebar="{{ c.sidebar }}" drawer="{{ c.drawer }}" hint-size="100%,100%" style="width:100%;height:100%">
+                  <dc-import name="Version Details" shell="{{ true }}" state="{{ c.state }}" device="{{ c.device }}" frame="fixed" scroll="candidates" hint-size="100%,100%" style="flex:1;min-height:0;width:100%;height:100%"></dc-import>
+</dc-import></sc-if>
                 </div>
               </div>
             </sc-for>
@@ -90,13 +92,17 @@ a:hover{color:var(--tl-accent-hover)}
 </section>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+const SHELL_COLS = { xl: ['desktop', '1280px', '1280 · sidebar', 'expanded', 'closed'], rail: ['desktop', '1280px', '1280 · rail', 'collapsed', 'closed'], tab: ['tablet', '834px', '834 · rail', 'collapsed', 'closed'], ph: ['mobile', '360px', '360', 'collapsed', 'closed'], tabOpen: ['tablet', '834px', '834 · drawer open', 'collapsed', 'open'], phOpen: ['mobile', '360px', '360 · drawer open', 'collapsed', 'open'] };
+const SHELL_H = { desktop: '900px', tablet: '1100px', mobile: '780px' };
+const shellCell = (c, k, info) => { const [device, w, cap, sidebar, drawer] = SHELL_COLS[k]; const i = info(c) || {}; const keepH = c.h && c.h !== 'auto' && c.device === device; return { ...c, device, w, h: keepH ? c.h : SHELL_H[device], frame: 'fixed', ih: '100%', sidebar, drawer, caption: cap, label: String(c.label || '').replace(c.caption, cap), page: i.page, role: i.role || 'sbe', version: i.version || 2, kind: i.kind || i.page, useShell: i.page !== 'none', noShell: i.page === 'none' }; };
+const shellRows = (rows, info, seen = {}) => { const out = []; rows.forEach(row => { const cells = []; (row.cells || []).forEach(c => { const i = info(c) || {}; if (i.page === 'none') { cells.push({ ...c, useShell: false, noShell: true }); return; } const ks = c.device === 'desktop' ? ['xl', 'rail'] : (c.device === 'tablet' ? ['tab'] : ['ph']); ks.forEach(k => cells.push(shellCell(c, k, info))); }); out.push({ ...row, cells }); const first = (row.cells || []).find(c => { const i = info(c) || {}; return i.page !== 'none' && !seen[i.kind || i.page]; }); if (first) { const i = info(first); seen[i.kind || i.page] = 1; out.push({ ...row, num: row.num + '·D', title: (row.title || '') + ' · drawer open', note: 'Sidebar as a drawer over the page', hasSwitch: false, cells: ['tabOpen', 'phOpen'].map(k => shellCell(first, k, info)) }); } }); return out; };
 class Component extends DCLogic {
   renderVals() {
     const DEVS = { desktop: ['Desktop 1280', '1280px', '800px'], tablet: ['Tablet 834', '834px', '1112px'], mobile: ['Mobile 390', '390px', '844px'] };
     const mk = (num, title, note, state) => ({ num, title, note,
       cells: ['desktop', 'tablet', 'mobile'].map(device => { const [cap, w, h] = DEVS[device]; return { device, caption: cap, label: `${num} ${title} · ${cap}`, state, w, h }; }) });
     const groups = [
-      { anchor: 'selection', over: 'Screen 13 · Version details · S7-B1 to S7-B4', title: 'Selection on Version details', desc: 'The existing row checkbox now works. A selection bar sits directly below the filter bar and above the table on desktop and tablet (it stays in view under the top bar while the table scrolls), and is pinned to the bottom of the screen on mobile. It is always shown while the version has candidates. Compare is enabled only from {MIN_COMPARE_CANDIDATES} to {MAX_COMPARE_CANDIDATES} selected; otherwise it is greyed and marked aria-disabled, so it stays focusable and its reason is read out. Selected rows get a light emerald tint; selected mobile cards an emerald outline.',
+      { anchor: 'selection', over: 'Screen 13 · Version details · S7-B1 to S7-B4', title: 'Selection on Version details', desc: 'The existing row checkbox now works. A selection bar sits directly below the filter bar and above the table on desktop and tablet (it stays in view under the header while the table scrolls), and is pinned to the bottom of the screen on mobile. It is always shown while the version has candidates. Compare is enabled only from {MIN_COMPARE_CANDIDATES} to {MAX_COMPARE_CANDIDATES} selected; otherwise it is greyed and marked aria-disabled, so it stays focusable and its reason is read out. Selected rows get a light emerald tint; selected mobile cards an emerald outline.',
         rows: [
           mk('C1', 'No selection', '0 selected · Compare disabled · hint “Select 2 to 4 candidates to compare.” · Clear selection disabled', 'loaded'),
           mk('C2', '1 selected', 'Kwame Mensah · Compare still disabled with the same hint', 'sel1'),
@@ -105,12 +111,12 @@ class Component extends DCLogic {
           mk('C5', 'Selected candidate hidden by a filter', 'The filter Fit label: Possible match hides Ruth Abernathy, so she is not shown on this page; she stays selected and counted · “3 selected · 1 not shown on this page” · The same text is used when a selected candidate is on another page after a page change · Clear selection resets all', 'selHidden'),
           mk('C6', 'Version with 1 candidate (S7-E1)', 'Product Designer, Version 1 · checkbox still shown · hint “At least 2 candidates are needed to compare.”', 'single')
         ] },
-      { anchor: 'dialog', over: 'Dialog on Screen 13 · S7-B5 to S7-B13', title: 'Comparison dialog', desc: 'Opens over the page from Compare; the shared dialog behaviour: focus moves into it and is trapped, Escape and the close button close it, focus returns to Compare, and the selection is unchanged. Desktop and tablet: a centred dialog up to the content width (1200px); mobile: full screen. One column per candidate in selection order, all equal: same width, same styles, no ranking, sorting or highlight. The labels column and the candidate header row stay in view while the table scrolls in either direction. Read only: the only actions are Open evaluation, Retry and Close. Open evaluation opens the evaluation page in a new tab (external-link icon), so the dialog, the list and the selection stay as they are; in the prototype a small note shows the address instead.',
+      { anchor: 'dialog', over: 'Dialog on Screen 13 · S7-B5 to S7-B13', title: 'Comparison dialog', desc: 'Opens over the page from Compare; the shared dialog behaviour: focus moves into it and is trapped, Escape and the close button close it, focus returns to Compare, and the selection is unchanged. Desktop and tablet: a centred dialog up to the content width (1200px); mobile: full screen. One card per candidate in selection order (column cards, see the Comparison Screens board), all equal: same width, same styles, no ranking, sorting or highlight. Rows line up across cards; each card header stays in view while the body scrolls. Read only: the only actions are Open evaluation, Retry and Close. Open evaluation opens the evaluation page in a new tab (external-link icon), so the dialog, the list and the selection stay as they are; in the prototype a small note shows the address instead.',
         rows: [
           mk('D1', 'Loading', 'Skeleton columns, one per selected candidate (3)', 'cmpLoading'),
           mk('D2', '2 candidates', 'Kwame Mensah (no gaps: “No gaps identified”) · Amélie Durand (years “Not estimated”)', 'cmp2'),
           mk('D3', '3 candidates', 'Tomás Herrera and Daniel Okafor carry “Newer evaluation exists (version N)” · Hannah Becker', 'cmp3'),
-          mk('D4', '4 candidates (the limit)', 'Amélie, Tomás, Kwame, Hannah · tablet and mobile scroll sideways; labels stay visible', 'cmp4'),
+          mk('D4', '4 candidates (the limit)', 'Amélie, Tomás, Kwame, Hannah · tablet scrolls sideways; mobile shows one card with candidate buttons', 'cmp4'),
           mk('D5', 'Error', 'Retry loads the comparison; the selection is kept', 'cmpError'),
           mk('D6', 'A candidate removed', 'Hannah Becker was deleted after being selected · message above the table · comparison continues with Kwame and Tomás', 'cmpRemoved'),
           mk('D7', 'Too few left', 'Kwame + Hannah selected, Hannah deleted · message instead of a comparison · Close', 'cmpTooFew'),
@@ -144,8 +150,8 @@ class Component extends DCLogic {
         it('Selection bar group', 'Selection for comparison', NA),
         it('Close button', 'Close comparison', NA),
         it('Open evaluation link', 'Open evaluation of {name} ({email}), opens in a new tab', NA),
-        it('Table caption', 'Evaluations of {n} candidates with criteria version {v}, in the order they were selected', NA),
-        it('Scroll area', 'Comparison table', NA),
+        it('Comparison description', 'Evaluations of {n} candidates with criteria version {v}, in the order they were selected', NA),
+        it('Scroll area', 'Comparison', NA),
         it('Loading', 'Loading comparison', NA),
         it('Loaded (polite)', 'Comparison of {n} candidates loaded.', NA) ] }
     ];
@@ -156,7 +162,7 @@ class Component extends DCLogic {
         'The removed-candidate and too-few frames assume Hannah Becker was deleted after she was selected. On closing, she leaves the selection and the list (the list refresh of S7-E8).',
         '“{m} not shown on this page” counts selected candidates that are not in the current view, whether a filter hides them or they are on another page; the page cannot tell the two apart, so one text covers both. They stay selected and counted in “{n} selected”.',
         'The selection bar is shown whenever the version has at least one candidate; it is hidden with the empty, loading and error states of the list.',
-        'On desktop and tablet the bar sticks under the top bar while the table scrolls, so the limit message is seen even from row 10. It still sits directly above the table.',
+        'On desktop and tablet the bar sticks under the header while the table scrolls, so the limit message is seen even from row 10. It still sits directly above the table.',
         'Compare is marked aria-disabled (not disabled) so it stays focusable and reads its hint. Clear selection is natively disabled at 0, as there is nothing to explain.',
         'The limit message stays until the selection changes (a box is unticked or Clear selection).',
         'Switching version in the selector clears the selection (S7-B4).',
@@ -171,12 +177,12 @@ class Component extends DCLogic {
         'Open evaluation opens a new tab.'
       ] },
       { title: 'Sizes without a token', items: [
-        'Dialog labels column: 160px on desktop and tablet, 112px on mobile.',
-        'Dialog candidate column minimum: 240px on desktop and tablet, 220px on mobile.',
+        'Dialog card minimum: 220px on desktop and tablet; one full-width card on mobile.',
         'Mobile page bottom padding while the bar is pinned: space-12 + space-8 (160px) so the last card clears the bar.'
       ] }
     ];
-    return { groups, copy, notes };
+    const SEEN = {}, INFO = c => c.state === 'single' ? { page: 'version', role: 'pd', version: 1, kind: 'version' } : { page: 'version', version: 2, kind: 'version' };
+    return { groups: groups.map(g => ({ ...g, rows: shellRows(g.rows || [], INFO, SEEN) })), copy, notes };
   }
 }
 </script>

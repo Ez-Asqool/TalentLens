@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div ref="{{ boxRef }}" aria-live="polite" style="position:absolute;left:{{ left }};right:0;top:{{ top }};bottom:{{ bottom }};z-index:60;display:flex;flex-direction:{{ dir }};align-items:center;gap:12px;padding:0 {{ gutter }};pointer-events:none;font-family:var(--tl-font-sans);color:var(--tl-ink)">
+  <sc-for list="{{ list }}" as="t" hint-placeholder-count="0">
+    <div data-toast="" role="{{ t.role }}" onMouseEnter="{{ t.enter }}" onMouseLeave="{{ t.leave }}" onFocus="{{ t.focus }}" onBlur="{{ t.blur }}" style="position:relative;overflow:hidden;width:100%;max-width:{{ maxW }};display:flex;gap:12px;padding:{{ t.pad }};background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:var(--tl-radius-xl);box-shadow:var(--tl-shadow-3);pointer-events:auto;opacity:{{ t.op }};transform:{{ t.tf }};transition:opacity 280ms var(--tl-ease-out),transform 280ms var(--tl-ease-out)">
+      <span style="width:28px;height:28px;flex:none;border-radius:50%;background:{{ t.bg }};color:{{ t.fg }};display:flex;align-items:center;justify-content:center"><span aria-hidden="true" style="width:14px;height:14px;background:currentColor;mask:{{ t.icon }};-webkit-mask:{{ t.icon }}"></span></span>
+      <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:var(--tl-small-size);line-height:20px;font-weight:600">{{ t.title }}</span><span style="font-family:{{ t.font }};font-size:{{ t.size }};line-height:20px;color:var(--tl-ink-muted);overflow-wrap:anywhere;text-wrap:pretty">{{ t.body }}</span></span>
+      <sc-if value="{{ t.closable }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ t.close }}" aria-label="Dismiss notification" title="Dismiss notification" style="position:absolute;top:{{ closeTop }};right:{{ closeTop }};width:{{ closeS }};height:{{ closeS }};border:none;border-radius:50%;background:transparent;color:var(--tl-ink-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;outline:{{ t.ring }};outline-offset:2px" style-hover="background:var(--tl-surface-alt);color:var(--tl-ink)"><span aria-hidden="true" style="width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat"></span></button>
+      </sc-if>
+      <span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:3px;background:{{ t.bar }};transform-origin:left;transform:{{ t.barTf }};transition:{{ t.barTr }}"></span>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:300},&quot;item&quot;:{&quot;editor&quot;:null,&quot;default&quot;:null,&quot;tsType&quot;:&quot;{ kind?: string, title: string, body?: string, icon?: string } | null&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;closable&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;demo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;hover&quot;,&quot;focus&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;demoAt&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:0.6,&quot;tsType&quot;:&quot;number&quot;},&quot;duration&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:10000,&quot;tsType&quot;:&quot;number&quot;},&quot;onDismiss&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;},&quot;shell&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+const ICON = n => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
+const KIND = {
+  ok: ['var(--tl-success-tint)', 'var(--tl-success)', 'var(--tl-success)', 'check', 'status'],
+  err: ['var(--tl-error-tint)', 'var(--tl-error)', 'var(--tl-error)', 'circle-alert', 'alert'],
+  full: ['var(--tl-brass-tint)', 'var(--tl-brass-text)', 'var(--tl-brass-text)', 'users', 'status'],
+  paused: ['var(--tl-stone-tint)', 'var(--tl-fit-weak-fg)', 'var(--tl-brass-text)', 'circle-pause', 'status'],
+  notice: ['var(--tl-surface-alt)', 'var(--tl-ink-muted)', 'var(--tl-brass-text)', 'arrow-right', 'status']
+};
+let seq = 0;
+class Component extends DCLogic {
+  state = { list: [], lift: 16 };
+  boxRef = React.createRef();
+  measureLift() { const box = this.boxRef.current, host = box && box.offsetParent; if (!host) return; const bar = (host.parentElement || host).querySelector('[data-float-bar]'); let lift = 16; if (bar && bar.getClientRects().length) { const hb = host.getBoundingClientRect(), bb = bar.getBoundingClientRect(); lift = Math.max(16, Math.round(hb.bottom - bb.top + 12)); } if (lift !== this.state.lift) this.setState({ lift }); }
+  dur() { return this.props.duration || 10000; }
+  reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  componentDidMount() { this.timers = {}; this.lastItem = this.props.item; if (this.props.item) this.add(this.props.item, true); }
+  componentDidUpdate() { const it = this.props.item; if (it !== this.lastItem) { this.lastItem = it; if (it) this.add(it, false); } }
+  componentWillUnmount() { Object.values(this.timers).forEach(clearTimeout); }
+  patch(id, p) { this.setState(s => ({ list: s.list.map(t => t.id === id ? { ...t, ...p } : t) })); }
+  get(id) { return this.state.list.find(t => t.id === id); }
+  add(item, initial) {
+    if (this.props.shell && (this.props.device || 'desktop') !== 'desktop') setTimeout(() => this.measureLift(), 0);
+    const id = 't' + (++seq), total = this.dur(), demo = initial ? (this.props.demo || '') : '';
+    const at = this.props.demoAt ?? 0.6;
+    const t = { id, item, total, remaining: demo === 'hover' || demo === 'focus' ? total * at : total, scale: demo === 'hover' || demo === 'focus' ? at : 1, barTr: 'none', shown: false, hover: demo === 'hover', focus: demo === 'focus', loop: initial || !!this.props.loop, demo };
+    this.setState(s => ({ list: [t, ...s.list].slice(0, 3) }), () => {
+      setTimeout(() => { this.patch(id, { shown: true }); if (!t.hover && !t.focus) this.run(id); }, 32);
+    });
+  }
+  run(id) {
+    const t = this.get(id); if (!t || t.leaving) return;
+    clearTimeout(this.timers[id]);
+    const started = Date.now();
+    this.patch(id, { startedAt: started, barTr: this.reduced() ? 'none' : `transform ${t.remaining}ms linear`, scale: this.reduced() ? t.scale : 0 });
+    this.timers[id] = setTimeout(() => this.finish(id), t.remaining);
+  }
+  pause(id) {
+    const t = this.get(id); if (!t || t.leaving || t.startedAt == null) return;
+    clearTimeout(this.timers[id]);
+    const remaining = Math.max(0, t.remaining - (Date.now() - t.startedAt));
+    this.patch(id, { remaining, scale: remaining / t.total, barTr: 'none', startedAt: null });
+  }
+  finish(id) {
+    const t = this.get(id); if (!t) return;
+    if (t.loop) { this.patch(id, { remaining: t.total, scale: 1, barTr: 'none', startedAt: null }); setTimeout(() => this.run(id), 40); return; }
+    this.leave(id);
+  }
+  leave(id) {
+    clearTimeout(this.timers[id]);
+    this.patch(id, { shown: false, leaving: true });
+    setTimeout(() => this.setState(s => ({ list: s.list.filter(t => t.id !== id) })), 220);
+    this.props.onDismiss && this.props.onDismiss();
+  }
+  renderVals() {
+    const dev = this.props.device || 'desktop', desktop = dev === 'desktop', shell = !!this.props.shell, atBottom = shell && !desktop;
+    const gutter = dev === 'mobile' ? '20px' : (desktop ? '40px' : '24px');
+    const closable = this.props.closable !== false, mobile = dev === 'mobile';
+    const list = this.state.list.map(t => {
+      const it = t.item || {}, k = KIND[it.kind] || KIND[it.icon === 'check' ? 'ok' : 'notice'];
+      const body = String(it.body || ''), mono = /^(https?:\/\/|\/)/.test(body);
+      const held = () => t.hover || t.focus;
+      return {
+        role: it.kind === 'err' ? 'alert' : 'status', title: it.title || '', body,
+        font: mono ? 'var(--tl-font-mono)' : 'var(--tl-font-sans)', size: mono ? 'var(--tl-caption-size)' : 'var(--tl-small-size)',
+        bg: k[0], fg: k[1], bar: k[2], icon: ICON(it.icon && it.icon !== 'check' ? it.icon : k[3]),
+        closable, pad: closable ? (mobile ? '14px 52px 17px 16px' : '14px 44px 17px 16px') : '14px 16px 17px',
+        op: t.shown ? 1 : 0, tf: t.shown ? 'translateY(0)' : (atBottom ? 'translateY(var(--tl-rise))' : 'translateY(calc(-1 * var(--tl-rise)))'),
+        barTf: `scaleX(${t.scale})`, barTr: t.barTr, ring: t.demo === 'focus' ? 'var(--tl-focus-outline)' : 'none',
+        enter: () => { this.patch(t.id, { hover: true }); if (!t.focus) this.pause(t.id); },
+        leave: () => { this.patch(t.id, { hover: false }); const c = this.get(t.id); if (c && !c.focus) setTimeout(() => this.run(t.id), 0); },
+        focus: () => { this.patch(t.id, { focus: true }); if (!t.hover) this.pause(t.id); },
+        blur: (e) => { if (e.currentTarget.contains(e.relatedTarget)) return; this.patch(t.id, { focus: false, demo: '' }); const c = this.get(t.id); if (c && !c.hover) setTimeout(() => this.run(t.id), 0); },
+        close: () => this.leave(t.id)
+      };
+    });
+    return { list, gutter, boxRef: this.boxRef, left: shell && desktop ? 'calc(-1 * var(--tl-shell-left, 0px))' : '0px', dir: atBottom ? 'column-reverse' : 'column', bottom: atBottom ? `${this.state.lift || 16}px` : 'auto', closeS: mobile ? '44px' : '32px', closeTop: mobile ? '2px' : '8px', maxW: desktop ? 'var(--tl-width-toast)' : 'none', top: atBottom ? 'auto' : (shell ? '16px' : (this.props.top || 'calc(var(--tl-topbar) + 16px)')) };
+  }
+}
+</script>
+</body>
+</html>

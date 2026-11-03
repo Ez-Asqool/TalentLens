@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<title>TalentLens — App shell</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:#EDE3DA;color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+</style>
+</helmet>
+<section id="1" style="padding:96px;display:flex;flex-direction:column;gap:64px">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--tl-accent)">Peach &amp; Orange · Navigation</span>
+    <h1 style="margin:0;font-size:40px;line-height:46px;font-weight:600;letter-spacing:-0.01em">App shell</h1>
+    <p style="margin:0;max-width:880px;font-size:15px;line-height:24px;color:var(--tl-ink-muted);text-wrap:pretty">One shared component for every signed-in recruiter page. The header runs the full width: the TalentLens brand on the left (it never moves), the account menu on the right at the content gutter; on phone the account button and the drawer button sit on the right. The sidebar is a floating white card below it: 12 px from the left, 16 px under the header, 20 px above the bottom, a fixed height that does not follow its content; taller content scrolls inside with soft fades. Collapsing only narrows it (264 → 72 px, folding to the left). Top: a briefcase and “Workspace” (the lens appears once, in the header), then Roles, the roles and the open role; pinned to the bottom: the “N of 5 roles” meter and New role (the + tile in the rail). Edge decision: variant A only — accent segments on the four rounded corners joined by a light peach hairline, with the soft shadow (B and C dropped). The chevron on the edge is the only toggle on desktop and tablet. Collapsed, a mouse hover of 120 ms or keyboard focus opens a peek over the content at the same height; it folds back 250 ms after leaving. Pinned state is remembered per user. Status is shown by shape as well as colour.</p>
+  </header>
+  <div style="display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--tl-card-edge);padding-bottom:12px">
+      <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;color:var(--tl-accent)">00</span>
+      <h2 style="margin:0;font-size:23px;line-height:30px;font-weight:600">Role status marks · enlarged 4×</h2>
+    </div>
+    <p style="margin:0;max-width:760px;font-size:14px;line-height:22px;color:var(--tl-ink-muted);text-wrap:pretty">12 px in every sidebar state (expanded, rail badge, peek, drawer). Told apart by shape first: a solid dot, two bars, a hollow ring. Colour only reinforces it. The word is always in the hidden text and the rail tooltip.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:24px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;width:220px;padding:28px 20px;background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:22px;box-shadow:var(--tl-shadow-card)">
+        <span style="width:48px;height:48px;border-radius:50%;background:var(--tl-success)"></span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600"><span style="width:12px;height:12px;border-radius:50%;background:var(--tl-success)"></span>Accepting</span>
+        <span style="font-size:12px;line-height:18px;color:var(--tl-ink-muted);text-align:center">Solid dot · #17694D, 6.64:1 on white</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;width:220px;padding:28px 20px;background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:22px;box-shadow:var(--tl-shadow-card)">
+        <span style="width:48px;height:48px;border-radius:4px;background:linear-gradient(to right, var(--tl-fit-weak-fg) 0 16px, transparent 16px 32px, var(--tl-fit-weak-fg) 32px 48px)"></span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600"><span style="width:12px;height:12px;border-radius:1px;background:linear-gradient(to right, var(--tl-fit-weak-fg) 0 4px, transparent 4px 8px, var(--tl-fit-weak-fg) 8px 12px)"></span>Paused</span>
+        <span style="font-size:12px;line-height:18px;color:var(--tl-ink-muted);text-align:center">Two 4 px bars with a 4 px gap · ink grey</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;width:220px;padding:28px 20px;background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:22px;box-shadow:var(--tl-shadow-card)">
+        <span style="box-sizing:border-box;width:48px;height:48px;border-radius:50%;border:12px solid var(--tl-brass-text)"></span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600"><span style="box-sizing:border-box;width:12px;height:12px;border-radius:50%;border:3px solid var(--tl-brass-text)"></span>Full</span>
+        <span style="font-size:12px;line-height:18px;color:var(--tl-ink-muted);text-align:center">Hollow ring, 3 px stroke · #7A5C1E, 6.22:1</span>
+      </div>
+    </div>
+  </div>
+  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="12">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--tl-card-edge);padding-bottom:12px">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;color:var(--tl-accent)">{{ row.num }}</span>
+        <h2 style="margin:0;font-size:23px;line-height:30px;font-weight:600">{{ row.title }}</h2>
+      </div>
+      <div style="display:flex;gap:48px;align-items:flex-start">
+        <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="2">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;line-height:16px;color:var(--tl-ink-muted)">{{ c.caption }}</span>
+            <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-card-edge);border-radius:10px;overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+              <dc-import name="App Shell" device="{{ c.device }}" page="{{ c.page }}" version="{{ c.version }}" nav="{{ c.nav }}" sidebar="{{ c.sidebar }}" drawer="{{ c.drawer }}" progress="{{ c.progress }}" dir="{{ c.dir }}" reduced="{{ c.reduced }}" demo-key="{{ c.demoKey }}" demo-kind="{{ c.demoKind }}" mode="{{ c.mode }}" edge="{{ c.edge }}" hint-size="100%,100%" style="width:100%;height:100%">
+                <sc-if value="{{ c.isDash }}" hint-placeholder-val="{{ true }}"><dc-import name="Roles Dashboard" shell="{{ true }}" view="{{ c.view }}" device="{{ c.device }}" hint-size="100%,100%" style="flex:1;min-height:0;width:100%;height:100%"></dc-import></sc-if>
+                <sc-if value="{{ c.isRole }}" hint-placeholder-val="{{ false }}"><dc-import name="Role Page" shell="{{ true }}" state="accepting" device="{{ c.device }}" frame="fixed" hint-size="100%,100%" style="flex:1;min-height:0;width:100%;height:100%"></dc-import></sc-if>
+                <sc-if value="{{ c.isCand }}" hint-placeholder-val="{{ false }}"><dc-import name="Candidate List" shell="{{ true }}" state="loaded" device="{{ c.device }}" frame="fixed" hint-size="100%,100%" style="flex:1;min-height:0;width:100%;height:100%"></dc-import></sc-if>
+                <sc-if value="{{ c.isHist }}" hint-placeholder-val="{{ false }}"><dc-import name="History Versions" shell="{{ true }}" state="{{ c.view }}" device="{{ c.device }}" frame="fixed" hint-size="100%,100%" style="flex:1;min-height:0;width:100%;height:100%"></dc-import></sc-if>
+                <sc-if value="{{ c.isVer }}" hint-placeholder-val="{{ false }}"><dc-import name="Version Details" shell="{{ true }}" state="loaded" device="{{ c.device }}" frame="fixed" hint-size="100%,100%" style="flex:1;min-height:0;width:100%;height:100%"></dc-import></sc-if>
+              </dc-import>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const D = { desktop: ['1280px', '820px', '1280'], tablet: ['834px', '900px', '834'], mobile: ['360px', '780px', '360'] };
+    const C = (device, o = {}) => {
+      const content = o.content || 'dash';
+      return { device, page: o.page || (content === 'dash' ? 'dashboard' : content === 'role' ? 'role' : content === 'cand' ? 'candidates' : content === 'hist' ? 'history' : 'version'),
+        version: o.version || 2, nav: o.nav || 'ready', sidebar: o.sidebar || 'expanded', drawer: o.drawer || 'closed', progress: o.progress ?? null, dir: o.dir || 'expand', reduced: !!o.reduced,
+        demoKey: o.demoKey || '', demoKind: o.demoKind || '', mode: o.mode || 'pin', edge: 'a', view: o.view || (content === 'hist' ? 'loaded' : 'loaded'),
+        isDash: content === 'dash', isRole: content === 'role', isCand: content === 'cand', isHist: content === 'hist', isVer: content === 'ver',
+        w: D[device][0], h: o.h || D[device][1], caption: D[device][2] + (o.h ? ' × ' + parseInt(o.h) : '') + (o.note ? ' · ' + o.note : '') };
+    };
+    const def = [
+      ['Shape · fixed height below the header · 3 roles and 5 roles with a role open', [C('desktop', { nav: 'three', note: '3 roles' }), C('desktop', { content: 'role', nav: 'tall', note: '5 roles, role open, 5 versions' }), C('desktop', { nav: 'three', sidebar: 'collapsed', h: '720px', note: 'rail · same height' }), C('desktop', { content: 'role', nav: 'tall', h: '720px', note: 'scrolls inside, fades at the edges' })]],
+      [`Hover peek · 1280 · rail at rest, hover start, middle, end`, [C('desktop', { content: 'role', sidebar: 'collapsed', note: 'rail at rest' }), C('desktop', { content: 'role', mode: 'peek', progress: 0, dir: 'expand', note: 'hover start · after 120 ms' }), C('desktop', { content: 'role', mode: 'peek', progress: 0.5, dir: 'expand', note: 'middle' }), C('desktop', { content: 'role', mode: 'peek', progress: 1, dir: 'expand', demoKey: 'role:pd', demoKind: 'hover', note: 'end · over the content' })]],
+      [`Hover peek · 1280 · focus inside, pinned, leaving, reduced motion`, [C('desktop', { content: 'role', mode: 'peek', progress: 1, demoKey: 'cand', demoKind: 'focus', note: 'keyboard focus inside' }), C('desktop', { content: 'role', page: 'role', sidebar: 'expanded', note: 'pinned expanded · content shifts' }), C('desktop', { content: 'role', mode: 'peek', progress: 0.5, dir: 'collapse', note: 'leaving · 250 ms after the pointer left' }), C('desktop', { content: 'role', mode: 'peek', progress: 1, reduced: true, note: 'reduced motion · instant' })]],
+      [`Hover peek · 834 · rail at rest, hover start, middle, end`, [C('tablet', { content: 'role', sidebar: 'collapsed', note: 'rail at rest' }), C('tablet', { content: 'role', mode: 'peek', progress: 0, dir: 'expand', note: 'hover start · after 120 ms' }), C('tablet', { content: 'role', mode: 'peek', progress: 0.5, dir: 'expand', note: 'middle' }), C('tablet', { content: 'role', mode: 'peek', progress: 1, dir: 'expand', demoKey: 'role:pd', demoKind: 'hover', note: 'end · over the content' })]],
+      [`Hover peek · 834 · focus inside, pinned, leaving, reduced motion`, [C('tablet', { content: 'role', mode: 'peek', progress: 1, demoKey: 'cand', demoKind: 'focus', note: 'keyboard focus inside' }), C('tablet', { drawer: 'open', note: 'pinned · drawer (touch or chevron)' }), C('tablet', { content: 'role', mode: 'peek', progress: 0.5, dir: 'collapse', note: 'leaving · 250 ms after the pointer left' }), C('tablet', { content: 'role', mode: 'peek', progress: 1, reduced: true, note: 'reduced motion · instant' })]],
+      ['Expanded and collapsed · Roles dashboard (content narrows and widens)', [C('desktop', { note: 'expanded · “Roles” active' }), C('desktop', { sidebar: 'collapsed', note: 'collapsed rail' })]],
+      ['Hover, focus and active · expanded', [C('desktop', { demoKey: 'role:pd', demoKind: 'hover', note: 'hover on Product Designer' }), C('desktop', { demoKey: 'role:da', demoKind: 'focus', note: 'focus ring on Data Analyst' }), C('desktop', { demoKey: 'edge', demoKind: 'focus', note: 'focus on the sidebar toggle' })]],
+      ['Hover and focus · collapsed rail with tooltips', [C('desktop', { sidebar: 'collapsed', demoKey: 'role:sbe', demoKind: 'hover', note: 'hover tooltip' }), C('desktop', { sidebar: 'collapsed', demoKey: 'new', demoKind: 'focus', note: 'focus tooltip' })]],
+      ['Role open · Role page active', [C('desktop', { content: 'role', note: 'expanded' }), C('desktop', { content: 'role', sidebar: 'collapsed', note: 'rail shows Candidates and History' })]],
+      ['Role open · Candidates, History and a version active', [C('desktop', { content: 'cand', note: 'Candidates' }), C('desktop', { content: 'hist', note: 'History' }), C('desktop', { content: 'ver', version: 2, note: 'Version 2' })]],
+      ['Role with 12 versions · 5 shown + All versions', [C('desktop', { content: 'hist', nav: 'many', view: 'many', note: 'History active' })]],
+      ['Sidebar states · loading, error, no roles yet', [C('desktop', { nav: 'loading', view: 'loading', note: 'loading' }), C('desktop', { nav: 'error', view: 'error', note: 'error · Try again' }), C('desktop', { nav: 'empty', view: 'empty', note: 'no roles yet' })]],
+      ['Sidebar states · five roles, long title', [C('desktop', { nav: 'five', view: 'max', note: 'five roles · New role disabled' }), C('desktop', { nav: 'long', view: 'max', demoKey: 'role:long', demoKind: 'hover', note: 'long title truncated, tooltip' }), C('desktop', { nav: 'error', view: 'error', sidebar: 'collapsed', demoKey: 'err', demoKind: 'hover', note: 'error in the rail' })]],
+      ['Tablet · rail and drawer', [C('tablet', { sidebar: 'collapsed', note: 'rail' }), C('tablet', { drawer: 'open', note: 'drawer open over the content' }), C('tablet', { content: 'role', drawer: 'open', note: 'drawer, role open' })]],
+      ['Phone · drawer closed and open', [C('mobile', { note: 'closed' }), C('mobile', { drawer: 'open', note: 'open' }), C('mobile', { content: 'role', drawer: 'open', note: 'open, role open' })]],
+      ['Transition · expanding (start, middle, end)', [C('desktop', { progress: 0, dir: 'expand', note: 'start · 0 ms' }), C('desktop', { progress: 0.5, dir: 'expand', note: 'middle · 120 ms' }), C('desktop', { progress: 1, dir: 'expand', note: 'end · 240 ms' })]],
+      ['Transition · collapsing (start, middle, end)', [C('desktop', { progress: 1, dir: 'collapse', note: 'start · 0 ms' }), C('desktop', { progress: 0.5, dir: 'collapse', note: 'middle · 120 ms' }), C('desktop', { progress: 0, dir: 'collapse', note: 'end · 240 ms' })]],
+      ['Reduced motion · instant switch, no in-between frames', [C('desktop', { reduced: true, note: 'expanded' }), C('desktop', { reduced: true, sidebar: 'collapsed', note: 'collapsed, the very next frame' })]]
+    ];
+    return { rows: def.map(([title, cells], i) => { const num = String(i + 1).padStart(2, '0'); return { num, title, cells: cells.map(c => ({ ...c, label: `${num} ${title.split(' · ')[0]} · ${c.caption}` })) }; }) };
+  }
+}
+</script>
+</body>
+</html>

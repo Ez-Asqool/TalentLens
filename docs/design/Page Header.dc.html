@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="styles.css">
+<style>
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+:focus{outline:none}
+:focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
+</style>
+</helmet>
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0;font-family:var(--tl-font-sans)">
+  <sc-if value="{{ hasBack }}" hint-placeholder-val="{{ false }}">
+    <a href="{{ backHref }}" onClick="{{ goBack }}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:4px;min-height:{{ backH }};padding:0 8px;margin:0 0 4px -8px;border-radius:999px;font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);text-decoration:none" style-hover="color:var(--tl-accent)"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-left.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-left.svg) center/contain no-repeat"></span>{{ backLabel }}</a>
+  </sc-if>
+  <sc-if value="{{ hasContext }}" hint-placeholder-val="{{ false }}">
+    <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:600;color:var(--tl-ink-muted);overflow-wrap:anywhere">{{ context }}</span>
+  </sc-if>
+  <h1 id="{{ h1Id }}" style="margin:0;font-family:var(--tl-font-title);font-size:{{ size }};line-height:{{ lh }};font-weight:600;letter-spacing:-0.02em;color:var(--tl-accent);font-variant-numeric:var(--tl-numeric);overflow-wrap:break-word;text-wrap:balance">{{ title }}</h1>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:720,&quot;height&quot;:200},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;title&quot;,&quot;context&quot;,&quot;back&quot;],&quot;default&quot;:&quot;title&quot;,&quot;tsType&quot;:&quot;'title' | 'context' | 'back'&quot;},&quot;title&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Senior Backend Engineer&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;context&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Senior Backend Engineer&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;backLabel&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Back to candidates&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;h1Id&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;onBack&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const P = this.props, v = P.variant || 'title', dev = P.device || 'desktop';
+    const S = { desktop: ['var(--tl-title-size-lg)', 'var(--tl-title-lh-lg)'], tablet: ['var(--tl-title-size-md)', 'var(--tl-title-lh-md)'], mobile: ['var(--tl-title-size-sm)', 'var(--tl-title-lh-sm)'] }[dev];
+    return {
+      title: P.title || 'Senior Backend Engineer', context: P.context || 'Senior Backend Engineer',
+      hasContext: v === 'context' || v === 'back', hasBack: v === 'back',
+      backLabel: P.backLabel || 'Back to candidates', backHref: P.backHref || '/roles/senior-backend-engineer/candidates',
+      backH: dev === 'mobile' ? '44px' : '32px',
+      h1Id: P.h1Id,
+      size: S[0], lh: S[1], goBack: (e) => { e.preventDefault(); P.onBack && P.onBack(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

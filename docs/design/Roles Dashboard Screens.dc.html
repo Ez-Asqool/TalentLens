@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<title>TalentLens — Roles dashboard</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;background:#EDE3DA;color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+</style>
+</helmet>
+<section id="1" style="padding:96px;display:flex;flex-direction:column;gap:64px">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span style="font-size:11px;line-height:16px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--tl-accent)">Peach &amp; Orange · Roles</span>
+    <h1 style="margin:0;font-size:40px;line-height:46px;font-weight:600;letter-spacing:-0.01em">Roles dashboard</h1>
+    <p style="margin:0;max-width:760px;font-size:15px;line-height:24px;color:var(--tl-ink-muted)">The first page after login, inside the App Shell (Roles is the current item). A greeting, three summary cards and the roles list in the content area right of the sidebar, with the 40 / 24 / 20 px gutter. Desktop and tablet: one white card of white rows in aligned columns; hover shows an orange edge, a stronger shadow and nudges the chevron. Mobile: one card per role. Every state at 1280 with the sidebar, 1280 with the rail, 834 (rail) and 360 (drawer closed); the drawer open once at 834 and 360.</p>
+  </header>
+  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="6">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--tl-card-edge);padding-bottom:12px">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;color:var(--tl-accent)">{{ row.num }}</span>
+        <h2 style="margin:0;font-size:23px;line-height:30px;font-weight:600">{{ row.title }}</h2>
+      </div>
+      <div style="display:flex;gap:48px;align-items:flex-start">
+        <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;line-height:16px;color:var(--tl-ink-muted)">{{ c.caption }}</span>
+            <div data-screen-label="{{ c.label }}" style="width:{{ c.w }};height:{{ c.h }};border:1px solid var(--tl-card-edge);border-radius:10px;overflow:hidden;box-shadow:var(--tl-shadow-1);background:var(--tl-canvas)">
+              <dc-import name="App Shell" device="{{ c.device }}" page="dashboard" role="sbe" nav="{{ c.nav }}" sidebar="{{ c.sidebar }}" drawer="{{ c.drawer }}" menu="{{ c.menu }}" full-name="{{ c.fullName }}" hint-size="100%,100%" style="width:100%;height:100%"><dc-import name="Roles Dashboard" shell="{{ true }}" view="{{ c.view }}" device="{{ c.device }}" user="{{ c.user }}" copy-demo="{{ c.copyDemo }}" toast-demo="{{ c.toastDemo }}" hint-size="100%,100%" style="flex:1;min-height:0;width:100%;height:100%"></dc-import></dc-import>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const COL = { xl: ['desktop', '1280px', '1280 · sidebar', 'expanded', 'closed'], rail: ['desktop', '1280px', '1280 · rail', 'collapsed', 'closed'], tab: ['tablet', '834px', '834 · rail', 'collapsed', 'closed'], ph: ['mobile', '360px', '360', 'collapsed', 'closed'], tabOpen: ['tablet', '834px', '834 · drawer open', 'collapsed', 'open'], phOpen: ['mobile', '360px', '360 · drawer open', 'collapsed', 'open'] };
+    const SH = (k) => ({ device: COL[k][0], w: COL[k][1], cap: COL[k][2], sidebar: COL[k][3], drawer: COL[k][4] });
+    const FOUR = ['xl', 'rail', 'tab', 'ph'], TWOC = ['xl', 'ph'], OPEN = ['tabOpen', 'phOpen'];
+    const H = { desktop: '1000px', tablet: '1060px', mobile: '1640px' };
+    const NAV = { loading: 'loading', error: 'error', empty: 'empty', max: 'five' };
+    const c = (view, k, menu = 'closed', note = '', o = {}) => { const s = SH(k); return { ...s, view, menu, nav: NAV[view] || 'ready', user: o.user || 'named', fullName: o.user === 'legacy' ? '' : 'Sara Lindqvist', copyDemo: o.copyDemo || '', toastDemo: o.toastDemo || '', h: o.h && s.device !== 'mobile' ? o.h : H[s.device], caption: s.cap + (note ? ' · ' + note : '') }; };
+    const two = (v, note, o) => TWOC.map(k => c(v, k, o && o.menu || 'closed', note, o));
+    const all = (v, menu, note) => FOUR.map(k => c(v, k, menu, note));
+    const def = [
+      ['Loaded', all('loaded')],
+      ['Sidebar · drawer open', OPEN.map(k => c('loaded', k))],
+      ['Loading · stat cards and rows', all('loading')],
+      ['Create disabled at the roles maximum · 5 of 5', all('max')],
+      ['Empty · three steps', all('empty')],
+      ['Error · Try again reloads', all('error')],
+      ['Account menu open', all('loaded', 'open', 'menu open')],
+      ['Copy link · button states (first row)', [...['hover', 'focus', 'pressed'].map(s => c('loaded', 'xl', 'closed', s, { copyDemo: s })), ...['hover', 'focus', 'pressed'].map(s => c('loaded', 'ph', 'closed', s, { copyDemo: s }))]],
+      ['Copy link · Accepting · “Link copied”', two('loaded', 'toast', { toastDemo: 'accepting' })],
+      ['Copy link · Paused · nothing copied', two('loaded', 'toast', { toastDemo: 'paused' })],
+      ['Copy link · Full · nothing copied', two('loaded', 'toast', { toastDemo: 'full' })],
+      ['Account without a full name · “Welcome back”', [...two('loaded', 'menu closed', { user: 'legacy' }), ...two('loaded', 'menu open', { user: 'legacy', menu: 'open' })]]
+    ];
+    return { rows: def.map(([title, cells], i) => { const num = String(i + 1).padStart(2, '0'); return { num, title, cells: cells.map(x => ({ ...x, label: `${num} ${title} · ${x.caption}` })) }; }) };
+  }
+}
+</script>
+</body>
+</html>

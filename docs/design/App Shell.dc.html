@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{margin:0;height:100%;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--tl-accent)}
+a:hover{color:var(--tl-accent-hover)}
+:focus{outline:none}
+:focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
+@keyframes tl-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative;width:100%;height:100%;overflow:hidden;background:var(--tl-canvas);font-family:var(--tl-font-sans);color:var(--tl-ink)">
+  <div style="position:absolute;left:0;right:0;top:0;z-index:35">
+  <dc-import name="Top Bar" shell="{{ true }}" device="{{ device }}" menu="{{ menu }}" full-name="{{ fullName }}" email="sara.lindqvist@example.com" nav-btn-ref="{{ navBtnRef }}" on-nav-toggle="{{ headToggle }}" nav-label="{{ headLabel }}" nav-icon="{{ headIcon }}" nav-expanded="{{ headExpanded }}" nav-controls="{{ navId }}" nav-btn="{{ isPhone }}" hint-size="100%,56px"></dc-import>
+  </div>
+  <div ref="{{ contentRef }}" style="position:absolute;top:56px;right:0;bottom:0;left:{{ contentLeft }};--tl-shell-left:{{ contentLeft }};--tl-shell-top:56px;z-index:{{ contentZ }};display:flex;flex-direction:column;min-width:0;transition:{{ contentTr }}">
+    <div style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column">{{ content }}</div>
+  </div>
+
+  <sc-if value="{{ hasScrim }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeDrawer }}" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;top:56px;z-index:25;background:var(--tl-scrim);opacity:{{ scrimOp }};pointer-events:{{ scrimPe }};transition:{{ fadeTr }}"></div>
+  </sc-if>
+
+  <nav id="{{ navId }}" ref="{{ navRef }}" aria-label="Main" onKeyDown="{{ onNavKey }}" onPointerEnter="{{ pEnter }}" onPointerLeave="{{ pLeave }}" onFocus="{{ fIn }}" onBlur="{{ fOut }}" style="position:absolute;left:12px;top:{{ navTop }};bottom:{{ navBottom }};max-height:{{ navMaxH }};width:{{ navW }};z-index:30;display:flex;flex-direction:column;transform:{{ navTf }};visibility:{{ navVis }};transition:{{ navTr }}">
+    <sc-if value="{{ hasCap }}" hint-placeholder-val="{{ true }}">
+      <span aria-hidden="true" style="position:absolute;left:0;top:0;bottom:0;width:50px;z-index:1;background:{{ eg.bg }};border:{{ eg.bd }};border-top:{{ eg.bt }};border-bottom:{{ eg.bb }};border-right:none;border-radius:22px 0 0 22px"><span style="display:{{ eg.corners }};position:absolute;left:-1px;top:-1px;width:26px;height:26px;border-top:2px solid var(--tl-accent-graphic);border-left:2px solid var(--tl-accent-graphic);border-radius:22px 0 0 0"></span><span style="display:{{ eg.corners }};position:absolute;left:-1px;bottom:-1px;width:26px;height:26px;border-bottom:2px solid var(--tl-accent-graphic);border-left:2px solid var(--tl-accent-graphic);border-radius:0 0 0 22px"></span></span>
+    </sc-if>
+    <span aria-hidden="true" style="position:absolute;left:{{ wrapL }};right:-48px;top:-30px;bottom:-48px;overflow:hidden;pointer-events:none">
+      <span style="position:absolute;left:{{ bodyL }};top:30px;bottom:48px;width:{{ bodyW }};background:{{ eg.bg }};border:{{ eg.bd }};border-top:{{ eg.bt }};border-bottom:{{ eg.bb }};border-radius:22px;box-shadow:var(--tl-shadow-card);transform:{{ bodyTf }};transition:{{ slideTr }}"><span style="position:absolute;inset:-1px;border-radius:22px;box-shadow:var(--tl-shadow-3);opacity:{{ peekShadowOp }};transition:{{ fadeTr }}"></span><span style="display:{{ eg.corners }};position:absolute;right:-1px;top:-1px;width:26px;height:26px;border-top:2px solid var(--tl-accent-graphic);border-right:2px solid var(--tl-accent-graphic);border-radius:0 22px 0 0"></span><span style="display:{{ eg.corners }};position:absolute;right:-1px;bottom:-1px;width:26px;height:26px;border-bottom:2px solid var(--tl-accent-graphic);border-right:2px solid var(--tl-accent-graphic);border-radius:0 0 22px 0"></span></span>
+    </span>
+
+    <div style="position:relative;z-index:2;flex:1 1 auto;min-height:0;width:{{ layerW }};overflow:hidden;display:flex;flex-direction:column;transition:{{ layerTr }}">
+      <div style="position:relative;flex:none;height:64px">
+        <span aria-hidden="true" style="position:absolute;left:27px;top:23px;width:18px;height:18px;background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/briefcase.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/briefcase.svg) center/contain no-repeat"></span>
+        <span style="position:absolute;left:60px;top:23px;font-size:var(--tl-overline-size);line-height:18px;font-weight:600;letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted);white-space:nowrap;opacity:{{ labelsOp }};transition:{{ fadeTr }}">Workspace</span>
+        <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ closeDrawer }}" aria-label="Close navigation" style="position:absolute;right:10px;top:10px;width:44px;height:44px;border:none;border-radius:50%;background:transparent;color:var(--tl-ink-muted);display:flex;align-items:center;justify-content:center;cursor:pointer" style-hover="background:var(--tl-surface-alt);color:var(--tl-ink)"><span aria-hidden="true" style="width:18px;height:18px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat"></span></button>
+        </sc-if>
+      </div>
+
+      <div ref="{{ layerRef }}" onScroll="{{ onListScroll }}" style="position:relative;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;padding:0 0 14px;display:flex;flex-direction:column;mask-image:{{ fadeMask }};-webkit-mask-image:{{ fadeMask }}">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="7">
+        <sc-if value="{{ r.isLink }}" hint-placeholder-val="{{ true }}">
+          <a href="{{ r.href }}" data-key="{{ r.key }}" onClick="{{ r.go }}" onMouseEnter="{{ r.tipOn }}" onMouseLeave="{{ hideTip }}" onFocus="{{ r.tipOn }}" onBlur="{{ hideTip }}" aria-current="{{ r.cur }}" aria-disabled="{{ r.dis }}" aria-describedby="{{ r.desc }}" style="position:relative;flex:none;display:flex;align-items:center;width:{{ rowW }};height:{{ r.h }};margin:{{ r.mt }} 0 0 12px;border-radius:14px;background:{{ r.bg }};color:{{ r.fg }};font-size:{{ r.fs }};line-height:20px;font-weight:{{ r.fw }};text-decoration:none;cursor:{{ r.cursor }};outline:{{ r.ring }};outline-offset:-2px;transition:{{ rowTr }}" style-hover="{{ r.hov }}">
+            <span aria-hidden="true" style="position:relative;flex:none;width:48px;height:100%;display:flex;align-items:center;justify-content:center">
+              <sc-if value="{{ r.hasLine }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:23px;top:{{ r.lineTop }};bottom:{{ r.lineBottom }};width:2px;border-radius:1px;background:var(--tl-seg-track)"></span></sc-if>
+              <sc-if value="{{ r.hasMono }}" hint-placeholder-val="{{ false }}">
+                <span style="position:relative;width:32px;height:32px;border-radius:10px;background:{{ r.tileBg }};color:{{ r.tileFg }};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;letter-spacing:0.02em;transition:background-color 160ms var(--tl-ease-snappy),color 160ms var(--tl-ease-snappy)">{{ r.mono }}<span style="position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;border-radius:50%;background:var(--tl-surface);box-shadow:0 0 0 1px var(--tl-card-edge);display:flex;align-items:center;justify-content:center;opacity:{{ railMarkOp }};transition:{{ fadeTr }}"><span style="width:{{ r.mkS }};height:{{ r.mkS }};border-radius:{{ r.mkR }};background:{{ r.mkBg }};border:{{ r.mkBd }};mask:{{ r.mkMask }};-webkit-mask:{{ r.mkMask }}"></span></span></span>
+              </sc-if>
+              <sc-if value="{{ r.hasIcon }}" hint-placeholder-val="{{ true }}">
+                <span style="position:relative;width:{{ r.icBox }};height:{{ r.icBox }};border-radius:{{ r.icR }};background:{{ r.icBg }};border:{{ r.icBd }};display:flex;align-items:center;justify-content:center"><span style="width:{{ r.icS }};height:{{ r.icS }};background:{{ r.icFg }};mask:{{ r.icon }};-webkit-mask:{{ r.icon }}"></span></span>
+              </sc-if>
+              <sc-if value="{{ r.hasNode }}" hint-placeholder-val="{{ false }}"><span style="position:relative;width:8px;height:8px;border-radius:50%;background:{{ r.nodeBg }};box-shadow:0 0 0 3px var(--tl-surface)"></span></sc-if>
+            </span>
+            <span style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 12px 0 {{ r.indent }};opacity:{{ labelsOp }};transition:{{ fadeTr }}">
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.label }}</span>
+              <sc-if value="{{ r.isCurrent }}" hint-placeholder-val="{{ false }}"><span style="flex:none;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--tl-accent-tint);color:var(--tl-accent-hover);font-size:11px;font-weight:600">Current</span></sc-if>
+              <sc-if value="{{ r.hasMark }}" hint-placeholder-val="{{ false }}"><span style="flex:none;margin-left:auto;width:{{ r.mkS }};height:{{ r.mkS }};border-radius:{{ r.mkR }};background:{{ r.mkBg }};border:{{ r.mkBd }};mask:{{ r.mkMask }};-webkit-mask:{{ r.mkMask }}"></span></sc-if>
+              <sc-if value="{{ r.hasArrow }}" hint-placeholder-val="{{ false }}"><span style="flex:none;width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat"></span></sc-if>
+            </span>
+            <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ r.sr }}</span>
+          </a>
+        </sc-if>
+        <sc-if value="{{ r.isSkel }}" hint-placeholder-val="{{ false }}">
+          <div aria-hidden="true" style="flex:none;display:flex;align-items:center;width:{{ rowW }};height:44px;margin:2px 0 0 12px">
+            <span style="flex:none;width:48px;display:flex;justify-content:center"><span style="position:relative;overflow:hidden;width:32px;height:32px;border-radius:10px;background:var(--tl-accent-track)"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.7),transparent);animation:{{ shimmer }}"></span></span></span>
+            <span style="position:relative;overflow:hidden;display:block;width:{{ r.w }};height:12px;margin-left:12px;border-radius:6px;background:var(--tl-accent-track);opacity:{{ labelsOp }}"><span style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.7),transparent);animation:{{ shimmer }}"></span></span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ r.isErr }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ labelsOn }}" hint-placeholder-val="{{ true }}">
+            <div role="alert" style="flex:none;width:{{ rowW }};margin:6px 0 0 12px;padding:12px 14px;border-radius:14px;background:var(--tl-error-tint);display:flex;flex-direction:column;align-items:flex-start;gap:10px;opacity:{{ labelsOp }}">
+              <span style="display:flex;gap:8px;font-size:var(--tl-small-size);line-height:20px;font-weight:600;color:var(--tl-error)"><span style="flex:none;height:20px;display:flex;align-items:center"><span aria-hidden="true" style="width:16px;height:16px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat"></span></span>Roles couldn’t be loaded</span>
+              <button type="button" onClick="{{ retry }}" style="display:inline-flex;align-items:center;gap:6px;height:{{ smallBtnH }};padding:0 14px;border:1px solid var(--tl-border-control);border-radius:999px;background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:600;cursor:pointer" style-hover="background:var(--tl-surface-hover)"><span aria-hidden="true" style="width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Try again</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ labelsOff }}" hint-placeholder-val="{{ false }}">
+            <button type="button" data-key="err" onClick="{{ retry }}" onMouseEnter="{{ errTip }}" onMouseLeave="{{ hideTip }}" onFocus="{{ errTip }}" onBlur="{{ hideTip }}" aria-label="Roles couldn’t be loaded. Try again" style="flex:none;width:48px;height:44px;margin:2px 0 0 12px;border:none;border-radius:14px;background:var(--tl-error-tint);color:var(--tl-error);display:flex;align-items:center;justify-content:center;cursor:pointer"><span aria-hidden="true" style="width:18px;height:18px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span></button>
+          </sc-if>
+        </sc-if>
+        <sc-if value="{{ r.isDivider }}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="flex:none;display:block;width:{{ rowW }};margin:12px 0 10px 12px;padding:0 10px"><span style="display:block;height:1px;background:var(--tl-border)"></span></span>
+        </sc-if>
+        <sc-if value="{{ r.isNote }}" hint-placeholder-val="{{ false }}">
+          <span id="{{ r.id }}" style="flex:none;display:block;width:{{ noteW }};margin:6px 0 0 12px;padding:0 12px 0 60px;font-size:var(--tl-caption-size);line-height:18px;color:var(--tl-ink-muted);text-wrap:pretty;opacity:{{ labelsOp }};transition:{{ fadeTr }}">{{ r.text }}</span>
+        </sc-if>
+      </sc-for>
+      </div>
+      <div style="flex:none;position:relative;padding:4px 0 14px">
+        <span aria-hidden="true" style="display:block;width:{{ rowW }};margin:0 0 10px 12px;padding:0 10px"><span style="display:block;height:1px;background:var(--tl-border)"></span></span>
+        <sc-if value="{{ hasMeter }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;align-items:center;gap:10px;height:28px;padding:0 0 0 24px;white-space:nowrap;opacity:{{ labelsOp }};transition:{{ fadeTr }}">
+            <span aria-hidden="true" style="flex:none;display:flex;gap:3px"><sc-for list="{{ ticks }}" as="tk" hint-placeholder-count="5"><span style="width:14px;height:4px;border-radius:2px;background:{{ tk.bg }}"></span></sc-for></span>
+            <span style="font-size:var(--tl-caption-size);line-height:16px;color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">{{ usageLabel }}</span>
+          </div>
+        </sc-if>
+        <sc-for list="{{ footRows }}" as="f" hint-placeholder-count="1">
+        <sc-if value="{{ f.isLink }}" hint-placeholder-val="{{ true }}">
+          <a href="{{ f.href }}" data-key="{{ f.key }}" onClick="{{ f.go }}" onMouseEnter="{{ f.tipOn }}" onMouseLeave="{{ hideTip }}" onFocus="{{ f.tipOn }}" onBlur="{{ hideTip }}" aria-current="{{ f.cur }}" aria-disabled="{{ f.dis }}" aria-describedby="{{ f.desc }}" style="position:relative;flex:none;display:flex;align-items:center;width:{{ rowW }};height:{{ f.h }};margin:{{ f.mt }} 0 0 12px;border-radius:14px;background:{{ f.bg }};color:{{ f.fg }};font-size:{{ f.fs }};line-height:20px;font-weight:{{ f.fw }};text-decoration:none;cursor:{{ f.cursor }};outline:{{ f.ring }};outline-offset:-2px;transition:{{ rowTr }}" style-hover="{{ f.hov }}">
+            <span aria-hidden="true" style="position:relative;flex:none;width:48px;height:100%;display:flex;align-items:center;justify-content:center">
+              <sc-if value="{{ f.hasLine }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:23px;top:{{ f.lineTop }};bottom:{{ f.lineBottom }};width:2px;border-radius:1px;background:var(--tl-seg-track)"></span></sc-if>
+              <sc-if value="{{ f.hasMono }}" hint-placeholder-val="{{ false }}">
+                <span style="position:relative;width:32px;height:32px;border-radius:10px;background:{{ f.tileBg }};color:{{ f.tileFg }};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;letter-spacing:0.02em;transition:background-color 160ms var(--tl-ease-snappy),color 160ms var(--tl-ease-snappy)">{{ f.mono }}<span style="position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;border-radius:50%;background:var(--tl-surface);box-shadow:0 0 0 1px var(--tl-card-edge);display:flex;align-items:center;justify-content:center;opacity:{{ railMarkOp }};transition:{{ fadeTr }}"><span style="width:{{ f.mkS }};height:{{ f.mkS }};border-radius:{{ f.mkR }};background:{{ f.mkBg }};border:{{ f.mkBd }};mask:{{ f.mkMask }};-webkit-mask:{{ f.mkMask }}"></span></span></span>
+              </sc-if>
+              <sc-if value="{{ f.hasIcon }}" hint-placeholder-val="{{ true }}">
+                <span style="position:relative;width:{{ f.icBox }};height:{{ f.icBox }};border-radius:{{ f.icR }};background:{{ f.icBg }};border:{{ f.icBd }};display:flex;align-items:center;justify-content:center"><span style="width:{{ f.icS }};height:{{ f.icS }};background:{{ f.icFg }};mask:{{ f.icon }};-webkit-mask:{{ f.icon }}"></span></span>
+              </sc-if>
+              <sc-if value="{{ f.hasNode }}" hint-placeholder-val="{{ false }}"><span style="position:relative;width:8px;height:8px;border-radius:50%;background:{{ f.nodeBg }};box-shadow:0 0 0 3px var(--tl-surface)"></span></sc-if>
+            </span>
+            <span style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 12px 0 {{ f.indent }};opacity:{{ labelsOp }};transition:{{ fadeTr }}">
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ f.label }}</span>
+              <sc-if value="{{ f.isCurrent }}" hint-placeholder-val="{{ false }}"><span style="flex:none;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--tl-accent-tint);color:var(--tl-accent-hover);font-size:11px;font-weight:600">Current</span></sc-if>
+              <sc-if value="{{ f.hasMark }}" hint-placeholder-val="{{ false }}"><span style="flex:none;margin-left:auto;width:{{ f.mkS }};height:{{ f.mkS }};border-radius:{{ f.mkR }};background:{{ f.mkBg }};border:{{ f.mkBd }};mask:{{ f.mkMask }};-webkit-mask:{{ f.mkMask }}"></span></sc-if>
+              <sc-if value="{{ f.hasArrow }}" hint-placeholder-val="{{ false }}"><span style="flex:none;width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/arrow-right.svg) center/contain no-repeat"></span></sc-if>
+            </span>
+            <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ f.sr }}</span>
+          </a>
+        </sc-if>
+        </sc-for>
+        <sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}">
+          <span id="{{ noteId }}" style="display:block;width:{{ noteW }};margin:6px 0 0 12px;padding:0 12px 0 60px;font-size:var(--tl-caption-size);line-height:18px;color:var(--tl-ink-muted);text-wrap:pretty;opacity:{{ labelsOp }};transition:{{ fadeTr }}">{{ noteText }}</span>
+        </sc-if>
+      </div>
+    </div>
+
+    <sc-if value="{{ hasEdge }}" hint-placeholder-val="{{ true }}">
+      <button type="button" onClick="{{ edgeToggle }}" aria-label="{{ edgeLabel }}" aria-expanded="{{ expAria }}" aria-controls="{{ navId }}" title="{{ edgeLabel }}" style="position:absolute;left:242px;top:10px;z-index:3;width:44px;height:44px;border:none;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;outline:{{ edgeRing }};outline-offset:-4px;transform:{{ edgeTf }};transition:{{ slideTr }}">
+        <span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--tl-surface);border:1px solid var(--tl-border-control);box-shadow:var(--tl-shadow-pill);color:var(--tl-ink-muted);display:flex;align-items:center;justify-content:center"><span style="width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-left.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-left.svg) center/contain no-repeat;transform:{{ chevTf }};transition:{{ slideTr }}"></span></span>
+      </button>
+    </sc-if>
+  </nav>
+
+  <span aria-hidden="true" style="position:absolute;z-index:40;left:{{ tip.x }};top:{{ tip.y }};max-width:240px;padding:6px 10px;border-radius:10px;background:var(--tl-ink);color:var(--tl-surface);font-size:var(--tl-caption-size);line-height:18px;font-weight:600;box-shadow:var(--tl-shadow-3);pointer-events:none;opacity:{{ tip.op }};transform:{{ tip.tf }};transition:opacity 120ms var(--tl-ease-snappy),transform 120ms var(--tl-ease-snappy)">{{ tip.text }}</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:820},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;page&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dashboard&quot;,&quot;role&quot;,&quot;edit&quot;,&quot;candidates&quot;,&quot;candidate&quot;,&quot;evaluation&quot;,&quot;history&quot;,&quot;version&quot;,&quot;create&quot;,&quot;notFound&quot;,&quot;error&quot;],&quot;default&quot;:&quot;dashboard&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;role&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;sbe&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;version&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:2,&quot;tsType&quot;:&quot;number&quot;},&quot;nav&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ready&quot;,&quot;loading&quot;,&quot;error&quot;,&quot;empty&quot;,&quot;five&quot;,&quot;long&quot;,&quot;many&quot;,&quot;three&quot;,&quot;tall&quot;],&quot;default&quot;:&quot;ready&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;sidebar&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;expanded&quot;,&quot;collapsed&quot;],&quot;default&quot;:&quot;expanded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;drawer&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;closed&quot;,&quot;open&quot;],&quot;default&quot;:&quot;closed&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;edge&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],&quot;default&quot;:&quot;none&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;mode&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;pin&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;reduced&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;progress&quot;:{&quot;editor&quot;:null,&quot;default&quot;:null,&quot;tsType&quot;:&quot;number&quot;},&quot;dir&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;expand&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;demoKey&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;demoKind&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;menu&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;closed&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;children&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;ReactNode&quot;},&quot;roleStatus&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;accepting&quot;,&quot;paused&quot;,&quot;full&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;fullName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Sara Lindqvist&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const IC = n => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
+const ROLES = [
+  { id: 'senior-backend-engineer', key: 'sbe', title: 'Senior Backend Engineer', status: 'accepting', versions: 4 },
+  { id: 'product-designer', key: 'pd', title: 'Product Designer', status: 'accepting', versions: 1 },
+  { id: 'data-analyst', key: 'da', title: 'Data Analyst', status: 'full', versions: 1 },
+  { id: 'customer-success-lead', key: 'csl', title: 'Customer Success Lead', status: 'disabled', versions: 1 }
+];
+const EM = { id: 'engineering-manager-platform', key: 'em', title: 'Engineering Manager, Platform', status: 'accepting', versions: 1 };
+const LONG = { id: 'senior-staff-engineer-developer-productivity', key: 'long', title: 'Senior Staff Engineer, Developer Productivity and Internal Platforms', status: 'accepting', versions: 1 };
+const ST = {
+  accepting: { word: 'Accepting', s: '12px', r: '50%', bg: 'var(--tl-success)', bd: 'none', mask: 'none' },
+  disabled: { word: 'Paused', s: '12px', r: '1px', bg: 'linear-gradient(to right, var(--tl-fit-weak-fg) 0 4px, transparent 4px 8px, var(--tl-fit-weak-fg) 8px 12px)', bd: 'none', mask: 'none' },
+  full: { word: 'Full', s: '12px', r: '50%', bg: 'transparent', bd: '3px solid var(--tl-brass-text)', mask: 'none' }
+};
+const mono = t => t.split(/[\s,]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const ROLE_PAGES = ['role', 'edit', 'candidates', 'candidate', 'evaluation', 'history', 'version'];
+const MAX = 5;
+
+class Component extends DCLogic {
+  rootRef = React.createRef(); contentRef = React.createRef(); navRef = React.createRef(); layerRef = React.createRef(); navBtnRef = React.createRef();
+  state = { exp: null, drawer: null, labelsOn: null, tip: null, navState: null, peek: false, fT: false, fB: false, modal: false };
+  componentDidMount() {
+    if (this.props.sidebar == null) { try { const v = localStorage.getItem('tl.sidebar'); if (v) this.setState({ exp: v === 'expanded', labelsOn: v === 'expanded' }); } catch (e) {} }
+    const chk = () => { const c = this.contentRef.current; const m = !!(c && c.querySelector('[role="dialog"],[role="alertdialog"]')); if (m !== this.state.modal) this.setState({ modal: m }); };
+    try { this.mo = new MutationObserver(chk); this.contentRef.current && this.mo.observe(this.contentRef.current, { childList: true, subtree: true }); } catch (e) {} chk();
+    this.fadeTs = [100, 400, 1000].map(ms => setTimeout(() => this.measureFade(), ms));
+    try { this.ro = new ResizeObserver(() => this.measureFade()); this.layerRef.current && this.ro.observe(this.layerRef.current); } catch (e) {}
+    const dk = this.props.demoKey;
+    if (dk) setTimeout(() => { const el = this.rootRef.current && this.rootRef.current.querySelector(`[data-key="${dk}"]`); const tt = this.lastTips[dk]; if (el && tt && (!this.labels() || tt.trunc || dk === 'err')) this.showTip(el, tt.text, true); }, 350);
+  }
+  componentWillUnmount() { clearTimeout(this.lt); clearTimeout(this.rt); clearTimeout(this.pt); (this.fadeTs || []).forEach(clearTimeout); this.ro && this.ro.disconnect(); this.mo && this.mo.disconnect(); }
+  componentDidUpdate() { this.measureFade(); }
+  measureFade() { const el = this.layerRef.current; if (!el) return; const fT = el.scrollTop > 2, fB = el.scrollTop + el.clientHeight < el.scrollHeight - 2; if (fT !== this.state.fT || fB !== this.state.fB) this.setState({ fT, fB }); }
+  visOpen() { return this.isExp() || (this.state.peek && this.dev() !== 'mobile'); }
+  setPeek(v) {
+    if (this.dev() === 'mobile' || this.isExp()) return;
+    if (v === this.state.peek) return;
+    clearTimeout(this.lt); this.hideTip();
+    this.setState({ peek: v });
+    if (v) this.setState({ labelsOn: true }); else this.lt = setTimeout(() => { if (!this.visOpen()) this.setState({ labelsOn: false }); }, this.reduced() ? 0 : 240);
+  }
+  pEnter = (e) => { if (e.pointerType !== 'mouse' || this.dev() === 'mobile' || this.isExp() || this.suppress) return; clearTimeout(this.pt); this.pt = setTimeout(() => this.setPeek(true), 120); };
+  pLeave = (e) => { if (e.pointerType !== 'mouse') return; this.suppress = false; clearTimeout(this.pt); if (this.focusIn) return; this.pt = setTimeout(() => this.setPeek(false), 250); };
+  fIn = () => { this.focusIn = true; if (this.dev() !== 'mobile' && !this.isExp() && !this.suppress) { clearTimeout(this.pt); this.setPeek(true); } };
+  fOut = (e) => { const n = this.navRef.current; if (n && e.relatedTarget && n.contains(e.relatedTarget)) return; this.focusIn = false; this.suppress = false; clearTimeout(this.pt); this.pt = setTimeout(() => this.setPeek(false), 250); };
+  dev() { return this.props.device || 'desktop'; }
+  isExp() { const d = this.dev(); if (d === 'desktop') return this.state.exp ?? (this.props.sidebar !== 'collapsed'); return this.state.drawer ?? (this.props.drawer === 'open'); }
+  labels() { const d = this.dev(); if (d === 'mobile') return true; return this.state.labelsOn ?? this.visOpen(); }
+  reduced() { if (this.props.reduced) return true; try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  setExp(v) {
+    const d = this.dev();
+    clearTimeout(this.lt); clearTimeout(this.pt); this.hideTip(); this.setState({ peek: false });
+    if (d === 'desktop') { this.setState({ exp: v }); try { if (this.props.sidebar == null) localStorage.setItem('tl.sidebar', v ? 'expanded' : 'collapsed'); } catch (e) {} }
+    else this.setState({ drawer: v });
+    if (d === 'mobile') { if (v) setTimeout(() => this.focusFirst(), 60); else this.returnFocus(); return; }
+    if (v) this.setState({ labelsOn: true }); else this.lt = setTimeout(() => this.setState({ labelsOn: false }), this.reduced() ? 0 : 240);
+    if (d === 'tablet') { if (v) setTimeout(() => this.focusFirst(), 60); else this.returnFocus(); }
+  }
+  focusFirst() { const n = this.navRef.current; const el = n && n.querySelector('a[href],button'); el && el.focus(); }
+  returnFocus() { const b = this.navBtnRef.current; b && b.focus && setTimeout(() => b.focus(), 0); }
+  showTip(el, text, sticky) {
+    const root = this.rootRef.current; if (!root || !el) return;
+    const rr = root.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const navRight = 12 + (this.labels() && this.dev() !== 'mobile' ? 264 : 72);
+    this.setState({ tip: { text, x: navRight + 10, y: r.top - rr.top + r.height / 2 - 15, sticky } });
+  }
+  hideTip = () => { if (this.state.tip && !this.state.tip.sticky) this.setState({ tip: null }); else if (this.state.tip && this.state.tip.sticky) this.setState({ tip: { ...this.state.tip, sticky: false } }); };
+  onNavKey = (e) => {
+    const d = this.dev(), drawer = d !== 'desktop' && this.isExp();
+    if (e.key === 'Escape' && drawer) { e.preventDefault(); this.setExp(false); return; }
+    if (e.key !== 'Tab' || !drawer) return;
+    const els = Array.from(this.navRef.current.querySelectorAll('a[href],button')).filter(x => x.offsetParent !== null);
+    if (!els.length) return;
+    const first = els[0], last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+  renderVals() {
+    const P = this.props, S = this.state, d = this.dev(), phone = d === 'mobile', tablet = d === 'tablet', desktop = d === 'desktop';
+    const frozen = P.progress != null && P.progress !== '';
+    const p = frozen ? Math.max(0, Math.min(1, +P.progress)) : (this.visOpen() ? 1 : 0);
+    const peekMode = frozen ? P.mode === 'peek' : (S.peek && !this.isExp());
+    const dir = P.dir || 'expand';
+    const exp = phone ? true : p > 0.5;
+    const labelsOn = phone ? true : (frozen ? (dir === 'expand' ? p > 0 : p > 0) : this.labels());
+    let labelsOp;
+    if (phone) labelsOp = 1;
+    else if (frozen) labelsOp = dir === 'expand' ? Math.max(0, Math.min(1, (p - 0.33) / 0.67)) : Math.max(0, Math.min(1, 1 - (1 - p) / 0.4));
+    else labelsOp = this.visOpen() ? 1 : 0;
+    const anim = !frozen && !this.reduced();
+    const slide = phone ? 0 : -192 * (1 - p);
+    const layerWide = phone || (frozen ? (dir === 'expand' ? true : p > 0) : labelsOn);
+    const page = P.page || 'dashboard', openKey = ROLE_PAGES.includes(page) ? (P.role || 'sbe') : null;
+    const navState = S.navState || P.nav || 'ready';
+    let roles = ROLES.slice();
+    if (navState === 'five' || navState === 'long') roles = [navState === 'long' ? LONG : EM, ...ROLES];
+    if (navState === 'many') roles = roles.map(r => r.key === 'sbe' ? { ...r, versions: 12 } : r);
+    if (navState === 'three') roles = ROLES.slice(0, 3);
+    if (navState === 'tall') roles = [EM, ...ROLES].map(r => r.key === 'sbe' ? { ...r, versions: 5 } : r);
+    const rowH = phone ? '44px' : '40px', verH = phone ? '44px' : '34px';
+    const demoKey = P.demoKey || '', demoKind = P.demoKind || '';
+    const tips = {};
+    const rows = [];
+    const link = (o) => {
+      const active = !!o.active, open = !!o.open, dis = !!o.dis, demo = demoKey === o.key;
+      const hoverOn = demo && demoKind === 'hover';
+      const bg = active ? 'var(--tl-accent-tint)' : (hoverOn ? 'var(--tl-surface-alt)' : 'transparent');
+      tips[o.key] = { text: o.tip || o.label, trunc: !!o.trunc };
+      const r = {
+        isLink: true, isSkel: false, isErr: false, isDivider: false, isNote: false,
+        key: o.key, href: o.href || '#', label: o.label, sr: o.sr || '', h: o.h || rowH, mt: o.mt || '2px', indent: o.indent || '0px',
+        cur: active ? (o.curVal || 'page') : undefined, dis: dis ? 'true' : undefined, desc: o.desc,
+        bg, fg: dis ? 'var(--tl-ink-muted)' : (active ? 'var(--tl-accent-hover)' : 'var(--tl-ink)'),
+        fs: o.small || o.roleFs ? 'var(--tl-small-size)' : 'var(--tl-body-size)', fw: active || open || o.strong || o.roleFs ? '600' : (o.small ? '400' : '600'),
+        cursor: dis ? 'not-allowed' : 'pointer', ring: demo && demoKind === 'focus' ? 'var(--tl-focus-outline)' : 'none',
+        hov: dis || active ? '' : 'background:var(--tl-surface-alt)',
+        hasLine: !!o.line, lineTop: o.lineTop || '0', lineBottom: o.lineBottom || '0',
+        hasMono: !!o.mono, mono: o.mono || '', tileBg: active ? 'var(--tl-accent)' : 'var(--tl-accent-tint)', tileFg: active ? 'var(--tl-text-on-accent)' : 'var(--tl-accent)',
+        hasIcon: !!o.icon, icon: o.icon ? IC(o.icon) : 'none', icS: o.icS || '18px', icBox: o.icBox || '32px', icR: o.icR || '10px', icBg: o.icBg || 'transparent', icBd: o.icBd || 'none',
+        icFg: dis ? 'var(--tl-ink-disabled)' : (active ? 'var(--tl-accent)' : (o.icFg || 'var(--tl-ink-muted)')),
+        hasNode: !!o.node, nodeBg: active ? 'var(--tl-accent)' : 'var(--tl-marker-neutral)',
+        hasMark: !!o.mark, mkS: o.mark ? o.mark.s : '0', mkR: o.mark ? o.mark.r : '0', mkBg: o.mark ? o.mark.bg : 'none', mkBd: o.mark ? o.mark.bd : 'none', mkMask: o.mark ? o.mark.mask : 'none',
+        isCurrent: !!o.current, hasArrow: !!o.arrow,
+        go: (e) => { e.preventDefault(); if (dis) return; if (phone || (tablet && this.isExp())) this.setExp(false); else if (this.state.peek) { this.suppress = true; this.setPeek(false); } },
+        tipOn: (e) => { const t = o.tip || o.label; if (!labelsOn || o.trunc || o.dis) this.showTip(e.currentTarget, o.dis && labelsOn ? o.disTip : t); }
+      };
+      rows.push(r);
+    };
+    link({ key: 'roles', label: 'Roles', href: '/roles', icon: 'layout-dashboard', active: page === 'dashboard', mt: '4px' });
+    if (navState === 'loading') ['62%', '48%', '56%', '40%'].forEach((w, i) => rows.push({ isSkel: true, w }));
+    else if (navState === 'error') rows.push({ isErr: true });
+    else if (navState !== 'empty') {
+      roles.forEach((ro, i) => {
+        const isOpen = openKey === ro.key, ovr = isOpen && P.roleStatus ? (P.roleStatus === 'paused' ? 'disabled' : P.roleStatus) : null, st = ST[ovr || ro.status] || ST[ro.status];
+        const mtop = i === 0 ? '8px' : '2px';
+        link({ key: 'role:' + ro.key, label: ro.title, roleFs: true, href: `/roles/${ro.id}`, mono: mono(ro.title), mark: st, sr: `, ${st.word}`, tip: `${ro.title} · ${st.word}`, trunc: ro.title.length > 26,
+          active: isOpen && (page === 'role' || page === 'edit'), curVal: page === 'edit' ? 'true' : 'page', open: isOpen, mt: mtop });
+        if (isOpen) {
+          const showVer = labelsOn;
+          const nVer = Math.min(5, ro.versions), more = ro.versions > 5;
+          link({ key: 'cand', label: 'Candidates', href: `/roles/${ro.id}/candidates`, icon: 'users', icS: '16px', icBox: '28px', icR: '50%', icBg: 'var(--tl-surface)', active: ['candidates', 'candidate', 'evaluation'].includes(page), curVal: page === 'candidates' ? 'page' : 'true', line: true, lineTop: '0', lineBottom: '0' });
+          const histLast = !showVer;
+          link({ key: 'hist', label: 'History', href: `/roles/${ro.id}/history`, icon: 'history', icS: '16px', icBox: '28px', icR: '50%', icBg: 'var(--tl-surface)', active: page === 'history' || (page === 'version' && !showVer), curVal: page === 'history' ? 'page' : 'true', line: true, lineTop: '0', lineBottom: histLast ? '50%' : '0' });
+          if (showVer) {
+            for (let k = 0; k < nVer; k++) {
+              const n = ro.versions - k, last = k === nVer - 1 && !more;
+              link({ key: 'ver:' + n, label: `Version ${n}`, href: `/roles/${ro.id}/history/${n}`, node: true, small: true, h: verH, mt: '0px', indent: '14px', current: k === 0, active: page === 'version' && +P.version === n, line: true, lineBottom: last ? '50%' : '0' });
+            }
+            if (more) link({ key: 'all', label: 'All versions', href: `/roles/${ro.id}/history`, node: false, small: true, h: verH, mt: '0px', indent: '14px', arrow: true, line: true, lineBottom: '50%' });
+          }
+        }
+      });
+    }
+    const atMax = navState !== 'loading' && navState !== 'error' && roles.length >= MAX && navState !== 'empty';
+    const maxText = 'You’re using all 5 roles. Delete a role to make room for a new one.';
+    const noteId = `${this.navIdBase || 'nav'}-max`;
+    link({ key: 'new', label: 'New role', mt: '6px', href: '/roles/new', icon: 'plus', icS: '16px', icBox: '30px', icR: '10px', icBd: atMax ? '1.5px dashed var(--tl-border)' : '1.5px dashed var(--tl-border-control)', icFg: 'var(--tl-accent)', active: page === 'create', dis: atMax, tip: atMax ? `New role · ${maxText}` : 'New role', disTip: maxText, desc: atMax ? noteId : undefined });
+    const footRows = [rows.pop()];
+    tips.err = { text: 'Roles couldn’t be loaded · Try again', trunc: true };
+    this.lastTips = tips;
+    const nav = 'tl-nav-' + d;
+    const drawerMode = !desktop, drawerOpen = drawerMode && !peekMode && (frozen ? p > 0.5 : this.isExp());
+    const t = S.tip;
+    const ease = 'var(--tl-ease-out)';
+    const contentLeft = phone ? '0px' : (tablet || peekMode ? '84px' : `${12 + 72 + 192 * p}px`);
+    const E = P.edge || 'a';
+    const eg = { bg: 'var(--tl-surface)', bd: '1px solid var(--tl-card-edge)', bt: '1px solid var(--tl-card-edge)', bb: '1px solid var(--tl-card-edge)', corners: 'none' };
+    if (E === 'a') { eg.bd = '1px solid var(--tl-seg-track)'; eg.bt = eg.bd; eg.bb = eg.bd; eg.corners = 'block'; }
+    if (E === 'b') { eg.bt = '2px solid var(--tl-accent-graphic)'; eg.bb = '2px solid var(--tl-accent-graphic)'; }
+    if (E === 'c') { eg.bd = '1.5px solid transparent'; eg.bt = eg.bd; eg.bb = eg.bd; eg.bg = 'linear-gradient(var(--tl-surface), var(--tl-surface)) padding-box, linear-gradient(180deg, var(--tl-accent-graphic), rgba(196,98,45,0) 72%) border-box'; }
+    const fm = (t, b) => `linear-gradient(to bottom, ${t ? 'transparent 0, #000 28px' : '#000 0'}, ${b ? '#000 calc(100% - 28px), transparent 100%' : '#000 100%'})`;
+    return {
+      footRows, hasNote: atMax, noteText: maxText, noteId,
+      hasMeter: navState !== 'loading' && navState !== 'error', usageLabel: `${navState === 'empty' ? 0 : roles.length} of ${MAX} roles`,
+      ticks: Array.from({ length: MAX }, (_, i) => ({ bg: i < (navState === 'empty' ? 0 : roles.length) ? 'var(--tl-accent-graphic)' : 'var(--tl-seg-track)' })),
+      eg, peekShadowOp: peekMode && p > 0 ? 1 : 0, onListScroll: () => { this.hideTip(); this.measureFade(); },
+      fadeMask: S.fT || S.fB ? fm(S.fT, S.fB) : 'none',
+      navTop: '72px', navBottom: '20px', navMaxH: 'none',
+      pEnter: this.pEnter, pLeave: this.pLeave, fIn: this.fIn, fOut: this.fOut,
+      modal: S.modal, contentZ: S.modal ? 50 : 1, contentRef: this.contentRef, fullName: P.fullName != null ? P.fullName : 'Sara Lindqvist',
+      rootRef: this.rootRef, navRef: this.navRef, layerRef: this.layerRef, navBtnRef: this.navBtnRef, navId: nav,
+      content: P.children, device: d, contentLeft, menu: P.menu || 'closed', rows,
+      isPhone: phone, hasCap: !phone, hasEdge: !phone, labelsOn, labelsOff: !labelsOn,
+      navW: phone ? 'min(300px, calc(100% - 56px))' : '264px',
+      navTf: phone ? (drawerOpen ? 'translateX(0)' : 'translateX(calc(-100% - 24px))') : 'none',
+      navVis: phone && !drawerOpen && !anim ? 'hidden' : 'visible',
+      navTr: phone && anim ? `transform 280ms ${ease}` : 'none',
+      wrapL: phone ? '-30px' : '36px', bodyL: phone ? '30px' : '-36px', bodyW: phone ? 'calc(100% - 78px)' : '264px',
+      bodyTf: `translateX(${slide}px)`, edgeTf: `translateX(${slide}px)`, chevTf: (frozen ? (exp && !peekMode) : this.isExp()) ? 'rotate(0deg)' : 'rotate(180deg)',
+      slideTr: anim ? `transform var(--tl-dur-tab) ${ease}` : 'none',
+      contentTr: anim && desktop ? `left var(--tl-dur-tab) ${ease}` : 'none',
+      layerW: layerWide ? (phone ? '100%' : '264px') : '72px',
+      layerTr: anim ? (labelsOn ? 'width 0s' : 'width 0s linear var(--tl-dur-tab)') : 'none',
+      rowW: layerWide ? (phone ? 'calc(100% - 24px)' : '240px') : '48px', noteW: phone ? 'calc(100% - 24px)' : '240px',
+      rowTr: anim ? 'background-color 120ms var(--tl-ease-snappy)' : 'none',
+      labelsOp, tileOp: phone ? 0 : 1 - labelsOp, railMarkOp: phone ? 0 : 1 - labelsOp,
+      fadeTr: anim ? (this.visOpen() ? `opacity 160ms ${ease} 80ms` : 'opacity 100ms var(--tl-ease-snappy)') : 'none',
+      shimmer: this.reduced() ? 'none' : 'tl-shimmer 1.4s var(--tl-ease-snappy) infinite',
+      smallBtnH: phone ? '44px' : '36px',
+      hasScrim: drawerMode && !peekMode, scrimOp: drawerOpen ? 1 : 0, scrimPe: drawerOpen ? 'auto' : 'none',
+      expAria: (frozen ? (exp && !peekMode) : this.isExp()) ? 'true' : 'false',
+      edgeLabel: (frozen ? (exp && !peekMode) : this.isExp()) ? 'Collapse sidebar' : 'Expand sidebar', edgeRing: demoKey === 'edge' && demoKind === 'focus' ? 'var(--tl-focus-outline)' : 'none',
+      edgeToggle: () => this.setExp(!this.isExp()),
+      headToggle: () => this.setExp(!this.isExp()),
+      headLabel: phone ? (drawerOpen ? 'Close navigation' : 'Open navigation') : (exp ? 'Collapse sidebar' : 'Expand sidebar'),
+      headIcon: phone ? 'menu' : (exp ? 'panel-left-close' : 'panel-left-open'),
+      headExpanded: exp && (desktop || drawerOpen),
+      closeDrawer: () => this.setExp(false), onNavKey: this.onNavKey, hideTip: this.hideTip,
+      retry: () => { this.setState({ navState: 'loading' }); clearTimeout(this.rt); this.rt = setTimeout(() => this.setState({ navState: 'ready' }), 1200); },
+      errTip: (e) => this.showTip(e.currentTarget, 'Roles couldn’t be loaded · Try again'),
+      tip: { text: t ? t.text : '', x: t ? t.x + 'px' : '0px', y: t ? t.y + 'px' : '0px', op: t ? 1 : 0, tf: t ? 'translateX(0)' : 'translateX(-4px)' }
+    };
+  }
+}
+</script>
+</body>
+</html>

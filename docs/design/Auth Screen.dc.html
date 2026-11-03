@@ -17,44 +17,54 @@ a:hover{color:var(--tl-accent-hover)}
 :focus{outline:none}
 :focus-visible{outline:var(--tl-focus-outline);outline-offset:var(--tl-focus-offset)}
 @keyframes tl-spin{to{transform:rotate(360deg)}}
+@keyframes tl-lens-sweep{0%{opacity:0;transform:translateX(-6px) rotate(-28deg) scale(0.9)}30%{opacity:1}62%{transform:translateX(2px) rotate(10deg) scale(1)}100%{opacity:1;transform:none}}
 </style>
 </helmet>
-<div style="width:100%;height:100%;min-height:100%;background:var(--tl-canvas);display:flex;flex-direction:column;align-items:center;justify-content:{{ justify }};padding:{{ rootPad }};overflow:auto">
-  <div style="width:100%;max-width:var(--tl-width-form);display:flex;flex-direction:column;align-items:stretch;gap:var(--tl-space-5);opacity:{{ colOp }};transform:{{ colTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out), transform var(--tl-dur-dialog) var(--tl-ease-out)">
-    <div style="display:flex;flex-direction:column;align-items:center;gap:var(--tl-space-1_5)">
-      <span style="font-family:var(--tl-font-serif);font-size:var(--tl-h3-size);line-height:var(--tl-h3-lh);font-weight:var(--tl-h3-weight);color:var(--tl-ink)">TalentLens</span>
+<div style="position:relative;width:100%;height:100%;min-height:100%;background:var(--tl-canvas);display:flex;flex-direction:column;align-items:center;justify-content:{{ justify }};padding:{{ rootPad }};overflow:auto">
+  <div style="position:relative;width:100%;max-width:var(--tl-width-form);display:flex;flex-direction:column;align-items:stretch;gap:var(--tl-space-4);opacity:{{ colOp }};transform:{{ colTf }};transition:opacity var(--tl-dur-dialog) var(--tl-ease-out), transform var(--tl-dur-dialog) var(--tl-ease-out)">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:var(--tl-space-1_5);transform:translateX({{ lockShift }})">
+      <span style="display:inline-flex;align-items:center;gap:10px">{{ lensMark }}<span style="font-size:19px;line-height:26px;letter-spacing:-0.02em;color:var(--tl-accent);white-space:nowrap"><span style="font-weight:600">Talent</span><span style="font-weight:400">Lens</span></span></span>
       <span aria-hidden="true" style="display:block;width:var(--tl-space-4);height:1px;background:var(--tl-brass)"></span>
     </div>
 
-    <div style="display:flex;flex-direction:column;gap:var(--tl-space-4);background:{{ cardBg }};border:{{ cardBorder }};border-radius:var(--tl-radius-md);box-shadow:{{ cardShadow }};padding:{{ cardPad }}">
+    <div style="display:flex;flex-direction:column;gap:var(--tl-space-4);background:{{ cardBg }};border:{{ cardBorder }};border-radius:var(--tl-radius-card);box-shadow:{{ cardShadow }};padding:{{ cardPad }}">
       <div style="display:flex;flex-direction:column;gap:var(--tl-space-1);text-align:center">
-        <h1 style="margin:0;font-family:var(--tl-font-serif);font-size:var(--tl-h2-size);line-height:var(--tl-h2-lh);font-weight:var(--tl-h2-weight);letter-spacing:var(--tl-h2-track);color:var(--tl-ink)">{{ heading }}</h1>
+        <h1 style="margin:0;font-size:{{ h1Size }};line-height:{{ h1Lh }};font-weight:600;letter-spacing:var(--tl-h2-track);color:var(--tl-ink);text-wrap:balance;font-family:var(--tl-font-title);color:var(--tl-accent);font-weight:600">{{ heading }}</h1>
         <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);color:var(--tl-ink-muted)">{{ subtitle }}</p>
       </div>
 
       <sc-if value="{{ hasBanner }}" hint-placeholder-val="{{ false }}">
-        <div role="{{ bannerRole }}" style="display:flex;gap:var(--tl-space-1_5);align-items:flex-start;padding:var(--tl-space-1_5) var(--tl-space-2);border-radius:var(--tl-radius-sm);background:{{ bannerBg }};border:1px solid {{ bannerBorder }};color:{{ bannerColor }};opacity:{{ msgOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out) var(--tl-dur-dialog)">
+        <div role="{{ bannerRole }}" style="display:flex;gap:var(--tl-space-1_5);align-items:flex-start;padding:var(--tl-space-1_5) var(--tl-space-2);border-radius:var(--tl-radius-xl);background:{{ bannerBg }};border:1px solid {{ bannerBorder }};color:{{ bannerColor }};opacity:{{ msgOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out) var(--tl-dur-dialog)">
           <span style="flex:none;height:var(--tl-body-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:{{ bannerIconColor }};mask:{{ bannerIcon }};-webkit-mask:{{ bannerIcon }}"></span></span>
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--tl-space-1_5)">
             <sc-if value="{{ bannerPlain }}" hint-placeholder-val="{{ true }}"><span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-caption-weight)">{{ bannerText }}</span></sc-if>
             <sc-if value="{{ bannerExists }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-caption-weight)">An account with this email already exists. <a href="/login" onClick="{{ noNav }}" style="color:var(--tl-error);font-weight:var(--tl-h4-weight);text-decoration:underline">Log in</a> instead.</span></sc-if>
-            <sc-if value="{{ bannerRetry }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ noNav }}" style="display:inline-flex;align-items:center;gap:var(--tl-space-1);height:var(--tl-space-4);padding:0 var(--tl-space-1_5);border:1px solid var(--tl-border);border-radius:var(--tl-radius-sm);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer" style-hover="background:var(--tl-surface-alt)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Try again</button></sc-if>
+            <sc-if value="{{ bannerRetry }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ noNav }}" style="display:inline-flex;align-items:center;gap:var(--tl-space-1);height:{{ retryH }};padding:0 var(--tl-space-2);border:1px solid var(--tl-border-control);border-radius:var(--tl-radius-pill);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);cursor:pointer" style-hover="background:var(--tl-surface-hover);border-color:var(--tl-ink-muted)" style-active="transform:scale(0.98)"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/refresh-cw.svg) center/contain no-repeat"></span>Try again</button></sc-if>
           </div>
         </div>
       </sc-if>
 
       <form noValidate="{{ true }}" aria-busy="{{ busyAria }}" onSubmit="{{ onSubmit }}" style="display:flex;flex-direction:column;gap:var(--tl-space-3)">
         <span aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ announce }}</span>
+        <sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
+            <label for="{{ nameId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:{{ labelColor }}">Full name</label>
+            <input id="{{ nameId }}" type="text" autoComplete="name" placeholder="e.g. Sara Lindqvist" value="{{ name }}" onChange="{{ onName }}" onBlur="{{ onNameBlur }}" readOnly="{{ busy }}" aria-invalid="{{ nameInvalid }}" aria-describedby="{{ nameDesc }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ nameBorder }};border-radius:var(--tl-radius-xl);background:{{ fieldBg }};box-shadow:{{ nameHalo }};color:{{ fieldColor }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+            <sc-if value="{{ nameHasErr }}" hint-placeholder-val="{{ false }}">
+              <span id="{{ nameMsgId }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error);opacity:{{ msgOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out) var(--tl-dur-dialog)"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ nameErr }}</span>
+            </sc-if>
+          </div>
+        </sc-if>
         <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
           <label for="{{ emailId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:{{ labelColor }}">Email</label>
-          <input id="{{ emailId }}" type="email" autoComplete="email" value="{{ email }}" onChange="{{ onEmail }}" readOnly="{{ busy }}" aria-invalid="{{ emailInvalid }}" aria-describedby="{{ emailDesc }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ emailBorder }};border-radius:var(--tl-radius-sm);background:{{ fieldBg }};box-shadow:{{ emailHalo }};color:{{ fieldColor }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+          <input id="{{ emailId }}" type="email" autoComplete="email" value="{{ email }}" onChange="{{ onEmail }}" readOnly="{{ busy }}" aria-invalid="{{ emailInvalid }}" aria-describedby="{{ emailDesc }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ emailBorder }};border-radius:var(--tl-radius-xl);background:{{ fieldBg }};box-shadow:{{ emailHalo }};color:{{ fieldColor }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
           <sc-if value="{{ emailHasErr }}" hint-placeholder-val="{{ false }}">
             <span id="{{ emailMsgId }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error);opacity:{{ msgOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out) var(--tl-dur-dialog)"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ emailErr }}</span>
           </sc-if>
         </div>
         <div style="display:flex;flex-direction:column;gap:var(--tl-space-1)">
           <label for="{{ pwId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-h4-weight);color:{{ labelColor }}">Password</label>
-          <input id="{{ pwId }}" type="password" autoComplete="{{ pwAuto }}" value="{{ pw }}" onChange="{{ onPw }}" onBlur="{{ onPwBlur }}" readOnly="{{ busy }}" aria-invalid="{{ pwInvalid }}" aria-describedby="{{ pwDesc }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ pwBorder }};border-radius:var(--tl-radius-sm);background:{{ fieldBg }};color:{{ fieldColor }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
+          <input id="{{ pwId }}" type="password" autoComplete="{{ pwAuto }}" value="{{ pw }}" onChange="{{ onPw }}" onBlur="{{ onPwBlur }}" readOnly="{{ busy }}" aria-invalid="{{ pwInvalid }}" aria-describedby="{{ pwDesc }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-1_5);border:1px solid {{ pwBorder }};border-radius:var(--tl-radius-xl);background:{{ fieldBg }};color:{{ fieldColor }};font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};outline:none" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
           <sc-if value="{{ pwHasErr }}" hint-placeholder-val="{{ false }}">
             <span id="{{ pwMsgId }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error);opacity:{{ msgOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out) var(--tl-dur-dialog)"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span>{{ pwErr }}</span>
           </sc-if>
@@ -68,7 +78,7 @@ a:hover{color:var(--tl-accent-hover)}
                   <span aria-hidden="true" style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center">
                     <span style="position:relative;display:block;width:var(--tl-space-2);height:var(--tl-space-2)">
                       <span style="position:absolute;inset:0;background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle.svg) center/contain no-repeat;opacity:{{ r.neutralOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-snappy)"></span>
-                      <span style="position:absolute;inset:0;background:var(--tl-accent);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat;opacity:{{ r.metOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out)"></span>
+                      <span style="position:absolute;inset:0;background:var(--tl-success);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat;opacity:{{ r.metOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out)"></span>
                       <span style="position:absolute;inset:0;background:var(--tl-error);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-x.svg) center/contain no-repeat;opacity:{{ r.failOp }};transition:opacity var(--tl-dur-micro) var(--tl-ease-out)"></span>
                     </span>
                   </span>
@@ -80,10 +90,10 @@ a:hover{color:var(--tl-accent-hover)}
         </div>
         <div style="padding-top:var(--tl-space-1)">
           <sc-if value="{{ notBusy }}" hint-placeholder-val="{{ true }}">
-            <button type="submit" style="width:100%;height:{{ ctrlH }};display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:pointer;outline:{{ btnOutline }};outline-offset:var(--tl-focus-offset)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)">{{ cta }}</button>
+            <button type="submit" style="width:100%;height:{{ ctrlH }};display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-pill);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:pointer;transition:background-color var(--tl-dur-micro) var(--tl-ease-snappy),transform var(--tl-dur-press) var(--tl-ease-snappy);outline:{{ btnOutline }};outline-offset:var(--tl-focus-offset)" style-hover="background:var(--tl-accent-hover);border-color:var(--tl-accent-hover)" style-active="background:var(--tl-accent-hover);transform:scale(0.98)">{{ cta }}</button>
           </sc-if>
           <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}">
-            <button type="submit" disabled="{{ true }}" aria-disabled="true" style="width:100%;height:{{ ctrlH }};display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-sm);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:not-allowed"><span role="progressbar" aria-label="{{ busyLabel }}" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span>{{ cta }}</button>
+            <button type="submit" aria-disabled="true" aria-busy="true" onClick="{{ noNav }}" style="width:100%;height:{{ ctrlH }};display:flex;align-items:center;justify-content:center;gap:var(--tl-space-1);border:1px solid var(--tl-accent);border-radius:var(--tl-radius-pill);background:var(--tl-accent);color:var(--tl-text-on-accent);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};font-weight:var(--tl-h4-weight);cursor:progress"><span role="progressbar" aria-label="{{ busyLabel }}" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/loader-circle.svg) center/contain no-repeat;animation:tl-spin 0.9s linear infinite"></span>{{ cta }}</button>
           </sc-if>
         </div>
       </form>
@@ -93,32 +103,33 @@ a:hover{color:var(--tl-accent-hover)}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800},&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;login&quot;,&quot;signup&quot;],&quot;default&quot;:&quot;login&quot;,&quot;tsType&quot;:&quot;'login' | 'signup'&quot;},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;default&quot;,&quot;filled&quot;,&quot;loading&quot;,&quot;fieldErrors&quot;,&quot;authError&quot;,&quot;rateLimited&quot;,&quot;sessionExpired&quot;,&quot;unexpected&quot;,&quot;focusEmail&quot;,&quot;focusButton&quot;,&quot;pwEmpty&quot;,&quot;pwFirstKey&quot;,&quot;pwPartial&quot;,&quot;pwAllMet&quot;,&quot;pwFailed&quot;,&quot;pwFailedEmpty&quot;],&quot;default&quot;:&quot;default&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;'desktop' | 'mobile'&quot;},&quot;replay&quot;:{&quot;editor&quot;:null,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800},&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;login&quot;,&quot;signup&quot;],&quot;default&quot;:&quot;login&quot;,&quot;tsType&quot;:&quot;'login' | 'signup'&quot;},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;default&quot;,&quot;filled&quot;,&quot;loading&quot;,&quot;fieldErrors&quot;,&quot;authError&quot;,&quot;rateLimited&quot;,&quot;sessionExpired&quot;,&quot;unexpected&quot;,&quot;focusEmail&quot;,&quot;focusButton&quot;,&quot;pwEmpty&quot;,&quot;pwFirstKey&quot;,&quot;pwPartial&quot;,&quot;pwAllMet&quot;,&quot;pwFailed&quot;,&quot;pwFailedEmpty&quot;,&quot;nameLength&quot;,&quot;nameChars&quot;,&quot;focusName&quot;],&quot;default&quot;:&quot;default&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;'desktop' | 'tablet' | 'mobile'&quot;},&quot;replay&quot;:{&quot;editor&quot;:null,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;}}">
 class Component extends DCLogic {
-  state = { shown: false, email: null, pw: null, submitted: null, announce: '', rulesIn: false };
+  state = { shown: false, name: null, nameTouched: false, email: null, pw: null, submitted: null, announce: '', rulesIn: false };
   rulesWasOn = false;
   say(text) {
     this.setState({ announce: '' });
     requestAnimationFrame(() => this.setState({ announce: text }));
   }
-  componentDidMount() { this.play(); this.syncRules(this.rulesOn); }
+  componentDidMount() { this.lastReplay = this.props.replay; this.lastKey = `${this.props.state}|${this.props.mode}`; this.play(); this.syncRules(this.rulesOn); }
   syncRules(on) {
     if (on && !this.rulesWasOn) { this.rulesWasOn = true; this.setState({ rulesIn: false }); requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ rulesIn: true }))); }
     else if (!on && this.rulesWasOn) { this.rulesWasOn = false; this.setState({ rulesIn: false }); }
   }
-  componentDidUpdate(prev) {
+  componentDidUpdate() {
     this.syncRules(this.rulesOn);
-    if (prev.replay !== this.props.replay) this.play();
-    if (prev.state !== this.props.state || prev.mode !== this.props.mode) this.setState({ email: null, pw: null, submitted: null, announce: '' });
+    if (this.lastReplay !== this.props.replay) { this.lastReplay = this.props.replay; this.play(); }
+    const k = `${this.props.state}|${this.props.mode}`;
+    if (this.lastKey !== k) { this.lastKey = k; this.setState({ name: null, nameTouched: false, email: null, pw: null, submitted: null, announce: '' }); }
   }
   play() {
-    this.setState({ shown: false });
-    requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ shown: true })));
+    this.setState(s => ({ shown: false, lensKey: (s.lensKey || 0) + 1 }));
+    setTimeout(() => this.setState({ shown: true }), 32);
   }
   renderVals() {
     const mode = this.props.mode === 'signup' ? 'signup' : 'login';
     const st = this.props.state || 'default';
-    const mobile = this.props.device === 'mobile';
+    const mobile = this.props.device === 'mobile', tablet = this.props.device === 'tablet';
     const login = mode === 'login';
     const filled = 'recruiter@example.com', pwFilled = login ? 'quiet-ledger-42' : 'Quiet-Ledger42';
     const presets = {
@@ -126,13 +137,19 @@ class Component extends DCLogic {
       fieldErrors: ['recruiter@example', login ? '' : 'short1'],
       authError: [filled, pwFilled], rateLimited: [filled, pwFilled], sessionExpired: [filled, ''],
       unexpected: [filled, pwFilled], focusEmail: ['recruiter@exam', ''], focusButton: [filled, pwFilled],
-      pwEmpty: [filled, ''], pwFirstKey: [filled, 'l'], pwPartial: [filled, 'ledger42'], pwAllMet: [filled, 'Quiet-Ledger42'], pwFailed: [filled, 'ledger4'], pwFailedEmpty: [filled, '']
+      pwEmpty: [filled, ''], pwFirstKey: [filled, 'l'], pwPartial: [filled, 'ledger42'], pwAllMet: [filled, 'Quiet-Ledger42'], pwFailed: [filled, 'ledger4'], pwFailedEmpty: [filled, ''],
+      nameLength: [filled, 'Quiet-Ledger42'], nameChars: [filled, 'Quiet-Ledger42'], focusName: ['', '']
     };
     const p = presets[st] || presets.default;
     const email = this.state.email ?? p[0], pw = this.state.pw ?? p[1];
     const busy = st === 'loading';
     const fe = st === 'fieldErrors';
     const emailErr = fe ? 'Enter a valid email address.' : '';
+    const namePresets = { default: '', fieldErrors: '', nameLength: 'S', nameChars: 'Sara_L1', focusName: 'Sara Lind' };
+    const name = this.state.name ?? (namePresets[st] ?? 'Sara Lindqvist');
+    const nameCheck = (v) => { const t = v.trim(); if (!t) return 'Enter your full name.'; if (t.length < 2 || t.length > 80) return 'Your name must be between 2 and 80 characters.'; if (!/^[\p{L}\p{M}'’ \-]+$/u.test(t)) return 'Use letters, spaces, hyphens or apostrophes only.'; return ''; };
+    const nameShown = this.state.nameTouched || this.state.submitted || fe || st === 'nameLength' || st === 'nameChars';
+    const nameErr = !login && nameShown ? nameCheck(name) : '';
     const rulesDef = [
       ['At least 8 characters', 'at least 8 characters', v => v.length >= 8],
       ['One lowercase letter (a-z)', 'one lowercase letter', v => /[a-z]/.test(v)],
@@ -155,7 +172,7 @@ class Component extends DCLogic {
         color: fail ? 'var(--tl-error)' : (r.met ? 'var(--tl-ink)' : 'var(--tl-ink-muted)'),
         neutralOp: !r.met && !fail ? 1 : 0, metOp: r.met ? 1 : 0, failOp: fail ? 1 : 0 };
     });
-    const uid = `${mode}-${st}-${mobile ? 'm' : 'd'}`;
+    const uid = `${mode}-${st}-${mobile ? 'm' : (tablet ? 't' : 'd')}`;
     const icon = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
     let banner = null;
     if (st === 'authError') banner = login ? { kind: 'error', icon: 'circle-alert', text: 'Invalid email or password' } : { kind: 'error', icon: 'circle-alert', exists: true };
@@ -165,13 +182,19 @@ class Component extends DCLogic {
     const isErr = banner && banner.kind === 'error';
     const showRules = !login && (pw.length > 0 || (submitted && !allMet));
     this.rulesOn = showRules;
+    const h = React.createElement, A = (st0) => ({ position: 'absolute', background: 'var(--tl-accent)', ...st0 });
+    const lensMark = h('span', { key: 'lens' + (this.state.lensKey || 0), 'aria-hidden': 'true', style: { position: 'relative', flex: 'none', display: 'block', width: 24, height: 24, borderRadius: '50%', border: '2.5px solid var(--tl-accent)', boxSizing: 'border-box', transformOrigin: '50% 50%', animation: 'tl-lens-sweep var(--tl-dur-brand) var(--tl-ease-out) both' } },
+      h('span', { style: A({ left: 3, top: 3, width: 6, height: 6, borderRadius: '50%' }) }),
+      h('span', { style: A({ right: -5, bottom: -5, width: 8, height: 2.5, borderRadius: 2, transform: 'rotate(45deg)' }) }));
     return {
+      lensMark, lockShift: mobile ? '-12px' : '-16px',
       justify: mobile ? 'flex-start' : 'center',
-      rootPad: mobile ? 'var(--tl-space-8) var(--tl-space-3) var(--tl-space-6)' : 'var(--tl-space-8) var(--tl-space-5)',
+      rootPad: mobile ? 'var(--tl-space-5) var(--tl-gutter-sm) var(--tl-space-5)' : (tablet ? 'var(--tl-space-8) var(--tl-gutter-md)' : 'var(--tl-space-8) var(--tl-gutter-lg)'),
+      h1Size: mobile ? '26px' : 'var(--tl-h2-size)', h1Lh: mobile ? '32px' : 'var(--tl-h2-lh)', retryH: mobile ? '44px' : 'var(--tl-space-5)',
       colOp: this.state.shown ? 1 : 0, colTf: this.state.shown ? 'translateY(0)' : 'translateY(var(--tl-rise))',
       msgOp: this.state.shown ? 1 : 0,
-      cardBg: mobile ? 'transparent' : 'var(--tl-surface)', cardBorder: mobile ? 'none' : '1px solid var(--tl-border)',
-      cardShadow: mobile ? 'none' : 'var(--tl-shadow-1)', cardPad: mobile ? '0' : 'var(--tl-space-6)',
+      cardBg: 'var(--tl-surface)', cardBorder: '1px solid var(--tl-card-edge)',
+      cardShadow: 'var(--tl-shadow-card)', cardPad: mobile ? 'var(--tl-space-3)' : 'var(--tl-space-6)',
       heading: login ? 'Welcome back' : 'Create your account',
       subtitle: login ? 'Log in to your TalentLens workspace.' : 'Start evaluating candidates against clear criteria.',
       cta: login ? 'Log in' : 'Sign up', busyLabel: login ? 'Logging in' : 'Signing up',
@@ -199,11 +222,15 @@ class Component extends DCLogic {
       pwHasErr: !!pwErr, pwErr, pwInvalid: pwErr ? 'true' : 'false',
       pwDesc: [pwErr ? uid + '-pw-msg' : '', login ? '' : uid + '-pw-sr', showRules ? uid + '-rules' : ''].filter(Boolean).join(' ') || undefined,
       isSignup: !login, pwSrId: uid + '-pw-sr',
+      name, nameId: uid + '-name', nameMsgId: uid + '-name-msg', onName: (e) => this.setState({ name: e.target.value }), onNameBlur: () => this.setState({ nameTouched: true }),
+      nameHasErr: !!nameErr, nameErr, nameInvalid: nameErr ? 'true' : 'false', nameDesc: nameErr ? uid + '-name-msg' : undefined,
+      nameBorder: nameErr ? 'var(--tl-error)' : (st === 'focusName' ? 'var(--tl-accent)' : (busy ? 'var(--tl-border)' : 'var(--tl-border-control)')),
+      nameHalo: st === 'focusName' ? 'var(--tl-focus-halo)' : 'none',
       showRules, rules: ruleVals, rulesId: uid + '-rules', rulesOp: this.state.rulesIn ? 1 : 0,
       rulesCols: mobile ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))',
       announce: this.state.announce,
       onPwBlur: () => { if (!login) this.say(summary()); },
-      onSubmit: (e) => { e.preventDefault(); if (!login) { this.setState({ submitted: true }); this.say(summary()); } },
+      onSubmit: (e) => { e.preventDefault(); if (!login) { this.setState({ submitted: true }); const ne = nameCheck(name); this.say(ne ? ne + ' ' + summary() : summary()); } },
       pwBorder: pwErr ? 'var(--tl-error)' : (busy ? 'var(--tl-border)' : 'var(--tl-border-control)'),
       btnOutline: st === 'focusButton' ? 'var(--tl-focus-outline)' : 'none',
       noNav: (e) => e.preventDefault()
