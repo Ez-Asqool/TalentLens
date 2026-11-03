@@ -417,6 +417,86 @@ How AI was used to build this project, and where human judgment changed the resu
 - **Result:** commits `4b7692d`, `6742fe1`, `7a64231`, `71e5a6d`, `622fd15`
 - **Lesson:** When code only moves, diff it against the original. And a document that disagrees with the code is sometimes the only place a gap is visible
 
+### Day 18 and 23: plan, audit and the first design batches (2026-10-31 to 11-01)
+- **Tool:** Claude chat, Claude Code (read-only), Claude Design
+- **Goal:** the plan's Day 18 (UX improvement) and Day 23 (UI polish) merged into one block: redesign all pages in the "Peach & Orange" look, review page by page, then build
+- **Prompt:** not archived (the prompts for the audit, the impact checks, Batches A to C, the toast round and the first sidebar round are not in any chat I can reach)
+- **AI produced:** [fill: what the audit found, what Batches A to C produced]
+- **I checked:** [fill]
+- **I changed or rejected:** [fill]
+- **Result:** the first version of the design in Claude Design
+- **Lesson:** Keep every prompt in a file as I send it. Two chats later, the first prompts could not be found
+
+### Day 18: the Roles dashboard and the full name (2026-11-01)
+- **Tool:** Claude Design, Claude chat
+- **Goal:** make the first page after login warm and clear, and use the user's real name in the greeting
+- **Prompt:** "Roles dashboard, Created column + status fixes", "Roles dashboard, make it attractive", "Full name at registration + greeting + top bar", "Continue + account menu" (part 2 of the archive)
+- **AI produced:** a Created column, "Paused" instead of "Disabled", same-style status pills, a greeting with three stat cards, role rows with a monogram tile and a Copy link button, the 5 of 5 note on the counter line, a 3-step empty state, a Full name field at sign up, initials in the top bar
+- **I checked:** screenshots of every state at three sizes; the full name was cut with "…" in a screenshot and I confirmed that the real view shows it in full
+- **I changed or rejected:** my first prompt (Disabled, hints and a width cap) was replaced before sending by a version with a Created column; the first full-name prompt had a "Welcome back" fallback and was replaced by a version without it; Claude Design stopped at its usage limit partway, and I continued after the reset
+- **Result:** the dashboard approved
+- **Lesson:** A prompt with six changes at once reached the limit halfway; the next ones were shorter
+
+### Day 18: Create role and Edit role (2026-11-01)
+- **Tool:** Claude Design
+- **Goal:** move Create role to the new look and reuse it for Edit role
+- **Prompt:** "Create role redesign", "Create role refinements + Edit role", "Approve Create/Edit role + clean up old boards" (part 2 of the archive)
+- **AI produced:** two columns on desktop (form and a sticky side panel with section navigation, a live summary and the actions), one column on tablet and phone with a floating action bar, number steppers, skill chips in two tints, criterion cards, a "No changes yet" state in Edit
+- **I checked:** screenshots of all states; I asked for the actions to move into the side panel and for "STEP 1 OF 3" overlines instead of the number badge
+- **I changed or rejected:** the full-width bottom bar on desktop was replaced by the side-panel actions; the old Role Form boards were retired after Edit used the same components
+- **Result:** Create and Edit approved (later folded into one page, D-69)
+- **Lesson:** Ask for the states in the first prompt (empty, errors, submitting, discard); it avoided a second round
+
+### Day 18 and 23: sidebar, page titles and fonts (2026-11-02)
+- **Tool:** Claude Design, Claude chat
+- **Goal:** navigation without back links, and page titles in orange and a nicer font
+- **Prompt:** "sidebar round 2", "sidebar round 3", "page titles round", "Part 2A" and "Part 2A, checks and decisions" (part 1 of the archive)
+- **AI produced:** a tall floating sidebar (expanded and rail) with a briefcase and "Workspace" in round 3; a Page Header with three variants; a board with three title fonts (Young Serif, Bricolage Grotesque, Nunito)
+- **I checked:** screenshots at each round; the three fonts on real pages. I chose Bricolage Grotesque 600 (option B) and kept the page title as the only orange heading
+- **I changed or rejected:** I asked for an icon instead of a second lens beside "Workspace"; I proposed removing breadcrumbs. The Part 2A checks found that Bricolage did not load on any page: `styles.css` never imported `tokens/fonts.css`, and the Fira Sans `@import` came after `@font-face`. Claude Design fixed both
+- **Result:** the Page Header and the font in the design
+- **Lesson:** A screenshot can look right and use the wrong font. The checks round found it, not my eyes
+
+### Day 18 and 23: the shell on every page, filters, History cards (2026-11-03)
+- **Tool:** Claude Design, Claude chat
+- **Goal:** put every signed-in page inside the shell, then refine the candidate list
+- **Prompt:** "Part 2B-1", "Part 2B-2", "Part 2C", "filters layout fix", two context paragraphs for new Claude Design chats (part 1 of the archive)
+- **AI produced:** the shell on all pages, collapsible filters with a count, History versions as separate cards
+- **I checked:** screenshots of the old Dashboard, Role page and Candidate details, which still had the old bar; I asked why the new shell was not applied there, and 2B-1 and 2B-2 fixed it. After Part 2C I asked why "Fit label" fell under the filters, and a layout fix gave one row
+- **I changed or rejected:** the two suggestions were mine (collapsible filters, separate version cards). Claude Design hit its usage limit several times; I started new chats with a context paragraph and sent each prompt as one message
+- **Result:** the boards, later measured: filters in one row at 1002 and 1194 px, Sort wraps at 748, stacked at 358
+- **Lesson:** When Claude Design cannot open a board, its numbers are calculated. Ask for them measured in a later round
+
+### Day 23: the login lockup and the comparison dialog (2026-11-03)
+- **Tool:** Claude Design, Claude chat
+- **Goal:** a lens beside "TalentLens" on Log in and Sign up, and a comparison dialog that looks designed
+- **Prompt:** "auth brand round", "auth brand, Option A chosen and moved left", "comparison dialog redesign, options only", "comparison, Option 1a chosen"; the matrix 1b prompt was written and not sent (part 1 of the archive)
+- **AI produced:** an animated lens lockup (one 900 ms play) and, for the comparison, column cards (1a) and a matrix (1b)
+- **I checked:** screenshots of both options each time. I chose option A for the lockup and asked to move it a little to the left
+- **I changed or rejected:** I rejected the large faint lens as a background and the looping animation. For the comparison I chose 1a, which I found the most beautiful, instead of the recommended matrix 1b
+- **Result:** the Auth and Comparison boards
+- **Lesson:** Ask for options on one board, with a recommendation, and decide myself
+
+### Day 18: the exported design checked and copied to the repository (2026-11-03)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** check the export before it enters the repository, then copy the approved files
+- **Prompt:** "final corrections round and file inventory", "copy the design into docs/design" (versions 1 and 2), "yes to the copy" (part 1 of the archive)
+- **AI produced:** in the chat, a check of the zip (14 boards rendered with no errors, using a local React and local icons); in Claude Code, a copy of 38 files with a readme patch
+- **I checked:** the final corrections round measured the filters and comparison widths (comparison cards 558.8, 367.2 and 271.4 px at 1280; 220 px with horizontal scroll at 834 with four candidates). Claude Code stopped before overwriting 19 existing files and waited for my yes
+- **I changed or rejected:** version 1 of the copy prompt still copied `tokens/motion.css`, which nothing imports, and had no readme patch; I replaced it. Four old files were removed in a separate `git rm` step
+- **Result:** commit `5439802`
+- **Lesson:** Run the exported design, not only look at screenshots
+
+### Day 18: decisions D-63 to D-77, specs v2.15, architecture 1.21 (2026-11-03)
+- **Tool:** Claude chat, Claude Code
+- **Goal:** record the redesign in the three documents, in that order
+- **Prompt:** "decisions D-63 to D-77", "specs v2.15 plan", "architecture 1.21 plan" and the prompts with my decisions after each plan (part 1 of the archive); the brief is `docs/drafts/day18-design-brief.md`
+- **AI produced:** 15 decisions and four changed status lines (D-42, D-43, D-45, D-53); specs v2.15 with reworded IDs unticked, new IDs, a "Shared interface rules" section, 12 constants and NFR-28; architecture 1.21 (shell, toasts, fonts, tokens, `public_token` in the roles list)
+- **I checked:** each plan before "yes". Claude Code stopped on contradictions and I decided each: the sidebar state lives in the browser (NFR-14 amended); the full name accepts any script (an exception to D-28); the name travels inside the access token (D-66 got a dated Amendment line, S1-B17 and S1-AC28 reworded)
+- **I changed or rejected:** I removed a WCAG 2.2.1 claim from D-70. I wanted to change when the Applications section counts as done, then withdrew it: the approved design wins
+- **Result:** commits `fcaf361`, `b9f6053`, `b5c4340`
+- **Lesson:** A plan step with "stop on contradictions" turned silent conflicts into decisions
+
 ---
 
 ## Corrections
@@ -515,6 +595,22 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 17 | Claude Code | The audit table named `test_roles_api.py` as the test of `version_comparison_key`; the test that calls it directly is `test_status_rules.py` | wrong fact | I asked which test reaches it | It ran the right test and corrected its table |
 | 17 | Claude Code | It said the committed backend files had CRLF line endings (a count of carriage returns) | wrong fact | I asked for a read-only `git ls-files --eol` check | The committed files are all LF; Windows converts the checkout; no change |
 | 17 | Claude Code | The architecture tree listed a `logging.py` that does not exist, and the NFR-27 request id is not built for unexpected server errors | spec mismatch | Its comparison of the tree with the files, before any edit | Line removed, and the gap recorded as pre-deployment item 18 |
+| 18 | Chat | My first dashboard prompt said "Pause or delete a role" to make room; a paused role still counts toward the limit (I asked for the hint "Paused roles still count toward your limit" in the same prompt) | wrong fact | I read the copy against the limit rule | Fixed in the design copy [check the final wording in the design] |
+| 18 | Chat | My Part 2A prompt said the past-evaluation page keeps "Back to candidates"; the design correctly kept "Back to evaluations" | wrong fact | Claude Design's check report | I accepted the design |
+| 18 | Claude Design | Bricolage Grotesque did not load on any page: `styles.css` never imported `fonts.css`, and the Fira `@import` came after `@font-face` | wrong fact | The Part 2A checks round | Both fixed by Claude Design |
+| 18 | Claude Design | In the Role page Paused and Full frames the sidebar showed the wrong status mark | design | My screenshot review | Fixed in the final corrections round |
+| 18 | Claude Design | It reported widths as measured when they were only calculated (it could not open the boards) | process | Its own note | Measured in the final corrections round |
+| 18 | Chat | My copy prompt version 1 included `tokens/motion.css`, an orphan that nothing imports, and had no readme patch | wrong fact | I ran the zip and searched the files | Replaced by version 2 before sending; file deleted |
+| 18 | Chat | The chat told me the old decisions draft might still exist; it was lost with the work container | process | I looked for the file | Wrote `day18-design-brief.md` |
+| 18 | Chat | My brief said the sidebar state is stored per user (the design stores it per browser) | wrong fact | Claude Code read the design | NFR-14 amended |
+| 18 | Chat | My brief said the full name is never sent to the backend; it travels inside the Supabase token | wrong fact | Claude Code read the architecture | D-66 Amendment; S1-B17 and S1-AC28 reworded |
+| 18 | Chat | My brief said not-found pages sit outside the shell, and gave an 86 px bar figure | wrong fact | Claude Code's plan | Corrected in the specs [check the final wording] |
+| 18 | Chat | I proposed a different "done" rule for the Applications section, against the approved design | my own mistake | I reminded myself that the approved design wins | Withdrawn before sending; the specs keep the design's behaviour |
+| 18 | Claude Design | The past-evaluation page has no candidate link, criteria version link or Latest marker, which S6-B12 and S6-B13 require | spec mismatch | Claude Code's plan for the specs | Kept in the specs; added at the build |
+| 18 | Claude Design | The shell stored the sidebar state in the browser, which NFR-14 forbade | spec mismatch | Claude Code's plan | NFR-14 amended |
+| 18 | Claude Design | The full-name rule accepts any script, against D-28 | spec mismatch | Claude Code's plan | An exception in D-66 |
+| 18 | Chat | My D-70 text claimed WCAG 2.2.1 conformance | wrong fact | I read what the toast does | Sentence removed |
+| 18 | Claude Design | It did not pick up my attached screenshots in some rounds | process | Its reply did not mention them | I check the attachments before sending [confirm the day] |
 
 ---
 
@@ -641,6 +737,17 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 17 | B7: a typed criteria reader shared by three services | Skipped | Each caller still maps the fields into its own type, so it saves little |
 | 17 | B8 to B11 and F3: shared code for paging, filters, ranked SQL, unit constants and the list address | Left as they are | Two copies only, and the three-times rule says wait; the SQL is the requirement (D-39) |
 | 17 | Remove the `logging.py` line from the architecture tree and say nothing | Replaced | The missing request id is a real gap; it is now pre-deployment item 18 |
+| 18 | A "Welcome back" fallback when the user has no name (first full-name prompt) | Rejected | Replaced by a prompt without it |
+| 18 | The date and clock in the sidebar | Rejected | It repeats the greeting |
+| 18 | Young Serif and Nunito for page titles | Rejected (Bricolage Grotesque 600) | Editorial and generic; Bricolage sits next to Fira Sans |
+| 18 | A custom access token hook to strip `user_metadata` | Rejected | More setup for a display-only name |
+| 18 | A `profiles` table for the full name | Postponed | `user_metadata` is enough for V1 |
+| 18 | Self-hosting Fira Sans | Open for the build | Decide with the Bricolage choice |
+| 23 | A large faint lens behind the login card | Rejected | It adds noise behind the fields |
+| 23 | A lens that animates in a loop | Rejected (one 900 ms play) | A loop distracts on a page where people type |
+| 23 | The comparison as a matrix (1b) | Rejected in favour of column cards (1a) | My choice: the cards look better; the matrix was recommended |
+| 18 | The toast at the top on phone | Moved to the bottom | [check the reason in D-70] |
+| 22 | Frontend refactors F1 to F4 | Still on Day 22 | Measure again after the screens settle |
 
 ## Open questions and follow-ups
 
@@ -692,6 +799,17 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Pre-deployment item 18 in architecture.md: unexpected server errors have no request id (NFR-27); add one, or change NFR-27
 - The full backend suite ran on 2026-10-29 at `622fd15`: 535 passed in 58 min 49 s, without the 2 real OpenAI tests (`test_real_openai.py`); run the suite again after Day 18 to Day 22 and before deployment
 - Case study (Day 27): use the Corrections table as its "human corrections" section
+- Find the prompts that are missing from the archive (read-only audit, impact checks, Batches A to C, toast round, file inventory, first sidebar round); add them as part 3 if they exist, and fill the two `[fill]` entries
+- Stage A: `public_token` in the roles list item with a test (D-68); then Stage B in the order of the brief
+- Verify that the Supabase access token carries `user_metadata` (architecture checklist item 19)
+- The past-evaluation page needs the candidate link, the criteria version link and the Latest marker at the build (S6-B12, S6-B13)
+- Readiness text: the design shows "0 of 3 sections done" on a new form and "2 of 3" on an untouched valid Edit page; revisit after the build if wanted
+- Bricolage Grotesque: `next/font` or a self-hosted file, and its licence file (D-73)
+- lucide-react is 1.52.0 and the design uses Lucide 0.460.0: check each icon name when its screen is built
+- Stale "390" notes in two boards, and the "Same first name" frames where the sidebar highlights the wrong role
+- Screen reader, Firefox, Safari and a real phone checks for the shell, tabs, toasts and the CV viewer (NFR-21)
+- `docs/drafts/day18-design-brief.md` is not committed: decide whether to commit or delete it after the build; the old `docs/design/SKILL.md` needs a look
+- Day 22: measure the frontend functions again after Stage B before F1 to F4
 
 ---
 
@@ -2402,4 +2520,775 @@ Before starting, tell me in two lines: (1) whether any test in the full suite ma
 
 When it finishes report: passed / failed / skipped / errors, the duration, and for every failure the test name and the first lines of the error. If a test fails, do NOT fix it: tell me whether it looks related to the refactors (names, imports, moved code) or to the known flaky Spec 3 "closed page" test. Also run ruff check . and ruff format --check . once and report.
 
+
+Day 18/23: Roles dashboard, first review fixes (Claude Design; replaced before sending)
+(2026-11-01 12:25)
+
+Great work, this looks really solid. A few changes on the Roles dashboard:
+
+1. "Disabled" uses a pause icon. Please rename it to "Paused" (the recruiter can turn it back on), and keep the pause icon.
+2. Paused roles still count toward the 5-role limit. Add a short hint near the counter: "Paused roles still count toward your limit."
+3. At 1920px there's a big empty gap between the role name and Status. Please cap the content width at ~1280px and center it.
+4. Make all status pills the same style (tinted background + icon). The white "Accepting" pill is barely visible on the grey row.
+5. Replace the "Accepting" icon with something clearer, like an inbox or a check circle.
+6. Document the progress bar color rule (e.g. ≥90% = warning color) in the design system.
+
+Also: keep "Try again", and please carry the copy table over to the new auth board.
+
+
+Day 18/23: Roles dashboard, Created column + status fixes (Claude Design; sent)
+(2026-11-01 12:33)
+
+Great work, this looks really solid. A few changes on the Roles dashboard:
+
+1. Move the creation date into its own "Created" column (between Role and Status) instead of showing it under the role name. This also fills the big empty gap on wide screens. Move the "Newest first" sort hint to the Created column header (e.g. "CREATED ↓"). On mobile, keep the date under the role name inside each card.
+
+2. Rename "Disabled" to "Paused" (the recruiter can turn it back on), and keep the pause icon.
+
+3. Make all status pills the same style: tinted background + icon, with a different color per status. The white "Accepting" pill is barely visible on the grey row.
+
+4. Replace the "Accepting" icon with something clearer, like an inbox or a check circle.
+
+5. Document the progress bar color rule in the design system (e.g. 90% or more = warning color), so "47 / 50" and "50 / 50" sharing the same color is clearly intentional.
+
+Also:
+- Keep "Try again" as the button label.
+- Please carry the copy table over to the new auth board.
+
+Please update all states (loaded, loading, error, empty, 5 of 5) and all three sizes (desktop, tablet, mobile).
+
+
+Day 18/23: Roles dashboard, make it attractive (Claude Design; sent)
+(2026-11-01 12:45)
+
+Thanks, the changes look right. Now I want to make the Roles dashboard more attractive. It's the first page a recruiter sees after login, so it should feel warm and alive, not just a grey table. Please stay inside our current design system (peach background, white cards, orange accent, Fira Sans).
+
+1. Welcome header + summary
+- Replace the plain "Roles" title area with a greeting: "Good morning, Sara" (use the user's first name, and morning / afternoon / evening by local time), with "Roles" as the page section title below it or as a smaller label.
+- Add a row of 3 small stat cards under it, using data we already have:
+  • Accepting roles (e.g. "2 of 4 roles")
+  • Total applications (sum across all roles, e.g. "147")
+  • Spots left (sum of remaining capacity on accepting roles, e.g. "15")
+- Each stat card: white, our card radius and shadow, a small tinted icon tile on the left, big number, small label. Keep them calm, no heavy colors.
+
+2. Role rows
+- Rows become white (not grey), with a soft border, inside the main card. On hover: a 3px orange bar on the left edge, a slightly stronger shadow, and the chevron moves 2px to the right.
+- Add a 40px rounded-square monogram tile before the role name, showing the first letters of the role (e.g. "SB", "PD") in deep orange on the accent tint.
+- Role name: semibold, in deep orange #933F15 (check contrast on white).
+- Add a small "Copy link" icon button in each row (before the chevron) that copies the public application link and shows the success toast "Link copied". It must not open the role when clicked.
+- Make the progress bar a bit thicker (6px) with fully rounded ends.
+
+3. The 5 of 5 limit note
+- The note must not push the "Create role" button up. The button stays in the same position in every state, aligned with the header.
+- Move the note to the counter line on the left: "5 of 5 roles · Pause or delete a role to make room for a new one." with the info icon. The disabled button also shows this text as a tooltip.
+
+4. Empty state
+- Keep the title and button, but replace the single icon with 3 small connected steps:
+  ① Create a role → ② Share the link → ③ Get AI evaluations
+  Each step: a tinted icon tile and a one-line label. Light and friendly, not a big illustration.
+- The 3 stat cards are hidden in the empty and error states.
+
+5. Status colors
+- Keep green for "Accepting". Green meaning "open and working" is fine for us.
+
+6. Mobile and tablet
+- Tablet: stat cards stay in one row of 3.
+- Mobile: stat cards become a horizontal scroll row (or a 3-column compact row if it fits at 360px without overflow), role cards keep the monogram, orange name, status, bar and Copy link.
+
+Please update all states (loaded, loading skeleton including the stat cards, error, empty, 5 of 5, account menu open) at desktop, tablet and mobile, and add the new pieces (stat card, monogram tile, role row hover, copy link button, empty-state steps) to the Design System page.
+
+
+Day 18/23: Full name at registration + greeting + top bar, first version (Claude Design; replaced before sending, the "no name" fallback was removed)
+(2026-11-01 13:09)
+
+This looks great, a big improvement. Next change: the greeting should use the real user's name, so we need it at registration.
+
+1. Register screen
+- Add a "Full name" field as the first field, above Email. One field only (no separate first/last name).
+- Label: "Full name". Placeholder: "e.g. Sara Lindqvist". Autocomplete: name.
+- Validation (on blur and on submit):
+  • Required → "Enter your full name."
+  • 2 to 80 characters after trimming → "Your name must be between 2 and 80 characters."
+  • Letters from any language, spaces, hyphens and apostrophes only → "Use letters, spaces, hyphens or apostrophes only."
+- Update every Register state on the auth board (idle, filled, errors, submitting, server error) at 1280, 834 and 360, and add the new copy to the copy table.
+
+2. Greeting rule (Roles dashboard)
+- Greeting = time of day + the first word of the full name: "Good morning, Sara".
+- Time of day uses the user's local time: 05:00–11:59 morning, 12:00–17:59 afternoon, 18:00–04:59 evening.
+- If the user has no name saved, show "Welcome back" instead.
+- While the user data is loading, show a skeleton line for the greeting.
+- Document this rule on the Design System page.
+
+3. Top bar
+- Show the user's full name next to the avatar instead of the email.
+- Avatar shows the initials (first letter of the first and last word, e.g. "SL"); one letter if the name is one word; first letter of the email if there is no name.
+- Move the email into the account menu, under the full name, in smaller muted text.
+- On mobile, show only the avatar in the bar; name and email appear inside the menu.
+
+Please update the Roles dashboard, Top Bar and Auth boards, and keep all frames free of overflow.
+
+
+Day 18/23: Full name at registration + greeting + top bar (Claude Design; sent; Claude Design stopped partway at its usage limit)
+(2026-11-01 13:11)
+
+This looks great, a big improvement. Next change: the greeting should use the real user's name, so we need it at registration.
+
+1. Register screen
+- Add a "Full name" field as the first field, above Email. One field only (no separate first/last name).
+- Label: "Full name". Placeholder: "e.g. Sara Lindqvist". Autocomplete: name.
+- Validation (on blur and on submit):
+  • Required → "Enter your full name."
+  • 2 to 80 characters after trimming → "Your name must be between 2 and 80 characters."
+  • Letters from any language, spaces, hyphens and apostrophes only → "Use letters, spaces, hyphens or apostrophes only."
+- Update every Register state on the auth board (idle, filled, errors, submitting, server error) at 1280, 834 and 360, and add the new copy to the copy table.
+
+2. Greeting rule (Roles dashboard)
+- Greeting = time of day + the first word of the full name: "Good morning, Sara".
+- Time of day uses the user's local time: 05:00–11:59 morning, 12:00–17:59 afternoon, 18:00–04:59 evening.
+- While the user data is loading, show a skeleton line for the greeting.
+- Document this rule on the Design System page.
+
+3. Top bar
+- Show the user's full name next to the avatar instead of the email.
+- Avatar shows the initials: first letter of the first and last word (e.g. "SL"), or one letter if the name is one word.
+- Move the email into the account menu, under the full name, in smaller muted text.
+- On mobile, show only the avatar in the bar; name and email appear inside the menu.
+
+Please update the Roles dashboard, Top Bar and Auth boards, and keep all frames free of overflow.
+
+
+Day 18/23: Continue + account menu (Claude Design; sent after the usage limit reset)
+(2026-11-01 13:19)
+
+Continue. One small update for the top bar account menu: show the full name in bold with the email below it in smaller muted text, and remove the "Signed in as" label.
+
+
+Day 18/23: Confirm name display + approve dashboard (Claude Design; not sure it was sent)
+(2026-11-01 15:54)
+
+Confirmed: in the real view the full name "Sara Lindqvist" shows without "…", so it was just the screenshot. The account menu looks great. The Roles dashboard is approved for now.
+
+
+Day 18/23: Create role redesign (Claude Design; sent)
+(2026-11-01 16:01)
+
+Next page: Create role. It works, but it still uses the old look (old top bar, square inputs, grey boxes, a narrow column on a wide empty page). Please redesign it to match the new Roles dashboard: peach background, white 22px cards, our new input and button shapes, the new top bar with "Sara Lindqvist" and "SL", and Fira Sans. Keep all existing fields, limits, validation rules and copy unless I say otherwise below.
+
+1. Header
+- Breadcrumb "Roles › Create role", title "Create role", and the existing subtitle.
+- Under the subtitle, reuse the dashboard role counter (the dashes) with the text "This will be role 5 of 5" (based on the real count).
+
+2. Layout (desktop 1280)
+- Two columns: the form on the left (about 720px) and a sticky side panel on the right (about 320px). The page should use the width, not sit as one narrow column.
+- Side panel, white card, sticky while scrolling, with two parts:
+  a) Section nav: "1 Basics", "2 Criteria", "3 Applications". Clicking scrolls to the section. The current section is highlighted with the orange accent. A finished section shows a green check. A section with errors shows a red dot and the error count.
+  b) "How applications will be evaluated": a live summary that updates as the user types:
+     • Required skills: count + the first few as small chips ("+2 more")
+     • Preferred skills: count
+     • Minimum experience: "5+ years" or "No minimum"
+     • Custom criteria: count + names
+     • Maximum applications: number
+     Empty items show a muted "Not set yet".
+
+3. Section headers
+- Each section card starts with a numbered tinted icon tile (same style as the empty-state steps), the section title, and a one-line hint.
+- Replace the grey info boxes with a small badge next to the section title:
+  • Basics: "Public" badge with a globe icon (tooltip: "Shown on the application page").
+  • Criteria: "Private" badge with an eye-off icon (tooltip: "Never shown to candidates. Every application is evaluated against them.").
+
+4. Basics
+- Description: live character counter at the bottom right of the field ("312 / 5,000"). Keep the formatting hint below.
+
+5. Criteria
+- Required skill chips: accent tint with deep orange text. Preferred skill chips: brass tint. So the two lists look different at a glance.
+- The "5 / 20" counters become small pills next to each label.
+- Minimum years of experience: a number field with − and + buttons on each side (0 to 60, empty = no minimum).
+- Custom criteria: each criterion is a white card with a soft border (no grey background), a small numbered tile ("1", "2") next to the name, and Remove as a quiet icon + text button on the right. Description has a live counter ("82 / 550").
+- "Add criterion": full-width button with a dashed border and a plus icon. At 10 / 10 it is disabled with the text "You've added the maximum of 10 criteria."
+
+6. Applications
+- Maximum applications: number field with − and + buttons, plus three quick chips: 25, 50, 100.
+- The "applications turned off" note becomes a soft brass callout with the pause icon, matching our "Paused" status color.
+
+7. Action bar
+- Sticky bottom bar (white, top border, soft shadow) with Cancel (secondary) and Create role (primary) on the right. It stays visible while scrolling.
+- Cancel with unsaved changes opens our standard confirm dialog: title "Discard this role?", text "Your changes will be lost.", buttons "Keep editing" and "Discard". With no changes, Cancel goes straight back to Roles.
+
+8. States (please show each one)
+- Empty (nothing filled), Filled, Field errors (error summary at the top of the form linking to each field + inline errors + red dots in the side nav), Duplicate skill, 10 / 10 criteria, Submitting (button loading, form disabled), Server error (error toast, nothing lost), Discard dialog open.
+- After success: go to the role page and show the toast "Role created".
+
+9. Tablet (834) and mobile (360)
+- Tablet: one column. The section nav becomes a horizontal sticky strip under the header (1 Basics · 2 Criteria · 3 Applications). The summary panel is hidden.
+- Mobile: one column, sticky action bar with full-width buttons (Create role on top, Cancel below), 48px tap targets, chips wrap, − / + buttons stay 44px.
+
+Please build the Create role board at 1280, 834 and 360 for all states, add the new pieces (section header with badge, skill chip variants, number stepper, quick chips, criterion card, dashed add button, sticky action bar, evaluation summary panel) to the Design System page, and check that no frame overflows.
+
+
+Day 18/23: Create role refinements + Edit role (Claude Design; sent)
+(2026-11-01 16:27)
+
+Looks great, nice work. A few refinements:
+
+1. Actions (desktop 1280)
+- Remove the full-width bottom bar on desktop.
+- Move the actions into the sticky side panel, below the summary: "Create role" as a full-width primary button, and "Cancel" as a text button under it.
+- Above the button, add a readiness line:
+  • When required fields are missing: "{n} things left: Title, Required skills" (list the missing required fields).
+  • When everything required is filled: a green check + "Ready to create".
+  The button stays enabled; on submit with missing fields, the normal field errors appear.
+
+2. Actions (tablet 834 and mobile 360)
+- Replace the full-width bar with a floating action bar: white, 22px radius, our card shadow, 16px from the screen edges and bottom.
+- Tablet: readiness line on the left, Cancel + Create role on the right.
+- Mobile: readiness line on top, then Create role (full width) and Cancel (text button) below.
+
+3. Section headers
+- Remove the small number badge on the corner of the icon tile (it looks like a notification).
+- Add a small overline above each title: "STEP 1 OF 3", "STEP 2 OF 3", "STEP 3 OF 3".
+
+4. Summary panel
+- Add a progress line at the top of the panel: "{n} of 3 sections done" with a thin progress bar.
+- Make every summary row the same layout (label on the left, value on the right). Required skills chips go on a second line under the row.
+- Add a small icon before each label. Set values are shown in bold ink, unset values stay muted "Not set yet".
+
+5. Small fixes
+- Title placeholder: "e.g. Senior Backend Engineer".
+- Remove "Shown publicly on the application page." under Description (the Public badge already says it).
+- Minimum years: when empty, show the placeholder "None" instead of "—".
+
+6. Decisions
+- Callout: keep brass. The Paused status pill stays stone grey.
+- Edit role: yes, please move Edit role onto this new design, reusing the same components. Differences: title "Edit role", breadcrumb "Roles › {role title} › Edit", no role counter, button "Save changes", readiness line "Ready to save", and the discard dialog title "Discard your changes?". Retire the old Role Form after that.
+
+Please update all Create role states at 1280, 834 and 360, add the Edit role board with the same states, update the Design System page, and check that nothing overflows.
+
+
+Day 18/23: Approve Create/Edit role + clean up old boards (Claude Design; not sure it was sent)
+(2026-11-01 16:39)
+
+Approved, great work. Keep Save disabled in Edit when nothing changed, "No changes yet" explains it well.
+
+Please check the two older boards you swapped (Role Screens, Roles and Criteria Screens). If they only duplicate the new Create/Edit boards, delete them so we don't keep outdated designs.
+
+
+Day 18: sidebar round 2, tall fixed card (Claude Design)
+(2026-11-02 13:11)
+
+Sidebar round 2. Then STOP and list the files changed. Do not touch other pages yet.
+
+1. Layout:
+ - The header is now full width across the whole viewport: brand on the left, account menu on the right (aligned to the content's right gutter). On phone: brand on the left, the account button and the drawer button on the right. The brand does not move when the sidebar opens or closes.
+ - The sidebar is a floating card BELOW the header: 12 px from the left edge, 16 px under the header, 20 px above the bottom of the viewport. Its height is fixed (viewport height minus header minus those insets), not hugging its content, and it stays fixed while the page scrolls. If the content is taller it scrolls inside the card with soft fades at the top and bottom.
+ - Collapsing only narrows it: 264 px to 72 px wide, folding toward the left. Its height does not change. The hover peek and the pinned expanded state keep the same height too.
+ - Inside the tall card: the lens and label at the top, then Roles, the roles and the open role's Candidates and History with the versions, all top-aligned. Pinned to the bottom of the card: the "N of 5 roles" usage meter (the existing one) and the "New role" item (in the rail: only the "+" tile). Use only existing copy and elements.
+
+2. Brand:
+ - Header: the lens mark followed by "TalentLens" in the accent colour, as in the last version.
+ - Top of the sidebar: the lens mark with the short label "Workspace" next to it (expanded); the rail shows the lens mark only. If you think another short label fits better ("Let's start", "Navigate"), say which one you used and why in one line.
+
+3. Edges: use ONLY variant A: strong accent segments along the four rounded corners, joined by a very light peach hairline between the corners, plus the soft shadow. Remove variants B and C from the board and note the decision.
+
+4. Update the App Shell Screens board (all frames), the transition and peek frames (same height in every state), the tablet rail and drawer, the phone header and drawer, and the Design System Navigation section. Frames at 1280, 1280 x 720, 834 and 360.
+
+Measure overflow and clipping in every frame, give contrast for new pairs only (including the corner accent against white and against the peach canvas), list new or changed tokens only, and list the new copy in a table.
+
+
+Day 18: sidebar round 3, briefcase and band check (Claude Design)
+(2026-11-02 13:22)
+
+Sidebar round 3 (small). Then STOP and list the files changed. Do not touch other pages.
+
+1. Sidebar top: replace the lens mark with a briefcase icon (outline, same stroke weight and size as the other sidebar icons, accent colour) next to the label "Workspace". The rail shows the briefcase only. The header keeps the lens + "TalentLens" brand, so the lens must appear once per screen. Do not reuse the grid icon (it belongs to "Roles").
+
+2. Keep the card height, position, corners, footer and all other behaviour exactly as in round 2.
+
+3. Check the bottom-left of the sidebar in the 1280 frames: I see a lighter band under the card at the left edge. Confirm whether it is part of the board preview or the component. In the component, the 20 px gap under the card must show the same canvas colour as the rest of the page. Fix it if it is the component.
+
+4. Update every frame that shows the sidebar top (expanded, rail, peek, pinned, tablet rail and drawer, phone drawer) and the Design System Navigation section. No new tokens or copy expected; list anything new if there is.
+
+
+Day 18: page titles round, breadcrumbs and font options (Claude Design)
+(2026-11-02 13:31)
+
+Page titles round. Then STOP and list the files changed. Do not apply to every page yet; I will choose the font first.
+
+1. Breadcrumbs: remove them from all recruiter pages (the sidebar now shows the location). Where the title alone would be ambiguous, replace the breadcrumb with one small muted context line (the role title) placed directly above or below the page title: Candidates list, Candidate details, Evaluation page, History, Version details, Comparison, Edit role. Dashboard, Create role and Role page get no context line. Keep "Back to candidates" on Candidate details and Evaluation page as decided before (it restores the list filters). Propose where the context line sits and make it a shared "Page header" component with variants.
+
+2. Page titles (h1 only): set them in the accent colour #AE4F1E. Card titles (Description, Criteria, Roles, etc.) stay in the dark ink. The dashboard greeting "Good afternoon, Sara" is treated as an h1 too. Check the contrast of #AE4F1E on the peach canvas and say so.
+
+3. Font: show three display-font options for page titles, each free (OFL), self-hostable, one or two weights only, Latin only. Suggest one warm serif, one rounded or friendly sans, one humanist grotesque (for example Fraunces, Bricolage Grotesque or similar; your choice, say why). Body text, labels and card titles stay in Fira Sans. Put the three options side by side on a new board "Title Font Options" using four real pages at 1280: Dashboard, Role page, Candidate details, Version details. Add a recommendation in two lines, with the approximate font file size for each option.
+
+4. Do not change any other design. List new or changed tokens only (font family token, title size per breakpoint at 1280, 834, 360) and the new copy, if any.
+
+
+Day 18: Part 2A, titles on every page (Claude Design)
+(2026-11-02 17:10)
+
+Part 2A: apply the page title system to every page. Then STOP and list the files changed. Do not change the sidebar shell placement yet (that is Part 2B).
+
+Decision: font B, Bricolage Grotesque 600, is chosen. Options A and C are rejected.
+
+1. Font: set --tl-font-title to Bricolage Grotesque 600, self-hosted in tokens/fonts.css as a Latin woff2 (no Google Fonts link in any page). Remove options A and C from the components. Keep the "Title Font Options" board only as a reference and mark it "decision record, not for the repo". Used for h1 only.
+
+2. Page Header: apply the shared Page Header component to every page, in all of its boards and screens:
+ - Title only: Dashboard (greeting), Create role, Role page.
+ - Context above (role title as a muted line above the title): Candidates list, History, Version details, Comparison, Edit role.
+ - Back + context: Candidate details and the past-evaluation page keep "Back to candidates" (it restores the list filters). Candidate details keeps its existing role line under the name; no second context line.
+ - h1 is always #AE4F1E in Bricolage Grotesque 600; card and dialog titles stay in ink, Fira Sans.
+ - Login, Signup, Public application form and the system pages (404, errors, session check): apply the same h1 colour and font, no layout change. Flag anything that looks wrong.
+
+3. Remove all breadcrumbs everywhere. Remove "Back to roles", "Back to role", "Back to history" and any similar back link (including the "Back to history" at the top right of Version details), because the sidebar covers them. Keep only "Back to candidates" on Candidate details and the past-evaluation page. List every back link or breadcrumb you removed, per page, in a table.
+
+4. Checks, per page at 1280, 834 and 360: no overflow; a role title of 80 characters wraps without touching the action buttons or the context line; h1 tokens per breakpoint (40/46, 36/42, 30/36) are used; focus and heading order are correct (one h1 per page). Report the contrast of #AE4F1E on the peach canvas.
+
+5. Update the Design System page: Typography (title font, sizes), Page header (three variants and when each is used), and remove any breadcrumb or back-link rules from Navigation.
+
+Report: files changed, tokens changed (only), copy removed (table), and any page where the new title does not fit.
+
+
+Day 18: Part 2A, checks and decisions (Claude Design)
+(2026-11-02 17:23)
+
+Continue Part 2A from the checks. Decisions on your open items:
+- Keep "Back to roles" and "Back to history" inside the not-found and error states (only way forward there).
+- Keep "Back to evaluations" in the past-evaluation view (it returns to the Evaluations tab, the exact parent). "Back to candidates" stays on Candidate details itself.
+- Comparison stays a dialog: ink title, Fira Sans.
+- 40 KB for the title font is accepted.
+
+Now do the remaining work:
+1. Open every board and confirm it loads with Bricolage Grotesque 600 and no console errors.
+2. Checks at 1280, 834 and 360 on every page: no overflow; an 80-character role title wraps cleanly without touching the action buttons or the context line; exactly one visible h1 per page and state (Candidate details has 3 h1 elements in the file: confirm only one is visible at a time); heading order.
+3. Update the Design System page: Typography (title font, sizes per breakpoint), Page header (three variants and when each is used), and remove the breadcrumb and back-link rules from Navigation (keep the rule for "Back to candidates", "Back to evaluations" and the error-state buttons).
+4. Mark the Title Font Options board "decision record, not for the repo" and remove options A and C from it and from any component, including the Google Fonts link for them.
+5. Note which fonts are still loaded from Google Fonts (Fira Sans) so the build step can decide how to self-host them.
+
+Then STOP and report: files changed, any page where the title does not fit, any overflow. Do not start Part 2B.
+
+
+Day 18: context paragraph for a new Claude Design chat
+(2026-11-03 12:26)
+
+Context: in the previous chat I already edited these files for Part 2A: tokens/fonts.css, tokens/fonts/bricolage-grotesque-600-latin.woff2 (new), tokens/talentlens-tokens.css, Page Header, Create Role, Role Page, Candidate List, History Versions, Version Details, Roles Dashboard, Candidate Details, Auth Screen, System Pages, Public Application Form. The font is Bricolage Grotesque 600 (self-hosted), --tl-font-title is set, and breadcrumbs and back links were removed. Do not redo that work; read the current files and continue from the checks below.
+
+
+Day 18: Part 2B-1, the app shell on the first pages (Claude Design)
+(2026-11-03 12:44)
+
+Part 2B-1: apply the App Shell to the first group of pages. Then STOP and list the files changed.
+
+Scope: Roles Dashboard, Create Role, Edit Role, Role Page (all boards and screens of these pages, every state). The other pages come in Part 2B-2; do not touch them.
+
+1. Build the shell as ONE wrapper that every page screen uses (full-width header with brand left and account menu right; floating sidebar below it; page content in the area to the right), so a later change updates all pages. Replace the old Top Bar (the one with the "Roles" tab and the phone menu) on these pages. Login, Signup, Public application form and the session check keep their plain header and never get the sidebar.
+
+2. Active state per page (aria-current and visual): Dashboard = Roles; Create role = New role; Edit role and Role page = that role is the open role (its Candidates and History visible); the role's own item is the current one on the Role page. State which item is current in each case in a table.
+
+3. Layout: page content sits to the right of the sidebar with the animated left offset (240 ms, reduced motion = instant). Titles use the Page Header component as already built. Re-lay out each page for the narrower content width at 1280 (expanded sidebar), with the rail at 834, and the drawer at 360. Check: the stat cards, the roles table, the Create role form and its side panel (step indicator / readiness), the Edit role "No changes yet" bar and conflict state, and the Role page cards and Copy link at 360 (the Copy link button is squashed in height at 360: fix its height to match the other buttons).
+
+4. Toasts: say where the toast stack sits when the sidebar is open (viewport centre or content centre) and keep it consistent; check that it never hides the sidebar's New role or the page's primary button on phone.
+
+5. Frames at 1280 (sidebar expanded), 1280 with the rail, 834 and 360 (drawer closed and open on one frame per page). Measure overflow and clipping per frame. Report any page where the content does not fit.
+
+Report: files changed, the current-item table, overflow results, tokens changed (only), and the removed copy (old Top Bar items) if any.
+
+
+Day 18: Part 2B-2, the app shell on the remaining pages (Claude Design)
+(2026-11-03 13:03)
+
+Part 2B-2: apply the App Shell to the remaining pages. Then STOP and list the files changed.
+
+Scope: Candidate List, Candidate Details (all four tabs), the past-evaluation page, History, Version details, Comparison (dialog over the shell), and the system pages shown to a signed-in user (not found, error). All boards and screens, every state. Use the same single App Shell wrapper as in 2B-1; Login, Signup, Public application form and the session check stay outside it.
+
+1. Current item per page (aria-current), in a table: Candidate list = the role is open and Candidates is current; Candidate details and past evaluation = role open and Candidates is current (aria-current="true", since the link points to the list); History = History current; Version details = that version current; Comparison dialog = dims the shell and keeps the underlying page's state; not found and error = nothing current. Keep "Back to candidates" on Candidate details and "Back to evaluations" on the past evaluation, as decided.
+
+2. Re-layout for the narrower content (1002 px with the sidebar, 1194 with the rail, 748 at 834, full width at 360). Check specifically: the Candidate list filters, table and selection bar; the four Candidate details tabs (equal columns); the CV viewer width and its toolbar; the Evaluations tab columns; the score ring card and the "Years of experience" card; the Version table; the Version details cards; the Comparison dialog (1200 wide dialog on a 1280 viewport, centred on the viewport, dimming header and sidebar). Report any page that needed a change.
+
+3. Sidebar status marks: the Paused mark is too small to read at its current size (it looks like an unclear glyph next to "Customer Success Lead"). Make the Accepting, Paused and Full marks clearly distinguishable by shape, not by colour alone, at a readable size (at least 12 px), in the expanded sidebar, rail, peek and drawer. Show the three marks enlarged on the App Shell board.
+
+4. Loading states with no h1 (Role page, Candidate details, past evaluation, Version details, Public application form, session check): use the same "busy h1" pattern the Roles Dashboard already uses. Do not change the visual look.
+
+5. Board notes: remove the stale notes on the Candidates and History boards that still describe breadcrumbs and "Back to role".
+
+6. Frames at 1280 with the sidebar, 1280 with the rail, 834 and 360 (drawer open on one frame per page). Measure overflow and clipping per frame.
+
+Report: files changed, the current-item table, overflow results, any page that did not fit, tokens changed (only), removed copy (if any).
+
+
+Day 18: Part 2C, collapsible filters and History cards (Claude Design)
+(2026-11-03 13:25)
+
+Part 2C: two refinements. Then STOP and list the files changed.
+
+1. Candidate list filters become collapsible.
+ - A "Filters" button (with the filter icon) sits in the row with "12 candidates", next to "Updating automatically" and "Refresh". It has aria-expanded and aria-controls.
+ - The filter container is closed when the page opens, also when coming back through "Back to candidates" with saved filters.
+ - When filters are active the button shows the count, for example "Filters · 2", and a "Clear filters" action stays reachable without opening the panel. The empty result state ("No candidates match") keeps its "Clear filters" button.
+ - Opening shows the existing container unchanged (Status and fit, Score, Years of experience, Sort, Apply, Clear filters). No height animation: it appears instantly or with a short opacity fade only. Reduced motion = instant.
+ - Fix the Fit label select: "Strong match" is clipped ("Strong matc") at the current width. Make the control wide enough or let the container wrap.
+ - Check whether any other page has a filter container. If so, apply the same pattern there; if not, say so.
+ - Frames (1280 with sidebar, 834, 360): closed with no filters, open, closed with 2 active filters, empty result with filters closed.
+
+2. History: separate version records.
+ - Each version is its own card with a small gap (use the same gap and radius as the role rows on the Dashboard), directly on the canvas, no outer container. Keep the Current badge, the created date, the "n candidates evaluated" count and the chevron. Keep hover and focus states, and keep selection controls aligned if this page has them.
+ - Frames at 1280, 834 and 360 (rail and drawer as before).
+
+Update the Design System page for both patterns. List tokens changed (only), new or changed copy (table), and any overflow.
+
+
+Day 18: filters layout fix (Claude Design)
+(2026-11-03 13:38)
+
+Filters layout fix. Then STOP and list the files changed.
+
+On the Candidate list and the Version details candidate list, the open filter container wraps "Fit label" under "Status" at 1280 (content width 1002 with the sidebar). I want one row on 1280: Status, Fit label, Score (Min/Max), Years of experience (Min/Max) and Sort, with Apply and Clear filters in the row below.
+
+- Keep the select widths that stop "Strong match", "Highest score first" and "Newest evaluation first" from being clipped.
+- Reduce the width of the Score and Years Min/Max number inputs (they only hold up to 3 digits) and tighten the gaps so everything fits in one row at 1002 px, and also at 1194 px (rail).
+- Only when the container cannot fit in one row (834 and 360), wrap in this order: Sort moves to the second row first, then Years, then Score; Status and Fit label stay together as long as possible. Do not stack Fit label under Status at 1280.
+- Measure clipping and overflow at 1002, 1194, 748 and 360 and report the widths.
+
+Update the frames for the open and the filtered states on both boards. List tokens changed (only) and any copy changed.
+
+
+Day 18: context paragraph for a new Claude Design chat (filters)
+(2026-11-03 17:07)
+
+Context: in the previous chat I changed the filter layout on Candidate List.dc.html and Version Details.dc.html. The filter groups now sit in one row at 1280 (Candidate list: Status, Fit label, Score, Years, Sort; Version details: Fit label, Score, Years, Sort), with Apply and Clear filters in the row below. Wrap order when space runs out: Sort moves to row 2 first, then Years, then Score; Status and Fit label stay together until 360. Minimum widths: Status 120, Fit label 156, Score 128, Years 160, Sort 168 (204 on Version details). The Years heading is now "Years · AI estimate". Do not redo that work; read the current files.
+
+Do the remaining work:
+1. Measure the open and the filtered frames on the Candidate List Screens and Versions Screens boards at content widths 1002 (sidebar), 1194 (rail), 748 (834) and 360: report clipping and overflow, and whether the groups wrap in the order above.
+2. Update the Design System page filter note (Collapsible filters) to describe the new behaviour: one row at 1002 and 1194, Sort wraps first, Status and Fit label stack only at 360, and the new Years heading.
+
+Then STOP and report: files changed, measured widths, any clipping or overflow.
+
+
+Day 23: auth brand round, the lens lockup (Claude Design)
+(2026-11-03 17:22)
+
+Auth brand round. Then STOP and list the files changed. Do not touch other pages.
+
+1. Login and Signup: replace the plain "TalentLens" wordmark above the card with the same brand lockup the header uses: the lens mark followed by "TalentLens" in the accent colour #AE4F1E. Keep the light hairline under it.
+
+2. Motion: the lens plays ONE short animation when the page opens (about 900 ms, for example a small search sweep or tilt), then stays still. It uses only transform and opacity. No looping. With reduced motion the lens is simply static. Add a duration token if needed and say so.
+
+3. Show two options on the Auth boards (Login and Signup, 1280 and 360):
+ - Option A: only the animated lens lockup above the card.
+ - Option B: A plus one large, very faint lens (decorative, aria-hidden, about 6 percent opacity) behind the card. Static, no animation. It must not reduce the contrast of any text or border and must not cause overflow at 360.
+ Give a two-line recommendation.
+
+4. Public application form and the session check and system pages: show the same lockup there as a static version (no animation) for consistency. Say if it does not fit anywhere.
+
+5. Keep all existing states (invalid credentials, rate limited, session expired, errors). Report contrast of the lockup on the peach canvas, tokens changed (only) and any overflow.
+
+
+Day 23: comparison dialog redesign, options only (Claude Design)
+(2026-11-03 17:37)
+
+Comparison dialog redesign: options only. Then STOP and list the files changed. Do not apply it to every state yet; I will choose a direction first.
+
+Problem: the current Comparison dialog is a plain grid of boxes with text. It is the screen that shows the product's value (comparing 2 to 4 candidates), so it must feel designed, scannable and rich, with meaningful icons, while staying calm and honest.
+
+Rules that stay:
+ - Same data only: per candidate the name, email, "Open evaluation" link, "Newer evaluation exists (version N)" notice when it applies, fit score and fit label, years of experience with "AI estimate", evaluated date, summary, strengths and gaps. Header with "Comparison", role title and criteria version, close button, and the footer "AI-generated assessments. The decision is yours."
+ - No winner, no "best", no ranking badge, no recommendation. The decision is the recruiter's. Visual emphasis must not suggest a recommendation.
+ - Only existing tokens and colours, Fira Sans for all text, the dialog title stays ink. Existing status colours and fit-label chips. Strengths and gaps keep the neutral markers used in Candidate details.
+ - Dialog layer as built (1200 wide, centred on the viewport at 1280; full screen at 360). Only transform and opacity for motion; no new animation. Contrast checked.
+
+Design brief:
+ - Each candidate column opens with a header card: monogram tile (as in Candidate details), name, email, "Open evaluation", and the score shown visually (a small score ring, the same component as Candidate details, no animation inside the dialog) with the fit-label chip.
+ - Rows are grouped with a small icon and label for each: Fit score, Years of experience, Evaluated, Summary (with the AI mark), Strengths, Gaps. Icons are decorative; the text label always stays.
+ - Make comparison easy by eye: aligned rows, soft peach banding or card surfaces per column, generous spacing, sticky candidate headers and a sticky row-label column when scrolling.
+ - Strengths and gaps as short lists with their markers, not as boxes of paragraphs.
+
+Show TWO directions side by side on a new board "Comparison Options" at 1280 with 4 candidates, same data:
+ - Option A, column cards: each candidate is a tall rounded card on the peach surface, row groups inside each card.
+ - Option B, matrix with bars: a single white matrix with a sticky label column, and the score row shown as aligned horizontal bars (scale 0 to 100) plus the number, so scores can be compared at a glance.
+For each give a two-line pros and cons and how it adapts at 360 (which candidate is visible, how to switch between candidates). Give a recommendation.
+
+Report: files changed, any new token (only), any copy added (should be none).
+
+
+Day 23: auth brand, Option A chosen and moved left (Claude Design)
+(2026-11-03 17:46)
+
+Auth brand: Option A is chosen. Then STOP and list the files changed.
+
+1. Remove Option B (the large faint lens) from the Login and Signup boards and from the components. Keep only Option A: the animated lens lockup above the card. Note the decision on the board.
+
+2. Move the lockup (lens + "TalentLens") slightly to the left of the card centre: about 16 px at 1280, and about 12 px at 360. The light hairline under it moves with the lockup and stays centred under it. Keep everything else (card, fields, links, states) exactly as it is.
+
+3. Apply the same lockup position to every screen that uses it: Login, Signup, their states (invalid credentials, rate limited, session expired, errors), the public application form, the session check and the system pages (static there, no animation).
+
+4. Keep the one-time animation (about 900 ms) and reduced motion = static.
+
+Report: files changed, and confirm that nothing overflows at 360.
+
+
+Day 23: comparison, matrix 1b chosen. Written but NOT sent (I chose 1a instead) (Claude Design)
+(2026-11-03 17:58)
+
+Comparison: direction chosen. Then STOP and list the files changed.
+
+Decision: matrix 1b as the base, with the candidate header cards and the softer lists from 1a. No score rings in the matrix; the bars do that job. "Interview focus areas" stays (S7-AC7).
+
+Apply it to the real Comparison dialog and ALL its states on the Comparison Screens board (replace the old design; remove the stale Compare Screens board if it only duplicates it):
+ - 2, 3 and 4 candidates (column widths adapt), at 1280 (dialog 1200), 834 and 360.
+ - Loading, error (could not load), a candidate with "Not estimated" years, one with "No gaps identified", one with "Newer evaluation exists (version N)", very long text in summary and lists.
+ - Header: "Comparison" in ink (Fira Sans), role title and criteria version, close button. Footer: "AI-generated assessments. The decision is yours." always visible.
+
+Rules:
+ - Score bars: ONE colour (accent) for every candidate, same 0 to 100 scale, the number always shown as text next to the bar. No red/green by score, no highlight on the highest, no ranking or winner. Bars are decorative (aria-hidden); the number and fit chip carry the meaning.
+ - Sticky label column and sticky candidate header cards while scrolling. At 834 the matrix scrolls horizontally with the label column sticky (report the widths).
+ - At 360: the score bars of all candidates stay together at the top and act as the candidate switcher (each bar row is a 44 px button with aria-pressed); the selected candidate's header and rows follow below, as in the 1b frame.
+ - Accessibility: focus moves into the dialog on open, is trapped, Escape closes, focus returns to the Compare button; table semantics (column headers = candidates, row headers = row labels).
+ - Motion: none new. Only existing tokens. Contrast checked for new pairs only.
+
+Then: mark the "Comparison Options" board "decision record, not for the repo", and update the Design System page (Comparison section) with the final pattern.
+
+Report: files changed, widths at 834, overflow results, tokens changed (only), copy changed (should be none).
+
+
+Day 23: comparison, Option 1a chosen (Claude Design)
+(2026-11-03 21:01)
+
+Comparison: Option 1a (column cards) is chosen, exactly as shown on the Comparison Options board. Then STOP and list the files changed.
+
+Apply it as it is to the real Comparison dialog and ALL its states on the Comparison Screens board (replace the old design; remove the stale Compare Screens board if it only duplicates it):
+ - 2, 3 and 4 candidates (card widths adapt), at 1280 (dialog 1200), 834 and 360 (one card at a time with the candidate tabs row, as in the 1a frame).
+ - Loading, error (could not load), a candidate with "Not estimated" years, one with "No gaps identified", one with "Newer evaluation exists (version N)", very long text in the summary and lists.
+ - Keep every row from 1a, including "Interview focus areas" (S7-AC7). Header "Comparison" in ink (Fira Sans), role title and criteria version, close button. Footer "AI-generated assessments. The decision is yours." always visible.
+
+Rules:
+ - Rows stay aligned across the cards (shared row grid), so the eye can compare one row across all cards.
+ - Score rings use ONE colour (the accent) for every candidate, no red/green by score, no highlight on the highest, no ranking or winner. The number and fit chip carry the meaning.
+ - At 834 with 4 candidates the cards scroll horizontally; report the widths and how the card width behaves.
+ - Accessibility: focus moves into the dialog on open, is trapped, Escape closes, focus returns to the Compare button. The 360 candidate tabs are buttons with aria-pressed (or a tablist), 44 px high. Each card is a labelled group named after the candidate.
+ - Motion: none new; the rings do not animate inside the dialog. Only existing tokens. Contrast checked for new pairs only.
+
+Then: mark the "Comparison Options" board "decision record, not for the repo", and update the Design System page (Comparison section) with the final pattern.
+
+Report: files changed, widths at 834, overflow results, tokens changed (only), copy changed (should be none).
+
+
+Day 23: final corrections round and file inventory (Claude Design)
+(2026-11-03 21:19)
+
+Final corrections round. Then STOP and list the files changed.
+
+1. Role page frames: the sidebar mark of the open role must follow that role's real status in every frame. In the Paused and Full frames the sidebar still shows the green "Accepting" dot for Senior Backend Engineer. Check all frames on every board where a role is open and make the mark match the page state (Accepting dot, Paused bars, Full ring).
+
+2. Create role at 360: the floating action bar (3 things left, Create role, Cancel) takes about a third of the screen and covers the fields. Make it compact: one short line for the readiness text, the Create role button and Cancel on the same row or as a small text button, so the bar is about one button tall plus one line. Keep the toast placement rules above it.
+
+3. Comparison at 360: when two candidates share the same first name, the candidate buttons must stay distinguishable: show first name plus last initial (for example "Sara A.") only in that case; otherwise keep the first name.
+
+4. Measure, do not calculate, and report real numbers:
+ - the open filter container on Candidate List and Version details at content widths 1002, 1194, 748 and 360 (clipping, wrap order);
+ - the Comparison dialog at 834 with 4 candidates (card width, horizontal scroll amount) and at 1280 with 2, 3 and 4 candidates.
+ If a board is too heavy to open, load one frame per case in a light preview.
+
+5. Update the Design System page where it still describes older behaviour (shell, filters, versions list, comparison) so it matches the final designs.
+
+6. Final file inventory, in three lists: (a) current files to copy to docs/design, (b) decision-record boards that stay in Claude Design but are not copied (Title Font Options, Comparison Options, Peach Page Reference if it is only a reference), (c) stale or backup files to delete or never copy. Include the tokens folder and font files, and name any file that still loads fonts from Google Fonts.
+
+Report: files changed, measured results, any frame that still looks wrong.
+
+
+Day 18: copy the design into docs/design (Claude Code) - version 1, replaced before sending (it still copied motion.css and had no readme patch)
+(2026-11-03 21:55)
+
+Copy the approved design files into the repo. Do not stage or commit. Do not delete anything. Do not edit any file's contents.
+
+Source folder (unzipped Claude Design export): D:\IT\design-export
+Target folder: D:\IT\TalentLens\docs\design (create it if missing; keep the same sub-folder structure, including tokens\ and tokens\fonts\).
+
+Copy ONLY these files (match the exact names; the components and boards have the .dc.html extension):
+ - Root: styles.css, support.js, readme.md
+ - tokens\: talentlens-tokens.css, fonts.css, motion.css, and tokens\fonts\bricolage-grotesque-600-latin.woff2
+ - Design system: TalentLens Design System.dc.html
+ - Components: App Shell, Top Bar, Page Header, Toast Stack, Roles Dashboard, Create Role, Role Page, Candidate List, Candidate Details, Evaluation Page, History Versions, Version Details, Comparison Dialog, Public Application Form, Auth Screen, System Pages
+ - Boards: App Shell Screens, Auth Screens, System Screens, Roles Dashboard Screens, Create Role Screens, Edit Role Screens, Role Page Screens, Candidate List Screens, Candidates Screens, Public Application Screens, History Screens, Versions Screens, Comparison Screens, Compare Screens
+ - Reference: Peach Page Reference (Candidates Screens uses it as a frame)
+
+Do NOT copy: any file with a version suffix (v1, v2, v3, v4, v5), Roles Dashboard (export), Canvas, tokens\tokens.css, Title Font Options, Comparison Options, SKILL.md, .thumbnail, screenshots\, uploads\.
+
+If docs\design already contains files, list them first and tell me which ones would be overwritten; do not overwrite until I say yes.
+
+Then report: (1) the list of files copied, (2) any file from my list that was not found in the source, (3) any file in the source that is not on either list, (4) whether the design opens correctly by checking that every copied .dc.html file references only files that exist in docs\design (read-only check).
+
+
+Day 18: copy the design into docs/design (Claude Code) - version 2, with the readme patch
+(2026-11-03 22:07)
+
+Copy the approved design files into the repo. Do not stage or commit. Do not delete anything. Do not edit any file's contents, with ONE exception: the readme.md patch in step 2.
+
+Step 1. Copy.
+Source folder (unzipped Claude Design export): D:\IT\design-export
+Target folder: D:\IT\TalentLens\docs\design (create it if missing; keep the same sub-folder structure, including tokens\ and tokens\fonts\).
+
+Copy ONLY these files (exact names; components and boards have the .dc.html extension):
+ - Root: styles.css, support.js, readme.md
+ - tokens\: talentlens-tokens.css, fonts.css, and tokens\fonts\bricolage-grotesque-600-latin.woff2
+ - Design system: TalentLens Design System.dc.html
+ - Components: App Shell, Top Bar, Page Header, Toast Stack, Roles Dashboard, Create Role, Role Page, Candidate List, Candidate Details, Evaluation Page, History Versions, Version Details, Comparison Dialog, Public Application Form, Auth Screen, System Pages
+ - Boards: App Shell Screens, Auth Screens, System Screens, Roles Dashboard Screens, Create Role Screens, Edit Role Screens, Role Page Screens, Candidate List Screens, Candidates Screens, Public Application Screens, History Screens, Versions Screens, Comparison Screens, Compare Screens
+ - Reference: Peach Page Reference (Candidates Screens uses it as a frame)
+
+Do NOT copy: any file with a version suffix (v1 to v5), Roles Dashboard (export), Canvas, tokens\tokens.css, tokens\motion.css (nothing imports it), Title Font Options, Comparison Options, SKILL.md, .thumbnail, screenshots\, uploads\.
+
+If docs\design already contains files, list them first and tell me which ones would be overwritten; do not overwrite until I say yes.
+
+Step 2. Patch docs\design\readme.md only (the copy in the repo), with exactly these edits:
+ a. In the Index, the line for styles.css: replace "(Google Fonts + tokens)" with "(Fira Sans from Google Fonts, Bricolage Grotesque self-hosted, tokens)".
+ b. The Top Bar line: replace its description with "legacy recruiter top bar, kept for reference; signed-in pages now use App Shell".
+ c. The App Shell line: replace "slim header" with "full-width header (brand left, account right)".
+ d. The Toast Stack line: replace "top-centred stack" with "stack top-centred on the viewport on desktop, at the bottom of the content on tablet and phone".
+ e. Add a new Index line after the App Shell line: "- `Page Header.dc.html` — shared page title: h1 in Bricolage Grotesque 600, #AE4F1E; variants: title only, context above, back + context".
+ f. In the Type bullet list, add as the first bullet: "Page titles (h1): Bricolage Grotesque 600 in #AE4F1E, self-hosted (`--tl-font-title`); card and dialog titles stay Fira Sans 600".
+ g. Add at the end of the Index: "Runtime note: the design files load React 18.3.1 and Lucide icons 0.460.0 from unpkg when opened, so they need an internet connection to display."
+Show me the diff of readme.md before and after.
+
+Step 3. Report: (1) the list of files copied, (2) any file from my list not found in the source, (3) any file in the source that is on neither list, (4) a read-only check that every copied .dc.html file references only files that exist in docs\design (ignore the https:// ones and the {{ }} template links).
+
+
+Day 18: yes to the copy, with the readme patch (Claude Code)
+(2026-11-03 22:13)
+
+yes
+
+Copy the files and apply the seven readme.md edits as specified. Overwrite the 19 changed files. Do not delete any file now; I will handle the old files (Role Form, Role Screens, Roles and Criteria Screens, tokens\motion.css) in a separate step. Leave SKILL.md and .thumbnail untouched.
+
+Then show me the readme.md diff and run the link check, and report as specified.
+
+
+Day 18: decisions D-63 to D-77 (Claude Code)
+(2026-11-03 22:32)
+
+Read docs/drafts/day18-design-brief.md and docs/design/readme.md. Task: record the decisions in section A of the brief in docs/decisions.md (D-63 to D-77). Do not touch specs.md or architecture.md in this step. Do not stage or commit.
+
+Rules:
+ - Follow the format of the existing entries (## D-N: title, Day, Status, Decision, Alternatives, Why, Trade-off). Day: 18 (merged with 23).
+ - For decisions that supersede part of an earlier one (D-42, D-43, D-53, and any other you find), keep the earlier entry and change its Status line to "Decided (the <part> is superseded by D-N)", like D-14 and D-44. Do not rewrite their text.
+ - Add the new rows to the "Case study candidates" table.
+ - Exact copy strings (toasts, errors, labels) are NOT typed from the brief: read them from docs/design and name the design file and frame where needed. If the brief and the design differ, the design wins; list every difference.
+ - Check every claim in the brief against docs/design and the existing decisions and specs. If something contradicts an existing decision that the brief does not list as replaced, STOP and tell me.
+
+First restate your plan and list any contradictions or open questions, then wait for my "yes". After the edit, report: the decisions added, the statuses changed, the differences you found between the brief and the design, and any decision that needs my input.
+
+
+Day 18: decisions after the D-63 to D-77 plan (Claude Code)
+(2026-11-03 22:45)
+
+Decisions for your items:
+1. Sidebar state: option (a). Allow it. D-71 states that NFR-14 is amended to: browser storage holds the signed-in session and the sidebar state (one expanded/collapsed value, no personal or candidate data). The state is saved per browser (as in the design), not per user; the brief is wrong on that point. The NFR-14 and architecture section 10 edits happen in the specs and architecture steps.
+2. Full name: option (b). Any script is accepted; record in D-66 that this display-only name (never sent to the AI or the backend) is an exception to D-28. Periods stay rejected, as in the design.
+3. Constants: yes. RECRUITER_NAME_MIN_LENGTH = 2 and RECRUITER_NAME_MAX_LENGTH = 80 as new constants, plus constants for the greeting hours (5, 12, 18) and for the filter fade (160 ms), the sidebar peek delays (120 ms and 250 ms) and the toast enter time (280 ms). In decisions.md just mention the values and say they become named constants; the names are chosen in the specs step.
+4. D-45 tokens (--tl-control-h, --tl-control-h-lg, --tl-dur-spin): app-only tokens. Say so in D-64, and set D-45's Status line to "Decided (the token additions are now app-only, see D-64)".
+
+All your other points are accepted, and the design wins where it differs from the brief (D-72 side by side from 960 px, the Paused and Full toast copy, no ticks on the ring, D-65 naming the hover transitions, the unknown ?tab= rule recorded as a decision, D-70 page-component timers only in the preview, the rejected options recorded as the brief states, and the brief's wrong statement on not-found and error screens: only the session check, Login, Sign up and the public form are outside the shell). You may fix the readme.md line that says --tl-border-control is #958C7D to #8A8378; change nothing else in readme.md.
+
+yes. Make the edit to docs/decisions.md (and that one readme.md line), then report: the decisions added, the statuses changed, the differences from the brief, and anything that needs my input. Do not stage or commit.
+
+
+Day 18: D-70 wording and D-69 accepted (Claude Code)
+(2026-11-03 22:51)
+
+Accepted: D-69 stays without a figure; D-73 stays open for the build step. For D-70: remove the sentence that claims WCAG 2.2.1 (Timing Adjustable) conformance from the Why. Keep the facts (pause on hover and focus, Dismiss on every toast, 10 s). Change nothing else. Do not stage or commit. Report the one-line diff.
+
+
+Day 18: specs v2.15 plan (Claude Code)
+(2026-11-03 22:58)
+
+Next step: update docs/specs.md from v2.14 to v2.15. Do not touch decisions.md or architecture.md. Do not stage or commit.
+
+Inputs: docs/decisions.md D-63 to D-77 (now committed), docs/drafts/day18-design-brief.md section B, and the design in docs/design (the design wins on copy and layout; the decisions win on rules).
+
+Rules:
+ - IDs are stable: append new IDs, never renumber; reword an existing ID only where the design or a decision requires it, and list every reworded ID with its old and new text.
+ - Start from the rewordings the brief lists: S2-B1, S2-B6, S2-AC10, S2-AC27; S3-B12, S3-AC28; S4-B4, S4-AC32, S4-B23, S4-B25, S4-B26, S4-AC36, S4-AC37, S4-AC39, S4-E21; S6-B11, S6-AC14. Check them yourself and add any other ID that a decision from D-63 to D-77 breaks or makes wrong; also check the NFRs (NFR-14 amended as D-71 says, NFR-21, the motion and contrast NFRs) and the Constants table.
+ - Constants: add the named constants for the values in D-66, D-71, D-74 and D-70 (recruiter name 2 and 80, greeting hours 5, 12 and 18, filter fade 160 ms, sidebar peek 120 and 250 ms, toast enter 280 ms, plus any other number the new behaviour needs). Follow the naming of the existing constants and show me the list of names before you write them, with the plan.
+ - Add the new behaviour as new IDs in the spec it belongs to (S1 to S7 and the cross-cutting rules for the shell, toasts, page titles and widths) following the brief's section B. Each new behaviour needs acceptance criteria that can be tested, and a decision reference (D-63 to D-77).
+ - Update the version, the changelog or version line the file uses, and any table of contents or ID index.
+ - Stop and tell me if something contradicts an existing decision or spec that the decisions do not list as replaced, or if two decisions disagree.
+
+First restate your plan: for each spec (S1 to S7 and cross-cutting), which IDs you will reword, which new IDs you will add (a one-line summary each), the list of constant names, and any contradictions or questions. Then wait for my "yes". After the edit, report: IDs reworded (old and new), IDs added, constants added, covered and uncovered IDs per decision (D-63 to D-77), and anything that needs my input.
+
+
+Day 18: specs v2.15, my decisions after the plan (Claude Code)
+(2026-11-03 23:03)
+
+Decisions:
+- S6-B12 and S6-B13: option (a). Keep both unchanged. The build adds the candidate link, the criteria version link and the Latest evaluation marker in the design's style. The design is missing them; note this as a design gap in your report.
+- Question 1: yes, add the section "Shared interface rules" with IDs UI-B and UI-AC, before the NFRs.
+- Question 2: yes, add TOAST_LIFETIME_SECONDS = 10. State in the spec that the constant is the single source of truth: the app reads it and sets the progress bar duration from it; the design token --tl-dur-toast is only the design's reference.
+- Question 3: yes. Untick every reworded acceptance criterion, keep the old evidence, and add "reworded in v2.15; check again with the build".
+- The rest of your plan is accepted, including the 12 constants, NFR-28 for motion, NFR-5, NFR-14, NFR-21 and leaving NFR-2 as it is.
+
+yes. Make the edit to docs/specs.md only. Do not stage or commit. Then report: IDs reworded (old and new text), IDs added, constants added, covered and uncovered IDs per decision (D-63 to D-77), the design gaps you found, and anything that needs my input.
+
+
+Day 18: specs v2.15, readiness text and untick (Claude Code)
+(2026-11-03 23:12)
+
+Decisions:
+- S6-AC17: yes, untick it, keep the old evidence, and add "reworded in v2.15; check again with the build".
+- S2-B22: yes, make "choosing a step scrolls to its section and moves focus to that section's heading" a rule.
+- The readiness count text is in the design (docs/design/Create Role.dc.html): search for the strings "sections done" and "things left" and quote them exactly in S2-B22 (for example "0 of 3 sections done", "3 things left: Title, Description, Required skills", "1 thing left: Required skills"). If the variants differ, quote each variant and its condition.
+- "You can have up to 5 roles." stays out of the spec.
+- NFR-28's last sentence stays. Pixel values stay in the text.
+
+Make these edits in docs/specs.md only. Do not stage or commit. Report the diff of these changes only.
+
+
+Day 18: Applications section rule. Written but NOT sent (retracted: the approved design wins) (Claude Code)
+(2026-11-03 23:15)
+
+One change. Do not enshrine the design's rule that the Applications section counts as done only after the form has changed. A section is done when it has no error and its required fields are filled and valid; Applications is done when the maximum applications is valid (it is prefilled with DEFAULT_MAX_APPLICATIONS). So an untouched new form reads "1 of 3 sections done" with "3 things left: Title, Description, Required skills", and an untouched valid Edit page reads "3 of 3 sections done" with "No changes yet".
+
+Edit S2-B22 and S2-AC35 accordingly (the AC examples change to those numbers), and record it as a design gap in your report: the design shows "0 of 3" on a new form and "2 of 3" on an untouched valid Edit page. Everything else from your last diff stays. docs/specs.md only. Do not stage or commit. Report the diff of these two IDs.
+
+
+Day 18: architecture 1.21 plan (Claude Code)
+(2026-11-03 23:23)
+
+Next step: update docs/architecture.md from 1.20 to 1.21. Do not touch decisions.md or specs.md. Do not stage or commit.
+
+Inputs: docs/decisions.md D-63 to D-77, docs/specs.md v2.15 (new IDs, constants, UI-B and UI-AC rules), docs/drafts/day18-design-brief.md section C, and the design in docs/design. The design wins on layout and copy; decisions win on rules; specs win on behaviour.
+
+Cover at least:
+ - Frontend structure: one app-shell layout for signed-in routes (header, sidebar, drawer) and a plain layout for Log in, Sign up, the public form and the session check; where the shell state lives (one browser-storage value, NFR-14 as amended); the `?tab=` handling and fallback; the toast store with the D-70 rules and TOAST_LIFETIME_SECONDS as the single source for the progress bar duration; the Page Header component and the one-h1 rule including loading states; the filter panel pattern shared by the Candidate list and Version details.
+ - Fonts and tokens: Fira Sans 400 and 600 and Bricolage Grotesque 600 (h1 only) through next/font or the self-hosted file (leave the choice open for the build step, as D-73 does, and say what each option costs); lucide-react pinned (the design uses Lucide 0.460.0); the app token file is a copy of docs/design/tokens/talentlens-tokens.css plus z-index tokens plus the app-only tokens (--tl-control-h, --tl-control-h-lg, --tl-dur-spin, D-45); list new token groups; the --tl-shell-left and --tl-shell-top inline variables are not tokens; the 1200 cap removed for recruiter pages only.
+ - Backend: the roles list item gains public_token (Stage A, with a test); nothing else; GET /me unchanged (the name comes from Supabase user_metadata, key full_name, a name this step may confirm or change).
+ - Motion: the two named exceptions and where each lives.
+ - Section 10 (Spec 4 notes) storage line: align with NFR-14 as amended.
+ - Removed or replaced: Cormorant Garamond and Source Sans 3; the old top bar for signed-in pages; the Role Form screens.
+ - Any other architecture statement that the decisions or specs make wrong (check the sections on routes, components, testing and the frontend file layout).
+
+Rules: keep the existing structure and style of the file; change only what the decisions require; list every changed section and its old and new text in your report. Stop and tell me if something contradicts an existing decision, spec or architecture rule that the decisions do not list as replaced.
+
+First restate your plan: the sections you will change and what changes in each, plus any contradictions or questions. Then wait for my "yes". After the edit, report the sections changed (old and new text), anything that needs my input, and any design gaps found.
+
+
+Day 18: architecture 1.21, my decisions after the plan (Claude Code)
+(2026-11-03 23:27)
+
+Decisions:
+- Token point: option (a). Accept it. In this same step you may edit D-66 in docs/decisions.md and S1-B17 and S1-AC28 in docs/specs.md (and any other sentence that says the name is "never sent to the backend"): the name travels inside the access token; the backend never reads, stores or logs it. Add an item "To verify: decode an access token from the development project and check that user_metadata is in it" to the architecture checklist (item 19) and mention it in the Supabase settings list. Keep these edits minimal and list their old and new text.
+- Question 1: yes, app-only tokens --tl-shell-width 264px, --tl-shell-rail 72px, --tl-shell-inset 12px, --tl-shell-gap 16px, --tl-shell-bottom 20px.
+- Question 2: yes, re-order the z-index tokens as you proposed (content, sticky, toast, header and sidebar, drawer scrim, drawer, overlay, dialog), with new tokens for the shell layers.
+- Question 3: yes, as you described (the route layout loads the roles and the open role's versions through the features' api.ts, a presentational AppShell, a small shell context with refresh()); the roles list requested twice on the dashboard is accepted for V1.
+- Question 4: talentlens.sidebar, value expanded or collapsed.
+- The rest of your plan is accepted.
+
+yes. Edit docs/architecture.md (1.21) and the small D-66, S1-B17 and S1-AC28 amendment. Do not stage or commit. Report: the sections changed (old and new text), the amendment diff, anything that needs my input, and any design gaps found.
+
+
+Day 18: D-66 amendment line (Claude Code)
+(2026-11-03 23:36)
+
+Decisions:
+- specs.md: fold the amendment into v2.15 (no 2.16).
+- D-66: restore its original sentence exactly as it was in the committed version, and add a dated line in the style of D-61: "Amendment (2026-11-03, before any build): the name travels to the backend inside the Supabase access token (user_metadata), but the backend never reads, stores or logs it; it is still never sent to the AI and not stored in any table. Found in the architecture step." Also change "a proposed name the architecture step may change" to "confirmed in architecture.md section 4" only if the original sentence had that proposal wording; otherwise leave it as committed. The specs edits (Conventions, S1-B17, S1-AC28) stay as they are.
+- Accepted: a tab change replaces the address; blocked storage starts the sidebar expanded; the Bricolage licence stays "To verify" for the build step.
+
+Make the D-66 change. Do not stage or commit. Report the diff of D-66 only (against the committed version).
 ````
