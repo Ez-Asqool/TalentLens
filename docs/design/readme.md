@@ -49,5 +49,5 @@ Lucide (via CDN, `lucide-static@0.460.0`), 1.5–2px stroke, sized 13–20px and
 None was provided. The wordmark is set in plain Fira Sans. Please replace it with the real mark when you have one.
 
 ## Intentional additions
-- `--tl-border-control` (#958C7D): added so input and checkbox borders meet WCAG 1.4.11.
+- `--tl-border-control` (#8A8378): added so input and checkbox borders meet WCAG 1.4.11.
 - `--tl-ink-disabled` and `--tl-error-hover`: needed for the disabled and destructive hover states.

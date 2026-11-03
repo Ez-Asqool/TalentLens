@@ -63,6 +63,21 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-60 | Prompt `eval-v2` sends today's date and sits next to `eval-v1` until the owner switches | Maybe (prompt iteration) |
 | D-61 | `eval-v2` is the current prompt from 2026-10-27, after a comparison on five real CVs | Yes (fold into D-60: measured prompt iteration) |
 | D-62 | Prompt versions are frozen by fingerprints, listed in a registry, and compared with a read-only tool that is a dry run by default | Maybe (fold into D-60) |
+| D-63 | Candidate details is four tabs with `?tab=` in the address | Maybe |
+| D-64 | Visual direction "Peach & Orange" with Fira Sans; recruiter pages fill the viewport | Yes |
+| D-65 | The score is a ring; its stroke animation is a named exception to the motion rule | Maybe |
+| D-66 | The recruiter's full name is asked at Sign up and kept in Supabase `user_metadata` for display only | No |
+| D-67 | The interface says "Paused"; the API and database keep `disabled` | No |
+| D-68 | Dashboard summary cards from the roles list; Copy link on each row with a toast | No |
+| D-69 | Create role and Edit role are one page with a step indicator | Maybe |
+| D-70 | Toast rules and placement | No |
+| D-71 | App shell: full-width header and a floating collapsible sidebar; back links and breadcrumbs removed | Yes |
+| D-72 | The public application form keeps its side-by-side layout from 960 px | No |
+| D-73 | Page titles in Bricolage Grotesque in the accent colour, a shared Page Header, no breadcrumbs | Maybe |
+| D-74 | Candidate filters are collapsible | No |
+| D-75 | History lists versions as separate cards | No |
+| D-76 | The comparison dialog is a set of column cards with no winner | Yes |
+| D-77 | Log in and Sign up show the lens lockup with one short animation | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -409,7 +424,7 @@ A running record of the key product and technical decisions for TalentLens: what
 
 ## D-42: The visual direction is "Ivory & Emerald": editorial, calm, and a quiet luxury character
 - Day: 6
-- Status: Decided
+- Status: Decided (the colour, font, fit-label colour, top bar, score bar and motion-rule parts are superseded by D-64, D-65, D-71 and D-73)
 - Decision: The interface uses a warm ivory canvas, deep ink text, one deep emerald accent, and brass kept for hairlines and small details only. Headings use the serif Cormorant Garamond (at 23px and larger), body and interface text use Source Sans 3. Light theme only in V1. Fit labels carry an icon and a word: Strong match (emerald tint), Possible match (brass tint), Weak match (neutral stone, never red). Red is kept for errors. Motion is calm and explains state: ease-out entrances, 90 to 280ms durations, only `transform` and `opacity` are animated, and reduced motion is respected. The top bar layout is used for the app shell. The tokens are in `docs/design/tokens/` and the design system page is the visual reference.
 - Alternatives: Dark refined theme; a modern boutique look with white space and one color; oxblood or indigo as the accent; Fraunces for headings; a sidebar shell.
 - Why: Recruiters read CVs and tables for hours, so the interface has to be calm and readable first. The ivory and emerald pair is distinct from the blue of most HR tools and gives a premium feel without decoration. A neutral "Weak match" avoids judging a candidate harshly, and red stays free for real errors. The score is shown as a bar, because a filling ring cannot be animated with `transform` and `opacity` alone. Research on 2026 interface trends and motion guidance points the same way: low density, clear hierarchy, and restrained, state-explaining motion.
@@ -417,7 +432,7 @@ A running record of the key product and technical decisions for TalentLens: what
 
 ## D-43: The frontend is styled with CSS Modules and design tokens, loads fonts with next/font, and uses lucide-react for icons
 - Day: 6
-- Status: Decided
+- Status: Decided (the font list is superseded by D-64 and D-73)
 - Decision: Styles are written as CSS Modules, using the design tokens as CSS custom properties (`src/styles/tokens.css`, a copy of `docs/design/tokens/talentlens-tokens.css` plus the z-index tokens, and `src/styles/motion.css` for the shared motion classes). No CSS framework and no component library. Fonts (Cormorant Garamond and Source Sans 3) are loaded with `next/font/google`: they are downloaded at build time and served by the app, so the browser makes no request to Google. Icons come from `lucide-react`, pinned to an exact version, the same icon set as the design. The first screen built with it is the Roles dashboard (Spec 2), with mock data.
 - Alternatives: Tailwind CSS; a component library such as shadcn/ui; copying the needed SVG icons into one local component (no new package, but updated by hand).
 - Why: CSS Modules need no new dependency and work with the tokens directly, so the design values stay in one place. A utility framework or component library would bring its own defaults, which then have to be fought to keep the design. `lucide-react` matches the design exactly, and only the icons that are used end up in the bundle. Loading fonts at build time keeps the visitor's browser away from third-party servers.
@@ -433,7 +448,7 @@ A running record of the key product and technical decisions for TalentLens: what
 
 ## D-45: The frontend uses supabase-js alone for auth, no form library, and Vitest with Testing Library for tests
 - Day: 8
-- Status: Decided
+- Status: Decided (the token additions are now app-only, see D-64)
 - Decision: The browser talks to Supabase Auth through `@supabase/supabase-js` only, with the session kept in browser storage (`lib/supabase/`). `@supabase/ssr` is not used. Logging out uses `signOut({ scope: "local" })`, which ends the session in this browser only (S1-B10). Forms use plain React state, with no form library. Frontend tests use Vitest 4, React Testing Library, and jsdom, pinned to exact versions as dev dependencies (`npm test`). They cover form validation, error mapping, redirect rules, and `lib/api`. Supabase is replaced by a small fake in tests, so they need no network. Three tokens were added to the design token file and its app copy: `--tl-control-h` (40px), `--tl-control-h-lg` (48px), and `--tl-dur-spin` (900ms).
 - Alternatives: `@supabase/ssr` (cookie sessions read on the server); a form library such as React Hook Form; Vitest 5; manual checks only; Playwright end-to-end tests.
 - Why: D-40 checks the session in the browser and the backend is the real protection, so server-side cookies add a package and a second session path for nothing. Two fields per form do not justify a form library. Vitest runs the TypeScript and CSS Modules of the app without a separate compiler, and Testing Library tests what the user sees (labels, roles, messages). The renew-once-and-retry logic of `lib/api` is the part most likely to break silently, so it needs automated tests. Vitest 5 requires `@types/node` 22 or newer, while the project is set up with version 20; Vitest 4 supports both, so no unrelated package had to change.
@@ -497,7 +512,7 @@ A running record of the key product and technical decisions for TalentLens: what
 
 ## D-53: The CV PDF is shown in an embedded viewer through a signed storage link; the evaluations table is created with Spec 4
 - Day: 11
-- Status: Decided
+- Status: Decided (the PDF as the primary panel is superseded by D-63)
 - Decision: The candidate details page shows the CV PDF itself in an embedded viewer, as the primary panel, with a second tab "Extracted text" (S4-B4 amended, S4-B23 to S4-B26). The viewer is an `<iframe>` whose address is a signed link to the file in the private bucket, created by the backend after the ownership check, valid for `CV_LINK_EXPIRY_MINUTES`, never stored or logged. One endpoint creates the link for a purpose: "view" (the file opens in the browser; used by the viewer and "Open in new tab") or "download" (Storage sends it as an attachment named "CV - {name}.pdf", built from the candidate's name). The iframe has no `sandbox` attribute and sends no referrer; it is isolated from the app because the file is served from the storage origin. When the frontend gets a content security policy, it needs `frame-src` for the Supabase project address. On mobile there is no viewer, only a file card with "Open PDF". A missing file gives its own error code (`cv_unavailable`), and the page shows "File unavailable" with the extracted text still available. Checked on 2026-10-21 against the development bucket with an automated test: the view link answers with `Content-Type: application/pdf`, no `X-Frame-Options`, no CSP `frame-ancestors`, and no attachment disposition; the download link answers with `Content-Disposition: attachment` and the name; a link stops working after its expiry; a missing file is recognized. In the same spec, the `evaluations` table is created (migration 0003) exactly as in `architecture.md` section 5, with the lists stored as JSONB and `ON DELETE CASCADE` on both foreign keys, so the candidate list can read the latest evaluation and Spec 5 only adds the code that writes it.
 - Alternatives: A backend endpoint that streams the file (rejected in D-27; an iframe cannot send the bearer token, so it would need the token in the address or a cookie); fetching the file with the signed link and showing it from a `blob:` address (kept as the fallback if a browser cannot show the framed link); a PDF rendering library such as pdf.js (a new dependency; it would allow a page indicator); a sandboxed iframe; building the list queries against an empty placeholder until Spec 5 creates the table.
 - Why: The approved design makes the PDF the primary panel, because the layout of a CV carries meaning that the extracted text loses. A signed link keeps the D-27 and D-32 rules unchanged: the bucket stays private, ownership is checked each time a link is made, and a leaked link expires within minutes. The browser's own PDF viewer needs no dependency. As far as known, Chromium's built-in viewer does not show a PDF inside a sandboxed iframe, so the isolation comes from the separate origin instead (to verify in each browser with the frontend). A cross-origin `<a download>` is ignored by browsers, so the download name must come from Storage. Creating the evaluations table now lets every filter, sort, and fit boundary be tested against real rows, and follows the Spec 3 precedent of creating the queue columns before Spec 5.
@@ -575,6 +590,126 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: Share text fragments between `eval-v1` and `eval-v2`, which rewrites the frozen record and ties every later template to it; split the templates into their own files now, which is an abstraction before the third use (CLAUDE.md section 5); keep comparing with a throwaway script that reads stored CV text from the database, as in D-61; import the fit label from the candidates feature; move the fit label into `core/`, a refactor of three features outside this task.
 - Why: Stored evaluations name their prompt version, so the text behind a label must never change; the full-request fingerprint covers the parts that live outside the template string. A comparison that can be repeated from the repository, with no database and no write, makes the next prompt change measurable the same way D-61 was. A dry run by default keeps an accidental run from spending money.
 - Trade-off: A deliberate change to a constant inserted in a prompt (for example a fit threshold or a length limit) now fails the fingerprints and needs a new prompt label, by design. The tool reads all of `backend/.env` through the app's settings when it runs with `--yes`, because the PDF reader takes its slot and memory settings from there; it opens no connection. The cost estimate is a rough figure from one role and five CVs. The copied fit label is five lines kept equal by a test.
+
+## D-63: The candidate details page is four tabs, with the active tab in the address as `?tab=`
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: The candidate details page has four tabs of equal width: Evaluation (the default), CV, Evaluations, and Candidate (`docs/design/Candidate Details.dc.html`). The active tab is kept in the address as `?tab=` with the values `evaluation`, `cv`, `evaluations`, and `candidate`; a missing or unknown value opens Evaluation (the design shows only the default; this rule is decided here). The CV tab holds the D-53 viewer unchanged: the signed link, a PDF / Extracted text switch, Open in new tab, Download CV, and on mobile the file card with Open PDF; only its place changes. The Evaluations tab lists the candidate's evaluations newest first, each with the date, the "Latest" marker on the newest, the score, the fit label, and "Criteria version N"; a row opens the past-evaluation page, whose back link "Back to evaluations" returns to `?tab=evaluations`. The Candidate tab shows Name, Email, Applied, and the consent record. This amends S4-B4 again and supersedes the "primary panel" part of D-53.
+- Alternatives: Keep the PDF as the primary panel (D-53); one long page with every part in sections.
+- Why: With the PDF as the only primary panel, the AI result sat below the fold, although it is what the recruiter opens the page for. Four tabs give each task its own space, and the address makes each tab reachable directly, also from the past-evaluation page.
+- Trade-off: The CV is one click away instead of shown on load. Tests that expect the PDF panel on load change.
+
+## D-64: The visual direction becomes "Peach & Orange" with Fira Sans, and recruiter pages fill the viewport
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: The colours, type, and widths of D-42 are replaced by the "Peach & Orange" tokens (`docs/design/tokens/talentlens-tokens.css`, v3.x) and `docs/design/readme.md`. A warm peach-cream page (`--tl-canvas` #FCEFE5) with white cards (`--tl-radius-card` 22px, inputs and rows 14px). One accent, orange: #AE4F1E (`--tl-accent`) for text and filled buttons, #C4622D (`--tl-accent-graphic`) for graphics only. Success green (#17694D) for success meanings only (Strong match, Evaluated, confirmations); crimson (#B4233F) for errors only; brass (`--tl-brass`) for hairlines and ticks only, never for text (`--tl-brass-text` is the text shade). Fit labels: Strong match in success green on its tint (was emerald), Possible match in brass text on brass tint, Weak match neutral stone, never red. Accent text never sits directly on `--tl-ai-card` (4.34:1). Type: Fira Sans 400 and 600 for all text except page titles (D-73); score and years numbers in Fira Sans 400 in `--tl-ink-warm`; system mono for code only. Widths: recruiter pages fill the viewport with side gutters of 40, 24, and 20px (`--tl-gutter-lg/md/sm`), header included; the 1200px content cap is removed for recruiter pages (the public form keeps `--tl-width-content` on desktop, D-72). Narrow surfaces stay centred: auth and system pages 560, forms 680, dialog 480, wide dialog 1200, toast 360. Light theme only. The three tokens that D-45 added to the design token file (`--tl-control-h`, `--tl-control-h-lg`, `--tl-dur-spin`) are not in the regenerated design file; they stay as app-only tokens in `src/styles/tokens.css`, like the others listed in `architecture.md` section 10. This supersedes the colour, font, and fit-label colour parts of D-42 and the font list of D-43.
+- Alternatives: Keep "Ivory & Emerald" (D-42); keep it and only widen the content cap; ask the design tool to add the D-45 tokens back to the design file.
+- Why: The owner's choice after the Ivory & Emerald build looked cold, and the screens were narrow on large monitors. The design token file is regenerated by Claude Design and not edited by hand, so app-only tokens are the existing way to keep values it does not carry.
+- Trade-off: Every token value and the fonts change in the app; Cormorant Garamond and Source Sans 3 are removed. Full-width pages need care with line length on very wide screens. Three tokens live only in the app copy, so a future design file will not show them.
+
+## D-65: The score is a ring; its stroke animation is a named exception to "only transform and opacity"
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: The fit score is shown as a ring with the score number inside and the fit label next to it (Candidate Details, the evaluation page, and the comparison, D-76). The ring is one SVG circle whose `stroke-dashoffset` fills once per evaluation over `--tl-dur-ring` (900ms) with `--tl-ease-out`, and is drawn full at once under reduced motion. The ring has no ticks or scale labels. It is one of two named exceptions to the D-42 rule that only `transform` and `opacity` are animated; the other is the shell's content offset (D-71). Hover feedback that changes background, colour, border, or shadow over `--tl-dur-micro`, used throughout the design and already before this redesign, is not covered by that rule either; it is accepted as hover feedback, and the token file keeps it under reduced motion. This supersedes the "score as a bar" and "only transform and opacity" parts of D-42.
+- Alternatives: Keep the score bar (D-42); a ring with no animation.
+- Why: A ring reads faster than a bar and gives the product a recognisable mark.
+- Trade-off: A named exception to the motion rule, animated on a property the browser cannot hand to the compositor; it runs once and on one element only.
+
+## D-66: The recruiter's full name is asked at Sign up and kept in Supabase `user_metadata` for display only
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: Sign up asks for "Full name" first, then Email and Password (`docs/design/Auth Screen.dc.html`). The name is stored in the Supabase user's `user_metadata` (key `full_name`, a proposed name the architecture step may change). It is shown only in the header account menu and the dashboard greeting. It is never sent to the backend or the AI, not stored in any table, and not unique; `GET /me` still returns only the user id. Rule: trimmed, 2 to 80 characters, letters and marks of any script, spaces, hyphens, and the apostrophes ' and ’; digits, periods, and other symbols are rejected. It is checked on blur and on submit, with the messages of Auth Screens frames 03 "Field errors", 04 "Full name · too short (on blur)", and 05 "Full name · invalid characters (on blur)" (`docs/design/Auth Screens.dc.html`): "Enter your full name.", "Your name must be between 2 and 80 characters.", and "Use letters, spaces, hyphens or apostrophes only." Accepting any script is a deliberate exception to D-28 for this one display-only field. The greeting uses the local time: from 05:00 to 11:59 "morning", from 12:00 to 17:59 "afternoon", otherwise "evening", as "Good {part}, {first name}", where the first name is the first word of the name. An account without a name sees "Welcome back", and the header menu shows its email. The values 2, 80, 5, 12, and 18 become named constants; the names are chosen in the specs step. Log in does not change.
+- Alternatives: No name (the greeting without a name); a name in a backend table with a profile page; the Latin-only rule of candidate names (Spec 3).
+- Why: A named greeting and an account menu with a name feel personal, and keeping the name in Supabase needs no backend change. The name is never processed by the AI or shown to anyone but its owner, so the reasons behind D-28 (evaluation quality, right-to-left layout of shared text) do not apply to it.
+- Trade-off: Existing accounts have no name. In V1 a name can be changed only in the Supabase dashboard (no profile page). A name in a right-to-left script is shown in a left-to-right layout. One more personal value is kept, in Supabase Auth only.
+
+## D-67: The interface says "Paused" for a role that does not accept applications; the API and the database keep `disabled`
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: Wherever the interface said "Disabled", it says "Paused": the status label, the sidebar status mark (two bars, D-71), the dashboard card "Paused roles" (D-68), and the switch on the role page, whose copy is "Turn off to stop new applications. The link stays the same." and "Turn on to accept applications with this link again." (`docs/design/Role Page.dc.html`). The API value and the database status stay `disabled`, and Paused still takes priority over Full. A paused role still counts toward `MAX_ROLES_PER_USER`; at the limit the copy is "You’re using all 5 roles. Delete a role to make room for a new one." (`docs/design/App Shell.dc.html`), with the number built from the constant.
+- Alternatives: Rename the value in the API and the database too; keep "Disabled".
+- Why: "Disabled" reads as broken; "Paused" says the state is temporary and the recruiter's choice. Keeping the stored value avoids a migration and an API change.
+- Trade-off: One more mapping in the frontend (`ROLE_STATUS_WORDS`), and the S2 wording and its tests change.
+
+## D-68: The dashboard summary cards use the roles list only, and each row has Copy link with a toast
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: The dashboard shows three summary cards, "Accepting roles", "Paused roles", and "Candidates", computed in the browser from the roles list response; no new endpoint. They are counts of that list, not analytics (`v1-scope.md`). Each row keeps the "N left" note near the cap (S2-B1), in brass text. Each row has a Copy link button (`docs/design/Roles Dashboard.dc.html`): for an Accepting role it copies the public link and shows the toast "Link copied" with the link as its text; for a Paused role it copies nothing and shows "{title} isn’t accepting applications" with "Its link is turned off, so nothing was copied. You can turn it on from the role page."; for a Full role it copies nothing and shows "{title} is full" with "It reached its maximum of {max} applications, so nothing was copied. You can raise the maximum in Edit role." Backend: each roles list item adds `public_token` (Stage A, with a test); the frontend builds the link the same way as the role page.
+- Alternatives: A separate summary endpoint; Copy link on the role page only; copying the link of a closed role anyway.
+- Why: Recruiters share links from the list, and a closed link copied without a word would be shared by mistake. The counts are already in the list response.
+- Trade-off: The list response carries the token the owner already sees on the role page; who can read it does not change.
+
+## D-69: Create role and Edit role are one scrolling page with a step indicator
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: Create role and Edit role are the same page (`docs/design/Create Role.dc.html`, prop `mode`), one scrolling page of three sections, "Basics", "Criteria", and "Applications", with a step indicator that follows the scroll. On desktop a side panel shows how many required fields are filled and the summary "How applications will be evaluated". No field error is shown before the field is left or the first submit; a failed submit shows an error summary, "{n} fields need changes before this role can be saved." ("1 field needs …" for one), with a link to each problem. In Edit, Save is disabled with "No changes yet" until something changes, and the edit conflict (S2-B12) shows "This role changed since you opened it. Reload to continue." with Reload. On phone the actions sit in one compact bar with Create role (or Save) and Cancel. The old Role Form and its stepper are retired.
+- Alternatives: The stepper of the old Role Form; separate Create and Edit pages.
+- Why: The stepper hid the whole role; one page shows everything that will be evaluated and saved.
+- Trade-off: A longer page. Tests that walked through the steps change.
+
+## D-70: Toasts follow one set of rules and one placement per width
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: Every toast is shown by the shared Toast Stack (`docs/design/Toast Stack.dc.html`). On desktop the stack is centred at the top of the viewport, 16px under the header, never over the sidebar; on tablet and phone it sits at the bottom of the content, above the floating action bar when there is one. A toast lives 10 seconds (`--tl-dur-toast`), with a progress bar that shrinks with `scaleX`; the time pauses on hover and on keyboard focus. Every toast has a Dismiss control ("Dismiss notification"). At most 3 toasts are stacked, the newest nearest the edge, and the oldest leaves when a fourth arrives. An error toast has the role `alert`, the others `status`. Toasts sit under the sidebar, the drawer, and the dialog backdrop. A toast enters over 280ms with opacity and a short move; this value becomes a named constant (specs step). The shorter timers inside some page components (3.2 and 5 seconds) belong to their previews without the shell only.
+- Alternatives: A fixed corner on every width; toasts that close by themselves with no pause.
+- Why: The first version covered primary buttons on phone and at 1280px.
+- Trade-off: The placement differs by width, so tests check both.
+
+## D-71: The app shell is a full-width header plus a floating collapsible sidebar; back links and breadcrumbs are removed
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: Signed-in pages use the App Shell (`docs/design/App Shell.dc.html`) instead of the top bar. A full-width header shows the lens and "TalentLens" on the left and the account menu on the right. Below it a white sidebar card floats 12px from the left, 16px under the header, and 20px above the bottom, 264px wide when expanded and 72px as a rail; collapsing only narrows it. It shows "Workspace" with a briefcase icon; then Roles, and each role with a monogram and a status mark that differs by shape (Accepting a solid dot, Paused two bars, Full a ring); under the open role, Candidates, History, and its five latest versions, the newest marked "Current", followed by "All versions" when there are more. Pinned at the bottom: the "N of 5 roles" meter and New role, which is disabled at the limit with the D-67 text. On desktop, when collapsed, hovering 120ms or keyboard focus opens a peek at the same height, which closes 250ms after the pointer leaves; the edge chevron pins the sidebar open or closed. Tablet has the rail and a drawer; phone has a drawer with a scrim, which Escape closes, returning focus to the menu button. The expanded or collapsed choice is saved in browser storage, per browser and not per user, as one value (`tl.sidebar` in the design). NFR-14 is amended accordingly: browser storage holds the signed-in session and the sidebar state (one expanded or collapsed value, no personal or candidate data); the edits to NFR-14 and `architecture.md` section 10 are made in the specs and architecture steps. `aria-current`: Dashboard marks Roles; Create role marks New role; Edit role marks the role (`aria-current="true"`); the role page marks the role (`page`); the candidate list marks Candidates (`page`), and Candidate details and the past-evaluation page mark Candidates (`true`); History marks History; Version details marks that version; the error and not-found pages mark nothing. The edge of the sidebar has accent segments on its four rounded corners joined by a light peach hairline. All "Back to roles", "Back to role", and "Back to history" links and all breadcrumbs are removed; kept are "Back to candidates" (Candidate details, which restores the list filters from the address), "Back to evaluations" (the past-evaluation page, D-63), and the buttons inside not-found and error states. Log in, Sign up, the public form, and the session check are shown without the shell; the not-found and error pages are inside it. The content's left offset animates over `--tl-dur-tab` (240ms) when the sidebar opens or closes, the second named exception to the motion rule (D-65), and is instant under reduced motion. Dialogs dim the whole shell and are centred on the viewport. The 120ms and 250ms delays become named constants (specs step). This supersedes the "top bar layout" part of D-42 and its rejected "sidebar shell".
+- Alternatives: The top bar of D-42; a full-height fixed sidebar; keeping breadcrumbs and back links with the sidebar; remembering the sidebar state per user on the backend.
+- Why: A flat top bar could not show the roles and their pages, and the tree makes back links and breadcrumbs redundant. One stored value with no personal data is the smallest change to NFR-14 that keeps the recruiter's layout choice.
+- Trade-off: Less width for content (1002px at 1280 with the sidebar, 1194px with the rail), a new layout component, a second named motion exception, and a stored value outside the session. A recruiter who uses two browsers sets the sidebar twice.
+
+## D-72: The public application form keeps its side-by-side layout from 960px
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: From 960px the public page puts the role text on the left and a sticky form card on the right (`docs/design/Public Application Form.dc.html`); below 960px it is one column, with "Apply now" moving focus to the form, so tablet and phone get one column as S3-B12 says. S3-B12 is unchanged. The h1 is the role title in the page-title style (D-73), and the brand lockup is static (D-77).
+- Alternatives: A single 680px column at every width.
+- Why: In one column the role description and the form competed for the same space.
+- Trade-off: None beyond the existing S3-B12 layout.
+
+## D-73: Page titles use Bricolage Grotesque 600 in the accent colour, with a shared Page Header and no breadcrumbs
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: Every page's h1 uses `--tl-font-title` (Bricolage Grotesque 600, a self-hosted Latin woff2, h1 only) in #AE4F1E, at 40/46px from 960px, 36/42px from 600 to 959px, and 30/36px below (`--tl-title-*`). Card and dialog titles stay ink in Fira Sans 600, the comparison title too. A shared Page Header (`docs/design/Page Header.dc.html`) has three variants: title only (the dashboard greeting, Create role, the role page), context above (the role title as a small muted line: the candidate list, History, Version details, Edit role), and back plus context (Candidate details, the past-evaluation page). There are no breadcrumbs. Each page and each state has one visible h1, loading states included, which use a visually hidden busy h1 beside the skeleton. Fira Sans stays loaded with `next/font` (D-43); Bricolage Grotesque is loaded through `next/font` or from the design's self-hosted file, which the build step decides. This amends the font list of D-64 and supersedes the font list of D-43.
+- Alternatives: Option A, Young Serif (too editorial); option C, Nunito (too generic); titles in ink Fira Sans.
+- Why: Orange titles give each page an identity while the rest of the interface stays calm.
+- Trade-off: A second font family to load, for one element per page.
+
+## D-74: Candidate filters are collapsible
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: On the candidate list and on the candidate list of Version details, the filter container is closed when the page opens, also after "Back to candidates" with saved filters, except when the address holds invalid values, which open it. A "Filters" button with `aria-expanded` and `aria-controls` sits in the "N candidates" row and reads "Filters · N" when N filters are applied; "Clear filters" stays next to it while it is closed. Opening shows the existing container with an opacity fade of 160ms and no height animation; the 160ms becomes a named constant (specs step). The filters fit one row at 1002 and 1194px of content; at narrower widths Sort wraps first, and at phone width the groups stack. The years heading is "Years · AI estimate" (`docs/design/Candidate List.dc.html`, `Version Details.dc.html`).
+- Alternatives: Always-open filters (as before).
+- Why: The list is the page's job; filters are used now and then.
+- Trade-off: A hidden filter set must stay visible through the count on the button and through "Clear filters".
+
+## D-75: History lists each version as its own card
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: On the History page each version is its own card (`docs/design/History Versions.dc.html`): an 8px gap and the 14px radius on desktop and tablet, a 12px gap and the 22px card radius on phone. Each card shows the version, the "Current" badge, the created date, "n candidates evaluated", and a chevron, with a warm hover. There is no outer container.
+- Alternatives: One table or container with a row per version (as before).
+- Why: Separate cards match the other card surfaces of D-64 and read as separate snapshots.
+- Trade-off: A little more height per version.
+
+## D-76: The comparison dialog is a set of column cards with no winner
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: The comparison dialog shows 2 to 4 candidate cards in columns on one shared row grid (`docs/design/Comparison Dialog.dc.html`): a header with monogram, name, email, "Open evaluation" (D-58), and "Newer evaluation exists (version N)" when it applies; then "Fit score" (the ring of D-65 with the fit label), "Years of experience", "Evaluated", "Summary", "Strengths", "Gaps", and "Interview focus areas" (S7-AC7). Every ring uses the same accent colour; nothing marks the highest score, and there is no winner or ranking (S7-B8). Widths: the dialog is 1200px wide at 1280; at 834 each card is at least 220px and four cards scroll sideways; at 360 the dialog is full screen with one card at a time and a row of candidate buttons (`aria-pressed`, 44px high), named by first name, with the last name's initial added when two candidates share a first name and the email's name part added if they are still equal. Focus moves into the dialog and is trapped, Escape closes it, and focus returns to Compare.
+- Alternatives: The grid of bordered cells with a labels column (Spec 7 build).
+- Why: The grid of boxes was hard to scan; cards keep one candidate together while the shared rows keep the parts aligned. Showing no winner keeps the decision with the recruiter.
+- Trade-off: Rings are slower to compare exactly than bars, so the numbers stay large and the rows aligned. At 360 only one candidate is visible at a time, which replaces the sticky labels column of S7-B12 at that width.
+
+## D-77: Log in and Sign up show the lens brand lockup with one short animation
+- Day: 18 (merged with 23)
+- Status: Decided
+- Decision: Log in and Sign up show the lens mark and "TalentLens" in the accent colour above the card, slightly left of centre, with the brass hairline (`docs/design/Auth Screen.dc.html`, lockup 2a in `Auth Screens.dc.html`). The lens plays one animation when the page opens, `tl-lens-sweep` over `--tl-dur-brand` (900ms), using transform and opacity only, with no loop, and is static under reduced motion. The public form and the system pages show the same lockup, static.
+- Alternatives: Option B, a large faint lens behind the card; no lockup.
+- Why: The sign-in pages are the first impression and had no brand; one short movement gives them life without distracting.
+- Trade-off: One more animation to keep within the motion rules.
 
 ---
 
