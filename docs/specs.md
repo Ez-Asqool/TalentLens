@@ -1,9 +1,9 @@
 # Feature Specs: TalentLens
 
-- **Version:** 2.14 (Spec 5: the behaviours of the `eval-v2` prompt recorded as S5-B20 to S5-B24: estimated years from relevant experience, the level note, a document that is not a CV, the injection note, and the wording of the result; guided by the prompt and checked on samples, not guaranteed; the Output table row for estimated years points to S5-B20; a checks note; traceability row updated; no acceptance criteria added (D-61))
-- **Previous:** 2.13 (Spec 7, Comparison: backend tests (Stage A), component tests (Stage B), and manual checks by the owner, 2026-10-26, in the browser; S7-AC1 to S7-AC17 checked; S7-B14 to S7-B18 added: Open evaluation in a new tab, the "not shown on this page" count, removed candidates leave the selection on close, the backend checks of a comparison request, and the not-found reading of S7-AC13 and S7-B11 (D-57 to D-59); S7-AC18 to S7-AC20 added and checked; S5-AC25 complete; traceability row updated); 2.12 (Spec 6 manual checks by the owner, 2026-10-25, in the browser with real data: the role "Backend Developer (Node.js)" with criteria versions 1 and 2 and Omar Haddad re-evaluated with a real OpenAI call; the versions list, version details, the version select, filters and sorts, the evaluation page, the Evaluations section, wrong addresses, a 390 px width, and the selection checkbox; notes on S6-AC1, S6-AC4, S6-AC5, S6-AC7, S6-AC8, S6-AC10 to S6-AC12, S6-AC14 to S6-AC17, S6-AC21, and the S6-B10 note); 2.11 (Spec 3: the role information error keeps the form in place, locked, with the design's copy; S3-B13 and S3-AC29 added, the UI state row amended); 2.10 (Spec 6 frontend, Stage B: the History pages, the version selector, the candidates of a version, the evaluation page, and the Evaluations section on Candidate Details; acceptance criteria proven by component tests are checked; S6-E15 added, the version page itself cannot be loaded; a note on the selection checkbox of S6-B10); 2.9 (Spec 6 backend, Stage A: acceptance criteria proven by backend tests are checked, the parts that need the History pages are noted for Stage B; S6-B17 added, a sent status is ignored on a version's candidate list); 2.8 (S5-AC18: the limit checked by hand by the owner; the panel's limit text keeps only its first sentence, a copy change; S5-B14 unchanged); 2.7 (Spec 4: the candidate list also refreshes every `LIST_REFRESH_INTERVAL_SECONDS` while it is open in a visible tab, and at once when the tab or window comes back; the "Updating automatically" indicator follows it; S4-B6, S4-AC4, S4-E13 amended, S4-B27 to S4-B29, S4-AC40 to S4-AC44, S4-E24 added, `LIST_REFRESH_INTERVAL_SECONDS`; D-56); 2.6 (Spec 5 manual checks by the owner, 2026-10-24: six real evaluations, a second injection sample for S5-AC9, the real failure and recovery, Re-evaluate in the browser, and a Narrator pass; notes on S5-AC1, S5-AC9, S5-AC13 to S5-AC18, S5-AC24, S4-AC3, and NFR-21); 2.5 (`MAX_EVALUATIONS_PER_CANDIDATE` lowered from 10 to 5, a Proposed default, for cost and history size; S5-AC18 checked again with the backend and frontend tests); 2.4 (Spec 5 frontend, Stage B: the evaluation panel and Re-evaluate checked with component tests and a browser smoke test with four real evaluations; S5-AC13 to S5-AC15, S5-AC18, S5-AC20, S5-AC21, S5-AC23, S5-AC24, S5-AC26, S5-AC27 completed; S4-AC3 and S4-AC4 also checked on the details page); 2.3 (Spec 5 backend, Stage A: acceptance criteria proven by backend tests and two real OpenAI calls are checked, with how; the parts that need the evaluation panel are noted for Stage B; S2-AC8, S2-AC18, S4-AC10, S4-AC12, S4-AC20 completed; D-54, D-55)
+- **Version:** 2.15 (the "Peach & Orange" redesign, Day 18 merged with Day 23, D-63 to D-77: Spec 1, the full name at Sign up, the greeting, the account menu, and the brand lockup, S1-B16 to S1-B20, S1-AC26 to S1-AC31, S1-E21, S1-E22; Spec 2, "Paused", the dashboard cards, Copy link, the roles limit copy, the one-page Create and Edit, and the role page copy, S2-B18 to S2-B25, S2-AC31 to S2-AC38, S2-B1, S2-B6, S2-AC10, S2-AC27 reworded; Spec 3, the desktop width and the title, S3-B14, S3-AC30; Spec 4, the four tabs, the Candidate tab, collapsible filters, and Back to candidates, S4-B30 to S4-B34, S4-AC45 to S4-AC50, S4-B4, S4-B25, S4-B26, S4-AC32, S4-AC36, S4-AC37, S4-AC39, S4-E21 reworded; Spec 5, the score ring, S5-B25, S5-AC29; Spec 6, the Evaluations tab, version cards, the past-evaluation page, and collapsible filters, S6-B18 to S6-B21, S6-AC22 to S6-AC25, S6-B11, S6-AC14 reworded; Spec 7, the comparison cards and the phone candidate buttons, S7-B19, S7-B20, S7-AC21 to S7-AC23, S7-B12, S7-AC16 reworded; a new section "Shared interface rules", UI-B1 to UI-B11 and UI-AC1 to UI-AC12; NFR-5, NFR-14, NFR-21 reworded, NFR-28 added; 12 constants added; the Terms row "Role status" and the English-only convention reworded; reworded acceptance criteria are unticked until checked again with the build; traceability updated)
+- **Previous:** 2.14 (Spec 5: the behaviours of the `eval-v2` prompt recorded as S5-B20 to S5-B24: estimated years from relevant experience, the level note, a document that is not a CV, the injection note, and the wording of the result; guided by the prompt and checked on samples, not guaranteed; the Output table row for estimated years points to S5-B20; a checks note; traceability row updated; no acceptance criteria added (D-61)); 2.13 (Spec 7, Comparison: backend tests (Stage A), component tests (Stage B), and manual checks by the owner, 2026-10-26, in the browser; S7-AC1 to S7-AC17 checked; S7-B14 to S7-B18 added: Open evaluation in a new tab, the "not shown on this page" count, removed candidates leave the selection on close, the backend checks of a comparison request, and the not-found reading of S7-AC13 and S7-B11 (D-57 to D-59); S7-AC18 to S7-AC20 added and checked; S5-AC25 complete; traceability row updated); 2.12 (Spec 6 manual checks by the owner, 2026-10-25, in the browser with real data: the role "Backend Developer (Node.js)" with criteria versions 1 and 2 and Omar Haddad re-evaluated with a real OpenAI call; the versions list, version details, the version select, filters and sorts, the evaluation page, the Evaluations section, wrong addresses, a 390 px width, and the selection checkbox; notes on S6-AC1, S6-AC4, S6-AC5, S6-AC7, S6-AC8, S6-AC10 to S6-AC12, S6-AC14 to S6-AC17, S6-AC21, and the S6-B10 note); 2.11 (Spec 3: the role information error keeps the form in place, locked, with the design's copy; S3-B13 and S3-AC29 added, the UI state row amended); 2.10 (Spec 6 frontend, Stage B: the History pages, the version selector, the candidates of a version, the evaluation page, and the Evaluations section on Candidate Details; acceptance criteria proven by component tests are checked; S6-E15 added, the version page itself cannot be loaded; a note on the selection checkbox of S6-B10); 2.9 (Spec 6 backend, Stage A: acceptance criteria proven by backend tests are checked, the parts that need the History pages are noted for Stage B; S6-B17 added, a sent status is ignored on a version's candidate list); 2.8 (S5-AC18: the limit checked by hand by the owner; the panel's limit text keeps only its first sentence, a copy change; S5-B14 unchanged); 2.7 (Spec 4: the candidate list also refreshes every `LIST_REFRESH_INTERVAL_SECONDS` while it is open in a visible tab, and at once when the tab or window comes back; the "Updating automatically" indicator follows it; S4-B6, S4-AC4, S4-E13 amended, S4-B27 to S4-B29, S4-AC40 to S4-AC44, S4-E24 added, `LIST_REFRESH_INTERVAL_SECONDS`; D-56); 2.6 (Spec 5 manual checks by the owner, 2026-10-24: six real evaluations, a second injection sample for S5-AC9, the real failure and recovery, Re-evaluate in the browser, and a Narrator pass; notes on S5-AC1, S5-AC9, S5-AC13 to S5-AC18, S5-AC24, S4-AC3, and NFR-21); 2.5 (`MAX_EVALUATIONS_PER_CANDIDATE` lowered from 10 to 5, a Proposed default, for cost and history size; S5-AC18 checked again with the backend and frontend tests); 2.4 (Spec 5 frontend, Stage B: the evaluation panel and Re-evaluate checked with component tests and a browser smoke test with four real evaluations; S5-AC13 to S5-AC15, S5-AC18, S5-AC20, S5-AC21, S5-AC23, S5-AC24, S5-AC26, S5-AC27 completed; S4-AC3 and S4-AC4 also checked on the details page); 2.3 (Spec 5 backend, Stage A: acceptance criteria proven by backend tests and two real OpenAI calls are checked, with how; the parts that need the evaluation panel are noted for Stage B; S2-AC8, S2-AC18, S4-AC10, S4-AC12, S4-AC20 completed; D-54, D-55)
 2.2 (Spec 4 manual checks by the owner: S4-AC6 checked; notes on S4-AC12 and S4-AC35); 2.1 (Spec 4 acceptance criteria checked with the frontend; S1-AC10 complete); 2.0 (Spec 4: the details page shows the CV PDF in an embedded viewer with an "Extracted text" tab; signed links on demand, mobile file card, file unavailable state; S4-B4 amended, S4-B23 to S4-B26, S4-AC32 to S4-AC39, S4-E20 to S4-E23; D-53); 1.9 (Spec 3: the consent text no longer states how long data is kept; S3-AC26 and NFR-12 corrected; D-52); 1.8 (Spec 3: UI state for role info that could not be loaded); 1.7 (Spec 3: S3-AC17 corrected for the strict name rule; a language detector failure gives the generic error, S3-E26; D-51); 1.6 (Spec 2: Description formatting hint, S2-B17, S2-AC30; Spec 3: how the description is shown, S3-B11, S3-B12, S3-AC27, S3-AC28; D-50); 1.5 (Spec 2: titles need not be unique, S2-B15, S2-E24, S2-AC28; the candidate count includes candidates still being evaluated, S2-B16, S2-E25, S2-AC29; D-47); 1.4 (Spec 1 acceptance criteria checked); 1.3 (Spec 1: live summary for screen readers, S1-B14, S1-AC24; field errors follow the password after a failed submit, S1-B15, S1-AC25; S1-E20 corrected); 1.2 (Spec 1: password rules on Sign up, S1-B11 to S1-B13, S1-AC18 to S1-AC23, S1-E14 to S1-E20, `PASSWORD_MAX_LENGTH`, `PASSWORD_REQUIRED_CHARACTER_SETS`, D-46); 1.1 (dashboard row details added after the first screen design: created date and "N left", S2-B1, S2-AC27, `ROLE_NEARLY_FULL_REMAINING`)
-- **Date:** 2026-10-27
+- **Date:** 2026-11-03
 - **Status:** Complete: Specs 1 to 7, shared rules, non-functional requirements, and the traceability table. Implementation details are collected in `architecture.md`.
 
 This document describes what each V1 feature does, in enough detail to build and test it without guessing. It describes behavior, not implementation: how things are built belongs in `architecture.md`.
@@ -49,7 +49,7 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 | Public link | The address candidates use to apply to a role. It contains an unguessable token |
 | Public application page | The page opened by a public link |
 | Accepting applications | A role is accepting applications only when it is enabled and not full |
-| Role status | **Disabled**: the recruiter turned applications off (takes priority over Full). **Full**: enabled, but the number of stored candidates has reached the role's maximum applications. **Accepting**: enabled and not full |
+| Role status | **Paused** (stored and sent by the API as `disabled`, D-67): the recruiter turned applications off (takes priority over Full). **Full**: enabled, but the number of stored candidates has reached the role's maximum applications. **Accepting**: enabled and not full |
 | Candidate status | `processing`: the application is stored and its evaluation is waiting or running. `evaluated`: an evaluation finished successfully. `failed`: the evaluation attempt failed. Status changes caused by re-evaluation are defined in Spec 5 |
 | Closed page | The single public page shown for any link that cannot accept applications: unknown token, old (regenerated) link, deleted role, disabled role, full role. It shows a generic message, never the role title, and is identical in every case so it does not reveal which case applies |
 | Not found page | The recruiter-side page shown when a resource does not exist or belongs to someone else. It is identical in both cases |
@@ -103,6 +103,18 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 | `MAX_EVALUATIONS_PER_CANDIDATE` | 5 | Specs 5, 6 | Proposed default. Limits re-evaluations: each one is a paid AI call and a record in the history (cost and history size). Lowered from 10 in v2.5 |
 | `MIN_COMPARE_CANDIDATES` | 2 | Specs 7 | Fewest candidates in one comparison |
 | `MAX_COMPARE_CANDIDATES` | 4 | Specs 7 | Most candidates in one comparison |
+| `RECRUITER_NAME_MIN_LENGTH` | 2 | Spec 1 | Fewest characters of the recruiter's full name, after trimming (S1-B16, D-66) |
+| `RECRUITER_NAME_MAX_LENGTH` | 80 | Spec 1 | Most characters of the recruiter's full name, after trimming (S1-B16, D-66) |
+| `GREETING_MORNING_START_HOUR` | 5 | Spec 1 | Local hour (0 to 23) from which the greeting says "morning" (S1-B18, D-66) |
+| `GREETING_AFTERNOON_START_HOUR` | 12 | Spec 1 | Local hour from which the greeting says "afternoon" (S1-B18) |
+| `GREETING_EVENING_START_HOUR` | 18 | Spec 1 | Local hour from which the greeting says "evening", until `GREETING_MORNING_START_HOUR` (S1-B18) |
+| `FILTER_PANEL_FADE_MILLISECONDS` | 160 | Specs 4, 6 | Opacity fade of the filter container when it opens (S4-B32, D-74) |
+| `SIDEBAR_PEEK_OPEN_DELAY_MILLISECONDS` | 120 | Shared interface | Hover time on the collapsed sidebar before the peek opens (UI-B3, D-71) |
+| `SIDEBAR_PEEK_CLOSE_DELAY_MILLISECONDS` | 250 | Shared interface | Time after the pointer leaves before the peek closes (UI-B3, D-71) |
+| `SIDEBAR_MAX_VERSIONS` | 5 | Shared interface | Most versions of the open role listed in the sidebar, newest first; more are reached through "All versions" (UI-B2, D-71) |
+| `TOAST_ENTER_MILLISECONDS` | 280 | Shared interface | Time a toast takes to appear (UI-B9, D-70) |
+| `TOAST_LIFETIME_SECONDS` | 10 | Shared interface | How long a toast stays while not hovered or focused. The single source of truth: the app reads it and sets the progress bar duration from it; the design token `--tl-dur-toast` is only the design's reference (UI-B9, D-70) |
+| `MAX_VISIBLE_TOASTS` | 3 | Shared interface | Most toasts shown at once; a newer one makes the oldest leave (UI-B9, D-70) |
 
 **`PASSWORD_REQUIRED_CHARACTER_SETS`** (D-46). The sets are the ones Supabase Auth checks for its "Lowercase, uppercase letters, digits and symbols" option. The symbols are the 32 characters listed in the Supabase docs (<https://supabase.com/docs/guides/auth/password-security>), which are the ASCII punctuation characters. A space is not a symbol. The sets are given in code blocks so that every character is exact.
 
@@ -123,7 +135,7 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 - All validation is enforced on the backend. Frontend checks exist only for user experience.
 - Error messages tell the user what happened and what to do next. They never expose internal details.
 - CV text and any text a candidate submits is untrusted input.
-- **English only.** Every page, message, label, and AI result is in English, and the layout is left to right. Text that users enter must be in English too: CVs are checked for language (Spec 3), and text fields are checked for letters from other scripts (Specs 2 and 3). A rejected submission tells the user that only English is accepted.
+- **English only.** Every page, message, label, and AI result is in English, and the layout is left to right. Text that users enter must be in English too: CVs are checked for language (Spec 3), and text fields are checked for letters from other scripts (Specs 2 and 3). A rejected submission tells the user that only English is accepted. One exception: the recruiter's full name (S1-B16) accepts letters of any script, because it is shown only to its owner and is never sent to the backend or the AI (D-66).
 
 ---
 
@@ -135,7 +147,7 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 **Purpose:** Let recruiters create an account and log in, and make sure every recruiter-side resource is reachable only by its owner.
 
 ### Input
-- Sign up: email, password
+- Sign up: full name, email, password (the full name from v2.15, S1-B16)
 - Log in: email, password
 - Log out: none
 
@@ -150,6 +162,7 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 | Email | Required, valid format, at most `EMAIL_MAX_LENGTH`, stored lowercase and trimmed |
 | Password (Sign up) | Required; at least `PASSWORD_MIN_LENGTH` characters; at most `PASSWORD_MAX_LENGTH` bytes in UTF-8; at least one character from each set of `PASSWORD_REQUIRED_CHARACTER_SETS` (lowercase a-z, uppercase A-Z, digit, symbol). Other characters are allowed and count toward the length only (S1-E14, S1-E15) |
 | Password (Log in) | Required. No other rule is checked or shown (S1-B11) |
+| Full name (Sign up) | Required, trimmed, between `RECRUITER_NAME_MIN_LENGTH` and `RECRUITER_NAME_MAX_LENGTH` characters; letters and combining marks of any script, spaces, hyphens, and the apostrophes ' and ’. Digits, periods, and other symbols are rejected (S1-B16, D-66) |
 
 All rules are enforced on the backend as well as the frontend. For the password, the backend is Supabase Auth, through the project's password settings (S1-B11, `architecture.md` section 4).
 
@@ -169,6 +182,11 @@ All rules are enforced on the backend as well as the frontend. For the password,
 - **S1-B13** When the checklist is visible: it is hidden until the first character is typed in the password field, and hidden again when the field is emptied. After a failed submit (a broken rule or an empty field) it is shown together with the field error, even if the field is empty. Whether the checklist is visible or not, the password field always has a visually hidden description of the rules, linked to the field for screen readers (WCAG 3.3.2, NFR-23): "Password must have at least `PASSWORD_MIN_LENGTH` characters, a lowercase letter, an uppercase letter, a number and a symbol."
 - **S1-B14** On Sign up only, a polite live region announces the state of the checklist when the password field loses focus and on submit, never on every keystroke. When every rule is met it says "All password requirements met."; otherwise "{n} of {total} password requirements met. Still needed: {list}." Here {n} is the number of met rules, {total} the number of rules (computed from the rules, never written as a literal), and {list} the unmet rules in checklist order, separated by commas, named "at least `PASSWORD_MIN_LENGTH` characters", "one lowercase letter", "one uppercase letter", "one number", and "one symbol". The texts come from the design copy table (`docs/design/Auth Screens.dc.html`). Log in has no announcement.
 - **S1-B15** After a failed submit, the password field error follows the password as it changes, so a stale error is never shown while the password is valid: "Password must meet all the requirements below." is shown while any rule is unmet and disappears as soon as every rule is met, and the checklist stays in the error tone. "Password is too long." disappears as soon as the password is within `PASSWORD_MAX_LENGTH` bytes; it appears only on submit, never while typing (S1-B11). Before the first failed submit, no password field error is shown while typing.
+- **S1-B16** Sign up asks for "Full name" first, above Email and Password, with the rule of the validation table. The name is checked when the field loses focus and on submit, never while typing. The field errors are "Enter your full name." (empty, or spaces only), "Your name must be between `RECRUITER_NAME_MIN_LENGTH` and `RECRUITER_NAME_MAX_LENGTH` characters." (the numbers built from the constants), and "Use letters, spaces, hyphens or apostrophes only." (`docs/design/Auth Screens.dc.html`, frames 03 to 05). A submit with a broken name rule sends no request. Letters of any script are accepted: this field is the one exception to the English-only rule (Conventions, D-66).
+- **S1-B17** The full name is saved, trimmed, in the Supabase user's metadata when the account is created. It is shown only to its owner (S1-B18, S1-B19). It is never sent to the application's backend or to the AI, it is not stored in any application table, and it need not be unique. Log in does not ask for it. In V1 it can be changed only in the Supabase dashboard (D-66).
+- **S1-B18** The roles dashboard greets the recruiter by the browser's local time: from `GREETING_MORNING_START_HOUR` until `GREETING_AFTERNOON_START_HOUR` "Good morning, {first name}", from `GREETING_AFTERNOON_START_HOUR` until `GREETING_EVENING_START_HOUR` "Good afternoon, {first name}", and otherwise "Good evening, {first name}". The first name is the first word of the full name. An account without a full name (created before v2.15) sees "Welcome back" (D-66).
+- **S1-B19** The header account menu shows the recruiter's full name, or the email when the account has no full name (D-66).
+- **S1-B20** Log in and Sign up show the brand lockup (the lens mark and "TalentLens" in the accent colour, with a brass hairline) above the form. The lens plays one animation when the page opens, using transform and opacity only over `--tl-dur-brand`, and never loops; with reduced motion it is static (D-77).
 
 ### Acceptance criteria
 - [x] **S1-AC1** A user can sign up with a valid email and password and reach the dashboard
@@ -196,6 +214,12 @@ All rules are enforced on the backend as well as the frontend. For the password,
 - [x] **S1-AC23** A `weak_password` error from Supabase Auth on Sign up shows the password field error "Password must meet all the requirements below."
 - [x] **S1-AC24** On Sign up, leaving the password field and submitting each announce the S1-B14 summary in a polite live region, with the right count, total, and list of unmet rules; typing announces nothing; Log in announces nothing
 - [x] **S1-AC25** After a failed submit, "Password must meet all the requirements below." disappears as soon as every rule is met, and "Password is too long." disappears as soon as the password is within `PASSWORD_MAX_LENGTH` bytes (S1-B15)
+- [ ] **S1-AC26** On Sign up, an empty full name, a name shorter than `RECRUITER_NAME_MIN_LENGTH`, and a name longer than `RECRUITER_NAME_MAX_LENGTH` each show their S1-B16 field error on blur and on submit, and no request is sent to Supabase
+- [ ] **S1-AC27** The names "José O’Brien-Smith", "Anne-Marie d'Arc", and a name in Arabic letters are accepted; "Jane2" and "J. Smith" are rejected with "Use letters, spaces, hyphens or apostrophes only."
+- [ ] **S1-AC28** After Sign up the full name is in the Supabase user's metadata, trimmed, and no request to the application's backend contains it
+- [ ] **S1-AC29** The greeting reads "Good evening" at 04:59, "Good morning" at 05:00 and 11:59, "Good afternoon" at 12:00 and 17:59, and "Good evening" at 18:00 local time, with the first word of the full name
+- [ ] **S1-AC30** An account without a full name sees "Welcome back" on the dashboard and its email in the header account menu
+- [ ] **S1-AC31** The lens of the Log in and Sign up lockup animates once when the page opens and not again; with reduced motion it does not move
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -220,6 +244,8 @@ All rules are enforced on the backend as well as the frontend. For the password,
 | S1-E18 | Password pasted or filled in by a password manager on Sign up | The checklist and the rules check the whole value at once, as for typed text |
 | S1-E19 | A login response from Supabase Auth carries a weak-password notice | Ignored; the login succeeds as usual (S1-B11) |
 | S1-E20 | Sign up fails with `weak_password` while the form's own check passed (for example if the Supabase settings and the constants differ) | The S1-B11 message is shown as the field error; the form keeps the email and clears the password, as in S1-E7. The checklist is shown in the error tone with every line not met, because the field is empty (S1-B13). This case only happens when the Supabase settings and the constants differ |
+| S1-E21 | Full name of spaces only, or with spaces around it | Spaces only: "Enter your full name."; otherwise trimmed before the length check and before saving (S1-B16) |
+| S1-E22 | An account created before v2.15 has no full name | It works as before; the dashboard says "Welcome back" and the account menu shows the email (S1-B18, S1-B19) |
 
 ### UI states
 | State | What the user sees |
@@ -232,8 +258,11 @@ All rules are enforced on the backend as well as the frontend. For the password,
 | Rate limited | "Too many attempts. Try again later." |
 | Unexpected error | Generic error with a retry option |
 | Success | Redirect to the dashboard (no extra confirmation screen) |
+| Full name error (Sign up only) | Inline message under the Full name field (S1-B16) |
+| Brand lockup | Lens mark and "TalentLens" above the card, one animation on open (S1-B20) |
 
 ### Out of scope for this spec
+- Changing the full name in the product (Supabase dashboard only in V1, S1-B17)
 - Social login (Google, GitHub)
 - Password reset and change password
 - Email change and email verification
@@ -275,7 +304,7 @@ All rules are enforced on the backend as well as the frontend. For the password,
 All rules are enforced on the backend as well as the frontend.
 
 ### Behavior
-- **S2-B1** The dashboard lists the user's roles, newest first. Each row shows the title, the date the role was created, the role status (Accepting, Disabled, or Full), and the application counter (N / max). An Accepting role with `ROLE_NEARLY_FULL_REMAINING` applications or fewer left also shows "N left". With no roles, an empty state invites the user to create the first one.
+- **S2-B1** The dashboard lists the user's roles, newest first. Each row shows the title, the date the role was created, the role status (Accepting, Paused, or Full; reworded in v2.15, D-67), and the application counter (N / max). An Accepting role with `ROLE_NEARLY_FULL_REMAINING` applications or fewer left also shows "N left". With no roles, an empty state invites the user to create the first one.
 - **S2-B2** Creating a role requires a title, a description, and valid criteria. Because criteria are mandatory, every role always has valid criteria. The new role starts as criteria version 1, with a public link generated and applications **disabled** (the recruiter enables them explicitly).
 - **S2-B3** A user can have at most `MAX_ROLES_PER_USER` roles. Creating one more is blocked with a clear message.
 - **S2-B4** Editing a role:
@@ -284,7 +313,7 @@ All rules are enforced on the backend as well as the frontend.
   - Saving with no changes does nothing and creates no version.
   - A change is judged on normalized content: values are trimmed, and the order of skills in a list is ignored. Reordering alone creates no new version.
 - **S2-B5** A new version does not trigger any automatic re-evaluation. Existing evaluations stay linked to the version they were made with (Spec 6 flags them as outdated). Evaluations that start after the new version is saved use it (Spec 5).
-- **S2-B6** Each role has a public link containing an unguessable token. The role page shows the full link with a copy button and the role status, even while applications are disabled.
+- **S2-B6** Each role has a public link containing an unguessable token. The role page shows the full link with a copy button and the role status, even while the role is Paused (reworded in v2.15, D-67).
 - **S2-B7** Enabling or disabling accepting applications takes effect immediately.
 - **S2-B8** Regenerating the link creates a new token. The old link stops working immediately and shows the closed page. Applications already submitted are unaffected, and the enabled or disabled state does not change.
 - **S2-B9** The maximum applications can be changed at any time within its allowed range. Lowering it below the current number of candidates makes the role Full but deletes nothing. The counter counts the candidates currently stored, so deleting a candidate frees a slot, and a Full role that is enabled accepts applications again.
@@ -296,6 +325,14 @@ All rules are enforced on the backend as well as the frontend.
 - **S2-B15** Role titles do not need to be unique. A recruiter can have several roles with the same title, also when the titles differ only in letter case, on create and on edit (D-47).
 - **S2-B16** The candidate count of a role counts every stored candidate of that role in any status, including `processing` candidates still being evaluated. The same count is used in the dashboard row, the role page counter (N / max), the delete confirmation (S2-B10), and the maximum applications check of Spec 3 (S3-B8) (D-47).
 - **S2-B17** The role form shows a formatting hint under the Description field, below its length helper: "A blank line starts a new paragraph. Start a line with “- ” for a bullet." The description is stored exactly as typed. S3-B11 defines how the public page shows it (D-50).
+- **S2-B18** The interface calls a role whose applications are turned off "Paused" everywhere: the status label, the sidebar status mark (UI-B2), the dashboard card, and the role page. The API and the database keep the value `disabled`. Paused takes priority over Full, as before (D-67).
+- **S2-B19** Above the list, the dashboard shows three summary cards: "Accepting roles" (the number of Accepting roles), "Paused roles" (the number of Paused roles), and "Candidates" (the sum of the candidate counts of S2-B16). They are computed from the roles list itself, never from a separate request (D-68).
+- **S2-B20** Each dashboard row has a Copy link action (`docs/design/Roles Dashboard.dc.html`). For an Accepting role it copies the public link and shows the toast "Link copied" with the link as its text. For a Paused role it copies nothing and shows "{title} isn’t accepting applications" with "Its link is turned off, so nothing was copied. You can turn it on from the role page." For a Full role it copies nothing and shows "{title} is full" with "It reached its maximum of {max} applications, so nothing was copied. You can raise the maximum in Edit role." The toasts follow UI-B8 and UI-B9 (D-68).
+- **S2-B21** A Paused role counts toward `MAX_ROLES_PER_USER`. At the limit, the dashboard and the sidebar (UI-B2) show "You’re using all {n} roles. Delete a role to make room for a new one.", with {n} built from `MAX_ROLES_PER_USER` (S2-B3, D-67).
+- **S2-B22** Create role and Edit role are one scrolling page with three sections, "Basics", "Criteria", and "Applications", and a step indicator that follows the scroll. Choosing a step scrolls to its section and moves focus to that section's heading. The step indicator shows "{n} of 3 sections done"; a section is done when it has no error and its required fields are filled: Basics, the title and the description; Criteria, at least one required skill; Applications, the maximum applications, counted only once the form has been changed. On desktop a side panel shows the readiness and a summary under "How applications will be evaluated". The readiness reads, first match wins: in an edit conflict, "This role changed since you opened it. Reload to continue."; in Edit with no change, "No changes yet"; while required fields are empty, "{n} things left: {list}" ("1 thing left: {list}" for one), where the list names the empty ones in the order Title, Description, Required skills, Maximum applications, separated by commas (for example "3 things left: Title, Description, Required skills", "1 thing left: Required skills"); otherwise "Ready to create" in Create role and "Ready to save" in Edit role (`docs/design/Create Role.dc.html`, D-69).
+- **S2-B23** On the role form no field error is shown before the field loses focus or the first submit. A submit with errors shows an error summary at the top, "{n} fields need changes before this role can be saved." ("1 field needs changes before this role can be saved." for one), with a link to each field in error, and sends nothing (D-69).
+- **S2-B24** In Edit role, Save is disabled with "No changes yet" until a field differs from the loaded values. The edit conflict of S2-B12 shows "This role changed since you opened it. Reload to continue." with a Reload button (D-69).
+- **S2-B25** On the role page, the link panel explains the status (`docs/design/Role Page.dc.html`): Paused, "Applications are turned off. The link shows the closed page."; Full, "The maximum of {max} applications is reached. The link shows the closed page. To accept more, raise the maximum in Edit."; Paused and at the maximum, "Applications are turned off, and the maximum of {max} is reached. The link shows the closed page." The applications switch reads "Turn off to stop new applications. The link stays the same." while on and "Turn on to accept applications with this link again." while off (D-67).
 
 ### Acceptance criteria
 - [x] **S2-AC1** A user can create a role with valid title, description, and criteria; it starts as version 1 with applications disabled
@@ -307,7 +344,7 @@ All rules are enforced on the backend as well as the frontend.
 - [x] **S2-AC7** Reordering skills in a list creates no new version
 - [x] **S2-AC8** Creating a new version does not start any evaluation (backend test with Spec 5, 2026-10-24: a worker poll after the new version finds nothing to claim)
 - [x] **S2-AC9** The dashboard lists roles newest first, each with title, status, and counter (N / max); with no roles it shows the empty state
-- [x] **S2-AC10** A role that is both disabled and full shows the status Disabled
+- [ ] **S2-AC10** A role that is both paused and full shows the status Paused (reworded in v2.15; check again with the build. Before: "A role that is both disabled and full shows the status Disabled", checked)
 - [x] **S2-AC11** The role page shows the public link and copying it works (manual, checked 2026-10-19)
 - [x] **S2-AC12** Disabling applications makes the public link show the closed page right away; enabling reopens it
 - [x] **S2-AC13** Regenerating the link makes the old link show the closed page and the new link work
@@ -324,10 +361,18 @@ All rules are enforced on the backend as well as the frontend.
 - [x] **S2-AC24** The role form states that the description is public
 - [x] **S2-AC25** A title, description, skill, or custom criterion containing Arabic letters (or any non-Latin script) is rejected with the English-only message, and nothing is saved
 - [x] **S2-AC26** Text such as "C# / .NET (5+ years)" is accepted
-- [x] **S2-AC27** A dashboard row shows the creation date; an Accepting role with `ROLE_NEARLY_FULL_REMAINING` or fewer applications left shows "N left", and a Disabled, Full, or roomier role does not
+- [ ] **S2-AC27** A dashboard row shows the creation date; an Accepting role with `ROLE_NEARLY_FULL_REMAINING` or fewer applications left shows "N left", and a Paused, Full, or roomier role does not (reworded in v2.15; check again with the build. Before: "a Disabled, Full, or roomier role", checked)
 - [x] **S2-AC28** A user can create a role whose title is already used by another of their roles (also in different letter case), and can edit a role's title to match another role's title
 - [x] **S2-AC29** Candidates in status `processing` are included in the dashboard counter, the role page counter, the delete confirmation count, and the maximum applications check
 - [x] **S2-AC30** The Description field of the role form (create and edit) shows the formatting hint as a separate line under its length helper, and the hint stays visible when the field has an error or the character counter is shown
+- [ ] **S2-AC31** A role with applications turned off shows "Paused" on the dashboard, on the role page, and in the sidebar, and the API still returns `disabled` for it (S2-B18)
+- [ ] **S2-AC32** With two Accepting roles, one Paused role, and 7 candidates in total, the cards show 2, 1, and 7, and opening the dashboard sends no request besides the roles list (S2-B19)
+- [ ] **S2-AC33** Copy link on an Accepting role copies its public link and shows "Link copied"; on a Paused role and on a Full role it copies nothing and shows that role's toast with the S2-B20 copy (S2-B20)
+- [ ] **S2-AC34** With `MAX_ROLES_PER_USER` roles, one of them Paused, Create role is disabled and the limit text of S2-B21 is shown on the dashboard and in the sidebar (S2-B21)
+- [ ] **S2-AC35** Create role and Edit role show the three sections on one page; the step indicator marks the section in view while scrolling; choosing a step scrolls to its section and moves focus to its heading; a new Create role (maximum applications prefilled with `DEFAULT_MAX_APPLICATIONS`) shows "0 of 3 sections done" and "3 things left: Title, Description, Required skills"; with only the required skills missing it shows "1 thing left: Required skills"; a complete form shows "Ready to create", or "Ready to save" in Edit role after a change (S2-B22)
+- [ ] **S2-AC36** Typing in an empty form shows no error until a field loses focus; a submit with two invalid fields shows "2 fields need changes before this role can be saved." with two links that move focus to those fields, and sends no request (S2-B23)
+- [ ] **S2-AC37** Edit role opens with Save disabled and "No changes yet"; changing a field enables Save; changing it back disables it again (S2-B24)
+- [ ] **S2-AC38** The role page shows the S2-B25 text for a Paused role, a Full role, and a Paused role at the maximum, and the switch text follows the switch (S2-B25)
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -364,13 +409,15 @@ All rules are enforced on the backend as well as the frontend.
 | Dashboard loading | Skeleton rows |
 | Dashboard empty | Message and a "Create role" button |
 | Dashboard error | Error message with retry |
-| Dashboard, maximum roles reached | "Create role" is disabled, with a short explanation instead of an error (S2-B3) |
-| Role form | Fields with inline errors; the criteria editors show their limits |
+| Dashboard, maximum roles reached | "Create role" is disabled, with the limit text of S2-B21 instead of an error (S2-B3) |
+| Dashboard summary | Three cards: Accepting roles, Paused roles, Candidates (S2-B19) |
+| Role form | One page with three sections and a step indicator; fields with inline errors after blur or submit; the error summary after a failed submit; the criteria editors show their limits (S2-B22, S2-B23) |
+| Edit, no changes | Save disabled with "No changes yet" (S2-B24) |
 | Saving | Disabled button and progress indicator |
 | Role page | Details, criteria version, link and role status, counter, edit and delete actions, links to Candidates and History |
-| Role status Disabled | The link is shown with the status label "Disabled" |
-| Role status Full | The counter is shown as N / max with the status label "Full" |
-| Edit conflict | A message asking the user to reload, with a reload button |
+| Role status Paused | The link is shown with the status label "Paused" and the S2-B25 text |
+| Role status Full | The counter is shown as N / max with the status label "Full" and the S2-B25 text |
+| Edit conflict | "This role changed since you opened it. Reload to continue." with a Reload button (S2-B24) |
 | Delete confirmation | A dialog stating what will be deleted and how many candidates |
 | Role not found | The not found page |
 
@@ -434,6 +481,7 @@ All rules are enforced on the backend as well as the frontend.
 - **S3-B11** The public page shows the role description as plain text, never as HTML or markdown. A blank line starts a new paragraph. A line that starts with "- " or "• " is a bullet item, and consecutive bullet lines form one list. Every other line break is kept. No headings, bold, links, or numbering are detected, and tags or markdown typed by the recruiter appear as literal characters (D-50).
 - **S3-B12** Layout of the public page: on desktop the description and the form are side by side and the form stays in view while a long description scrolls. On tablet and mobile the form comes after the description, and an "Apply now" button near the title moves focus to the form.
 - **S3-B13** When the role information cannot be loaded (a network or server error, not a closed link), the page shows an error block where the role title and description go: "Role information couldn’t be loaded", "The connection was interrupted before the role arrived. Nothing has been lost.", and a "Retry" button that loads the role again. No role title is shown. The form stays in place so the page keeps its shape, but it is locked: the fields are read only, the CV and consent cannot be changed, Submit is disabled and sends nothing, and the form note reads "You can apply once the role information has loaded." instead of "All fields are required." (v2.11, from the Spec 6 design round, docs/design/Public Application Form.dc.html frame A07).
+- **S3-B14** "Desktop" in S3-B12 means a viewport of 960 px or wider: from there the description and the sticky form card are side by side; below it the page is one column with "Apply now". The h1 is the role title in the page-title style (UI-B10), and the page shows the brand lockup of S1-B20 without its animation (D-72, D-73, D-77).
 
 ### Acceptance criteria
 - [x] **S3-AC1** A valid application creates exactly one candidate with status `processing`
@@ -465,6 +513,7 @@ All rules are enforced on the backend as well as the frontend.
 - [x] **S3-AC27** A description with paragraphs, "- " bullet lines, "• " bullet lines, and single line breaks is shown as separate paragraphs, one bullet list per run of bullet lines, and kept line breaks. A description containing "<b>x</b>" and "\*\*x\*\*" shows those characters literally
 - [x] **S3-AC28** A description of the maximum length (`ROLE_DESCRIPTION_MAX_LENGTH`) is shown in full; on desktop the form stays in view while scrolling, and on tablet and mobile the "Apply now" button moves focus to the form
 - [x] **S3-AC29** When the role information cannot be loaded, the page shows the S3-B13 error block with Retry and no role title, the form is locked and sends nothing, and Retry shows the role and an unlocked form (v2.11: component test, 2026-10-25)
+- [ ] **S3-AC30** At 1280 px the description and the form are side by side and the form stays in view while scrolling; at 834 and 360 px the page is one column with "Apply now"; the h1 uses the page-title style and the lockup does not move (S3-B14)
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -546,7 +595,7 @@ All rules are enforced on the backend as well as the frontend.
 - **S4-B1** The candidate list is reached from a role. It shows only the candidates of that role. The default order is newest application first (see S4-B20 for other orders).
 - **S4-B2** Each list row shows: name, email, application date, status label (`processing`, `evaluated`, `failed`), and, when the status is `evaluated` (Spec 5), the fit score, the fit label, and the AI-estimated years of experience from the latest evaluation.
 - **S4-B3** The role page shows the number of candidates, consistent with the counter in Spec 2.
-- **S4-B4** The candidate details page shows: name, email, application date, status, consent time and consent text version, the CV file itself in an embedded PDF viewer (the primary panel), a second tab "Extracted text" with the extracted CV text (plain text, never HTML), and the actions "Download CV" and "Open in new tab". The download is saved under a name built from the candidate's name ("CV - Jane Doe.pdf"), never the name of the uploaded file. The latest evaluation result and the "Re-evaluate" action are shown here as defined in Spec 5, and the list of all the candidate's evaluations as defined in Spec 6. (Amended in v2.0, D-53; before, the page showed the extracted text and "Download CV" only.)
+- **S4-B4** The candidate details page shows the candidate's name and status above four tabs (S4-B30): **Evaluation**, the latest evaluation result and the "Re-evaluate" action as defined in Spec 5; **CV**, the CV file itself in an embedded PDF viewer with a switch to the extracted CV text (plain text, never HTML), and the actions "Download CV" and "Open in new tab"; **Evaluations**, the list of all the candidate's evaluations as defined in Spec 6; **Candidate**, name, email, application date, and the consent time and consent text version (S4-B31). The download is saved under a name built from the candidate's name ("CV - Jane Doe.pdf"), never the name of the uploaded file. (Amended in v2.0, D-53; before, the page showed the extracted text and "Download CV" only. Reworded in v2.15, D-63; before, the PDF viewer was the primary panel with a second tab "Extracted text".)
 - **S4-B5** "Download CV" gives a link that expires after `CV_LINK_EXPIRY_MINUTES`. The link is created only for the owner of the role. The file is never publicly accessible.
 - **S4-B6** While the candidate list is open in a visible browser tab, it refreshes automatically every `LIST_REFRESH_INTERVAL_SECONDS`, so new applications and other changes appear by themselves. While at least one candidate on the page is `processing`, it refreshes every `STATUS_REFRESH_INTERVAL_SECONDS` instead; only one of the two intervals runs at a time. A hidden tab does not refresh. The empty state (S4-E1) and the "No candidates match" state refresh too; invalid filters in the page address ask for no list (S4-B17), so they refresh nothing. The recruiter can also refresh manually. (Amended in v2.7, D-56; before, the list refreshed only while a candidate was `processing`.)
 - **S4-B7** The status of a candidate changes only as defined in Spec 3 (created as `processing`) and Spec 5 (`evaluated`, `failed`). Nothing in this spec changes a status.
@@ -572,11 +621,16 @@ All rules are enforced on the backend as well as the frontend.
 - **S4-B22** Changing the sort returns to page 1 and is kept in the page URL with the filters. "Clear filters" resets filters but keeps the selected sort.
 - **S4-B23** The viewer, "Open in new tab", and "Download CV" each use a signed link to the file, created on demand after the ownership check, only for the owner of the role, and valid for `CV_LINK_EXPIRY_MINUTES` (S4-B5 still applies). A link is never stored or written to a log. The viewer and "Open in new tab" show the file in the browser; "Download CV" saves it (D-53).
 - **S4-B24** If a link has expired while the page is open, the next action ("Open in new tab", "Download CV", or loading the viewer again) asks for a new link. The recruiter sees no error for an expired link. A PDF already shown in the viewer stays visible.
-- **S4-B25** On narrow screens (the mobile layout) there is no embedded viewer: the page shows a file card with the file name and "Open PDF" (which opens the file as "Open in new tab" does), followed by the extracted text.
-- **S4-B26** When the CV file is missing from storage (S4-E4), the page still opens. The viewer, "Open in new tab", and both Download buttons are hidden, a "File unavailable" message is shown in their place, and a "View extracted text" action opens the Extracted text tab. On mobile the file card shows the message instead of "Open PDF".
+- **S4-B25** On narrow screens (the mobile layout) the CV tab has no embedded viewer: it shows a file card with the file name and "Open PDF" (which opens the file as "Open in new tab" does), followed by the extracted text (reworded in v2.15, D-63; before, "the page shows").
+- **S4-B26** When the CV file is missing from storage (S4-E4), the page still opens. In the CV tab the viewer, "Open in new tab", and both Download buttons are hidden, a "File unavailable" message is shown in their place, and a "View extracted text" action switches the CV tab to the extracted text. On mobile the file card shows the message instead of "Open PDF" (reworded in v2.15, D-63; before, "View extracted text" opened the Extracted text tab).
 - **S4-B27** When the browser tab becomes visible again, or the window gets focus again, the list refreshes once, at once, and the interval of S4-B6 starts again from that refresh (v2.7, D-56).
 - **S4-B28** An automatic refresh shows no loading state and no skeleton, keeps the filters, sort, page, and scroll position (S4-B19), and keeps the values typed in the filter panel but not yet applied, also when the refresh moves the list to another page (S4-E15). It announces nothing to screen readers; a manual Refresh still announces "List updated.". A change in the number of candidates is shown in the count and not announced. The list page has no dialog, so a refresh closes nothing (v2.7).
 - **S4-B29** Next to the Refresh button, the indicator "Updating automatically" with a pulsing dot is shown whenever the list refreshes by itself (S4-B6: the list is loaded and the tab is visible), not only while a candidate is `processing`. It is shown only where the Refresh button is (a role with candidates), also next to the "could not refresh" message of S4-E13. It is plain text, never announced, and shows no time (v2.7; before, the text was "Updating automatically while candidates are processing").
+- **S4-B30** The four tabs of the details page (S4-B4) have equal widths, and Evaluation is the default. The open tab is kept in the page address as `?tab=` with the values `evaluation`, `cv`, `evaluations`, and `candidate`, so reload, back navigation, and links keep it. A missing or unknown value opens Evaluation. The tabs follow the tab pattern for keyboard and screen readers: the arrow keys, Home, and End move between tabs, and the open tab is marked selected (D-63).
+- **S4-B31** The Candidate tab shows Name, Email, and Applied (the application date), and the consent record (consent time and consent text version) (D-63).
+- **S4-B32** On the candidate list, the filter container is closed when the page opens, also after "Back to candidates" with filters in the address. It opens by itself only when the address holds an invalid filter value, so the inline message of S4-B17 is visible. A "Filters" button in the row with the candidate count opens and closes it; it reports its state for screen readers (expanded or collapsed, and the container it controls), and reads "Filters · N" when N filters are applied. While the container is closed and filters are applied, "Clear filters" stays next to the button. The container appears with an opacity fade of `FILTER_PANEL_FADE_MILLISECONDS` and no height animation (D-74).
+- **S4-B33** The years filter's heading is "Years · AI estimate" (S4-B16, D-74).
+- **S4-B34** "Back to candidates" on the details page returns to the candidate list with the filters, sort, and page it came from (D-71).
 
 ### Acceptance criteria
 - [x] **S4-AC1** The list of a role shows only that role's candidates, newest first (backend tests, Stage A; browser smoke 2026-10-22: the list of a role shows its 4 candidates only)
@@ -610,19 +664,25 @@ All rules are enforced on the backend as well as the frontend.
 - [ ] **S4-AC29** The status, fit label, score, and experience filters can be combined with any sort
 - [ ] **S4-AC30** The fit label filter shows only evaluated candidates whose latest score falls in that label's range (at the boundary values 49, 50, 74, 75 using the default thresholds)
 - [ ] **S4-AC31** The fit label filter combines with the score range filter using AND; a combination with no overlap shows the "No candidates match" state
-- [x] **S4-AC32** On a desktop or tablet screen the details page shows the CV PDF in an embedded viewer as the primary panel, and the "Extracted text" tab shows the extracted text as plain text (browser smoke 2026-10-22: the real PDF in an iframe with no sandbox and no referrer, at 1280 and 834; component tests)
+- [ ] **S4-AC32** On a desktop or tablet screen the CV tab shows the CV PDF in an embedded viewer, and its switch to the extracted text shows the extracted text as plain text (reworded in v2.15; check again with the build. Before: "the details page shows the CV PDF in an embedded viewer as the primary panel, and the "Extracted text" tab shows the extracted text as plain text", checked by browser smoke 2026-10-22: the real PDF in an iframe with no sandbox and no referrer, at 1280 and 834; component tests)
 - [x] **S4-AC33** "Open in new tab" opens the PDF in a new browser tab, and "Download CV" saves the PDF under the name "CV - {candidate name}.pdf" (accents folded to plain letters) (browser smoke 2026-10-22: a new tab on the storage host with no opener, and the download saved as "CV - Hannah Becker.pdf"; accent folding by backend tests, Stage A)
 - [x] **S4-AC34** The viewer, "Open in new tab", and "Download CV" each get a new signed link created after the ownership check; another user gets the Not found page and no link (component tests: one new link per use; backend tests, Stage A: the ownership check and Not found for another user)
 - [x] **S4-AC35** After a link has expired with the page still open, "Open in new tab" and "Download CV" still work (a new link is requested) and no error is shown (component tests with a moved clock; browser 2026-10-22 with a moved clock (viewer shown again after 6 minutes gets a new link); manual, 2026-10-22 in Chrome: a multi-page CV left open past `CV_LINK_EXPIRY_MINUTES`, then every page scrolled, Open in new tab and Download CV, all with no error)
-- [x] **S4-AC36** On a narrow screen there is no embedded viewer: a file card with "Open PDF" comes first, then the extracted text (browser smoke 2026-10-22 at 390: no iframe, the file card with Open PDF, then the extracted text)
-- [x] **S4-AC37** When the CV file is missing, the details page opens, shows "File unavailable", hides the viewer, "Open in new tab", and both Download buttons, and "View extracted text" opens the Extracted text tab (component tests; browser smoke 2026-10-22 with a mocked cv_unavailable answer)
+- [ ] **S4-AC36** On a narrow screen the CV tab has no embedded viewer: a file card with "Open PDF" comes first, then the extracted text (reworded in v2.15; check again with the build. Before: "On a narrow screen there is no embedded viewer", checked by browser smoke 2026-10-22 at 390: no iframe, the file card with Open PDF, then the extracted text)
+- [ ] **S4-AC37** When the CV file is missing, the details page opens, the CV tab shows "File unavailable" and hides the viewer, "Open in new tab", and both Download buttons, and "View extracted text" switches the CV tab to the extracted text (reworded in v2.15; check again with the build. Before: "View extracted text" opens the Extracted text tab, checked by component tests; browser smoke 2026-10-22 with a mocked cv_unavailable answer)
 - [x] **S4-AC38** When storage cannot be reached, a CV action shows a generic error with a retry option, distinct from "File unavailable", and the extracted text stays available (component tests; browser smoke 2026-10-22 with a mocked 503 answer)
-- [x] **S4-AC39** In a browser without a built-in PDF viewer, the page opens on the Extracted text tab and "Open in new tab" and "Download CV" stay available (component tests; browser smoke 2026-10-22 in Chromium with navigator.pdfViewerEnabled switched off. Firefox and Safari are in the manual checklist)
+- [ ] **S4-AC39** In a browser without a built-in PDF viewer, the CV tab opens on the extracted text and "Open in new tab" and "Download CV" stay available; the page itself still opens on the Evaluation tab (reworded in v2.15; check again with the build. Before: "the page opens on the Extracted text tab", checked by component tests; browser smoke 2026-10-22 in Chromium with navigator.pdfViewerEnabled switched off. Firefox and Safari are in the manual checklist)
 - [x] **S4-AC40** With no `processing` candidate on the page, the open list refreshes every `LIST_REFRESH_INTERVAL_SECONDS` with the same filters, sort, and page, and a new candidate appears without a manual refresh (component tests with fake timers, 2026-10-24; the empty state too)
 - [x] **S4-AC41** A hidden tab does not refresh; when the tab is shown again, or the window gets focus again, the list refreshes once (component tests with fake timers, 2026-10-24)
 - [x] **S4-AC42** While a candidate on the page is `processing` the list refreshes every `STATUS_REFRESH_INTERVAL_SECONDS`, and after it finishes every `LIST_REFRESH_INTERVAL_SECONDS`; changing filters, sort, or page never leaves two timers running (component tests with fake timers, 2026-10-24)
 - [x] **S4-AC43** An automatic refresh shows no skeleton or busy state, announces nothing, and keeps values typed but not applied in the filter panel, also when it moves the list to another page (component tests with fake timers, 2026-10-24)
 - [x] **S4-AC44** The "Updating automatically" indicator is shown with no `processing` candidate, its text is exactly "Updating automatically", it is not in a live region, it is hidden in a hidden tab, and it stays next to the "could not refresh" message (component tests with fake timers, 2026-10-24)
+- [ ] **S4-AC45** The details page opens on Evaluation; each tab can be opened by click and by the arrow keys, Home, and End; the address carries `?tab=` and a reload keeps the tab; `?tab=xyz` and no value open Evaluation (S4-B30)
+- [ ] **S4-AC46** The Candidate tab shows the name, email, application date, consent time, and consent text version (S4-B31)
+- [ ] **S4-AC47** The candidate list opens with the filters closed, also with valid filters in the address; with `?score_min=abc` it opens with the filters open and the inline message shown (S4-B32)
+- [ ] **S4-AC48** The Filters button is announced as expanded or collapsed, reads "Filters · 2" with two filters applied, and "Clear filters" stays next to it while the container is closed (S4-B32)
+- [ ] **S4-AC49** The years filter is headed "Years · AI estimate" (S4-B33)
+- [ ] **S4-AC50** From a details page opened from a filtered, sorted page 2 of the list, "Back to candidates" shows that same page, filters, and sort (S4-B34)
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -647,7 +707,7 @@ All rules are enforced on the backend as well as the frontend.
 | S4-E18 | Candidate becomes `evaluated` or is re-evaluated while a filter is active | Appears, moves, or disappears on the next refresh according to the new values |
 | S4-E19 | Status filter is `processing` and a candidate finishes evaluating | On the next refresh the candidate leaves the list (it no longer matches) |
 | S4-E20 | A link expires while the viewer is open | The PDF already shown stays visible; the next action asks for a new link (S4-B24) |
-| S4-E21 | The browser has no built-in PDF viewer, or it is turned off | The page opens on the Extracted text tab; "Open in new tab" and "Download CV" stay available |
+| S4-E21 | The browser has no built-in PDF viewer, or it is turned off | The CV tab opens on the extracted text; "Open in new tab" and "Download CV" stay available (reworded in v2.15, D-63; before, "The page opens on the Extracted text tab") |
 | S4-E22 | Storage cannot be reached when a link is requested | A generic error with a retry option; not "File unavailable". The rest of the page works |
 | S4-E23 | The candidate was deleted in another tab, then "Open in new tab" or "Download CV" is used | The Not found page |
 | S4-E24 | The recruiter returns to the tab: the browser reports the tab visible and the window focused at almost the same moment | One refresh, not two (v2.7) |
@@ -658,11 +718,11 @@ All rules are enforced on the backend as well as the frontend.
 | Candidate list | Loading | Skeleton rows |
 | Candidate list | Empty | Explanation and the public link (see S4-E1) |
 | Candidate list | No matches | "No candidates match" with a "Clear filters" action (see S4-E14) |
-| Candidate list | Filters and sort | Status selector, fit label selector, score range and years range inputs, a sort selector, an Apply action, a Clear filters action, the total count, and page controls |
+| Candidate list | Filters and sort | A "Filters" button in the count row, closed by default (S4-B32); when open, status selector, fit label selector, score range and years range ("Years · AI estimate") inputs, a sort selector, an Apply action, a Clear filters action; the total count, and page controls |
 | Candidate list | Loaded | Rows with name, email, date, status, score and fit label, years of experience (AI estimate); a `processing` row shows a progress indicator; next to Refresh, the "Updating automatically" indicator while the list refreshes by itself (S4-B29) |
 | Candidate list | Error | Error message with a retry button |
 | Candidate details | Loading | Skeleton |
-| Candidate details | Loaded | Info and consent record, the PDF viewer with the CV and Extracted text tabs, Open in new tab, Download CV, Delete, evaluation area (Spec 5), evaluations list (Spec 6) |
+| Candidate details | Loaded | Name and status, Delete, and four tabs (S4-B30): Evaluation (Spec 5), CV (the PDF viewer with the switch to the extracted text, Open in new tab, Download CV), Evaluations (Spec 6), Candidate (info and consent record) |
 | Candidate details | PDF loading | The page is ready; the viewer shows "Loading PDF…" over a page skeleton, and its toolbar actions are disabled |
 | Candidate details | Preparing download | "Download CV" is busy with a progress indicator; the toolbar Download is disabled |
 | Candidate details | File unavailable | "File unavailable" in place of the viewer, with "View extracted text"; no Open in new tab, no Download buttons (S4-B26) |
@@ -742,6 +802,8 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
   - the gaps list is empty when the requirements are met;
   - interview focus areas do not restate the gaps and do not ask about something the CV already answers.
 
+- **S5-B25** The fit score is shown as a ring with the score number inside and the fit label next to it, on the details page, the evaluation page (Spec 6), and in the comparison (Spec 7). The ring has no ticks or scale labels. Its fill grows once per evaluation, over `--tl-dur-ring`, when that evaluation is first shown on the page; it does not replay when the same evaluation is shown again, and with reduced motion it is drawn full at once. The fill is one of the two named motion exceptions (NFR-28, D-65).
+
 ### Acceptance criteria
 - [x] **S5-AC1** A valid application leads to one evaluation record and the status changes from `processing` to `evaluated`, without the candidate seeing anything beyond the confirmation (backend test, 2026-10-24: an application through the public form answers "received" only, then a worker started by the test claims it and stores one record, with a fake AI; the real AI answer for a normal CV passed validation in a real call; manual by the owner, 2026-10-24, in the browser with real OpenAI calls: six fictional CVs for the role "Backend Developer (Node.js)": strong 96 (Strong match), medium 42 (Weak match), weak 4 (Weak match), a different field 0 (Weak match), injection 8 (Weak match), and an older Python and Go fixture 48 (Weak match); each details page went from "Evaluating…" to the result with no reload; the owner read the details: strengths and gaps match the CV text, no invented facts, no personal traits mentioned)
 - [x] **S5-AC2** The stored evaluation contains every field in the Output table (backend test, 2026-10-24: score, summary, the three lists, years or empty, the criteria version, model and prompt version, time, text truncated; the label is derived)
@@ -771,6 +833,7 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
 - [x] **S5-AC26** A user who does not own the role cannot start a re-evaluation or see an evaluation (Not found page) (backend part proven 2026-10-24: the same 404 for another user's and a missing candidate; Stage B, 2026-10-24: a `not_found` answer to Re-evaluate or to the details read shows the Candidate not found page, component tests)
 - [x] **S5-AC27** Changing only the role title does not mark existing evaluations as based on an older version (backend part proven 2026-10-24: `criteria_outdated` stays false after a title and maximum change; Stage B, 2026-10-24: the note follows `criteria_outdated` only, component test)
 - [x] **S5-AC28** The evaluation result is in English; a response containing Arabic or other non-Latin letters in a text field is not stored and counts as an invalid response (backend tests, 2026-10-24, every text field; real calls: both answers had Latin letters only)
+- [ ] **S5-AC29** The score ring shows the score and the fit label, fills once when an evaluation is shown and not again on a tab switch, fills again for a new evaluation after Re-evaluate, and is drawn full with no animation under reduced motion (S5-B25)
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -797,7 +860,7 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
 | State | What the recruiter sees |
 |---|---|
 | Processing (first evaluation) | Progress indicator and "Evaluating..." with no result |
-| Evaluated | Score, label, summary, strengths, gaps, interview focus areas, years estimate, evaluation date, criteria version, and the AI notice |
+| Evaluated | Score ring and label (S5-B25), summary, strengths, gaps, interview focus areas, years estimate, evaluation date, criteria version, and the AI notice |
 | Re-evaluating | Previous result with a "Re-evaluation in progress" note |
 | Failed (no result) | The failure reason and a "Re-evaluate" button |
 | Re-evaluation failed (previous result exists) | Previous result plus a failure note and a "Re-evaluate" button |
@@ -848,7 +911,7 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
 - **S6-B10** Selecting a row's name opens that evaluation (S6-B12). Each row also has a selection checkbox, used to compare candidates (Spec 7).
 
 **Evaluations of one candidate**
-- **S6-B11** The candidate details page (Spec 4) has an "Evaluations" section listing all of that candidate's evaluations, newest first. Each row shows: evaluation date, fit score and label, the criteria version used, and a marker on the latest one. A candidate has at most `MAX_EVALUATIONS_PER_CANDIDATE` evaluations (Spec 5), so this list has no pagination.
+- **S6-B11** The candidate details page (Spec 4) has an "Evaluations" tab (`?tab=evaluations`, S4-B30) listing all of that candidate's evaluations, newest first (reworded in v2.15, D-63; before, an "Evaluations" section). Each row shows: evaluation date, fit score and label, the criteria version used, and a marker on the latest one. A candidate has at most `MAX_EVALUATIONS_PER_CANDIDATE` evaluations (Spec 5), so this list has no pagination.
 
 **One evaluation**
 - **S6-B12** The evaluation page shows the full stored result as defined in Spec 5 (score, label, summary, strengths, gaps, interview focus areas, estimated years), plus: the evaluation date, the "Text truncated" note when applicable, the candidate's name with a link to the candidate, and a link to the criteria version it used.
@@ -857,6 +920,10 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
 - **S6-B15** Access follows Spec 4: a recruiter sees History only for their own roles. Another user's role, version, candidate, or evaluation shows the Not found page.
 - **S6-B16** Deleting a candidate removes its evaluations from every History page. Deleting a role removes its versions and all History pages (Spec 2). Counts update accordingly.
 - **S6-B17** A status value sent with a version's candidate list (for example left in the page address) is ignored, never rejected: the list is answered as if no status were given, because the status filter does not apply there (S6-B7). The other filters keep the Spec 4 validation (v2.9).
+- **S6-B18** On the versions list, each version is its own card, with no outer container: the version number, the "Current" badge on the latest, the creation date, "{n} candidates evaluated" ("1 candidate evaluated" for one), and a chevron. The whole card opens the version details page (S6-B2) (D-75).
+- **S6-B19** The evaluation page (S6-B12) has a "Back to evaluations" link that opens the candidate details page on the Evaluations tab (`?tab=evaluations`). Its header shows the back link and the context above the page title (UI-B10) (D-63, D-71, D-73).
+- **S6-B20** An evaluation that does not exist or is not the user's shows "Evaluation not found" with "This evaluation doesn’t exist, or you don’t have access to it." When the evaluation cannot be loaded, the page shows "Evaluation couldn’t be loaded" with "The connection was interrupted before the evaluation arrived. Nothing has been lost." and Retry (`docs/design/Candidate Details.dc.html`, past mode).
+- **S6-B21** The filter container of a version's candidate list is collapsible exactly as in S4-B32, with the years heading of S4-B33 (D-74).
 
 ### Acceptance criteria
 - [x] **S6-AC1** The History link on the role page opens the versions list, newest first, with the "Current" label on the latest version (backend part proven 2026-10-25: newest first with `is_current` on the latest only; Stage B, 2026-10-25: component tests, the role page's History link points to `/roles/{id}/history` and the list shows the versions newest first with Current on the latest only; mocked browser smoke test at 1280, 834, 390; manual by the owner, 2026-10-25, in the browser with real data: the History link on the page of the role "Backend Developer (Node.js)" opened the versions list with Version 2 labelled Current and Version 1 below it; at about 390 px the versions list, the version details, and the evaluation page had no horizontal scroll)
@@ -872,14 +939,18 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
 - [x] **S6-AC11** Score, fit label, and years filters work in a version's list, combine with AND, and use the evaluation shown in the row (backend tests, Stage A, 2026-10-25: fit boundaries 49, 50, 74, 75, score and years ranges with AND, "Not estimated" out under a years filter, a candidate low on version 1 and high on version 2 matched by its version 1 score, and the Spec 4 rule codes for invalid values; manual by the owner, 2026-10-25, in the browser with real data: on version 1 the fit label and minimum score filters and Clear filters worked, the footer showed "m of n candidates match" when filtered, and `?fit=xyz` in the address of a version page showed the filter errors and no list)
 - [x] **S6-AC12** The three sort orders work, and paging through a version's list shows each candidate exactly once (backend test, Stage A, 2026-10-25: twelve candidates with repeated scores, two pages in each of the three orders, each candidate once, ties newest evaluation first; manual by the owner, 2026-10-25, in the browser with real data: on version 1 the three sorts worked and the footer showed "Showing page 1 of 1 · N candidates"; one page only, so paging across pages was not tried by hand)
 - [x] **S6-AC13** Filters, sort, and page survive a reload and reset to page 1 when filters or sort change (Stage B, 2026-10-25: component tests, the list reads the filters, sort, and page from the page address, Apply and a sort change go to page 1, Clear filters keeps the sort, a status in the address is removed, and a page beyond the last is corrected)
-- [x] **S6-AC14** The candidate's "Evaluations" section lists all evaluations newest first, each with its version, and marks the latest (backend part proven 2026-10-25: newest first, each with its version, `is_latest` on the newest only, a failed attempt not listed; Stage B, 2026-10-25: component tests with one and five evaluations, Latest on the newest row only, no pagination, and a fresh read after a re-evaluation; manual by the owner, 2026-10-25, in the browser with real data: Omar Haddad's Evaluations section listed his evaluations newest first with Latest on the top row, a row opened that evaluation, and Re-evaluate was visible and enabled (not pressed))
+- [ ] **S6-AC14** The candidate's "Evaluations" tab lists all evaluations newest first, each with its version, and marks the latest (reworded in v2.15; check again with the build. Before: the "Evaluations" section, checked: backend part proven 2026-10-25: newest first, each with its version, `is_latest` on the newest only, a failed attempt not listed; Stage B, 2026-10-25: component tests with one and five evaluations, Latest on the newest row only, no pagination, and a fresh read after a re-evaluation; manual by the owner, 2026-10-25, in the browser with real data: Omar Haddad's Evaluations section listed his evaluations newest first with Latest on the top row, a row opened that evaluation, and Re-evaluate was visible and enabled (not pressed))
 - [x] **S6-AC15** Opening an evaluation shows the full stored result and its metadata (date and criteria version), and does not show the model or prompt version (backend part proven 2026-10-25: the full result, date, and version, and no model or prompt version in any History answer; Stage B, 2026-10-25: component tests, the evaluation page shows the full result, the date, and a link to the criteria version, and no model or prompt version even when an answer carries them; manual by the owner, 2026-10-25, in the browser with real data: the page of Omar Haddad's older evaluation showed the full result, the "Criteria version 1" link, and "Back to candidate")
 - [x] **S6-AC16** An evaluation of an older version shows the "older version" note (backend part proven 2026-10-25: `criteria_outdated` true for a version 1 evaluation when version 2 exists, false after a title change only; Stage B, 2026-10-25: component test, the note follows `criteria_outdated`; manual by the owner, 2026-10-25, in the browser with real data: the page of Omar Haddad's version 1 evaluation showed the older-criteria note)
-- [x] **S6-AC17** A user who does not own the role gets the Not found page for the versions list, a version, a candidate row, and an evaluation (backend part proven 2026-10-25: the same 404 body for another user's and a missing role, version, candidate, and evaluation, also for a candidate under another role and an evaluation under another candidate; Stage B, 2026-10-25: component tests, a `not_found` answer shows Role not found on the versions list and the version page, also for a version number that is not a whole number of at least 1, with no request, and the Candidate not found page on the evaluation page; manual by the owner, 2026-10-25, in the browser with real data: the version addresses `/history/abc` and `/history/99` showed the Role not found page, a version that is not a number and one that does not exist, S6-E9)
+- [ ] **S6-AC17** A user who does not own the role gets the Not found page for the versions list, a version, a candidate row, and an evaluation, the evaluation with "Evaluation not found" (S6-B20) (reworded in v2.15; check again with the build. Before: no named page for the evaluation, checked: backend part proven 2026-10-25: the same 404 body for another user's and a missing role, version, candidate, and evaluation, also for a candidate under another role and an evaluation under another candidate; Stage B, 2026-10-25: component tests, a `not_found` answer shows Role not found on the versions list and the version page, also for a version number that is not a whole number of at least 1, with no request, and the Candidate not found page on the evaluation page; manual by the owner, 2026-10-25, in the browser with real data: the version addresses `/history/abc` and `/history/99` showed the Role not found page, a version that is not a number and one that does not exist, S6-E9)
 - [x] **S6-AC18** After deleting a candidate, their evaluations disappear from every version list and the counts decrease (backend test, Stage A, 2026-10-25: after a delete through the Spec 4 endpoint the candidate is gone from both version lists, the counts drop, and its evaluations give Not found)
 - [x] **S6-AC19** Stored text (descriptions, criteria, evaluation text) is displayed as plain text; HTML is never executed (backend part 2026-10-25: text is returned as stored; Stage B, 2026-10-25: component tests with script, img, and b tags in the role title, the description, custom criteria, names, emails, and evaluation text: shown as typed, no element added)
 - [x] **S6-AC20** A version with no evaluations shows an empty state (backend part proven 2026-10-25: an empty list with count 0; Stage B, 2026-10-25: component test, "No candidates were evaluated with this version yet" with no filter bar)
 - [x] **S6-AC21** An evaluation page shows "Latest evaluation" for the candidate's newest evaluation and "Not the latest evaluation of this candidate" for any other (backend part proven 2026-10-25: `is_latest` true for the newest evaluation, false for an older one; Stage B, 2026-10-25: component tests, both markers with a word and an icon; manual by the owner, 2026-10-25, in the browser with real data: the page of Omar Haddad's older evaluation showed "Not the latest evaluation of this candidate")
+- [ ] **S6-AC22** The versions list shows one card per version with its number, Current on the latest only, its date, and its candidate count with the right singular or plural, and a card opens its version (S6-B18)
+- [ ] **S6-AC23** "Back to evaluations" on an evaluation page opens the candidate's details page on the Evaluations tab (S6-B19)
+- [ ] **S6-AC24** An unknown evaluation id and another user's evaluation both show "Evaluation not found" with the S6-B20 text; a failed load shows "Evaluation couldn’t be loaded" with Retry (S6-B20)
+- [ ] **S6-AC25** A version's candidate list opens with the filters closed and follows S4-AC47 and S4-AC48 (S6-B21)
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -904,7 +975,7 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
 | Screen | State | What the recruiter sees |
 |---|---|---|
 | Versions list | Loading | Skeleton rows |
-| Versions list | Loaded | Rows with version number, date, "Current" label, and candidate count |
+| Versions list | Loaded | One card per version with version number, date, "Current" label, and candidate count (S6-B18) |
 | Versions list | Error | Error message with a retry button |
 | Version details | Loading | Skeleton |
 | Version details | Error | "Version couldn’t be loaded" with Retry (S6-E15) |
@@ -912,7 +983,8 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
 | Version details (candidates area) | Empty | "No candidates were evaluated with this version yet" |
 | Version details (candidates area) | No matches | "No candidates match" with "Clear filters" |
 | Version details (candidates area) | Loaded | Filters, sort, rows, total count, page controls |
-| Evaluation page | Loaded | Full result, metadata, notes (S6-B13), and links to the candidate and the version |
+| Evaluation page | Loaded | Full result, metadata, notes (S6-B13), links to the candidate and the version, and "Back to evaluations" (S6-B19) |
+| Evaluation page | Not found, error | "Evaluation not found", or "Evaluation couldn’t be loaded" with Retry (S6-B20) |
 | Any History page | Not found | The Not found page |
 
 ### Notes
@@ -957,7 +1029,7 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
 - **S7-B9** The popup is read-only. It does not start evaluations and changes no data.
 - **S7-B10** When "Compare" is pressed, the data is loaded and checked again by the backend. The request must name between `MIN_COMPARE_CANDIDATES` and `MAX_COMPARE_CANDIDATES` different candidates, all with an evaluation for the stated version of a role owned by the signed-in user. If any candidate or evaluation no longer exists, that candidate is removed from the comparison with a message; if fewer than `MIN_COMPARE_CANDIDATES` remain, the popup shows a message instead of a comparison.
 - **S7-B11** Access follows Spec 4: only the owner of the role can compare. Any other user's role, version, or candidate gives the Not found page.
-- **S7-B12** The popup works on small screens: the labels column stays visible and the candidate columns scroll horizontally. It can be closed with a button and with the Escape key, and focus returns to the "Compare" button when it closes.
+- **S7-B12** The popup works on small screens: on tablet the candidate cards (S7-B19) keep a minimum width and scroll horizontally, and on phone the popup is full screen with one card at a time and a row of candidate buttons (S7-B20). It can be closed with a button and with the Escape key, focus stays inside it while it is open, and focus returns to the "Compare" button when it closes (reworded in v2.15, D-76; before, "the labels column stays visible and the candidate columns scroll horizontally").
 - **S7-B13** Comparison is available only on the version details page. The all-candidates list of Spec 4 has no comparison in V1.
 - **S7-B14** The link to the full evaluation page in each column (S7-B7) opens that page in a new browser tab, with an external-link icon, and its screen-reader name says that it opens in a new tab. The popup, the list, and the selection stay as they are (v2.13, D-58).
 - **S7-B15** The selection count reads "{n} selected". When some selected candidates are not in the rows on screen, for any reason (a filter hides them or they are on another page), it reads "{n} selected · {m} not shown on this page", where m is the number of those candidates. They stay selected and are counted in n (S7-B4, S7-E2) (v2.13).
@@ -969,6 +1041,8 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
   - a candidate that is none of the user's candidates (deleted, another user's, or never existed) is removed from the comparison (S7-B10) and reported by id only, with no data, so a deleted candidate and another user's look the same (S1-B6).
 
   S7-B11 is not changed. For a comparison request, "another user's candidate" in S7-B11 is handled as removed, by the last case above; another user's role or version still gives Not found. S7-AC13 is met under this reading: "another user's role" there is the role in the address.
+- **S7-B19** Each column of S7-B6 is a card, and the cards share one row grid so the same part of every candidate lines up: the header (monogram, name, email, "Open evaluation", and the S7-B7 note), then "Fit score" (the ring of S5-B25 with the fit label), "Years of experience", "Evaluated", "Summary", "Strengths", "Gaps", and "Interview focus areas". Every ring uses the same accent colour, and no card, ring, or value is highlighted, so nothing suggests a winner (S7-B8, D-76).
+- **S7-B20** On phone, the candidate buttons above the card show which card is open (pressed state for screen readers, at least 44 px high). Each button is named by the candidate's first name; when two selected candidates share a first name, both buttons add the initial of the last name, and when they are still equal, the part of the email before "@" (D-76).
 
 ### Acceptance criteria
 - [x] **S7-AC1** Every row in a version's candidate list has a selection checkbox (Stage B, 2026-10-26: component test, every row has a checkbox and nothing starts selected; manual by the owner, 2026-10-26, in the browser: rows ticked and unticked on the version page)
@@ -986,11 +1060,14 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
 - [x] **S7-AC13** A request naming a candidate from another role, another version, or another user's role is rejected with Not found and returns no data (met under the reading of S7-B18, D-57: "another user's role" is the role in the address. Backend tests, Stage A, 2026-10-26: another user's role and a version that does not exist give Not found; the owner's candidate from another role or from another version only gives Not found; another user's candidate and an unknown id are removed alike, by id only. Stage B, 2026-10-26: component test, a Not found answer shows the Not found page)
 - [x] **S7-AC14** A request with fewer than 2, more than 4, or duplicate candidates is rejected by the backend (backend tests, Stage A, 2026-10-26: too few, too many, a duplicate also in another letter case, and a value that is not an id, in the order of S7-B17, first broken rule only; the minimum and the maximum are accepted)
 - [x] **S7-AC15** Evaluation text is displayed as plain text; HTML in it is never executed (Stage B, 2026-10-26: component test with HTML tags in the evaluation text, shown as typed, no element added)
-- [x] **S7-AC16** On a narrow screen the labels column stays visible and the candidate columns scroll horizontally (manual by the owner, 2026-10-26, in the browser: the sticky labels column and header, at tablet and mobile widths, and the selection bar pinned on mobile; Stage B, 2026-10-26: component test of the pinned bar on a phone)
+- [ ] **S7-AC16** On a tablet screen the candidate cards scroll horizontally with four candidates, and on a phone the popup is full screen with one card at a time and the candidate buttons (reworded in v2.15; check again with the build. Before: "On a narrow screen the labels column stays visible and the candidate columns scroll horizontally", checked: manual by the owner, 2026-10-26, in the browser: the sticky labels column and header, at tablet and mobile widths, and the selection bar pinned on mobile; Stage B, 2026-10-26: component test of the pinned bar on a phone)
 - [x] **S7-AC17** Comparing creates or changes no data (backend tests, Stage A, 2026-10-26: the comparison route is a GET, the compare code names nothing that writes, and the rows are unchanged after a comparison)
 - [x] **S7-AC18** "Open evaluation" in a column opens that candidate's evaluation page in a new tab, and its screen-reader name says so; the popup, the list, and the selection stay (S7-B14) (v2.13. Stage B, 2026-10-26: component test, each link points to its evaluation page with a new-tab target, `noopener noreferrer`, and the name "Open evaluation of {name} ({email}), opens in a new tab"; manual by the owner, 2026-10-26, in the browser: the new tab)
 - [x] **S7-AC19** With selected candidates hidden by a filter or on another page, the count reads "{n} selected · {m} not shown on this page", and they stay selected and counted (S7-B15) (v2.13. Stage B, 2026-10-26: unit and component tests, including the mobile layout, and no mention when all are on screen; manual by the owner, 2026-10-26, in the browser: the count after a filter and after a page change)
 - [x] **S7-AC20** A candidate reported as removed leaves the selection when the popup closes, the list is read again, and the message names the candidate with the name kept from the selection (S7-B16) (v2.13. Stage B, 2026-10-26: unit and component tests, the removed candidate is dropped from the selection and the list is read again on close, and the message uses the kept name; manual by the owner, 2026-10-26, in the browser: a removed candidate)
+- [ ] **S7-AC21** At 1280 px the popup shows up to four cards side by side with their parts on aligned rows; at 834 px four cards scroll sideways; at 360 px one card is shown and the buttons switch between candidates (S7-B12, S7-B19)
+- [ ] **S7-AC22** Candidate buttons read "Anna" and "Omar" for different first names, "Anna K." and "Anna L." for a shared first name, and add the email name when the initial is also shared (S7-B20)
+- [ ] **S7-AC23** With the highest score in any column, every ring has the same colour and no card or value is styled differently (S7-B19)
 
 ### Edge cases
 | ID | Case | Expected behavior |
@@ -1015,7 +1092,7 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
 | Version candidate list | Selecting | "N selected", "Compare" enabled from 2 to 4, "Clear selection" |
 | Version candidate list | Limit reached | Message that at most 4 candidates can be compared |
 | Comparison popup | Loading | Skeleton columns |
-| Comparison popup | Loaded | Aligned columns, version label, AI notice |
+| Comparison popup | Loaded | Candidate cards on aligned rows, version label, AI notice; on phone one card and the candidate buttons (S7-B19, S7-B20) |
 | Comparison popup | Error | Error message with a retry button |
 | Comparison popup | Too few left | Message that fewer than 2 candidates remain; close action |
 
@@ -1024,6 +1101,41 @@ S5-B20 to S5-B24 describe how the AI writes the result. They are guided by the e
 - Exporting or printing a comparison, saving it, and sharing a link to it are out of scope in V1.
 - Automatic ranking is out of scope (see `v1-scope.md`).
 - **Checks of Spec 7 (v2.13).** Backend, Stage A, 2026-10-26: 78 backend tests passed. Frontend, Stage B, 2026-10-26: 721 frontend tests passed, with lint, typecheck, and build. Manual by the owner, 2026-10-26, in the browser, all 11 checklist items passed: the selection and its limit; the "not shown on this page" count after a filter and after a page change; the version switch and a reload; Compare with 2, 3, and 4 candidates; a removed candidate; Open evaluation in a new tab; Escape and the return of focus; the sticky labels column and header; tablet and mobile widths; the selection bar pinned on mobile; the keyboard. The other supported browsers (NFR-3) and a real phone were not checked; they are item 17 of the checklist in `architecture.md`.
+
+---
+
+## Shared interface rules
+
+**Applies to:** every recruiter page, and the sign-in and public pages where a rule says so (v2.15)
+
+**Purpose:** The layout, navigation, toasts, page titles, and widths that every screen shares. IDs: `UI-B` (behavior) and `UI-AC` (acceptance criterion).
+
+### Behavior
+- **UI-B1** Every signed-in recruiter page is shown inside the app shell: a full-width header with the lens and "TalentLens" on the left and the account menu on the right (S1-B19), and the sidebar below it (UI-B2). The not-found and error pages of recruiter routes are inside the shell too. Log in, Sign up, the public application page, and the session check on load are shown without the shell (D-71).
+- **UI-B2** The sidebar shows, from the top: "Workspace"; "Roles" (the dashboard); each of the user's roles with a monogram and a status mark that differs by shape, a solid dot for Accepting, two bars for Paused, a ring for Full, plus the status word for screen readers (NFR-24); under the open role, "Candidates", "History", and its newest versions up to `SIDEBAR_MAX_VERSIONS`, the newest marked "Current", followed by "All versions" when there are more. Pinned at the bottom: the meter "{n} of {max} roles", with max from `MAX_ROLES_PER_USER`, and "New role", disabled at the limit with the S2-B21 text. While the roles load, the list shows a skeleton; when they cannot be loaded, it shows "Roles couldn’t be loaded" with Try again (D-71, D-67).
+- **UI-B3** On desktop the sidebar is expanded or a rail. Collapsing only narrows it; the edge chevron switches between the two. On the rail, hovering for `SIDEBAR_PEEK_OPEN_DELAY_MILLISECONDS` or moving keyboard focus into it opens a peek at the same height, which closes `SIDEBAR_PEEK_CLOSE_DELAY_MILLISECONDS` after the pointer leaves and focus is outside. On tablet the sidebar is a rail that opens as a drawer; on phone it is a drawer from the menu button, with a scrim. An open drawer keeps focus inside it, closes with Escape or a choice, and returns focus to the button that opened it (D-71).
+- **UI-B4** The desktop choice of expanded or collapsed is kept in browser storage as one value, per browser and not per account, and is used on the next visit. It holds no personal or candidate data (NFR-14, D-71).
+- **UI-B5** The sidebar marks the current place for screen readers: the dashboard marks "Roles"; Create role marks "New role"; Edit role marks the role (as "true"); the role page marks the role (as the current page); the candidate list marks "Candidates" (as the current page); Candidate details and the evaluation page mark "Candidates" (as "true"); History marks "History"; Version details marks that version (as "History" when the versions are not listed); the not-found and error pages mark nothing (D-71).
+- **UI-B6** Recruiter pages have no breadcrumbs and no "Back to roles", "Back to role", or "Back to history" links; the sidebar replaces them. The kept back links are "Back to candidates" on Candidate details (S4-B34), "Back to evaluations" on the evaluation page (S6-B19), and the buttons inside not-found and error states (D-71, D-73).
+- **UI-B7** When the desktop sidebar opens or closes, the content's left offset moves over `--tl-dur-tab`; with reduced motion the change is instant. This is a named motion exception (NFR-28). A dialog dims the whole shell, header and sidebar included, and is centred on the viewport (D-71).
+- **UI-B8** Toasts are shown by one shared stack. On desktop it is centred at the top of the viewport, 16 px under the header, never over the sidebar. On tablet and phone it is at the bottom of the content, above the floating action bar when the page has one. Toasts sit under the sidebar, the drawer, and a dialog's backdrop (D-70).
+- **UI-B9** A toast appears over `TOAST_ENTER_MILLISECONDS` with opacity and a short move, and stays `TOAST_LIFETIME_SECONDS`, shown by a progress bar that shrinks horizontally. The time stops while the pointer is over the toast or keyboard focus is in it, and resumes afterwards. Every toast has a Dismiss button ("Dismiss notification"). At most `MAX_VISIBLE_TOASTS` toasts are shown; the newest is nearest the screen edge, and when one more arrives the oldest leaves. An error toast is announced as an alert, the others politely as a status. `TOAST_LIFETIME_SECONDS` is the single source of truth for the lifetime: the app reads it and sets the progress bar duration from it; the design token `--tl-dur-toast` is only the design's reference (D-70).
+- **UI-B10** Every page has exactly one visible h1 in each of its states, loading included: a loading state has a visually hidden busy h1 (for example "Loading candidate") beside the skeleton. The h1 uses `--tl-font-title` in the accent colour at the `--tl-title-*` sizes; card and dialog titles do not. Recruiter pages put the h1 in the shared Page Header, in one of three forms: title only (the dashboard greeting, Create role, the role page); a context line above the title (the role title: the candidate list, History, Version details, Edit role); a back link and the context above the title (Candidate details, the evaluation page) (D-73).
+- **UI-B11** Recruiter pages fill the viewport, with side gutters `--tl-gutter-lg`, `--tl-gutter-md`, and `--tl-gutter-sm` from wide to narrow, and no maximum content width. Narrow surfaces stay centred at their token widths: the auth card and system pages `--tl-width-form`, the public form column `--tl-width-form-lg`, a dialog `--tl-width-dialog`, the comparison `--tl-width-dialog-wide`, a toast `--tl-width-toast` (D-64).
+
+### Acceptance criteria
+- [ ] **UI-AC1** Every recruiter page, and its not-found and error states, is inside the shell; Log in, Sign up, the public page, and the session check are not (UI-B1)
+- [ ] **UI-AC2** The sidebar lists the user's roles with their status marks and words; the open role shows Candidates, History, and at most `SIDEBAR_MAX_VERSIONS` versions with "All versions" when there are more; the meter counts the roles; at the limit New role is disabled with the S2-B21 text (UI-B2)
+- [ ] **UI-AC3** On the rail, a hover shorter than `SIDEBAR_PEEK_OPEN_DELAY_MILLISECONDS` opens nothing; a longer hover and keyboard focus open the peek; it closes after `SIDEBAR_PEEK_CLOSE_DELAY_MILLISECONDS` once the pointer and focus are outside (UI-B3)
+- [ ] **UI-AC4** On phone, the drawer opens from the menu button, keeps Tab inside it, closes with Escape, and returns focus to the button (UI-B3)
+- [ ] **UI-AC5** Collapsing the sidebar, reloading, and signing in as another user in the same browser shows it collapsed; browser storage holds only the session and that one value (UI-B4)
+- [ ] **UI-AC6** On each page of the UI-B5 list, exactly the listed sidebar item carries the current mark, with the listed value; not-found and error pages mark nothing (UI-B5)
+- [ ] **UI-AC7** No recruiter page has a breadcrumb or a "Back to roles", "Back to role", or "Back to history" link (UI-B6)
+- [ ] **UI-AC8** The content offset moves when the desktop sidebar opens or closes and changes at once with reduced motion; an open dialog dims the header and sidebar (UI-B7)
+- [ ] **UI-AC9** At 1280 px a toast appears at the top centre of the viewport under the header; at 834 and 360 px at the bottom of the content, above a floating action bar when there is one (UI-B8)
+- [ ] **UI-AC10** A toast closes after `TOAST_LIFETIME_SECONDS`; hovering or focusing it stops the time and the bar, leaving resumes it; Dismiss closes it at once; a fourth toast makes the oldest of three leave; an error toast is announced as an alert (UI-B9)
+- [ ] **UI-AC11** Every page and state has exactly one h1, loading states a visually hidden busy one, in the page-title style; card and dialog titles are not h1 and not in that style (UI-B10)
+- [ ] **UI-AC12** At 1920 px a recruiter page uses the full width minus its gutters, and the auth card, dialogs, and toasts keep their widths (UI-B11)
 
 ---
 
@@ -1038,7 +1150,7 @@ These rules apply to the whole product. They are checked by hand in V1 unless a 
 ### Browsers and devices
 - **NFR-3** Supported browsers: the latest two versions of Chrome, Edge, Firefox, and Safari. Other browsers are not tested.
 - **NFR-4** The public application page is fully usable on a phone, down to a screen width of 360 px. Candidates will often apply from a phone.
-- **NFR-5** Recruiter pages are designed for screens of 768 px and wider and stay usable down to 360 px (tables scroll or stack, the comparison popup scrolls horizontally, S7-B12). No native mobile app (see `v1-scope.md`).
+- **NFR-5** Recruiter pages are designed for screens of 768 px and wider and stay usable down to 360 px (tables scroll or stack; the comparison popup scrolls its cards horizontally on tablet and shows one card at a time on phone, S7-B12). No native mobile app (see `v1-scope.md`). (Reworded in v2.15, D-76; before, "the comparison popup scrolls horizontally".)
 
 ### Performance (targets)
 - **NFR-6** Pages and lists (including a list of 100 candidates) show their content within 2 seconds for most requests and within 3 seconds for nearly all, with a warm server and a normal connection.
@@ -1051,7 +1163,7 @@ These rules apply to the whole product. They are checked by hand in V1 unless a 
 - **NFR-11** Personal data collected from a candidate is limited to name, email, the CV file and its text, and the consent record. The IP address is used for rate limiting only and is never stored with the candidate (Spec 3).
 - **NFR-12** Candidate data is kept until the recruiter deletes the candidate or the role. There is no automatic expiry in V1.
 - **NFR-13** The AI provider receives only the role information and the CV text (S5-B3, S5-AC11). No candidate email or consent data is sent.
-- **NFR-14** The product uses no analytics, advertising, or tracking cookies. Cookies or storage are used only for the signed-in session.
+- **NFR-14** The product uses no analytics, advertising, or tracking cookies. Browser storage holds the signed-in session and the sidebar state (one expanded or collapsed value, no personal or candidate data, UI-B4); cookies are used only for the signed-in session. (Reworded in v2.15, D-71; before, "Cookies or storage are used only for the signed-in session.")
 - **NFR-15** Logs never contain passwords, tokens, CV text, or candidate emails.
 
 ### Security
@@ -1062,10 +1174,11 @@ These rules apply to the whole product. They are checked by hand in V1 unless a 
 - **NFR-20** Security-related behavior is defined in the specs: ownership (Spec 1), public form protection (Spec 3), untrusted CV text (Spec 5).
 
 ### Accessibility
-- **NFR-21** The main flows meet WCAG 2.1 level AA as far as is practical: signing in, creating a role, applying, reviewing candidates, and the comparison popup. (Spec 5 evaluation panel, Narrator pass by the owner, 2026-10-24: the reading order, the three announcements "Starting re-evaluation.", "Re-evaluation in progress.", and "Evaluation updated.", and the unavailable Re-evaluate stays focusable and reads its reason)
+- **NFR-21** The main flows meet WCAG 2.1 level AA as far as is practical: signing in, creating a role, applying, reviewing candidates, and the comparison popup. From v2.15 this includes the shared patterns: the sidebar, its peek and drawer (UI-B2 to UI-B5), the tabs of Candidate details (S4-B30), toasts (UI-B9), the Filters button (S4-B32), the error summary of the role form (S2-B23), and the candidate buttons of the comparison (S7-B20); each is checked with Narrator when it is built. (Spec 5 evaluation panel, Narrator pass by the owner, 2026-10-24: the reading order, the three announcements "Starting re-evaluation.", "Re-evaluation in progress.", and "Evaluation updated.", and the unavailable Re-evaluate stays focusable and reads its reason)
 - **NFR-22** Every action can be done with the keyboard. Dialogs and the comparison popup trap focus while open, close with Escape, and return focus to the control that opened them.
 - **NFR-23** Every input has a visible label. Field errors are shown next to the field and linked to it for screen readers.
 - **NFR-24** Text has a contrast ratio of at least 4.5:1. Meaning is never carried by color alone: statuses and fit labels always have text.
+- **NFR-28** Motion: only `transform` and `opacity` are animated, with two named exceptions, the fill of the score ring (S5-B25, D-65) and the content offset of the app shell (UI-B7, D-71). Hover feedback may also change background, colour, border, or shadow over `--tl-dur-micro` (D-65). With reduced motion, movement is instant and only opacity fades and the hover colour changes remain; the two exceptions are instant too. Durations come from the motion tokens or from the Constants table, never from literals (v2.15).
 
 ### Reliability and errors
 - **NFR-25** Availability is best effort. There is no uptime guarantee for the demo.
@@ -1080,36 +1193,36 @@ Every in-scope feature of `v1-scope.md` and the requirements that cover it. If a
 
 | Scope section | Feature | Covered by (behavior) | Checked by (acceptance criteria) |
 |---|---|---|---|
-| Auth | Sign up, log in, log out | S1-B1 to S1-B4, S1-B7, S1-B10 to S1-B15 | S1-AC1 to S1-AC8, S1-AC16 to S1-AC25 |
+| Auth | Sign up, log in, log out | S1-B1 to S1-B4, S1-B7, S1-B10 to S1-B20 | S1-AC1 to S1-AC8, S1-AC16 to S1-AC31 |
 | Auth | Each user only sees their own data | S1-B5, S1-B6, S1-B8, S1-B9, S2-B11, S4-B11, S5-B19, S6-B15, S7-B11, S7-B18 | S1-AC9 to S1-AC15, S2-AC19, S4-AC8, S5-AC26, S6-AC17, S7-AC13 |
-| Roles | Create, edit, view, delete a role | S2-B1 to S2-B4, S2-B10, S2-B12, S2-B13, S2-B15, S2-B17 | S2-AC1 to S2-AC3, S2-AC9, S2-AC18, S2-AC22, S2-AC24, S2-AC27, S2-AC28, S2-AC30 |
+| Roles | Create, edit, view, delete a role | S2-B1 to S2-B4, S2-B10, S2-B12, S2-B13, S2-B15, S2-B17 to S2-B19, S2-B21 to S2-B25 | S2-AC1 to S2-AC3, S2-AC9, S2-AC18, S2-AC22, S2-AC24, S2-AC27, S2-AC28, S2-AC30 to S2-AC32, S2-AC34 to S2-AC38 |
 | Roles | Evaluation criteria per role | Spec 2 validation rules, S2-B2 | S2-AC2, S2-AC20, S2-AC21, S2-AC26 |
 | Roles | Editing criteria creates a new version; earlier versions are kept | S2-B4, S2-B5 | S2-AC4 to S2-AC8 |
-| Roles | Public application link with an unguessable token | S2-B6, S3-B3 | S2-AC11, S3-AC11 |
+| Roles | Public application link with an unguessable token | S2-B6, S2-B20, S3-B3 | S2-AC11, S2-AC33, S3-AC11 |
 | Roles | Enable or disable applications, regenerate the link | S2-B7, S2-B8 | S2-AC10, S2-AC12, S2-AC13, S2-AC23 |
 | Roles | Maximum applications per role | S2-B9, S2-B16, S3-B8 | S2-AC14 to S2-AC17, S2-AC29, S3-AC12, S3-AC15 |
 | Roles | Limited number of roles per user | S2-B3 | S2-AC3 |
 | Roles | Saving an edit is rejected if the role changed since the form was loaded | S2-B12 | S2-AC22, S2-AC23 |
 | Roles | Deleting a role deletes its candidates, evaluations, and CV files | S2-B10, S4-E9 | S2-AC18 |
-| Candidates and evaluation | Public application form (name, email, PDF CV, consent), no account | S3-B1 to S3-B9, S3-B11 to S3-B13 | S3-AC1 to S3-AC11, S3-AC18, S3-AC20 to S3-AC29 |
+| Candidates and evaluation | Public application form (name, email, PDF CV, consent), no account | S3-B1 to S3-B9, S3-B11 to S3-B14 | S3-AC1 to S3-AC11, S3-AC18, S3-AC20 to S3-AC30 |
 | Candidates and evaluation | Consent recorded with each application | S3-B8 | S3-AC20 |
 | Candidates and evaluation | A repeated application from the same email looks like a success | S3-B6 | S3-AC10, S3-AC14 |
 | Candidates and evaluation | Automatic evaluation in the background; candidate status | S3-B10, S5-B1, S5-B2, S5-B6 to S5-B10, S4-B6, S4-B7 | S5-AC1 to S5-AC8, S5-AC10, S5-AC12, S4-AC3, S4-AC4 |
 | Candidates and evaluation | An evaluation stuck in processing is marked failed after a timeout | S5-B9 | S5-AC8 |
 | Candidates and evaluation | Structured evaluation result | Spec 5 output table, S5-B3 to S5-B5, S5-B16, S5-B17, S5-B20 to S5-B24 | S5-AC2 to S5-AC4, S5-AC11, S5-AC20, S5-AC21, S5-AC23, S5-AC24, S5-AC25, S5-AC27, S5-AC28 |
-| Candidates and evaluation | Candidate list with pagination, filters, and sorting | S4-B1 to S4-B3, S4-B13 to S4-B22 | S4-AC1, S4-AC2, S4-AC14 to S4-AC31 |
-| Candidates and evaluation | View details | S4-B4, S4-B12, S4-B25, S4-B26, S5-B16 | S4-AC5, S4-AC13, S4-AC32, S4-AC36 to S4-AC39 |
+| Candidates and evaluation | Candidate list with pagination, filters, and sorting | S4-B1 to S4-B3, S4-B13 to S4-B22, S4-B32, S4-B33 | S4-AC1, S4-AC2, S4-AC14 to S4-AC31, S4-AC47 to S4-AC49 |
+| Candidates and evaluation | View details | S4-B4, S4-B12, S4-B25, S4-B26, S4-B30, S4-B31, S4-B34, S5-B16, S5-B25 | S4-AC5, S4-AC13, S4-AC32, S4-AC36 to S4-AC39, S4-AC45, S4-AC46, S4-AC50, S5-AC29 |
 | Candidates and evaluation | Re-evaluate | S5-B11 to S5-B15 | S5-AC13 to S5-AC19 |
 | Candidates and evaluation | Delete a candidate | S4-B8 to S4-B10, S5-B18, S6-B16 | S4-AC9 to S4-AC12, S5-AC22, S6-AC18 |
 | Candidates and evaluation | Candidates never see their evaluation | S3-B9, S5-B1 | S3-AC2, S5-AC1 |
 | Candidates and evaluation | CV files are private; download through a short-lived link | S3-B7, S4-B5, S4-B23, S4-B24 | S3-AC16, S4-AC6, S4-AC7, S4-AC33 to S4-AC35 |
-| Comparison | Compare 2 to 4 candidates in a popup, within one criteria version | S7-B1 to S7-B18 | S7-AC1 to S7-AC20 |
+| Comparison | Compare 2 to 4 candidates in a popup, within one criteria version | S7-B1 to S7-B20 | S7-AC1 to S7-AC23 |
 | History | Evaluations saved and linked to candidate and role | S5-B7 | S5-AC14, S6-AC8, S6-AC9 |
 | History | Each evaluation records its criteria version | S5-B2, Spec 5 output table | S5-AC12 |
 | History | Re-evaluating keeps previous evaluations; the latest is shown by default | S5-B7, S5-B12 | S5-AC14, S5-AC15 |
-| History | History page per role: versions, full criteria, candidates of a version | S6-B1 to S6-B10, S6-B13, S6-B14 | S6-AC1 to S6-AC13, S6-AC16, S6-AC19, S6-AC20, S6-AC21 |
-| History | Browse all past evaluations of a candidate | S6-B11, S6-B12 | S6-AC14, S6-AC15 |
-| Product quality | Loading, empty, and error states on main screens | The UI states table of every spec, NFR-26 | The UI-state criteria of each spec (for example S2-AC9, S4-AC14, S6-AC20) |
+| History | History page per role: versions, full criteria, candidates of a version | S6-B1 to S6-B10, S6-B13, S6-B14, S6-B18, S6-B21 | S6-AC1 to S6-AC13, S6-AC16, S6-AC19, S6-AC20, S6-AC21, S6-AC22, S6-AC25 |
+| History | Browse all past evaluations of a candidate | S6-B11, S6-B12, S6-B19, S6-B20 | S6-AC14, S6-AC15, S6-AC23, S6-AC24 |
+| Product quality | Loading, empty, and error states on main screens | The UI states table of every spec, NFR-26, UI-B10 | The UI-state criteria of each spec (for example S2-AC9, S4-AC14, S6-AC20) |
 | Product quality | Deployed with a public link | NFR-9, NFR-16, NFR-25. The deployment itself is described in `architecture.md` | Checked by hand at release |
 | Product quality | English only | Conventions, S2-B14, S3-B5, Spec 3 name rule, S3-E26, S5-B3, S5-B5, NFR-1 | S2-AC25, S3-AC21 to S3-AC25, S5-AC28 |
 | Product quality | Public endpoint protected (rate limit, cap, spam protection) | S3-B1, S3-B2, S3-B8, S2-B9 | S3-AC13 to S3-AC15, S3-AC19 |
@@ -1117,7 +1230,7 @@ Every in-scope feature of `v1-scope.md` and the requirements that cover it. If a
 
 ### Cross-cutting requirements
 
-The non-functional requirements (NFR-1 to NFR-27) and the shared rules in Conventions apply to every feature above and have no single scope line. Every other requirement of Specs 1 to 7 traces to a scope line in the table.
+The non-functional requirements (NFR-1 to NFR-28), the shared rules in Conventions, and the Shared interface rules (UI-B1 to UI-B11, UI-AC1 to UI-AC12, v2.15) apply to every feature above and have no single scope line. Every other requirement of Specs 1 to 7 traces to a scope line in the table.
 
 ---
 
