@@ -96,7 +96,10 @@ export function AppShell({ account, roles, versions, onRetryRoles, onRefresh, ch
     setHiddenPlaceCount((count) => count + 1);
     return () => setHiddenPlaceCount((count) => count - 1);
   }, []);
-  const shellActions = useMemo<ShellActions>(() => ({ refresh: onRefresh, hidePlace }), [onRefresh, hidePlace]);
+  const shellActions = useMemo<ShellActions>(
+    () => ({ refresh: onRefresh, hidePlace, fullName: account.fullName }),
+    [onRefresh, hidePlace, account.fullName],
+  );
 
   const listedVersionNumbers = isLabelled
     ? versions.slice(0, SIDEBAR_MAX_VERSIONS).map((version) => version.versionNumber)

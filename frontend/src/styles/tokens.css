@@ -250,6 +250,31 @@
   --tl-brand-shift: 16px;       /* lockup sits this far left of the card centre, from 600 */
   --tl-brand-shift-sm: 12px;    /* the same below 600 */
 
+  /* Roles dashboard (Day 18, Stage B step 5, Roles Dashboard.dc.html): design values with no
+     design token of the same value. 1px to 3px borders and bars stay literals, as before. */
+  --tl-space-0_25: 2px;         /* label-to-number gap of a summary card; the chevron nudge on row hover */
+  --tl-space-0_375: 3px;        /* gap between the roles meter ticks; Create role offset from the top */
+  --tl-space-2_25: 18px;        /* row side padding; summary card padding on tablet */
+  --tl-space-2_5: 20px;         /* summary card gap and padding; roles card top padding; step badge */
+  --tl-space-3_5: 28px;         /* gap between the dashboard sections; page top padding below 600 */
+  --tl-space-4_5: 36px;         /* empty and error block top and bottom padding below 600 */
+  --tl-space-7: 56px;           /* empty and error block top and bottom padding from 600 */
+  --tl-radius-tile: 12px;       /* the monogram tile and the summary card icon tile */
+  --tl-stat-number-size: 32px;  /* summary card number, from 600 */
+  --tl-stat-number-lh: 36px;
+  --tl-stat-number-size-sm: 24px; /* summary card number, below 600 */
+  --tl-stat-number-lh-sm: 28px;
+  --tl-monogram-size: 14px;     /* the letters of a role row monogram */
+  --tl-monogram-track: 0.02em;
+  --tl-row-title-lh: 22px;      /* a role row title from 600, and the count line of a phone card */
+  --tl-row-min-h: 76px;         /* a role row from 600 */
+  --tl-row-edge-rest: 0.4;      /* scaleY of the row's accent edge before it grows on hover */
+  --tl-press-scale-icon: 0.94;  /* press of the round Copy link button, from 600 */
+  --tl-press-scale-chip: 0.96;  /* press of the Copy link text button, below 600 */
+  /* Role row columns: role, created, status, applications, actions (from 960, then 600 to 959) */
+  --tl-roles-columns: minmax(180px, 1.6fr) minmax(96px, 0.6fr) minmax(104px, 0.6fr) minmax(150px, 1fr) 64px;
+  --tl-roles-columns-md: minmax(150px, 1.4fr) 92px 104px minmax(120px, 1fr) 64px;
+
   /* Z-index, bottom to top (UI-B8, D-70): toasts sit under the shell, the drawer, and a dialog's backdrop */
   --tl-z-sticky: 10;
   --tl-z-toast: 20;

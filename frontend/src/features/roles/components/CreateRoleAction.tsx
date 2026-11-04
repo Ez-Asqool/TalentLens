@@ -1,32 +1,27 @@
-import { Info, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/Button";
+import { ROLES_LIMIT_TEXT } from "@/components/ShellSidebar";
 import { MAX_ROLES_PER_USER } from "@/lib/constants";
+import { ROLES_USAGE_NOTE_ID } from "./RolesUsage";
 import styles from "./CreateRoleAction.module.css";
 
-const MAXIMUM_HELP_ID = "create-role-maximum-help";
-
-// "Create role", or at MAX_ROLES_PER_USER a disabled button with a short explanation instead of
-// an error (S2-B3, Spec 2 UI states). Deleting a role frees a slot; disabling one does not (S2-E14).
+// The header's "Create role". At MAX_ROLES_PER_USER it stays focusable but unavailable, described
+// by the usage line's limit text and with the same text as its tooltip, instead of an error
+// (S2-B3, S2-B21). Deleting a role frees a slot; pausing one does not (S2-E14).
 export function CreateRoleAction({ roleCount }: { roleCount: number }) {
-  if (roleCount < MAX_ROLES_PER_USER) {
-    return (
-      <div className={styles.action}>
-        <Button variant="primary" icon={Plus} href="/roles/new">
-          Create role
-        </Button>
-      </div>
-    );
-  }
+  const isAtMaximum = roleCount >= MAX_ROLES_PER_USER;
 
   return (
     <div className={styles.action}>
-      <Button variant="primary" icon={Plus} unavailableReasonId={MAXIMUM_HELP_ID}>
-        Create role
-      </Button>
-      <p id={MAXIMUM_HELP_ID} className={styles.help}>
-        <Info aria-hidden="true" size={14} className={styles.helpIcon} />
-        You’re using all {MAX_ROLES_PER_USER} roles. Delete a role to make room for a new one.
-      </p>
+      {isAtMaximum ? (
+        <Button variant="primary" icon={Plus} unavailableReasonId={ROLES_USAGE_NOTE_ID} title={ROLES_LIMIT_TEXT}>
+          Create role
+        </Button>
+      ) : (
+        <Button variant="primary" icon={Plus} href="/roles/new">
+          Create role
+        </Button>
+      )}
     </div>
   );
 }

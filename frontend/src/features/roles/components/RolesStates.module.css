@@ -1,0 +1,170 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-7) var(--tl-space-4);
+  text-align: center;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--tl-h2-size);
+  line-height: var(--tl-h2-lh);
+  font-weight: 600;
+}
+
+.description {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
+  text-wrap: pretty;
+}
+
+.actions {
+  margin-top: var(--tl-space-1);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+}
+
+/* ── The three steps, joined by a dashed line through the tile centres ── */
+
+.steps {
+  position: relative;
+  width: 100%;
+  max-width: var(--tl-width-form);
+  margin: var(--tl-space-1_5) 0 var(--tl-space-1);
+}
+
+/* From the centre of the first column to the centre of the last; 2px high, so 1px above centre. */
+.connector {
+  position: absolute;
+  left: calc(100% / 6);
+  right: calc(100% / 6);
+  top: calc(var(--tl-control-h-md) / 2 - 1px);
+  border-top: 2px dashed var(--tl-seg-track);
+}
+
+.stepList {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tl-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tl-space-1);
+  min-width: 0;
+}
+
+/* The ring in the surface colour cuts the dashed line around the tile. */
+.stepTile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-control-h-md);
+  height: var(--tl-control-h-md);
+  border-radius: var(--tl-radius-xl);
+  box-shadow: 0 0 0 var(--tl-space-0_75) var(--tl-surface);
+}
+
+.accent {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+}
+
+.brass {
+  background: var(--tl-brass-tint);
+  color: var(--tl-brass-text);
+}
+
+.success {
+  background: var(--tl-success-tint);
+  color: var(--tl-success);
+}
+
+.stepNumber {
+  position: absolute;
+  top: calc(-1 * var(--tl-space-0_75));
+  right: calc(-1 * var(--tl-space-0_75));
+  width: var(--tl-space-2_5);
+  height: var(--tl-space-2_5);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-surface);
+  box-shadow: var(--tl-shadow-1);
+  color: var(--tl-ink);
+  font-size: var(--tl-overline-size);
+  font-weight: 600;
+  line-height: var(--tl-space-2_5);
+  text-align: center;
+}
+
+.stepLabel {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-small-lh);
+  font-weight: 600;
+  color: var(--tl-ink);
+  text-wrap: balance;
+}
+
+/* ── Error ── */
+
+.errorIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-6);
+  height: var(--tl-space-6);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+}
+
+.errorTitle {
+  margin-top: var(--tl-space-1);
+}
+
+.errorDescription {
+  max-width: 42ch;
+}
+
+@media (max-width: 599px) {
+  .block {
+    padding: var(--tl-space-4_5) var(--tl-space-2);
+  }
+
+  .title {
+    font-size: var(--tl-h3-size);
+    line-height: var(--tl-h3-lh);
+  }
+
+  .actions {
+    align-self: stretch;
+  }
+
+  .stepList {
+    gap: var(--tl-space-1);
+  }
+
+  .stepLabel {
+    font-size: var(--tl-small-size);
+  }
+}

@@ -1,48 +1,136 @@
-/* Columns come from --roles-columns and --roles-column-gap, set once on the dashboard so the
-   column header, the rows, and the skeleton rows line up. */
+/* A role row (Roles Dashboard.dc.html). From 600px: one white row in the columns of the roles
+   card (--tl-roles-columns, shared with the column header and the skeleton rows). Below 600px:
+   a card per role. */
 .row {
+  position: relative;
   display: grid;
-  grid-template-columns: var(--roles-columns);
-  grid-template-areas:
-    "title status counter chevron"
-    "created status counter chevron";
-  column-gap: var(--roles-column-gap);
-  row-gap: var(--tl-space-0_5);
+  grid-template-columns: var(--tl-roles-columns);
+  grid-template-areas: "identity created status counter actions";
+  gap: var(--tl-space-3);
   align-items: center;
-  padding: var(--tl-space-3);
+  min-height: var(--tl-row-min-h);
+  padding: var(--tl-space-1_75) var(--tl-space-2_25);
   background: var(--tl-surface);
   border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-md);
-  box-shadow: var(--tl-shadow-1);
-  text-decoration: none;
+  border-radius: var(--tl-radius-xl);
 }
 
-.row,
-.row:hover {
-  color: var(--tl-text);
+/* Hover and keyboard focus on the title: a stronger shadow fades in (opacity), the accent edge
+   grows (transform), and the chevron nudges right (transform). */
+.hoverShadow {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: var(--tl-shadow-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--tl-dur-micro) var(--tl-ease-snappy);
 }
 
-.title {
-  grid-area: title;
-  align-self: end;
+.edge {
+  position: absolute;
+  left: -1px;
+  top: var(--tl-space-1_5);
+  bottom: var(--tl-space-1_5);
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--tl-accent-graphic);
+  opacity: 0;
+  transform: scaleY(var(--tl-row-edge-rest));
+  pointer-events: none;
+  transition:
+    transform var(--tl-dur-micro) var(--tl-ease-out),
+    opacity var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.row:hover .hoverShadow,
+.row:has(.titleLink:focus-visible) .hoverShadow,
+.row:hover .edge,
+.row:has(.titleLink:focus-visible) .edge {
+  opacity: 1;
+}
+
+.row:hover .edge,
+.row:has(.titleLink:focus-visible) .edge {
+  transform: scaleY(1);
+}
+
+.row:hover .chevron,
+.row:has(.titleLink:focus-visible) .chevron {
+  transform: translateX(var(--tl-space-0_25));
+}
+
+.identity {
+  grid-area: identity;
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1_5);
   min-width: 0;
-  font-size: var(--tl-h4-size);
-  line-height: var(--tl-h4-lh);
-  font-weight: var(--tl-h4-weight);
-  overflow-wrap: anywhere;
+}
+
+.monogram {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-5);
+  height: var(--tl-space-5);
+  border-radius: var(--tl-radius-tile);
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+  font-size: var(--tl-monogram-size);
+  font-weight: 600;
+  letter-spacing: var(--tl-monogram-track);
+}
+
+.titleStack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--tl-space-0_25);
+  min-width: 0;
+}
+
+.titleLink {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-row-title-lh);
+  font-weight: 600;
+  color: var(--tl-accent-hover);
+  text-decoration: none;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  border-radius: var(--tl-radius-xs);
+}
+
+.titleLink:hover {
+  color: var(--tl-accent-hover);
+}
+
+/* The link's overlay makes the whole row open the role. */
+.titleLink::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border-radius: var(--tl-radius-xl);
+}
+
+.created,
+.createdCard {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+  font-variant-numeric: var(--tl-numeric);
 }
 
 .created {
   grid-area: created;
-  align-self: start;
-  color: var(--tl-text-secondary);
-  font-size: var(--tl-small-size);
-  line-height: var(--tl-small-lh);
-  font-variant-numeric: var(--tl-numeric);
+  white-space: nowrap;
 }
 
 .status {
   grid-area: status;
+  display: flex;
 }
 
 .counter {
@@ -50,6 +138,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--tl-space-1);
+  min-width: 0;
 }
 
 .counterLine {
@@ -60,87 +149,189 @@
 }
 
 .count {
+  font-size: var(--tl-body-size);
   font-weight: 600;
   font-variant-numeric: var(--tl-numeric);
+  white-space: nowrap;
 }
 
 .max {
   font-weight: 400;
-  color: var(--tl-text-secondary);
-}
-
-.mobileOnly {
-  display: none;
+  color: var(--tl-ink-muted);
 }
 
 .left {
-  color: var(--tl-brass-text);
   font-size: var(--tl-caption-size);
-  line-height: var(--tl-caption-lh);
   font-weight: 600;
+  color: var(--tl-brass-text);
   white-space: nowrap;
 }
 
 .track {
   display: block;
-  height: 4px;
+  height: var(--tl-space-0_75);
   overflow: hidden;
-  border-radius: 2px;
-  background: var(--tl-stone-tint);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-accent-track);
 }
 
 /* The bar is scaled, not resized, so its growth animates with transform only. */
 .fill {
   display: block;
   height: 100%;
+  border-radius: var(--tl-radius-pill);
   transform: scaleX(var(--fill-ratio));
   transform-origin: left;
 }
 
 .fillAccent {
-  background: var(--tl-accent);
+  background: var(--tl-accent-graphic);
 }
 
 .fillBrass {
-  background: var(--tl-brass);
+  background: var(--tl-brass-text);
 }
 
 .fillMuted {
-  background: var(--tl-border-control);
+  background: var(--tl-marker-neutral);
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tl-space-0_75);
+}
+
+/* Above the title link's overlay, so a click copies and never opens the role. */
+.copy {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-control-h);
+  height: var(--tl-control-h);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--tl-radius-pill);
+  background: transparent;
+  color: var(--tl-ink-muted);
+  font-family: var(--tl-font-sans);
+  cursor: pointer;
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    color var(--tl-dur-micro) var(--tl-ease-snappy),
+    transform var(--tl-dur-press) var(--tl-ease-snappy);
+}
+
+.copy:hover {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent-hover);
+}
+
+.copy:focus-visible {
+  color: var(--tl-accent-hover);
+}
+
+.copy:active {
+  transform: scale(var(--tl-press-scale-icon));
+}
+
+.chevron,
+.chevronCard {
+  flex: none;
+  color: var(--tl-ink-muted);
 }
 
 .chevron {
-  grid-area: chevron;
-  justify-self: end;
-  color: var(--tl-text-secondary);
+  transition: transform var(--tl-dur-micro) var(--tl-ease-out);
 }
 
+.createdCard,
+.chevronCard,
+.cardOnly {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .row {
+    grid-template-columns: var(--tl-roles-columns-md);
+    gap: var(--tl-space-1_75);
+  }
+}
+
+/* Phone: one card per role. Title row, then status with Copy link, then the counter. */
 @media (max-width: 599px) {
   .row {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "title chevron"
-      "status created"
+      "identity identity"
+      "status actions"
       "counter counter";
-    gap: var(--tl-space-2) var(--tl-space-1_5);
+    gap: var(--tl-space-1_75) var(--tl-space-1_25);
+    min-height: 0;
     padding: var(--tl-space-2);
+    border-color: var(--tl-card-edge);
+    border-radius: var(--tl-radius-card);
+    box-shadow: var(--tl-shadow-card);
   }
 
-  .title,
+  .hoverShadow,
+  .edge,
+  .created,
   .chevron {
-    align-self: start;
-  }
-
-  .created {
-    align-self: center;
-    justify-self: end;
-  }
-
-  .createdPrefix {
     display: none;
   }
 
-  .mobileOnly {
+  .titleLink {
+    font-size: var(--tl-body-lg-size);
+    line-height: var(--tl-body-lh);
+  }
+
+  .titleLink::after {
+    border-radius: var(--tl-radius-card);
+  }
+
+  .createdCard {
+    display: block;
+  }
+
+  .chevronCard {
+    display: block;
+  }
+
+  .cardOnly {
     display: inline;
+  }
+
+  .count {
+    line-height: var(--tl-row-title-lh);
+  }
+
+  .copy {
+    gap: var(--tl-space-0_75);
+    width: auto;
+    height: var(--tl-control-h-md);
+    margin: calc(-1 * var(--tl-space-1)) calc(-1 * var(--tl-space-1)) calc(-1 * var(--tl-space-1)) 0;
+    padding: 0 var(--tl-space-1_5);
+    border: none;
+    color: var(--tl-accent);
+    font-size: var(--tl-small-size);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .copy:active {
+    transform: scale(var(--tl-press-scale-chip));
+  }
+}
+
+/* As the tokens' reduced-motion block does for --tl-press-scale. */
+@media (prefers-reduced-motion: reduce) {
+  .copy:active {
+    transform: none;
   }
 }

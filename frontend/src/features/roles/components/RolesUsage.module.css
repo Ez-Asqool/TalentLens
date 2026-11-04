@@ -1,30 +1,39 @@
 .usage {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--tl-space-1_5);
+  min-height: var(--tl-space-3);
 }
 
 .ticks {
+  flex: none;
   display: flex;
-  gap: var(--tl-space-0_5);
+  align-items: center;
+  gap: var(--tl-space-0_375);
+  height: var(--tl-space-3);
 }
 
 .tick {
-  width: 14px;
-  height: 4px;
+  width: var(--tl-space-2);
+  height: var(--tl-space-0_5);
   border-radius: 2px;
-  background: var(--tl-border);
+  background: var(--tl-seg-track);
 }
 
-.tickUsed {
-  background: var(--tl-accent);
-}
-
-.tickFull {
-  background: var(--tl-brass);
+.tick[data-used] {
+  background: var(--tl-accent-graphic);
 }
 
 .label {
-  color: var(--tl-text-secondary);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
   font-variant-numeric: var(--tl-numeric);
+  text-wrap: pretty;
+}
+
+.infoIcon {
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: var(--tl-space-0_5);
 }

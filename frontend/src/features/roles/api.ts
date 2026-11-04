@@ -11,6 +11,7 @@ type RoleSummaryBody = {
   candidate_count: number;
   max_applications: number;
   applications_left: number | null;
+  public_token: string;
 };
 
 type RoleContentBody = {
@@ -43,6 +44,7 @@ function toRoleSummary(body: RoleSummaryBody): RoleSummary {
     candidateCount: body.candidate_count,
     maxApplications: body.max_applications,
     applicationsLeft: body.applications_left,
+    publicToken: body.public_token,
   };
 }
 

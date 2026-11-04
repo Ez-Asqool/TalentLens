@@ -1,72 +1,77 @@
 "use client";
 
-import { Briefcase, Plus, RefreshCw, TriangleAlert } from "lucide-react";
-import { Button } from "@/components/Button";
-import { useHideShellPlace } from "@/components/ShellContext";
-import { Skeleton } from "@/components/Skeleton";
-import { StateBlock } from "@/components/StateBlock";
-import { MAX_ROLES_PER_USER } from "@/lib/constants";
+import { LoadingTitle, PageHeader } from "@/components/PageHeader";
+import { useHideShellPlace, useShellAccount } from "@/components/ShellContext";
 import { useLoader } from "@/lib/useLoader";
 import { listRoles } from "../api";
+import { greetingFor } from "../greeting";
+import { summarizeRoles } from "../summary";
+import type { RoleSummary } from "../types";
+import { useCopyRoleLink } from "../useCopyRoleLink";
 import { CreateRoleAction } from "./CreateRoleAction";
 import { RolesList } from "./RolesList";
 import { RolesListSkeleton } from "./RolesListSkeleton";
+import { RolesEmpty, RolesError } from "./RolesStates";
 import { RolesUsage } from "./RolesUsage";
+import { SummaryCards } from "./SummaryCards";
 import styles from "./RolesDashboard.module.css";
 
-// The roles dashboard (screen 5): the user's roles, newest first, and every state of the
-// Spec 2 UI states table (S2-B1, S2-B3, S2-AC9, S2-AC27).
+type DashboardView = "loading" | "error" | "empty" | "roles";
+
+function dashboardView(kind: string, roles: RoleSummary[]): DashboardView {
+  if (kind === "loading") return "loading";
+  // The list has no "not found" case; any failure is the error state.
+  if (kind !== "loaded") return "error";
+  return roles.length === 0 ? "empty" : "roles";
+}
+
+// The roles dashboard (screen 5, Roles Dashboard.dc.html): the greeting (S1-B18), the summary
+// cards (S2-B19), the roles newest first with Copy link (S2-B1, S2-B20), and every state of the
+// Spec 2 UI states table. Each state has one h1 (UI-B10).
 export function RolesDashboard() {
   const { state: loadState, retry } = useLoader(listRoles);
+  const { fullName } = useShellAccount();
+  const copyLink = useCopyRoleLink();
 
   const roles = loadState.kind === "loaded" ? loadState.data : [];
-  const hasRoles = roles.length > 0;
-  useHideShellPlace(loadState.kind === "error" || loadState.kind === "notFound");
+  const view = dashboardView(loadState.kind, roles);
+  useHideShellPlace(view === "error");
 
   return (
     <div className={styles.page}>
       <div className={styles.header}>
         <div className={styles.heading}>
-          <h1 className={styles.title}>Roles</h1>
-          {loadState.kind === "loading" && <Skeleton width="150px" height="14px" />}
-          {loadState.kind === "loaded" && <RolesUsage roleCount={roles.length} />}
+          <div className={styles.title}>
+            {view === "loading" ? <GreetingSkeleton /> : <PageHeader title={greetingFor(new Date(), fullName)} />}
+          </div>
+          {view === "loading" && <span aria-hidden="true" className={`tl-skeleton ${styles.usageSkeleton}`} />}
+          {(view === "roles" || view === "empty") && (
+            <div className={styles.usage}>
+              <RolesUsage roleCount={roles.length} />
+            </div>
+          )}
         </div>
-        {hasRoles && <CreateRoleAction roleCount={roles.length} />}
+        {/* While loading the count is unknown; the button is shown as the design does. */}
+        {(view === "loading" || view === "roles") && <CreateRoleAction roleCount={roles.length} />}
       </div>
 
-      {loadState.kind === "loading" && <RolesListSkeleton />}
+      {view === "loading" && <SummaryCards summary={null} />}
+      {view === "roles" && <SummaryCards summary={summarizeRoles(roles)} />}
 
-      {/* The list has no "not found" case; any failure is the error state. */}
-      {(loadState.kind === "error" || loadState.kind === "notFound") && (
-        <StateBlock
-          icon={TriangleAlert}
-          tone="error"
-          title="Roles couldn’t be loaded"
-          description="The connection was interrupted before your roles arrived. Nothing has been lost."
-          isAlert
-        >
-          <Button variant="secondary" icon={RefreshCw} onClick={retry}>
-            Try again
-          </Button>
-        </StateBlock>
-      )}
+      {view === "loading" && <RolesListSkeleton />}
+      {view === "roles" && <RolesList roles={roles} onCopyLink={copyLink} />}
+      {view === "empty" && <RolesEmpty />}
+      {view === "error" && <RolesError onRetry={retry} />}
+    </div>
+  );
+}
 
-      {loadState.kind === "loaded" && !hasRoles && (
-        <StateBlock
-          icon={Briefcase}
-          tone="accent"
-          title="Create your first role"
-          description="A role holds your criteria and a public application link. Everyone who applies is evaluated against the same criteria."
-          showRule
-        >
-          <Button variant="primary" icon={Plus} href="/roles/new">
-            Create role
-          </Button>
-          <p className={styles.limitNote}>You can have up to {MAX_ROLES_PER_USER} roles.</p>
-        </StateBlock>
-      )}
-
-      {hasRoles && <RolesList roles={roles} />}
+// The busy h1 while the roles load, with the greeting's skeleton line beside it (UI-B10).
+function GreetingSkeleton() {
+  return (
+    <div className={styles.greetingLoading}>
+      <LoadingTitle>Loading</LoadingTitle>
+      <span aria-hidden="true" className={`tl-skeleton ${styles.greetingSkeleton}`} />
     </div>
   );
 }

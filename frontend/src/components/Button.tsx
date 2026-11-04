@@ -35,6 +35,8 @@ type ButtonProps = {
   unavailableReasonId?: string;
   // An element that describes the button, for example the version note of the role form.
   describedById?: string;
+  // A pointer tooltip, for example the reason an unavailable button gives (S2-B21).
+  title?: string;
 };
 
 export function Button({
@@ -54,6 +56,7 @@ export function Button({
   isInitialFocus = false,
   unavailableReasonId,
   describedById,
+  title,
 }: ButtonProps) {
   const LeadingIcon = isBusy ? LoaderCircle : Icon;
   const content = (
@@ -75,6 +78,7 @@ export function Button({
         type="button"
         aria-disabled="true"
         aria-describedby={unavailableReasonId}
+        title={title}
         className={`${styles.button} ${styles.unavailable} ${sizeClasses}`}
         {...initialFocus}
       >
@@ -87,7 +91,7 @@ export function Button({
 
   if (href) {
     return (
-      <Link href={href} className={className} aria-describedby={describedById} aria-label={ariaLabel}>
+      <Link href={href} className={className} aria-describedby={describedById} aria-label={ariaLabel} title={title}>
         {content}
       </Link>
     );
@@ -100,6 +104,7 @@ export function Button({
       disabled={isBusy || isDisabled}
       aria-describedby={describedById}
       aria-label={ariaLabel}
+      title={title}
       className={className}
       {...initialFocus}
     >

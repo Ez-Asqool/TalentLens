@@ -13,6 +13,8 @@ export type RoleSummary = {
   maxApplications: number;
   // Only for an Accepting role with ROLE_NEARLY_FULL_REMAINING or fewer left; otherwise null.
   applicationsLeft: number | null;
+  // The public link's token, for Copy link on the dashboard (S2-B20, D-68).
+  publicToken: string;
 };
 
 export type CustomCriterion = {

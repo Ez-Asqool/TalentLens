@@ -18,6 +18,10 @@ export const PASSWORD_REQUIRED_CHARACTER_SETS = {
 // The recruiter's full name at Sign up, counted in characters after trimming (S1-B16, D-66).
 export const RECRUITER_NAME_MIN_LENGTH = 2;
 export const RECRUITER_NAME_MAX_LENGTH = 80;
+// The dashboard greeting, by the browser's local hour (S1-B18, D-66).
+export const GREETING_MORNING_START_HOUR = 5;
+export const GREETING_AFTERNOON_START_HOUR = 12;
+export const GREETING_EVENING_START_HOUR = 18;
 
 // Spec 2. Roles and criteria.
 export const DEFAULT_MAX_APPLICATIONS = 50;

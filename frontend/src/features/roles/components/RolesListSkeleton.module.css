@@ -1,0 +1,131 @@
+/* Skeleton rows in the columns of the real rows (RoleRow.module.css). Shimmering parts use the
+   global .tl-skeleton; the quiet bars do not shimmer, as in the design. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--tl-roles-columns);
+  gap: var(--tl-space-3);
+  align-items: center;
+  min-height: var(--tl-row-min-h);
+  padding: var(--tl-space-1_75) var(--tl-space-2_25);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-xl);
+}
+
+.tile,
+.title,
+.pill,
+.plain {
+  display: block;
+  background: var(--tl-accent-track);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+  min-width: 0;
+}
+
+.tile {
+  flex: none;
+  width: var(--tl-space-5);
+  height: var(--tl-space-5);
+  border-radius: var(--tl-radius-tile);
+}
+
+.titleStack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  min-width: 0;
+}
+
+.title {
+  width: var(--title-width);
+  height: var(--tl-space-1_75);
+  border-radius: var(--tl-radius-sm);
+}
+
+.cardLine {
+  display: none;
+  width: 120px;
+  height: var(--tl-space-1_5);
+  border-radius: var(--tl-radius-sm);
+}
+
+.date {
+  width: 84px;
+  max-width: 100%;
+  height: var(--tl-space-1_5);
+  border-radius: var(--tl-radius-sm);
+}
+
+.pill {
+  width: 96px;
+  max-width: 100%;
+  height: var(--tl-label-h);
+  border-radius: var(--tl-radius-pill);
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_25);
+}
+
+.count {
+  width: 60px;
+  height: var(--tl-space-1_5);
+  border-radius: var(--tl-radius-sm);
+}
+
+.bar {
+  height: var(--tl-space-0_75);
+  border-radius: var(--tl-radius-pill);
+}
+
+@media (max-width: 959px) {
+  .row {
+    grid-template-columns: var(--tl-roles-columns-md);
+    gap: var(--tl-space-1_75);
+  }
+}
+
+/* Phone: a card per role, as the real rows. */
+@media (max-width: 599px) {
+  .list {
+    gap: var(--tl-space-1_5);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tl-space-1_75);
+    min-height: 0;
+    padding: var(--tl-space-2);
+    border-color: var(--tl-card-edge);
+    border-radius: var(--tl-radius-card);
+    box-shadow: var(--tl-shadow-card);
+  }
+
+  .title {
+    height: var(--tl-space-2);
+  }
+
+  .cardLine {
+    display: block;
+  }
+
+  .date,
+  .count,
+  .actions {
+    display: none;
+  }
+}

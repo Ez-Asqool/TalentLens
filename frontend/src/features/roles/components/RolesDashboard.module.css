@@ -1,65 +1,95 @@
-/* --roles-columns and --roles-column-gap are shared by the column header, the rows, and the
-   skeleton rows (RoleRow.module.css, RolesList.module.css). Columns: role, status,
-   applications, chevron. */
+/* The dashboard fills the shell's content area with the page gutters (UI-B11). */
 .page {
-  --roles-columns: minmax(0, 1fr) 150px 220px 16px;
-  --roles-column-gap: var(--tl-space-4);
-
-  max-width: var(--tl-width-content);
-  margin: 0 auto;
-  padding: var(--tl-space-6) var(--tl-space-5) var(--tl-space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3_5);
+  padding: var(--tl-space-5) var(--tl-gutter-lg) var(--tl-space-12);
 }
 
+/* The greeting with the usage line under it on the left, Create role on the right. */
 .header {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--tl-space-3) var(--tl-space-4);
-  padding-bottom: var(--tl-space-4);
 }
 
 .heading {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: var(--tl-space-1_5);
+  gap: var(--tl-space-1_25);
   min-width: 0;
 }
 
-.title {
-  font-family: var(--tl-font-serif);
-  font-size: var(--tl-h1-size);
-  line-height: var(--tl-h1-lh);
-  font-weight: var(--tl-h1-weight);
-  letter-spacing: var(--tl-h1-track);
+.greetingLoading {
+  display: flex;
+  align-items: center;
+  height: var(--tl-title-lh-lg);
 }
 
-.limitNote {
-  color: var(--tl-text-secondary);
-  font-size: var(--tl-small-size);
-  line-height: var(--tl-small-lh);
+.greetingSkeleton {
+  width: 340px;
+  height: 30px;
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-accent-track);
+}
+
+.usageSkeleton {
+  width: 150px;
+  height: var(--tl-space-1_75);
+  /* Centred in the usage line's height. */
+  margin: calc((var(--tl-space-3) - var(--tl-space-1_75)) / 2) 0;
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-accent-track);
 }
 
 @media (max-width: 959px) {
   .page {
-    --roles-columns: minmax(0, 1fr) 124px 150px 16px;
-    --roles-column-gap: var(--tl-space-3);
+    padding-inline: var(--tl-gutter-md);
+  }
 
-    padding: var(--tl-space-6) var(--tl-space-4) var(--tl-space-10);
+  .greetingLoading {
+    height: var(--tl-title-lh-md);
   }
 }
 
+/* Phone: the greeting, then Create role at full width, then the usage line. */
 @media (max-width: 599px) {
   .page {
-    padding: var(--tl-space-4) var(--tl-space-2) var(--tl-space-8);
+    gap: var(--tl-space-2_5);
+    padding: var(--tl-space-3_5) var(--tl-gutter-sm) var(--tl-space-12);
   }
 
   .header {
     flex-direction: column;
     align-items: stretch;
+    gap: var(--tl-space-2);
+  }
+
+  .heading {
+    display: contents;
   }
 
   .title {
-    font-size: var(--tl-h2-size);
-    line-height: var(--tl-h2-lh);
+    order: 0;
+  }
+
+  .header > :not(.heading) {
+    order: 1;
+  }
+
+  .usage,
+  .usageSkeleton {
+    order: 2;
+  }
+
+  .greetingLoading {
+    height: var(--tl-title-lh-sm);
+  }
+
+  .greetingSkeleton {
+    width: 220px;
+    height: var(--tl-space-3);
   }
 }

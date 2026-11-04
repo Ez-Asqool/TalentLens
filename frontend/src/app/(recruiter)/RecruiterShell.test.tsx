@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useShellRefresh } from "@/components/ShellContext";
+import { useShellAccount, useShellRefresh } from "@/components/ShellContext";
 import { useToast } from "@/components/Toast";
 import { useShowToast } from "@/components/ToastStack";
 import type { RoleSummary } from "@/features/roles/types";
@@ -22,7 +22,7 @@ vi.mock("@/features/roles/api", () => ({ listRoles: api.listRoles }));
 vi.mock("@/features/history/api", () => ({ listVersions: api.listVersions }));
 
 function summary(id: string, title: string, status: RoleSummary["status"]): RoleSummary {
-  return { id, title, status, createdAt: "2026-10-01T10:00:00Z", candidateCount: 1, maxApplications: 10, applicationsLeft: null };
+  return { id, title, status, createdAt: "2026-10-01T10:00:00Z", candidateCount: 1, maxApplications: 10, applicationsLeft: null, publicToken: `token-${id}` };
 }
 
 const ROLES = [summary("r1", "Senior Backend Engineer", "accepting"), summary("r2", "Product Designer", "disabled")];
@@ -93,4 +93,15 @@ describe("RecruiterShell (UI-B1, UI-B2)", () => {
     expect(await sidebar().findByRole("link", { name: /^Data Analyst\s*, Full$/ })).toBeTruthy();
     await waitFor(() => expect(sidebar().getByText("3 of 5 roles")).toBeTruthy());
   });
+
+  it("hands the signed-in full name to the page through useShellAccount (S1-B18)", async () => {
+    render(<RecruiterArea>{<PageShowingTheName />}</RecruiterArea>);
+
+    expect(await screen.findByText("Name: Sara Lindqvist")).toBeTruthy();
+  });
 });
+
+function PageShowingTheName() {
+  const { fullName } = useShellAccount();
+  return <p>Name: {fullName}</p>;
+}
