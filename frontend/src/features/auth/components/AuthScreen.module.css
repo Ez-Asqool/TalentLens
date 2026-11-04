@@ -1,4 +1,5 @@
-/* Safe vertical centering: the column's auto margins center it while there is room, and
+/* The white auth card on the peach page, centred at every width (docs/design/Auth Screen.dc.html).
+   Safe vertical centering: the column's auto margins center it while there is room, and
    collapse to zero on a short screen, so the top is never clipped and the page scrolls. */
 .page {
   display: flex;
@@ -6,38 +7,17 @@
   align-items: center;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: var(--tl-space-8) var(--tl-space-5);
+  padding: var(--tl-space-8) var(--tl-gutter-lg);
+  background: var(--tl-canvas);
 }
 
 .column {
   display: flex;
   flex-direction: column;
-  gap: var(--tl-space-5);
+  gap: var(--tl-space-4);
   width: 100%;
   max-width: var(--tl-width-form);
   margin-block: auto;
-}
-
-.brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--tl-space-1_5);
-}
-
-.wordmark {
-  font-family: var(--tl-font-serif);
-  font-size: var(--tl-h3-size);
-  line-height: var(--tl-h3-lh);
-  font-weight: var(--tl-h3-weight);
-  color: var(--tl-text);
-}
-
-.rule {
-  display: block;
-  width: var(--tl-space-4);
-  height: 1px;
-  background: var(--tl-brass);
 }
 
 .card {
@@ -46,9 +26,9 @@
   gap: var(--tl-space-4);
   padding: var(--tl-space-6);
   background: var(--tl-surface);
-  border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-md);
-  box-shadow: var(--tl-shadow-1);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
 }
 
 .intro {
@@ -58,18 +38,20 @@
   text-align: center;
 }
 
+/* The page-title treatment (UI-B10, D-73): the design's h1 uses --tl-font-title in the accent. */
 .heading {
-  font-family: var(--tl-font-serif);
-  font-size: var(--tl-h2-size);
-  line-height: var(--tl-h2-lh);
-  font-weight: var(--tl-h2-weight);
-  letter-spacing: var(--tl-h2-track);
-  color: var(--tl-text);
+  font-family: var(--tl-font-title);
+  font-size: var(--tl-title-size-lg);
+  line-height: var(--tl-title-lh-lg);
+  font-weight: 600;
+  letter-spacing: var(--tl-title-track);
+  color: var(--tl-accent);
+  text-wrap: balance;
 }
 
 .subtitle,
 .switch {
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
 .switch {
@@ -81,10 +63,21 @@
   text-decoration: underline;
 }
 
-/* Mobile: the form sits on the canvas without a card, starting at the top (design). */
+@media (max-width: 959px) {
+  .page {
+    padding-inline: var(--tl-gutter-md);
+  }
+
+  .heading {
+    font-size: var(--tl-title-size-md);
+    line-height: var(--tl-title-lh-md);
+  }
+}
+
+/* Phone: the card starts at the top, with a smaller padding (design). */
 @media (max-width: 599px) {
   .page {
-    padding: var(--tl-space-8) var(--tl-space-3) var(--tl-space-6);
+    padding: var(--tl-space-5) var(--tl-gutter-sm);
   }
 
   .column {
@@ -92,9 +85,11 @@
   }
 
   .card {
-    padding: 0;
-    background: transparent;
-    border: none;
-    box-shadow: none;
+    padding: var(--tl-space-3);
+  }
+
+  .heading {
+    font-size: var(--tl-title-size-sm);
+    line-height: var(--tl-title-lh-sm);
   }
 }

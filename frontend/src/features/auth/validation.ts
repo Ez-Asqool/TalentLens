@@ -1,4 +1,8 @@
-import { EMAIL_MAX_LENGTH } from "@/lib/constants";
+import {
+  EMAIL_MAX_LENGTH,
+  RECRUITER_NAME_MAX_LENGTH,
+  RECRUITER_NAME_MIN_LENGTH,
+} from "@/lib/constants";
 import { FIELD_MESSAGES, type AuthMode } from "./copy";
 import { isPasswordTooLong, meetsAllPasswordRules } from "./passwordRules";
 
@@ -7,10 +11,41 @@ import { isPasswordTooLong, meetsAllPasswordRules } from "./passwordRules";
 // One "@", something on both sides, and a dot in the domain. Supabase has the final word.
 const EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Letters and combining marks of any script, spaces, hyphens, and the apostrophes ' and ’. Any
+// script is the one exception to English only, for this display-only field (S1-B16, D-66).
+const FULL_NAME_CHARACTERS = /^[\p{L}\p{M} '’-]+$/u;
+
 export type FieldErrors = {
+  fullName?: string;
   email?: string;
   password?: string;
 };
+
+// The name is saved trimmed (S1-B17, S1-E21).
+export function normalizeFullName(rawFullName: string): string {
+  return rawFullName.trim();
+}
+
+// Counted in characters (code points), so a letter outside the basic plane counts once.
+export function fullNameError(normalizedFullName: string): string | undefined {
+  if (normalizedFullName === "") return FIELD_MESSAGES.missingFullName;
+  const length = Array.from(normalizedFullName).length;
+  if (length < RECRUITER_NAME_MIN_LENGTH || length > RECRUITER_NAME_MAX_LENGTH) {
+    return FIELD_MESSAGES.fullNameLength;
+  }
+  if (!FULL_NAME_CHARACTERS.test(normalizedFullName)) return FIELD_MESSAGES.fullNameCharacters;
+  return undefined;
+}
+
+// After an error is shown, typing may only remove it: a name that became valid drops the error,
+// and a new error waits for the next blur or submit (S1-B16, following the S1-B15 pattern).
+export function followingFullNameError(
+  rawFullName: string,
+  shownError: string | undefined,
+): string | undefined {
+  if (!shownError) return undefined;
+  return fullNameError(normalizeFullName(rawFullName)) ? shownError : undefined;
+}
 
 // Emails are compared trimmed and lowercased (S1-E2).
 export function normalizeEmail(rawEmail: string): string {

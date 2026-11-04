@@ -1,0 +1,48 @@
+/* The lockup and its hairline sit left of the card centre (Auth Screens, lockup 2a). */
+.lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+  transform: translateX(calc(-1 * var(--tl-brand-shift)));
+}
+
+.row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-1_25);
+  color: var(--tl-accent);
+}
+
+.lens {
+  flex: none;
+  display: block;
+  width: var(--tl-lens-size);
+  height: var(--tl-lens-size);
+  overflow: visible;
+}
+
+.wordmark {
+  font-size: var(--tl-brand-size);
+  line-height: var(--tl-brand-lh);
+  letter-spacing: var(--tl-brand-track);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.talent {
+  font-weight: 600;
+}
+
+.rule {
+  display: block;
+  width: var(--tl-space-4);
+  height: 1px;
+  background: var(--tl-brass);
+}
+
+@media (max-width: 599px) {
+  .lockup {
+    transform: translateX(calc(-1 * var(--tl-brand-shift-sm)));
+  }
+}

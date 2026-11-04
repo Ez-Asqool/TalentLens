@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { BrandLockup } from "@/components/BrandLockup";
 import { SCREEN_COPY, type AuthMode } from "../copy";
 import { DASHBOARD_PATH, LOGIN_PATH, SIGNUP_PATH, safeNextPath } from "../redirects";
 import { useAuthSession } from "../useAuthSession";
@@ -32,10 +33,7 @@ export function AuthScreen({ mode, nextPath, showExpiredNotice = false }: AuthSc
   return (
     <main className={styles.page}>
       <div className={`tl-enter ${styles.column}`}>
-        <div className={styles.brand}>
-          <p className={styles.wordmark}>TalentLens</p>
-          <span aria-hidden="true" className={styles.rule} />
-        </div>
+        <BrandLockup />
 
         <div className={styles.card}>
           <div className={styles.intro}>

@@ -15,6 +15,9 @@ export const PASSWORD_REQUIRED_CHARACTER_SETS = {
   digit: "0123456789",
   symbol: "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~",
 } as const;
+// The recruiter's full name at Sign up, counted in characters after trimming (S1-B16, D-66).
+export const RECRUITER_NAME_MIN_LENGTH = 2;
+export const RECRUITER_NAME_MAX_LENGTH = 80;
 
 // Spec 2. Roles and criteria.
 export const DEFAULT_MAX_APPLICATIONS = 50;

@@ -10,6 +10,8 @@ type FormFieldProps = {
   onChange: (value: string) => void;
   onBlur?: () => void;
   autoComplete: string;
+  // An example value only; the label always names the field (NFR-23).
+  placeholder?: string;
   error?: string;
   // Ids of other elements that describe the field, read after the error (for example a hidden
   // description, or a list rendered as children).
@@ -31,6 +33,7 @@ export function FormField({
   onChange,
   onBlur,
   autoComplete,
+  placeholder,
   error,
   descriptionIds = [],
   children,
@@ -56,6 +59,7 @@ export function FormField({
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
         autoComplete={autoComplete}
+        placeholder={placeholder}
         maxLength={maxLength}
         readOnly={isReadOnly}
         aria-invalid={error ? true : undefined}

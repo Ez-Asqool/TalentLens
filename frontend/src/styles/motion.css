@@ -36,6 +36,20 @@
   to { transform: translateX(250%); }
 }
 
+/* The brand lens on Log in and Sign up: one sweep when the page opens, never looped (S1-B20,
+   D-77). Copied from docs/design/Auth Screen.dc.html; these are keyframe values, not tokens. */
+@keyframes tl-lens-sweep {
+  0% { opacity: 0; transform: translateX(-6px) rotate(-28deg) scale(0.9); }
+  30% { opacity: 1; }
+  62% { transform: translateX(2px) rotate(10deg) scale(1); }
+  100% { opacity: 1; transform: none; }
+}
+
+.tl-lens-sweep {
+  transform-origin: 50% 50%;
+  animation: tl-lens-sweep var(--tl-dur-brand) var(--tl-ease-out) both;
+}
+
 /* Grows from nothing to the element's own transform, so a component sets the final scaleX. */
 @keyframes tl-grow-x {
   from { transform: scaleX(0); }

@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { EMAIL_MAX_LENGTH } from "@/lib/constants";
+import {
+  EMAIL_MAX_LENGTH,
+  RECRUITER_NAME_MAX_LENGTH,
+  RECRUITER_NAME_MIN_LENGTH,
+} from "@/lib/constants";
 import {
   emailError,
+  followingFullNameError,
   followingPasswordError,
+  fullNameError,
+  normalizeFullName,
   normalizeEmail,
   passwordError,
   validateCredentials,
@@ -102,5 +109,46 @@ describe("validateCredentials", () => {
 
   it("returns no errors for valid input", () => {
     expect(validateCredentials("login", "recruiter@example.com", "secret")).toEqual({});
+  });
+});
+
+describe("fullNameError (S1-B16, D-66)", () => {
+  const LENGTH = "Your name must be between 2 and 80 characters.";
+  const CHARACTERS = "Use letters, spaces, hyphens or apostrophes only.";
+
+  it("accepts the lengths at both limits and rejects one past each", () => {
+    expect(fullNameError("a".repeat(RECRUITER_NAME_MIN_LENGTH))).toBeUndefined();
+    expect(fullNameError("a".repeat(RECRUITER_NAME_MAX_LENGTH))).toBeUndefined();
+    expect(fullNameError("a".repeat(RECRUITER_NAME_MIN_LENGTH - 1))).toBe(LENGTH);
+    expect(fullNameError("a".repeat(RECRUITER_NAME_MAX_LENGTH + 1))).toBe(LENGTH);
+  });
+
+  it("counts characters, not UTF-16 units: a letter outside the basic plane counts once", () => {
+    // U+20000, a CJK letter written as two UTF-16 units.
+    expect(fullNameError("\u{20000}".repeat(RECRUITER_NAME_MAX_LENGTH))).toBeUndefined();
+  });
+
+  it.each(["José O’Brien-Smith", "Anne-Marie d'Arc", "ليلى أحمد", "Zoë", "Søren Kierkegaard"])(
+    "accepts %s",
+    (name) => expect(fullNameError(name)).toBeUndefined(),
+  );
+
+  it("accepts a combining mark (e + U+0301)", () => {
+    expect(fullNameError("Renée")).toBeUndefined();
+  });
+
+  it.each(["Jane2", "J. Smith", "Sara_L1", "Sara@Home", "Sara\tL"])("rejects %s", (name) =>
+    expect(fullNameError(name)).toBe(CHARACTERS),
+  );
+
+  it("trims before checking and saving (S1-E21)", () => {
+    expect(normalizeFullName("  Sara Lindqvist  ")).toBe("Sara Lindqvist");
+    expect(fullNameError(normalizeFullName("   "))).toBe("Enter your full name.");
+  });
+
+  it("only removes a shown error while typing (S1-B16, S1-B15 pattern)", () => {
+    expect(followingFullNameError("Jane2", undefined)).toBeUndefined();
+    expect(followingFullNameError("Jane", CHARACTERS)).toBeUndefined();
+    expect(followingFullNameError("J", CHARACTERS)).toBe(CHARACTERS);
   });
 });

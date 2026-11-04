@@ -237,6 +237,14 @@
   --tl-tab-pill-max: 168px;     /* widest selected-tab pill */
   --tl-title-track: -0.02em;    /* page title (h1) letter spacing */
 
+  /* Brand lockup on Log in and Sign up (Day 18, Stage B step 3, D-77, Auth Screen.dc.html) */
+  --tl-lens-size: 24px;         /* the lens mark */
+  --tl-brand-size: 19px;        /* the "TalentLens" wordmark */
+  --tl-brand-lh: 26px;
+  --tl-brand-track: -0.02em;    /* wordmark letter spacing */
+  --tl-brand-shift: 16px;       /* lockup sits this far left of the card centre, from 600 */
+  --tl-brand-shift-sm: 12px;    /* the same below 600 */
+
   /* Z-index, bottom to top (UI-B8, D-70): toasts sit under the shell, the drawer, and a dialog's backdrop */
   --tl-z-sticky: 10;
   --tl-z-toast: 20;

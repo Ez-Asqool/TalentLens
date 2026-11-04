@@ -23,6 +23,12 @@
   font-size: var(--tl-body-size);
 }
 
+/* The design system's placeholder colour, 6.8:1 on white. */
+.input::placeholder {
+  color: var(--tl-ink-muted);
+  opacity: 1;
+}
+
 .input[aria-invalid="true"] {
   border-color: var(--tl-error);
 }

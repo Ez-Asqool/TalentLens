@@ -1,5 +1,9 @@
 import { UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
-import { PASSWORD_MIN_LENGTH } from "@/lib/constants";
+import {
+  PASSWORD_MIN_LENGTH,
+  RECRUITER_NAME_MAX_LENGTH,
+  RECRUITER_NAME_MIN_LENGTH,
+} from "@/lib/constants";
 import type { PasswordRuleId, PasswordRuleResult } from "./passwordRules";
 
 // The copy table of docs/design/Auth Screens.dc.html, and the messages of Spec 1.
@@ -41,6 +45,15 @@ export const FIELD_MESSAGES = {
   missingPassword: "Enter your password.",
   passwordRequirements: "Password must meet all the requirements below.",
   passwordTooLong: "Password is too long.",
+  // Sign up only (S1-B16; Auth Screens frames 03 to 05).
+  missingFullName: "Enter your full name.",
+  fullNameLength: `Your name must be between ${RECRUITER_NAME_MIN_LENGTH} and ${RECRUITER_NAME_MAX_LENGTH} characters.`,
+  fullNameCharacters: "Use letters, spaces, hyphens or apostrophes only.",
+};
+
+export const FULL_NAME_COPY = {
+  label: "Full name",
+  placeholder: "e.g. Sara Lindqvist",
 };
 
 // The Sign up password checklist (S1-B12) and its texts for screen readers (S1-B13, S1-B14).

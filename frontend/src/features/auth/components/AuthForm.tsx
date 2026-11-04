@@ -11,6 +11,7 @@ import { authFailureFrom, type AuthFailure } from "../authErrors";
 import {
   BANNER_MESSAGES,
   FIELD_MESSAGES,
+  FULL_NAME_COPY,
   PASSWORD_RULES_COPY,
   SCREEN_COPY,
   passwordRulesSummary,
@@ -20,8 +21,11 @@ import { checkPasswordRules } from "../passwordRules";
 import { LOGIN_PATH } from "../redirects";
 import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
 import {
+  followingFullNameError,
   followingPasswordError,
+  fullNameError,
   normalizeEmail,
+  normalizeFullName,
   validateCredentials,
   type FieldErrors,
 } from "../validation";
@@ -41,6 +45,7 @@ type AuthFormProps = {
 export function AuthForm({ mode, showExpiredNotice }: AuthFormProps) {
   const copy = SCREEN_COPY[mode];
   const isSignup = mode === "signup";
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -51,6 +56,7 @@ export function AuthForm({ mode, showExpiredNotice }: AuthFormProps) {
   const [isBusy, setIsBusy] = useState(false);
   const [rulesAnnouncement, announce] = usePoliteAnnouncement();
   const isSubmittingRef = useRef(false);
+  const fullNameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
@@ -59,6 +65,19 @@ export function AuthForm({ mode, showExpiredNotice }: AuthFormProps) {
   const checklistId = `${passwordId}-rules`;
   const ruleResults = checkPasswordRules(password);
   const showsChecklist = isSignup && (password !== "" || hasFailedPasswordSubmit);
+
+  // The name is checked on blur and on submit, never while typing (S1-B16).
+  function checkFullName() {
+    setFieldErrors((errors) => ({ ...errors, fullName: fullNameError(normalizeFullName(fullName)) }));
+  }
+
+  function changeFullName(nextFullName: string) {
+    setFullName(nextFullName);
+    setFieldErrors((errors) => ({
+      ...errors,
+      fullName: followingFullNameError(nextFullName, errors.fullName),
+    }));
+  }
 
   function changePassword(nextPassword: string) {
     setPassword(nextPassword);
@@ -79,21 +98,26 @@ export function AuthForm({ mode, showExpiredNotice }: AuthFormProps) {
     // A ref, not state: a double click arrives before React re-renders the disabled button.
     if (isSubmittingRef.current) return;
 
+    const normalizedFullName = isSignup ? normalizeFullName(fullName) : "";
     const normalizedEmail = normalizeEmail(email);
-    const errors = validateCredentials(mode, normalizedEmail, password);
+    const errors: FieldErrors = {
+      fullName: isSignup ? fullNameError(normalizedFullName) : undefined,
+      ...validateCredentials(mode, normalizedEmail, password),
+    };
     setFieldErrors(errors);
     setFailure(null);
     announceRules();
-    // Nothing is sent to Supabase while a field is invalid (S1-B11, S1-AC18, S1-AC22).
-    if (errors.email || errors.password) {
+    // Nothing is sent to Supabase while a field is invalid (S1-B11, S1-B16, S1-AC18, S1-AC22,
+    // S1-AC26).
+    if (errors.fullName || errors.email || errors.password) {
       if (isSignup && errors.password) setHasFailedPasswordSubmit(true);
-      (errors.email ? emailRef : passwordRef).current?.focus();
+      firstInvalidField(errors).current?.focus();
       return;
     }
 
     isSubmittingRef.current = true;
     setIsBusy(true);
-    const error = await submitCredentials(mode, normalizedEmail, password);
+    const error = await submitCredentials(mode, normalizedEmail, password, normalizedFullName);
     if (!error) return;
 
     isSubmittingRef.current = false;
@@ -121,6 +145,12 @@ export function AuthForm({ mode, showExpiredNotice }: AuthFormProps) {
     setFailure(result);
   }
 
+  // In the order of the fields on the screen.
+  function firstInvalidField(errors: FieldErrors) {
+    if (errors.fullName) return fullNameRef;
+    return errors.email ? emailRef : passwordRef;
+  }
+
   // "Try again" after an unexpected error: the password was cleared, so it is entered again.
   function retry() {
     setFailure(null);
@@ -135,6 +165,21 @@ export function AuthForm({ mode, showExpiredNotice }: AuthFormProps) {
         onRetry={retry}
       />
       <form noValidate aria-busy={isBusy} onSubmit={handleSubmit} className={styles.form}>
+        {isSignup && (
+          <FormField
+            id={`${mode}-full-name`}
+            label={FULL_NAME_COPY.label}
+            type="text"
+            value={fullName}
+            onChange={changeFullName}
+            onBlur={checkFullName}
+            autoComplete="name"
+            placeholder={FULL_NAME_COPY.placeholder}
+            error={fieldErrors.fullName}
+            isReadOnly={isBusy}
+            inputRef={fullNameRef}
+          />
+        )}
         <FormField
           id={`${mode}-email`}
           label="Email"

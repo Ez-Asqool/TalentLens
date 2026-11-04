@@ -59,7 +59,17 @@ function liveSummary() {
   return document.querySelector('[aria-live="polite"]');
 }
 
-function fillAndSubmit(email: string, password: string, buttonName: string) {
+const VALID_NAME = "Sara Lindqvist";
+
+function fullNameInput() {
+  return screen.getByLabelText("Full name") as HTMLInputElement;
+}
+
+// Sign up also needs a valid full name, so the tests of the other fields are not blocked by it.
+function fillAndSubmit(email: string, password: string, buttonName: string, fullName = VALID_NAME) {
+  if (screen.queryByLabelText("Full name")) {
+    fireEvent.change(fullNameInput(), { target: { value: fullName } });
+  }
   fireEvent.change(emailInput(), { target: { value: email } });
   fireEvent.change(passwordInput(), { target: { value: password } });
   fireEvent.click(screen.getByRole("button", { name: buttonName }));
@@ -251,6 +261,7 @@ describe("Sign up", () => {
     expect(supabase.auth.signUp).toHaveBeenCalledWith({
       email: "recruiter@example.com",
       password: VALID_PASSWORD,
+      options: { data: { full_name: VALID_NAME } },
     });
   });
 
@@ -328,6 +339,7 @@ describe("Sign up password rules: no request while invalid (S1-B11, S1-AC18, S1-
       expect(supabase.auth.signUp).toHaveBeenCalledWith({
         email: "recruiter@example.com",
         password: atLimit,
+        options: { data: { full_name: VALID_NAME } },
       }),
     );
   });
@@ -342,6 +354,7 @@ describe("Sign up password rules: no request while invalid (S1-B11, S1-AC18, S1-
       expect(supabase.auth.signUp).toHaveBeenCalledWith({
         email: "recruiter@example.com",
         password: " Ab1!de ",
+        options: { data: { full_name: VALID_NAME } },
       }),
     );
   });
@@ -551,5 +564,187 @@ describe("Log in shows and checks no password rule (S1-B11, S1-E19)", () => {
 
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/roles"));
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("Sign up full name (S1-B16, S1-AC26, S1-AC27, S1-E21)", () => {
+  const MISSING = "Enter your full name.";
+  const LENGTH = "Your name must be between 2 and 80 characters.";
+  const CHARACTERS = "Use letters, spaces, hyphens or apostrophes only.";
+
+  function fullNameError(): string | null {
+    const id = fullNameInput().getAttribute("aria-describedby");
+    return id ? (document.getElementById(id)?.textContent ?? null) : null;
+  }
+
+  function typeFullName(fullName: string) {
+    fireEvent.change(fullNameInput(), { target: { value: fullName } });
+  }
+
+  function succeedOnSignUp() {
+    supabase.auth.signUp.mockResolvedValueOnce({ data: { session: {}, user: {} }, error: null });
+  }
+
+  it("is the first field, above Email, with the name autocomplete and the design placeholder", () => {
+    render(<AuthScreen mode="signup" />);
+
+    const inputs = Array.from(document.querySelectorAll("form input"));
+    expect(inputs[0]).toBe(fullNameInput());
+    expect(inputs[1]).toBe(emailInput());
+    expect(fullNameInput().getAttribute("autocomplete")).toBe("name");
+    expect(fullNameInput().getAttribute("placeholder")).toBe("e.g. Sara Lindqvist");
+    expect(fullNameInput().getAttribute("maxlength")).toBeNull();
+  });
+
+  it.each([
+    ["empty", "", MISSING],
+    ["spaces only", "   ", MISSING],
+    ["1 character", "S", LENGTH],
+    ["1 character with spaces around it", "  S  ", LENGTH],
+    ["81 characters", "a".repeat(81), LENGTH],
+    ['"Jane2"', "Jane2", CHARACTERS],
+    ['"J. Smith"', "J. Smith", CHARACTERS],
+  ])("%s: field error on submit, focus, no request", (_, fullName, message) => {
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", VALID_PASSWORD, "Sign up", fullName);
+
+    expect(fullNameError()).toBe(message);
+    expect(fullNameInput().getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(fullNameInput());
+    expect(supabase.auth.signUp).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["2 characters", "Al", "Al"],
+    ["80 characters", "a".repeat(80), "a".repeat(80)],
+    ["80 characters with spaces around them, trimmed", `  ${"a".repeat(80)}  `, "a".repeat(80)],
+    ["José O’Brien-Smith", "José O’Brien-Smith", "José O’Brien-Smith"],
+    ["Anne-Marie d'Arc", "Anne-Marie d'Arc", "Anne-Marie d'Arc"],
+    ["a name in Arabic letters", "ليلى أحمد", "ليلى أحمد"],
+  ])("accepts %s and sends it to Supabase under full_name", async (_, fullName, saved) => {
+    succeedOnSignUp();
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", VALID_PASSWORD, "Sign up", fullName);
+
+    await waitFor(() =>
+      expect(supabase.auth.signUp).toHaveBeenCalledWith({
+        email: "recruiter@example.com",
+        password: VALID_PASSWORD,
+        options: { data: { full_name: saved } },
+      }),
+    );
+    expect(fullNameError()).toBeNull();
+  });
+
+  it("is checked when the field loses focus, never while typing", () => {
+    render(<AuthScreen mode="signup" />);
+
+    typeFullName("S");
+    expect(fullNameError()).toBeNull();
+
+    fireEvent.blur(fullNameInput());
+    expect(fullNameError()).toBe(LENGTH);
+  });
+
+  it("drops a shown error as soon as the name is valid, and shows no new one until blur", () => {
+    render(<AuthScreen mode="signup" />);
+    typeFullName("S");
+    fireEvent.blur(fullNameInput());
+
+    typeFullName("Sa");
+    expect(fullNameError()).toBeNull();
+    expect(fullNameInput().getAttribute("aria-invalid")).toBeNull();
+
+    typeFullName("Sa2");
+    expect(fullNameError()).toBeNull();
+    fireEvent.blur(fullNameInput());
+    expect(fullNameError()).toBe(CHARACTERS);
+  });
+
+  it("keeps a shown error while the name is still invalid, even if the reason changes", () => {
+    render(<AuthScreen mode="signup" />);
+    typeFullName("S");
+    fireEvent.blur(fullNameInput());
+
+    typeFullName("S2");
+
+    expect(fullNameError()).toBe(LENGTH);
+  });
+
+  it("focuses the first invalid field in screen order", () => {
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example", "", "Sign up", "");
+
+    expect(document.activeElement).toBe(fullNameInput());
+    expect(emailInput().getAttribute("aria-invalid")).toBe("true");
+    expect(passwordInput().getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("announces only the password summary on submit (S1-B14)", async () => {
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", VALID_PASSWORD, "Sign up", "");
+
+    await waitFor(() =>
+      expect(liveSummary()?.textContent).toBe("All password requirements met."),
+    );
+  });
+
+  it("is read-only while the request runs", async () => {
+    supabase.auth.signUp.mockReturnValueOnce(new Promise(() => {}));
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", VALID_PASSWORD, "Sign up");
+
+    await waitFor(() => expect(signUpButton().disabled).toBe(true));
+    expect(fullNameInput().readOnly).toBe(true);
+  });
+});
+
+describe("The full name reaches Supabase only (S1-B17, S1-AC28)", () => {
+  it("is in no request to our API and in no address", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("no network"));
+    supabase.auth.signUp.mockImplementationOnce(async () => {
+      supabase.changeSession(fakeSession(), "SIGNED_IN");
+      return { data: { session: fakeSession(), user: { id: "u-1" } }, error: null };
+    });
+    render(<AuthScreen mode="signup" />);
+
+    fillAndSubmit("recruiter@example.com", VALID_PASSWORD, "Sign up", "Sara Lindqvist");
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/roles"));
+    const sentToOurApi = fetchSpy.mock.calls.map(([input, init]) => `${String(input)} ${String(init?.body ?? "")}`);
+    expect(sentToOurApi.some((request) => request.includes("Sara"))).toBe(false);
+    expect(router.replace.mock.calls.flat().some((path) => String(path).includes("Sara"))).toBe(false);
+    fetchSpy.mockRestore();
+  });
+
+  it("is not asked for or sent on Log in", async () => {
+    supabase.auth.signInWithPassword.mockResolvedValueOnce({ data: { session: {} }, error: null });
+    render(<AuthScreen mode="login" />);
+
+    expect(screen.queryByLabelText("Full name")).toBeNull();
+    fillAndSubmit("recruiter@example.com", "secret", "Log in");
+
+    await waitFor(() =>
+      expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({
+        email: "recruiter@example.com",
+        password: "secret",
+      }),
+    );
+  });
+});
+
+describe("Brand lockup (S1-B20, D-77)", () => {
+  it.each(["login", "signup"] as const)("%s shows the lens lockup, hidden from screen readers", (mode) => {
+    render(<AuthScreen mode={mode} />);
+
+    const lens = document.querySelector("svg.tl-lens-sweep");
+    expect(lens).not.toBeNull();
+    expect(lens?.closest('[aria-hidden="true"]')?.textContent).toBe("TalentLens");
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 });

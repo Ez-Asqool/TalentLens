@@ -4,7 +4,7 @@
   align-items: flex-start;
   padding: var(--tl-space-1_5) var(--tl-space-2);
   border: 1px solid;
-  border-radius: var(--tl-radius-sm);
+  border-radius: var(--tl-radius-xl);
 }
 
 /* Error text on the error tint: 5.33:1 (WCAG AA). */
