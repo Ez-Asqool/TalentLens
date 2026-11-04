@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ToastProvider } from "@/components/Toast";
+import { ToastStackProvider } from "@/components/ToastStack";
 import type { CandidateDetail } from "@/features/candidates/types";
 import { ApiError } from "@/lib/api/errors";
 import { STATUS_REFRESH_INTERVAL_SECONDS } from "@/lib/constants";
@@ -55,9 +55,9 @@ async function settle(milliseconds = 0) {
 
 async function renderPage() {
   const view = render(
-    <ToastProvider>
+    <ToastStackProvider>
       <CandidateDetailsWithEvaluation roleId="role-1" candidateId="cand-1" />
-    </ToastProvider>,
+    </ToastStackProvider>,
   );
   await settle();
   return view;

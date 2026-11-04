@@ -1,8 +1,7 @@
 "use client";
 
-import { Download, ExternalLink } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useToast } from "@/components/Toast";
+import { useShowToast } from "@/components/ToastStack";
 import { ApiError, SessionExpiredError } from "@/lib/api/errors";
 import { CV_LINK_EXPIRY_MINUTES } from "@/lib/constants";
 import { createCvLink } from "./api";
@@ -70,7 +69,7 @@ export function useCvFile(
   fileName: string,
   onCandidateMissing: () => void,
 ): CvFile {
-  const showToast = useToast();
+  const showToast = useShowToast();
   const [availability, setAvailability] = useState<FileAvailability>("unknown");
   const [viewerLink, setViewerLink] = useState<ViewerLink>({ kind: "loading" });
   const [viewerAttempt, setViewerAttempt] = useState(0);
@@ -142,10 +141,11 @@ export function useCvFile(
       "open",
       (link) => {
         showInTab(tab, link.url);
+        // A notice: the design's own icons here are not a stack kind (owner decision, Day 18).
         showToast({
+          kind: "notice",
           title: "Opened in a new tab",
           body: `${fileName}, using a secure link that expires shortly.`,
-          icon: ExternalLink,
         });
       },
       () => tab.close(),
@@ -158,7 +158,7 @@ export function useCvFile(
       "download",
       (link) => {
         startDownload(link.url);
-        showToast({ title: "Download started", body: fileName, icon: Download });
+        showToast({ kind: "notice", title: "Download started", body: fileName });
       },
       () => {},
     );

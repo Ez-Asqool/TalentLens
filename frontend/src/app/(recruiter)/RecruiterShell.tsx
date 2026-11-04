@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { openRoleIdFrom } from "@/components/shellCurrentPlace";
 import type { ShellRole, ShellRoles, ShellVersion } from "@/components/shellTypes";
-import { ToastProvider } from "@/components/Toast";
 import { ToastStackProvider } from "@/components/ToastStack";
 import { RecruiterSession, type RecruiterAccount } from "@/features/auth/components/RecruiterSession";
 import { listVersions } from "@/features/history/api";
@@ -77,8 +76,8 @@ function useOpenRoleVersions(roleId: string | null, reloadCount: number) {
 }
 
 // Puts the shell's data together from the roles and history features, because shared code never
-// imports a feature (architecture section 10, "Shared interface"). The two toast providers sit in
-// the content: pages still on the old toast keep it until they move to the stack (Stage B).
+// imports a feature (architecture section 10, "Shared interface"). The toast stack sits in the
+// content, so every page shows its toasts through it (D-70).
 function RecruiterShell({ account, children }: { account: RecruiterAccount; children: ReactNode }) {
   const pathname = usePathname();
   const [reloadCount, setReloadCount] = useState(0);
@@ -94,9 +93,7 @@ function RecruiterShell({ account, children }: { account: RecruiterAccount; chil
 
   return (
     <AppShell account={account} roles={roles} versions={versions} onRetryRoles={retryRoles} onRefresh={refresh}>
-      <ToastStackProvider>
-        <ToastProvider>{children}</ToastProvider>
-      </ToastStackProvider>
+      <ToastStackProvider>{children}</ToastStackProvider>
     </AppShell>
   );
 }

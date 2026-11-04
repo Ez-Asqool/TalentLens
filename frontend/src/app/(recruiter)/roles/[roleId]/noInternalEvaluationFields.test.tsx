@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ToastProvider } from "@/components/Toast";
+import { ToastStackProvider } from "@/components/ToastStack";
 import { EvaluationPage } from "@/features/history/components/evaluation/EvaluationPage";
 import { VersionsListPage } from "@/features/history/components/versions/VersionsListPage";
 import { CandidateDetailsWithEvaluation } from "./candidates/[candidateId]/CandidateDetailsWithEvaluation";
@@ -188,9 +188,9 @@ describe("no model or prompt version on any recruiter page (S5-AC25, S6-AC15)", 
 
   it("candidate details with the evaluation panel and the Evaluations section", async () => {
     render(
-      <ToastProvider>
+      <ToastStackProvider>
         <CandidateDetailsWithEvaluation roleId="role-1" candidateId="cand-1" />
-      </ToastProvider>,
+      </ToastStackProvider>,
     );
     await screen.findByText("1 evaluation");
     await screen.findByText("Backend engineer with six years in Go.");

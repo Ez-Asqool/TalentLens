@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
-import { useToast } from "@/components/Toast";
+import { useShowToast } from "@/components/ToastStack";
 import { candidatesText } from "@/lib/countText";
 import { publicLinkFor } from "@/lib/publicLink";
 import type { RoleContext } from "../../types";
@@ -93,7 +93,7 @@ export function EmptyList({ role }: { role: RoleContext }) {
 }
 
 function PublicLinkCopy({ token }: { token: string }) {
-  const showToast = useToast();
+  const showToast = useShowToast();
   const [isCopied, setIsCopied] = useState(false);
   const link = publicLinkFor(token);
 
@@ -107,10 +107,10 @@ function PublicLinkCopy({ token }: { token: string }) {
     try {
       await navigator.clipboard.writeText(link);
       setIsCopied(true);
-      showToast({ title: "Link copied", body: "The link is on your clipboard." });
+      showToast({ kind: "success", title: "Link copied", body: "The link is on your clipboard." });
     } catch {
       // Blocked by the browser (permissions, insecure page): the role page's approved copy.
-      showToast({ title: "Couldn’t copy the link", body: "Select the link and copy it.", icon: TriangleAlert, tone: "muted" });
+      showToast({ kind: "error", title: "Couldn’t copy the link", body: "Select the link and copy it." });
     }
   }
 

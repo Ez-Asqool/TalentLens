@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ToastProvider } from "@/components/Toast";
+import { ToastStackProvider } from "@/components/ToastStack";
 import { ApiError } from "@/lib/api/errors";
 import { roleDetail } from "@/test/roleDetail";
 import type { RoleDetail } from "../../types";
@@ -26,9 +26,9 @@ beforeEach(() => {
 async function renderRole(role: RoleDetail) {
   api.getRole.mockResolvedValue(role);
   render(
-    <ToastProvider>
+    <ToastStackProvider>
       <RolePage roleId={role.id} />
-    </ToastProvider>,
+    </ToastStackProvider>,
   );
   await screen.findByRole("heading", { level: 1, name: role.title });
 }
@@ -49,9 +49,9 @@ describe("RolePage states", () => {
   it("shows the loading state, then the role (S2 UI states)", async () => {
     api.getRole.mockReturnValue(new Promise(() => {}));
     render(
-      <ToastProvider>
+      <ToastStackProvider>
         <RolePage roleId="role-1" />
-      </ToastProvider>,
+      </ToastStackProvider>,
     );
 
     expect(screen.getByRole("status").textContent).toBe("Loading role");
@@ -139,9 +139,9 @@ describe("RolePage states", () => {
   it("shows the error state and loads again on Try again", async () => {
     api.getRole.mockRejectedValueOnce(new ApiError("network")).mockResolvedValueOnce(roleDetail());
     render(
-      <ToastProvider>
+      <ToastStackProvider>
         <RolePage roleId="role-1" />
-      </ToastProvider>,
+      </ToastStackProvider>,
     );
 
     fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
@@ -153,9 +153,9 @@ describe("RolePage states", () => {
   it("shows the same Not found page for a missing role and someone else's (S2-AC19, S1-AC10)", async () => {
     api.getRole.mockRejectedValue(new ApiError("not_found"));
     render(
-      <ToastProvider>
+      <ToastStackProvider>
         <RolePage roleId="someone-elses-role" />
-      </ToastProvider>,
+      </ToastStackProvider>,
     );
 
     expect(await screen.findByRole("heading", { level: 1, name: "Role not found" })).toBeTruthy();
@@ -201,7 +201,7 @@ describe("Accept applications switch", () => {
 
     fireEvent.click(screen.getByRole("switch"));
 
-    await screen.findByText("Something went wrong. Please try again.");
+    await screen.findByText("Applications couldn’t be updated");
     expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("true");
   });
 });

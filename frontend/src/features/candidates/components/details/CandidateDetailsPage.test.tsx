@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ToastProvider } from "@/components/Toast";
+import { ToastStackProvider } from "@/components/ToastStack";
 import { ApiError } from "@/lib/api/errors";
 import { formatTime } from "@/lib/dates";
 import { candidateDetail, resetScreenWidth, setScreenWidth } from "@/test/candidates";
@@ -72,9 +72,9 @@ async function renderDetails(candidate: CandidateDetail = candidateDetail(), sea
   navigation.search = search;
   api.getCandidate.mockResolvedValue(candidate);
   render(
-    <ToastProvider>
+    <ToastStackProvider>
       <Details candidateId={candidate.id} />
-    </ToastProvider>,
+    </ToastStackProvider>,
   );
   await screen.findByRole("heading", { level: 1, name: candidate.name });
 }
@@ -99,9 +99,9 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
   it("shows the loading skeleton", () => {
     api.getCandidate.mockReturnValue(new Promise(() => {}));
     render(
-      <ToastProvider>
+      <ToastStackProvider>
         <Details candidateId="cand-1" />
-      </ToastProvider>,
+      </ToastStackProvider>,
     );
     expect(screen.getByRole("status").textContent).toBe("Loading candidate");
   });
@@ -143,9 +143,9 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
     api.getCandidate.mockRejectedValue(new ApiError("not_found"));
     navigation.search = "sort=score_asc";
     render(
-      <ToastProvider>
+      <ToastStackProvider>
         <Details candidateId="other" />
-      </ToastProvider>,
+      </ToastStackProvider>,
     );
     expect(await screen.findByRole("heading", { level: 1, name: "Candidate not found" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Back to candidates" }).getAttribute("href")).toBe(
@@ -157,9 +157,9 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
   it("shows the load error as the page heading with Retry (design frame C8)", async () => {
     api.getCandidate.mockRejectedValueOnce(new ApiError("network")).mockResolvedValue(candidateDetail());
     render(
-      <ToastProvider>
+      <ToastStackProvider>
         <Details candidateId="cand-1" />
-      </ToastProvider>,
+      </ToastStackProvider>,
     );
     expect(await screen.findByRole("heading", { level: 1, name: "Candidate couldn’t be loaded" })).toBeTruthy();
     expect(screen.queryByText("Candidate not found")).toBeNull();

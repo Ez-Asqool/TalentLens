@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { CandidateNotFound } from "@/components/NotFoundStates";
 import { useShellRefresh } from "@/components/ShellContext";
-import { useToast } from "@/components/Toast";
+import { useShowToast } from "@/components/ToastStack";
 import { ApiError, SessionExpiredError } from "@/lib/api/errors";
 import { useLoader } from "@/lib/useLoader";
 import { deleteCandidate, getCandidate } from "../../api";
@@ -181,7 +181,7 @@ function CvActionError({ failure, onRetry }: { failure: CvActionFailure; onRetry
 // two requests): the same success as a delete. On success the list opens with a toast.
 function useCandidateDelete(roleId: string, candidate: CandidateDetail, listHref: string) {
   const router = useRouter();
-  const showToast = useToast();
+  const showToast = useShowToast();
   // One candidate fewer can lift the role out of Full (UI-B2).
   const refreshSidebar = useShellRefresh();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -211,7 +211,7 @@ function useCandidateDelete(roleId: string, candidate: CandidateDetail, listHref
       }
     }
     refreshSidebar();
-    showToast({ title: "Candidate deleted", body: `${candidate.name}’s CV file and all evaluations were deleted.` });
+    showToast({ kind: "success", title: "Candidate deleted", body: `${candidate.name}’s CV file and all evaluations were deleted.` });
     // The page stays busy until the list opens. A page beyond the last is brought back by the
     // list (S4-E15).
     router.push(listHref);

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ToastProvider } from "@/components/Toast";
+import { ToastStackProvider } from "@/components/ToastStack";
 import { ApiError } from "@/lib/api/errors";
 import { LIST_REFRESH_INTERVAL_SECONDS, STATUS_REFRESH_INTERVAL_SECONDS } from "@/lib/constants";
 import {
@@ -56,9 +56,9 @@ function setTabVisibility(state: "visible" | "hidden") {
 
 function page() {
   return (
-    <ToastProvider>
+    <ToastStackProvider>
       <CandidateListPage roleId="role-1" />
-    </ToastProvider>
+    </ToastStackProvider>
   );
 }
 

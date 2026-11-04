@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useShellAccount, useShellRefresh } from "@/components/ShellContext";
-import { useToast } from "@/components/Toast";
 import { useShowToast } from "@/components/ToastStack";
 import type { RoleSummary } from "@/features/roles/types";
 import { ApiError } from "@/lib/api/errors";
@@ -31,8 +30,7 @@ function sidebar() {
   return within(screen.getByRole("navigation", { name: "Main" }));
 }
 
-function PageUsingBothToasts() {
-  useToast();
+function PageUsingTheToastStack() {
   useShowToast();
   const refreshSidebar = useShellRefresh();
   return (
@@ -82,8 +80,8 @@ describe("RecruiterShell (UI-B1, UI-B2)", () => {
     expect(api.listRoles).toHaveBeenCalledTimes(2);
   });
 
-  it("reloads the sidebar on refresh() and keeps the list shown while it does, with both toast providers mounted", async () => {
-    render(<RecruiterArea>{<PageUsingBothToasts />}</RecruiterArea>);
+  it("reloads the sidebar on refresh() and keeps the list shown while it does, with the toast stack mounted", async () => {
+    render(<RecruiterArea>{<PageUsingTheToastStack />}</RecruiterArea>);
     await sidebar().findByRole("link", { name: /^Senior Backend Engineer/ });
     api.listRoles.mockResolvedValueOnce([...ROLES, summary("r3", "Data Analyst", "full")]);
 
@@ -92,6 +90,34 @@ describe("RecruiterShell (UI-B1, UI-B2)", () => {
     expect(sidebar().queryByText("Loading roles")).toBeNull();
     expect(await sidebar().findByRole("link", { name: /^Data Analyst\s*, Full$/ })).toBeTruthy();
     await waitFor(() => expect(sidebar().getByText("3 of 5 roles")).toBeTruthy());
+  });
+
+  it("shows Roles and New role with no loading rows once an empty roles list has loaded", async () => {
+    api.listRoles.mockResolvedValue([]);
+    render(<RecruiterArea>{<p>Dashboard</p>}</RecruiterArea>);
+
+    expect(await sidebar().findByText("0 of 5 roles")).toBeTruthy();
+    expect(sidebar().getByRole("link", { name: "Roles" })).toBeTruthy();
+    expect(sidebar().getByRole("link", { name: "New role" })).toBeTruthy();
+    expect(sidebar().queryByText("Loading roles")).toBeNull();
+    expect(sidebar().queryByText("Roles couldn’t be loaded")).toBeNull();
+  });
+
+  it("shows the loading rows while the roles list is loading", () => {
+    api.listRoles.mockReturnValue(new Promise(() => {}));
+    render(<RecruiterArea>{<p>Dashboard</p>}</RecruiterArea>);
+
+    expect(sidebar().getByText("Loading roles")).toBeTruthy();
+    expect(sidebar().queryByText("0 of 5 roles")).toBeNull();
+  });
+
+  it("shows the error and no loading rows when the roles list fails to load", async () => {
+    api.listRoles.mockRejectedValue(new ApiError("network"));
+    render(<RecruiterArea>{<p>Dashboard</p>}</RecruiterArea>);
+
+    expect(await sidebar().findByText("Roles couldn’t be loaded")).toBeTruthy();
+    expect(sidebar().queryByText("Loading roles")).toBeNull();
+    expect(sidebar().getByRole("link", { name: "New role" })).toBeTruthy();
   });
 
   it("hands the signed-in full name to the page through useShellAccount (S1-B18)", async () => {

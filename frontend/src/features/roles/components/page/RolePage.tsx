@@ -2,10 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
-import { CirclePause, DoorOpen, RefreshCw, TriangleAlert } from "lucide-react";
 import { useShellRefresh } from "@/components/ShellContext";
-import { useToast } from "@/components/Toast";
-import { ApiError, SessionExpiredError, UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
+import { useShowToast, type ToastRequest } from "@/components/ToastStack";
+import { ApiError, SessionExpiredError } from "@/lib/api/errors";
 import { useLoader } from "@/lib/useLoader";
 import { deleteRole, getRole, regeneratePublicToken, setAcceptingApplications } from "../../api";
 import { isAtMaximum } from "../../roleStatus";
@@ -44,7 +43,7 @@ type LoadedRolePageProps = {
 
 function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePageProps) {
   const router = useRouter();
-  const showToast = useToast();
+  const showToast = useShowToast();
   // The sidebar shows the role and its status mark (UI-B2).
   const refreshSidebar = useShellRefresh();
   const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
@@ -88,7 +87,13 @@ function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePagePr
         refreshSidebar();
         showToast(toggleToast(changed, turnOn));
       },
-      () => showToast({ title: UNEXPECTED_ERROR_MESSAGE, icon: TriangleAlert, tone: "muted" }),
+      // Copy from Role Page.dc.html.
+      () =>
+        showToast({
+          kind: "error",
+          title: "Applications couldn’t be updated",
+          body: "Check your connection and try again. The setting hasn’t changed.",
+        }),
     );
   }
 
@@ -100,7 +105,7 @@ function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePagePr
         setOpenDialog(null);
         onRoleChanged(changed);
         refreshSidebar();
-        showToast({ title: "New link created", body: "The previous link now shows the closed page.", icon: RefreshCw });
+        showToast({ kind: "success", title: "New link created", body: "The previous link now shows the closed page." });
       },
       () => setHasDialogFailed(true),
     );
@@ -113,6 +118,7 @@ function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePagePr
         const deletedCandidates = await deleteRole(role.id);
         refreshSidebar();
         showToast({
+          kind: "success",
           title: "Role deleted",
           body:
             deletedCandidates > 0
@@ -129,11 +135,11 @@ function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePagePr
   async function copyLink(link: string): Promise<boolean> {
     try {
       await navigator.clipboard.writeText(link);
-      showToast({ title: "Link copied", body: "The link is on your clipboard." });
+      showToast({ kind: "success", title: "Link copied", body: "The link is on your clipboard." });
       return true;
     } catch {
       // Blocked by the browser (permissions, insecure page): approved Stage B copy.
-      showToast({ title: "Couldn’t copy the link", body: "Select the link and copy it.", icon: TriangleAlert, tone: "muted" });
+      showToast({ kind: "error", title: "Couldn’t copy the link", body: "Select the link and copy it." });
       return false;
     }
   }
@@ -178,12 +184,13 @@ function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePagePr
   );
 }
 
-function toggleToast(role: RoleDetail, turnedOn: boolean) {
+// Turned off is a neutral notice, as in Role Page.dc.html.
+function toggleToast(role: RoleDetail, turnedOn: boolean): ToastRequest {
   if (!turnedOn) {
-    return { title: "Applications turned off", body: "The link now shows the closed page.", icon: CirclePause, tone: "muted" as const };
+    return { kind: "notice", title: "Applications turned off", body: "The link now shows the closed page." };
   }
   const body = isAtMaximum(role.candidateCount, role.maxApplications)
     ? "The role is full, so the link still shows the closed page."
     : "Candidates can apply with the link again.";
-  return { title: "Applications turned on", body, icon: DoorOpen };
+  return { kind: "success", title: "Applications turned on", body };
 }
