@@ -29,7 +29,7 @@ function clampScore(score: number): number {
 }
 
 // The fit score as a ring with the number inside (D-65). The page places the FitLabel next to it.
-// The fill's stroke-dashoffset animation is one of the two named motion exceptions (NFR-28); it
+// The fill's stroke-dashoffset animation is one of the named motion exceptions (NFR-28); it
 // lives only in ScoreRing.module.css and is off under reduced motion (tokens.css), which draws the
 // ring full at once.
 export function ScoreRing({ score, evaluationId }: ScoreRingProps) {

@@ -1,0 +1,50 @@
+/* The Filters button (docs/design/Candidate List.dc.html): a pill, 40px on desktop and 48px from
+   tablet down (touch target); tinted while the container is open or filters are applied. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tl-space-1);
+  height: var(--tl-control-h);
+  padding: 0 var(--tl-space-2);
+  border: 1px solid var(--tl-border-control);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-surface);
+  color: var(--tl-ink);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-small-size);
+  font-weight: var(--tl-h4-weight);
+  font-variant-numeric: var(--tl-numeric);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    transform var(--tl-dur-press) var(--tl-ease-snappy);
+}
+
+.button:hover {
+  background: var(--tl-surface-hover);
+}
+
+.highlighted,
+.highlighted:hover {
+  border-color: var(--tl-accent-tint);
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent-hover);
+}
+
+.chevron,
+.chevronOpen {
+  transition: transform var(--tl-dur-micro) var(--tl-ease-out);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 959px) {
+  .button {
+    height: var(--tl-control-h-lg);
+  }
+}

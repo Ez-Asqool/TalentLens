@@ -1,17 +1,22 @@
-/* Candidate list (docs/design/Candidate List.dc.html). Desktop from 960px, tablet from 600px,
-   mobile below. Controls are 40px on desktop and 48px from tablet down (touch target). The rows
-   and the footer are styled by the shared CandidateTable and Pagination modules. */
+/* Candidate list (docs/design/Candidate List.dc.html), inside the app shell. Desktop from 960px,
+   tablet from 600px, mobile below. The page fills the content area with the 40 / 24 / 20px
+   gutters (UI-B11). Controls are 40px on desktop and 48px from tablet down (touch target). The
+   rows, cards, and footer are in CandidateRows.module.css and ListPagination.module.css. */
 
 .page {
-  max-width: calc(var(--tl-width-content) + 2 * var(--tl-space-5));
-  margin: 0 auto;
-  padding: var(--tl-space-6) var(--tl-space-5) var(--tl-space-10);
-}
-
-.loaded {
   display: flex;
   flex-direction: column;
   gap: var(--tl-space-3);
+  padding: var(--tl-space-4) var(--tl-gutter-lg) var(--tl-space-10);
+}
+
+/* The collapsible filter container takes this gap inside its clipping box, so it folds away with
+   it (components/FilterPanel.module.css). */
+.loaded {
+  --filter-panel-offset: var(--tl-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--filter-panel-offset);
 }
 
 /* A new address is loading: the last list stays, slightly faded. */
@@ -29,44 +34,16 @@
   padding: var(--tl-space-1) 0;
   font-size: var(--tl-body-size);
   line-height: var(--tl-body-lh);
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
-/* ── Header ─────────────────────────────────── */
+/* ── Header: Page Header, then the count row ── */
 .header {
   display: flex;
   flex-direction: column;
   gap: var(--tl-space-1_5);
   padding-bottom: var(--tl-space-3);
-  border-bottom: 1px solid var(--tl-border);
-}
-
-.topLine {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--tl-space-2);
-  min-height: var(--tl-space-4);
-}
-
-.overline {
-  font-size: var(--tl-overline-size);
-  line-height: var(--tl-overline-lh);
-  font-weight: var(--tl-overline-weight);
-  letter-spacing: var(--tl-overline-track);
-  text-transform: uppercase;
-  color: var(--tl-brass-text);
-}
-
-.title {
-  min-width: 0;
-  font-family: var(--tl-font-serif);
-  font-size: var(--tl-h1-size);
-  line-height: var(--tl-h1-lh);
-  font-weight: var(--tl-h1-weight);
-  letter-spacing: var(--tl-h1-track);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
+  border-bottom: 1px solid var(--tl-card-edge);
 }
 
 .countRow {
@@ -79,15 +56,54 @@
 }
 
 .count {
-  color: var(--tl-text-secondary);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
   font-variant-numeric: var(--tl-numeric);
 }
 
-.refreshGroup {
+.controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--tl-space-1) var(--tl-space-2);
+}
+
+.filterGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+}
+
+.inlineClear {
+  display: inline-flex;
+  align-items: center;
+  height: var(--tl-control-h);
+  padding: 0 var(--tl-space-1_5);
+  border: 1px solid transparent;
+  border-radius: var(--tl-radius-pill);
+  background: transparent;
+  color: var(--tl-accent);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-small-size);
+  font-weight: var(--tl-h4-weight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.inlineClear:hover {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent-hover);
+}
+
+.divider {
+  width: 1px;
+  height: var(--tl-space-2);
+  background: var(--tl-border);
 }
 
 .autoNote {
@@ -96,7 +112,7 @@
   gap: var(--tl-space-1);
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
 .pulseDot {
@@ -117,13 +133,16 @@
   padding: 0 var(--tl-space-1_5);
   margin-right: calc(-1 * var(--tl-space-1_5));
   border: 1px solid transparent;
-  border-radius: var(--tl-radius-sm);
+  border-radius: var(--tl-radius-pill);
   background: transparent;
-  color: var(--tl-text);
+  color: var(--tl-ink);
   font-family: var(--tl-font-sans);
   font-size: var(--tl-small-size);
   font-weight: var(--tl-h4-weight);
   cursor: pointer;
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    transform var(--tl-dur-press) var(--tl-ease-snappy);
 }
 
 .refreshButton:hover {
@@ -141,7 +160,7 @@
   align-items: center;
   gap: var(--tl-space-0_5) var(--tl-space-1);
   padding: var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-1_5);
-  border-radius: var(--tl-radius-sm);
+  border-radius: var(--tl-radius-xl);
   background: var(--tl-error-tint);
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
@@ -149,7 +168,7 @@
 }
 
 .inlineRetry {
-  min-height: var(--tl-space-4);
+  min-height: var(--tl-space-3_5);
   padding: 0 var(--tl-space-1);
   border: none;
   border-radius: var(--tl-radius-xs);
@@ -165,6 +184,120 @@
 
 .inlineRetry:hover {
   color: var(--tl-error-hover);
+}
+
+/* ── Loading skeleton ───────────────────────── */
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  padding: var(--tl-space-0_75) var(--tl-space-1_5) 0;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+}
+
+.skeletonHead {
+  height: calc(var(--tl-space-5) + var(--tl-space-0_5));
+  background: var(--tl-canvas);
+  border-bottom: 1px solid var(--tl-border);
+}
+
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1) var(--tl-space-3);
+  min-height: calc(var(--tl-space-8) + var(--tl-space-1));
+  padding: var(--tl-space-2) var(--tl-space-3);
+  border-bottom: 1px solid var(--tl-stone-tint);
+}
+
+/* The name bar takes the free width, as in the design. */
+.skeletonRow > :first-child {
+  flex: 1;
+}
+
+/* ── State cards (error, empty, no matches, Role not found) ── */
+.stateCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-8) var(--tl-space-4);
+  text-align: center;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+}
+
+.stateTile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-6);
+  height: var(--tl-space-6);
+  border-radius: var(--tl-radius-xl);
+}
+
+.error {
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+}
+
+.accent {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+}
+
+.muted {
+  background: var(--tl-surface-alt);
+  color: var(--tl-ink-muted);
+}
+
+.stateRule {
+  width: var(--tl-space-4);
+  height: 1px;
+  margin: var(--tl-space-0_5) 0;
+  background: var(--tl-brass);
+}
+
+.stateTitle {
+  margin: 0;
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-h2-size);
+  line-height: var(--tl-h2-lh);
+  font-weight: var(--tl-h2-weight);
+  color: var(--tl-ink);
+}
+
+/* Role not found has no Page Header, so this title is the state's h1 (UI-B10): the title font in
+   the accent colour, at the h2 size of the design. */
+.statePageTitle {
+  margin: 0;
+  font-family: var(--tl-font-title);
+  font-size: var(--tl-h2-size);
+  line-height: var(--tl-h2-lh);
+  font-weight: 600;
+  color: var(--tl-accent);
+  overflow-wrap: break-word;
+}
+
+.stateDescription {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
+  text-wrap: pretty;
+}
+
+.stateAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: var(--tl-space-1);
 }
 
 /* ── Empty state link ───────────────────────── */
@@ -183,12 +316,12 @@
   min-height: var(--tl-control-h);
   padding: var(--tl-space-1) var(--tl-space-1_5);
   border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-sm);
+  border-radius: var(--tl-radius-xl);
   background: var(--tl-surface-alt);
   font-family: var(--tl-font-mono);
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
-  color: var(--tl-text);
+  color: var(--tl-ink);
   text-align: left;
   word-break: break-all;
 }
@@ -196,38 +329,61 @@
 /* ── Tablet ─────────────────────────────────── */
 @media (max-width: 959px) {
   .page {
-    padding: var(--tl-space-5) var(--tl-space-3) var(--tl-space-8);
+    padding: var(--tl-space-3_5) var(--tl-gutter-md) var(--tl-space-8);
   }
 
-  .topLine,
+  .countRow,
+  .inlineClear,
+  .refreshButton,
   .inlineRetry {
     min-height: var(--tl-control-h-lg);
   }
 
-  .countRow,
+  .inlineClear,
   .refreshButton {
-    min-height: var(--tl-control-h-lg);
     height: auto;
+  }
+
+  .skeletonRow {
+    min-height: var(--tl-space-10);
   }
 }
 
 /* ── Mobile ─────────────────────────────────── */
 @media (max-width: 599px) {
   .page {
-    padding: var(--tl-space-3) var(--tl-page-margin-sm) var(--tl-space-6);
-  }
-
-  .loaded {
     gap: var(--tl-space-2);
   }
 
-  .title {
-    font-size: var(--tl-h2-size);
-    line-height: var(--tl-h2-lh);
+  .loaded {
+    --filter-panel-offset: var(--tl-space-2);
+  }
+
+  .page {
+    padding: var(--tl-space-3) var(--tl-gutter-sm) var(--tl-space-6);
   }
 
   .refreshFailed {
     align-self: stretch;
+  }
+
+  .skeletonRow {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+    padding: var(--tl-space-2);
+  }
+
+  .skeletonRow > :first-child {
+    flex: none;
+  }
+
+  .stateCard {
+    padding: var(--tl-space-5) var(--tl-space-2);
+  }
+
+  .stateAction {
+    align-items: stretch;
   }
 
   .linkRow {

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, CircleAlert, SlidersHorizontal } from "lucide-react";
-import { useState, type ChangeEvent } from "react";
+import { useState, type ChangeEvent, type ReactNode } from "react";
 import { FIT_WORDS, type FitLabelCode } from "@/components/FitLabel";
 import { MAX_EXPERIENCE_YEARS, MAX_SCORE, MIN_SCORE } from "@/lib/constants";
 import {
@@ -33,9 +33,19 @@ type FilterPanelProps = {
   sortWords: Record<SortOrder, string>;
   onApply: (filters: ListFilters, sort: SortOrder) => void;
   onClear: () => void;
+  // Opt-in collapsible container (S4-B32, D-74): the page owns the open state and draws the shared
+  // FiltersButton in its count row. It stays mounted while closed, so typed values survive
+  // (S4-B28); closed, it is inert and hidden from screen readers. Left out, the panel keeps its
+  // earlier behaviour: always shown on desktop and tablet, behind its own toggle on mobile (a
+  // version's list until it moves over).
+  isOpen?: boolean;
 };
 
-const PANEL_ID = "candidate-filters";
+// The container's id, for the aria-controls of the Filters button.
+export const FILTER_PANEL_ID = "candidate-filters";
+// The Apply button's id, so the page can keep focus on it when Apply remounts the panel.
+export const FILTER_APPLY_ID = "filter-apply";
+const PANEL_ID = FILTER_PANEL_ID;
 const FIELD_ORDER: readonly RangeField[] = ["score_min", "score_max", "years_min", "years_max"];
 
 function fieldId(field: RangeField): string {
@@ -58,7 +68,10 @@ export function FilterPanel({
   sortWords,
   onApply,
   onClear,
+  isOpen: collapsibleOpen,
 }: FilterPanelProps) {
+  const isCollapsible = collapsibleOpen !== undefined;
+  const isCollapsedAway = isCollapsible && !collapsibleOpen;
   const [draft, setDraft] = useState<ListFilters>(applied.filters);
   const [sort, setSort] = useState<SortOrder>(applied.sort);
   const [showErrors, setShowErrors] = useState(Object.keys(addressErrors).length > 0);
@@ -85,7 +98,7 @@ export function FilterPanel({
     onApply(draft, sort);
   }
 
-  const isPanelShown = !isMobile || isOpen;
+  const isPanelShown = isCollapsible || !isMobile || isOpen;
   const fitSelect = (
     <SelectField
       id="filter-fit"
@@ -97,8 +110,15 @@ export function FilterPanel({
   );
 
   return (
-    <section aria-label="Filter and sort" className={styles.section}>
-      {isMobile && (
+    <section
+      aria-label="Filter and sort"
+      data-open={collapsibleOpen || undefined}
+      // Not focusable or clickable from the moment it starts closing; CSS hides it once closed.
+      inert={isCollapsedAway}
+      aria-hidden={isCollapsedAway || undefined}
+      className={`${styles.section} ${isCollapsible ? styles.collapsible : ""}`}
+    >
+      {isMobile && !isCollapsible && (
         <button
           type="button"
           aria-expanded={isOpen}
@@ -116,81 +136,100 @@ export function FilterPanel({
           <ChevronDown aria-hidden="true" size={16} className={isOpen ? styles.chevronOpen : styles.chevron} />
         </button>
       )}
-      <div id={PANEL_ID} hidden={!isPanelShown} className={styles.panel}>
-        <div className={`${styles.groups} ${statusWords ? "" : styles.groupsWithoutStatus}`}>
-          {statusWords ? (
-            <div role="group" aria-labelledby="filter-group-status" className={styles.group}>
-              <span id="filter-group-status" className={styles.groupLabel}>
-                Status and fit
-              </span>
-              <div className={styles.selectPair}>
-                <SelectField
-                  id="filter-status"
-                  label="Status"
-                  value={draft.status}
-                  options={[[ALL, "All"], ...entries(statusWords)]}
-                  onChange={(value) => changeDraft({ ...draft, status: value as CandidateStatus | typeof ALL })}
-                />
+      <ClipWhenCollapsible isCollapsible={isCollapsible}>
+        <div
+          id={PANEL_ID}
+          hidden={!isPanelShown}
+          role={isCollapsible ? "region" : undefined}
+          aria-label={isCollapsible ? "Filters" : undefined}
+          className={styles.panel}
+        >
+          <div className={`${styles.groups} ${statusWords ? "" : styles.groupsWithoutStatus}`}>
+            {statusWords ? (
+              <div role="group" aria-labelledby="filter-group-status" className={`${styles.group} ${styles.statusGroup}`}>
+                <span id="filter-group-status" className={styles.groupLabel}>
+                  Status and fit
+                </span>
+                <div className={styles.selectPair}>
+                  <SelectField
+                    id="filter-status"
+                    label="Status"
+                    value={draft.status}
+                    options={[[ALL, "All"], ...entries(statusWords)]}
+                    onChange={(value) => changeDraft({ ...draft, status: value as CandidateStatus | typeof ALL })}
+                  />
+                  {fitSelect}
+                </div>
+              </div>
+            ) : (
+              <div role="group" aria-labelledby="filter-group-fit" className={`${styles.group} ${styles.statusGroup}`}>
+                <span id="filter-group-fit" className={styles.groupLabel}>
+                  Fit
+                </span>
                 {fitSelect}
               </div>
-            </div>
-          ) : (
-            <div role="group" aria-labelledby="filter-group-fit" className={styles.group}>
-              <span id="filter-group-fit" className={styles.groupLabel}>
-                Fit
-              </span>
-              {fitSelect}
-            </div>
-          )}
-          <RangeGroup
-            name="score"
-            legend="Score"
-            minField="score_min"
-            maxField="score_max"
-            draft={draft}
-            errors={errors}
-            onChange={changeDraft}
-          />
-          <RangeGroup
-            name="years"
-            legend="Years of experience · AI estimate"
-            minField="years_min"
-            maxField="years_max"
-            draft={draft}
-            errors={errors}
-            onChange={changeDraft}
-          />
-          <div className={styles.group}>
-            <label htmlFor="filter-sort" className={styles.groupLabel}>
-              Sort
-            </label>
-            <SelectField
-              id="filter-sort"
-              label="Order"
-              labelIsDecoration
-              value={sort}
-              options={SORT_ORDERS.map((order) => [order, sortWords[order]])}
-              onChange={(value) => setSort(value as SortOrder)}
+            )}
+            <RangeGroup
+              name="score"
+              legend="Score"
+              minField="score_min"
+              maxField="score_max"
+              draft={draft}
+              errors={errors}
+              onChange={changeDraft}
+              className={styles.scoreGroup}
             />
+            <RangeGroup
+              name="years"
+              // D-74 renames the heading together with the collapse (S4-B33).
+              legend={isCollapsible ? "Years · AI estimate" : "Years of experience · AI estimate"}
+              minField="years_min"
+              maxField="years_max"
+              draft={draft}
+              errors={errors}
+              onChange={changeDraft}
+              className={styles.yearsGroup}
+            />
+            <div className={`${styles.group} ${styles.sortGroup}`}>
+              <label htmlFor="filter-sort" className={styles.groupLabel}>
+                Sort
+              </label>
+              <SelectField
+                id="filter-sort"
+                label="Order"
+                labelIsDecoration
+                value={sort}
+                options={SORT_ORDERS.map((order) => [order, sortWords[order]])}
+                onChange={(value) => setSort(value as SortOrder)}
+              />
+            </div>
+          </div>
+          <div className={styles.footer}>
+            <button id={FILTER_APPLY_ID} type="button" onClick={apply} className={`tl-press ${styles.applyButton}`}>
+              Apply
+            </button>
+            <button type="button" onClick={onClear} className={`tl-press ${styles.clearButton}`}>
+              Clear filters
+            </button>
+            {errorCount > 0 && (
+              <span role="alert" className={styles.summary}>
+                <CircleAlert aria-hidden="true" size={16} />
+                {filterErrorSummary(errorCount)}
+              </span>
+            )}
           </div>
         </div>
-        <div className={styles.footer}>
-          <button type="button" onClick={apply} className={`tl-press ${styles.applyButton}`}>
-            Apply
-          </button>
-          <button type="button" onClick={onClear} className={`tl-press ${styles.clearButton}`}>
-            Clear filters
-          </button>
-          {errorCount > 0 && (
-            <span role="alert" className={styles.summary}>
-              <CircleAlert aria-hidden="true" size={16} />
-              {filterErrorSummary(errorCount)}
-            </span>
-          )}
-        </div>
-      </div>
+      </ClipWhenCollapsible>
     </section>
   );
+}
+
+// The collapsible container's clipping box: its row of the section's grid grows from 0fr to 1fr,
+// so the panel's height opens and closes and the content below moves with it (a named motion
+// exception, NFR-28). The earlier layout has no such box.
+function ClipWhenCollapsible({ isCollapsible, children }: { isCollapsible: boolean; children: ReactNode }) {
+  if (!isCollapsible) return <>{children}</>;
+  return <div className={styles.clip}>{children}</div>;
 }
 
 function entries(words: Record<string, string>): [string, string][] {
@@ -246,16 +285,18 @@ type RangeGroupProps = {
   draft: ListFilters;
   errors: FilterErrors;
   onChange: (filters: ListFilters) => void;
+  // Sizes the group in the collapsible layout.
+  className: string;
 };
 
-function RangeGroup({ name, legend, minField, maxField, draft, errors, onChange }: RangeGroupProps) {
+function RangeGroup({ name, legend, minField, maxField, draft, errors, onChange, className }: RangeGroupProps) {
   const legendId = `filter-group-${name}`;
   const fields: [RangeField, "Min" | "Max"][] = [
     [minField, "Min"],
     [maxField, "Max"],
   ];
   return (
-    <div role="group" aria-labelledby={legendId} className={`${styles.group} ${styles.dividedGroup}`}>
+    <div role="group" aria-labelledby={legendId} className={`${styles.group} ${styles.dividedGroup} ${className}`}>
       <span id={legendId} className={styles.groupLabel}>
         {legend}
       </span>

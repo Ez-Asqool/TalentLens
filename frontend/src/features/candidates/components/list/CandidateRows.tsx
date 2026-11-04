@@ -4,7 +4,7 @@ import type { CandidateRow } from "../../types";
 import type { ScreenLayout } from "@/lib/useScreenLayout";
 import { CandidateStatusLabel } from "../CandidateStatusLabel";
 import { FitLabel } from "@/components/FitLabel";
-import styles from "@/components/CandidateTable.module.css";
+import styles from "./CandidateRows.module.css";
 import { yearsText } from "@/lib/countText";
 
 type CandidateRowsProps = {
@@ -15,8 +15,10 @@ type CandidateRowsProps = {
   detailsHref: (candidateId: string) => string;
 };
 
-// The rows of one page (S4-B2): a table on desktop and tablet (tablet folds the date under the
-// name), cards on mobile. Names and emails are React text, never HTML (S4-E10).
+// The rows of one page (S4-B2): a table of separate rounded rows on desktop and tablet (tablet
+// folds the date under the name), cards on mobile. The name link covers its whole row, so a click
+// anywhere on the row opens the candidate as a normal link would (one link per row, no row
+// handler). Names and emails are React text, never HTML (S4-E10).
 export function CandidateRows({ rows, layout, caption, detailsHref }: CandidateRowsProps) {
   if (layout === "mobile") {
     return (
@@ -44,7 +46,9 @@ export function CandidateRows({ rows, layout, caption, detailsHref }: CandidateR
           <th scope="col" className={styles.scoreColumn}>
             Score
           </th>
-          <th scope="col">Fit</th>
+          <th scope="col" className={styles.fitColumn}>
+            Fit
+          </th>
           <th scope="col" className={styles.lastColumn}>
             Experience
           </th>
@@ -52,13 +56,14 @@ export function CandidateRows({ rows, layout, caption, detailsHref }: CandidateR
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row.id}>
+          <tr key={row.id} className={styles.row}>
             <td className={styles.firstColumn}>
               <span className={styles.who}>
                 <Link href={detailsHref(row.id)} className={styles.nameLink}>
                   {row.name}
                 </Link>
-                <span className={styles.email}>{row.email}</span>
+                {/* Above the link's cover, so the email can be selected and copied. */}
+                <span className={`${styles.email} ${styles.selectable}`}>{row.email}</span>
                 {!isDesktop && <span className={styles.muted}>Applied {formatDate(row.appliedAt)}</span>}
               </span>
             </td>
@@ -69,7 +74,7 @@ export function CandidateRows({ rows, layout, caption, detailsHref }: CandidateR
             <td className={styles.scoreColumn}>
               <ScoreValue row={row} />
             </td>
-            <td>
+            <td className={styles.fitColumn}>
               <FitValue row={row} />
             </td>
             <td className={styles.lastColumn}>

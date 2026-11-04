@@ -281,6 +281,11 @@
   --tl-stepper-input-w: 84px;   /* the number field between a stepper's minus and plus */
   --tl-input-size-sm: 16px;     /* text in inputs below 600, so phones do not zoom in */
 
+  /* Candidate list (Day 18, Stage B step 8): the collapsible filter container, a named motion
+     exception (NFR-28); its height row, opacity, and short slide share one duration each way */
+  --tl-dur-panel: 360ms;        /* the filter container opening */
+  --tl-dur-panel-exit: 300ms;   /* the filter container closing, a little quicker */
+
   /* Z-index, bottom to top (UI-B8, D-70): toasts sit under the shell, the drawer, and a dialog's backdrop */
   --tl-z-sticky: 10;
   --tl-z-toast: 20;

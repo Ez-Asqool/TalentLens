@@ -2,11 +2,8 @@
 
 import { Funnel } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { FilterPanel } from "@/components/FilterPanel";
-import { RoleNotFound } from "@/components/NotFoundStates";
-import { Pagination } from "@/components/Pagination";
-import table from "@/components/CandidateTable.module.css";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FILTER_APPLY_ID, FilterPanel } from "@/components/FilterPanel";
 import { candidatesText } from "@/lib/countText";
 import {
   DEFAULT_FILTERS,
@@ -23,19 +20,23 @@ import type { SortOrder } from "../../types";
 import { useCandidateList, type ListData } from "../../useCandidateList";
 import { useScreenLayout } from "@/lib/useScreenLayout";
 import { CandidateRows } from "./CandidateRows";
-import { ListHeader } from "./ListHeader";
-import { EmptyList, ListLoadError, ListSkeleton, NoMatches } from "./ListStates";
+import { CountRow, ListHeader } from "./ListHeader";
+import { ListPagination } from "./ListPagination";
+import { EmptyList, ListLoadError, ListRoleNotFound, ListSkeleton, NoMatches } from "./ListStates";
+import rowStyles from "./CandidateRows.module.css";
 import styles from "./CandidateList.module.css";
 
 // What a finished action announces once its page has arrived (design copy).
 type PendingAnnouncement = "apply" | "clear" | "page" | null;
 
 // The candidate list of one role (screen 9, Spec 4). The address holds the filters, sort, and
-// page (S4-B18, S4-B22), so reload and Back keep them; every change pushes a new address.
+// page (S4-B18, S4-B22), so reload and Back keep them; every change pushes a new address. Each
+// state has exactly one h1 (UI-B10).
 export function CandidateListPage({ roleId }: { roleId: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const layout = useScreenLayout();
   const parsed = useMemo(() => parseListQuery(new URLSearchParams(searchParams.toString())), [searchParams]);
   const search = listQueryToSearch(parsed.query);
   const [announcement, announce] = usePoliteAnnouncement();
@@ -84,9 +85,9 @@ export function CandidateListPage({ roleId }: { roleId: string }) {
       <p aria-live="polite" className="visually-hidden">
         {announcement}
       </p>
-      {list.view.kind === "loading" && <ListSkeleton />}
+      {list.view.kind === "loading" && <ListSkeleton layout={layout} />}
       {list.view.kind === "error" && <ListLoadError onRetry={list.retry} />}
-      {list.view.kind === "notFound" && <RoleNotFound />}
+      {list.view.kind === "notFound" && <ListRoleNotFound />}
       {loadedData && (
         <LoadedList
           data={loadedData}
@@ -140,23 +141,67 @@ function LoadedList({
   const { role, result } = data;
   const hasCandidates = result !== null && result.totalCount > 0;
   const hasRows = result !== null && result.candidates.length > 0;
+  const activeCount = activeFilterCount(query.filters);
+  // The filter container is closed when the page opens (S4-B32). Invalid filters in the address
+  // (result null) keep it open, so their inline messages are visible (S4-B17); the design shows
+  // no Filters button in that state. It is drawn in its first state with no transition, so a page
+  // that opens with invalid values shows the panel at once.
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const isPanelShown = result === null || isPanelOpen;
+  const filtersButtonRef = useRef<HTMLButtonElement>(null);
   // The panel keeps typed but unapplied values across a refresh, also when the refresh moves the
   // list to another page (S4-E15): only a change of the applied filters or sort remounts it.
   const panelKey = listQueryToSearch({ ...query, page: FIRST_PAGE });
   const detailsHref = (candidateId: string) =>
     `/roles/${roleId}/candidates/${candidateId}${search ? `?${search}` : ""}`;
 
+  // Apply keeps the container open with focus on Apply (product owner decision, replacing the
+  // design's close on Apply). It also stays open after an Apply from invalid address values,
+  // which had opened it by themselves.
+  const keepApplyFocusRef = useRef(false);
+  function applyKeepingOpen(filters: ListFilters, sort: SortOrder) {
+    setIsPanelOpen(true);
+    // New applied values remount the panel (panelKey), which drops the focus: the effect below
+    // gives it back to the new Apply button.
+    keepApplyFocusRef.current = listQueryToSearch({ filters, sort, page: FIRST_PAGE }) !== panelKey;
+    onApply(filters, sort);
+  }
+
+  useEffect(() => {
+    if (!keepApplyFocusRef.current) return;
+    keepApplyFocusRef.current = false;
+    document.getElementById(FILTER_APPLY_ID)?.focus();
+  }, [panelKey]);
+
+  // The inline "Clear filters" disappears once the filters are cleared, so focus moves to Filters.
+  function clearFromCountRow() {
+    filtersButtonRef.current?.focus();
+    onClear();
+  }
+
   return (
     <div className={`tl-enter ${styles.loaded}`}>
-      <ListHeader
-        role={role}
-        totalCount={result?.totalCount ?? null}
-        showRefresh={hasCandidates}
-        isAutoUpdating={isAutoRefreshing}
-        isRefreshing={isRefreshing}
-        hasRefreshFailed={hasRefreshFailed}
-        onRefresh={onRefresh}
-      />
+      <ListHeader roleTitle={role.title}>
+        <CountRow
+          totalCount={result?.totalCount ?? null}
+          filters={
+            hasCandidates
+              ? {
+                  isOpen: isPanelOpen,
+                  activeCount,
+                  onToggle: () => setIsPanelOpen((current) => !current),
+                  onClear: clearFromCountRow,
+                }
+              : null
+          }
+          filtersButtonRef={filtersButtonRef}
+          isAutoUpdating={isAutoRefreshing}
+          isRefreshing={isRefreshing}
+          hasRefreshFailed={hasRefreshFailed}
+          onRefresh={onRefresh}
+          isMobile={layout === "mobile"}
+        />
+      </ListHeader>
       {(result === null || hasCandidates) && (
         <FilterPanel
           key={panelKey}
@@ -165,8 +210,9 @@ function LoadedList({
           isMobile={layout === "mobile"}
           statusWords={STATUS_WORDS}
           sortWords={SORT_WORDS}
-          onApply={onApply}
+          onApply={applyKeepingOpen}
           onClear={onClear}
+          isOpen={isPanelShown}
         />
       )}
       <div aria-busy={isUpdating} className={isUpdating ? styles.updating : undefined}>
@@ -174,19 +220,19 @@ function LoadedList({
         {result !== null && result.totalCount === 0 && <EmptyList role={role} />}
         {hasCandidates && !hasRows && <NoMatches totalCount={result.totalCount} onClear={onClear} />}
         {hasRows && (
-          <div className={layout === "mobile" ? table.mobileList : table.tableCard}>
+          <div className={layout === "mobile" ? rowStyles.mobileList : rowStyles.tableCard}>
             <CandidateRows
               rows={result.candidates}
               layout={layout}
               caption={`Candidates for ${role.title}, ${SORT_WORDS[query.sort].toLowerCase()}`}
               detailsHref={detailsHref}
             />
-            <Pagination
+            <ListPagination
               page={result.page}
               pageCount={result.pageCount}
               matchingCount={result.matchingCount}
               totalCount={result.totalCount}
-              hasActiveFilters={activeFilterCount(query.filters) > 0}
+              hasActiveFilters={activeCount > 0}
               onPage={onPage}
             />
           </div>

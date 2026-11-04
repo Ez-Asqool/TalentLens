@@ -286,12 +286,146 @@
   }
 }
 
+/* ── Collapsible container (S4-B32, D-74) ──────
+   Only with the isOpen prop: a white card that slides and fades in, groups that share one row at
+   the desktop content widths, Sort wrapping first when narrower, stacked groups on mobile.
+
+   Opening and closing. The section is a one-row grid whose row goes from 0fr to 1fr, so the
+   panel's height animates and the content below glides with it: over --tl-dur-panel with the
+   ease-out curve when opening, over --tl-dur-panel-exit with the snappy curve when closing; the
+   row, the opacity, and the translateY share the duration and curve, so they stay in step. This is a
+   named motion exception (NFR-28, product owner decision), the only height animation in the
+   app; the panel itself moves with opacity and a short translateY only. CSS transitions reverse
+   from where they are, so quick toggling never sticks half-way. Closed, the section is
+   visibility hidden once the row has folded (the visibility delay), and inert from the first
+   frame (FilterPanel.tsx). With reduced motion every part changes at once.
+
+   The page's gap above the section is moved inside the clipping box (--filter-panel-offset, set
+   by the page), so the closed section takes no space, the panel's shadow and focus rings are not
+   cut, and the clip ends where the content below begins. */
+.collapsible {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: calc(-1 * var(--filter-panel-offset, 0px));
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--tl-dur-panel-exit) var(--tl-ease-snappy),
+    visibility 0s linear var(--tl-dur-panel-exit);
+}
+
+.collapsible[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--tl-dur-panel) var(--tl-ease-out),
+    visibility 0s;
+}
+
+.clip {
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--filter-panel-offset, 0px) var(--tl-space-1);
+  margin: 0 calc(-1 * var(--tl-space-1)) calc(-1 * var(--filter-panel-offset, 0px));
+}
+
+.collapsible .panel {
+  background: var(--tl-surface);
+  border-color: var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--tl-space-1)));
+  transition:
+    opacity var(--tl-dur-panel-exit) var(--tl-ease-snappy),
+    transform var(--tl-dur-panel-exit) var(--tl-ease-snappy);
+}
+
+.collapsible[data-open] .panel {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--tl-dur-panel) var(--tl-ease-out),
+    transform var(--tl-dur-panel) var(--tl-ease-out);
+}
+
+/* Instant show and hide: tokens.css already drops the height, transform, and visibility
+   transitions; the panel's opacity fade goes too. */
+@media (prefers-reduced-motion: reduce) {
+  .collapsible,
+  .collapsible[data-open],
+  .collapsible .panel,
+  .collapsible[data-open] .panel {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+}
+
+.collapsible .groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--tl-space-2) var(--tl-space-2_5);
+}
+
+.collapsible .dividedGroup,
+.collapsible .group:last-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.collapsible .statusGroup {
+  flex: 2.2 1 calc(var(--tl-space-12) * 3);
+}
+
+.collapsible .scoreGroup {
+  flex: 1 1 calc(var(--tl-space-12) + var(--tl-space-4));
+}
+
+.collapsible .yearsGroup {
+  flex: 1.2 1 calc(var(--tl-space-12) + var(--tl-space-8));
+}
+
+.collapsible .sortGroup {
+  flex: 1.3 1 calc(var(--tl-space-12) + var(--tl-space-8) + var(--tl-space-1));
+}
+
+.collapsible .selectPair {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.collapsible .selectPair > .field:first-child {
+  flex: 1 1 calc(var(--tl-space-12) + var(--tl-space-3));
+}
+
+.collapsible .selectPair > .field:last-child {
+  flex: 1.15 1 calc(var(--tl-space-12) + var(--tl-space-8) - var(--tl-space-0_5));
+}
+
+.collapsible .select,
+.collapsible .input {
+  border-radius: var(--tl-radius-xl);
+}
+
+.collapsible .applyButton,
+.collapsible .clearButton {
+  border-radius: var(--tl-radius-pill);
+}
+
 /* ── Mobile ─────────────────────────────────── */
 @media (max-width: 599px) {
-  .groups {
+  .groups,
+  .collapsible .groups {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--tl-space-2);
     padding: var(--tl-space-2);
+  }
+
+  .collapsible .statusGroup,
+  .collapsible .scoreGroup,
+  .collapsible .yearsGroup,
+  .collapsible .sortGroup {
+    flex: 1 1 100%;
   }
 
   .dividedGroup,

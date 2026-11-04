@@ -77,6 +77,18 @@ async function flushWithFakeTimers() {
   await act(() => vi.advanceTimersByTimeAsync(0));
 }
 
+// The filter container is closed when the page opens (S4-B32).
+function openFilters() {
+  fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+}
+
+// Exactly one h1 in the state, with this name (UI-B10, UI-AC11).
+function expectOneH1(name: string) {
+  const headings = screen.getAllByRole("heading", { level: 1 });
+  expect(headings).toHaveLength(1);
+  expect(headings[0].textContent).toBe(name);
+}
+
 const threeRows = [
   candidateRow({ id: "c-1", name: "Mei Tanaka" }),
   processingRow({ id: "c-2", name: "Jonah Whitfield" }),
@@ -87,7 +99,7 @@ describe("CandidateListPage states", () => {
   it("shows skeleton rows while loading", () => {
     api.listCandidates.mockReturnValue(new Promise(() => {}));
     renderList();
-    expect(screen.getByRole("status").textContent).toBe("Loading candidates");
+    expect(screen.getByRole("heading", { level: 1, name: "Loading candidates" }).getAttribute("aria-busy")).toBe("true");
   });
 
   it("shows each row with name, email, date, status, and the evaluation values (S4-AC2, S4-B2, S4-B16)", async () => {
@@ -96,7 +108,7 @@ describe("CandidateListPage states", () => {
     );
     renderList();
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Senior Backend Engineer" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Candidates" })).toBeTruthy();
     expect(screen.getByText("4 candidates")).toBeTruthy();
     const rows = screen.getAllByRole("row").slice(1);
     const [mei, jonah, sofia, amelie] = rows.map((row) => within(row));
@@ -197,8 +209,7 @@ describe("CandidateListPage states", () => {
     expect(within(cards).getByRole("link").getAttribute("href")).toBe(`${LIST_PATH}/cand-1?status=evaluated&sort=score_asc`);
     expect(screen.queryByRole("table")).toBeNull();
     const toggle = screen.getByRole("button", { name: /Filters/ });
-    expect(toggle.textContent).toContain("1 active");
-    expect(toggle.textContent).toContain("Lowest score first");
+    expect(toggle.textContent).toBe("Filters · 1");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
@@ -237,6 +248,7 @@ describe("filters, sort, and page in the address (S4-B18, S4-B22, S4-AC21, S4-AC
     api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
     renderList("page=3");
     await screen.findByRole("link", { name: "Mei Tanaka" });
+    openFilters();
 
     fireEvent.change(screen.getByLabelText("Fit label"), { target: { value: "possible" } });
     fireEvent.change(screen.getAllByLabelText("Min")[0], { target: { value: "50" } });
@@ -290,6 +302,7 @@ describe("filter validation in the panel (S4-B17, S4-AC22)", () => {
     api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
     renderList();
     await screen.findByRole("link", { name: "Mei Tanaka" });
+    openFilters();
     const [scoreMin, yearsMin] = screen.getAllByLabelText("Min");
     const [scoreMax] = screen.getAllByLabelText("Max");
 
@@ -312,6 +325,7 @@ describe("filter validation in the panel (S4-B17, S4-AC22)", () => {
     api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
     renderList();
     await screen.findByRole("link", { name: "Mei Tanaka" });
+    openFilters();
     const [scoreMin] = screen.getAllByLabelText("Min");
     const [scoreMax] = screen.getAllByLabelText("Max");
 
@@ -652,5 +666,234 @@ describe("refresh while the tab is visible (S4-B6, S4-B27 to S4-B29, S4-AC40 to 
     expect(indicator.textContent).toBe(INDICATOR);
     expect(screen.queryByText(/while candidates are processing/)).toBeNull();
     expect(indicator.closest("[aria-live], [role='status'], [role='alert']")).toBeNull();
+  });
+});
+
+describe("the page header and one h1 in every state (UI-B6, UI-B10, UI-AC7, UI-AC11)", () => {
+  it("shows Candidates as the one h1 with the role title as the context line, and no back link", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    expectOneH1("Candidates");
+    // The context line sits just above the h1 (Page Header "context" variant).
+    expect(screen.getByRole("heading", { level: 1 }).previousElementSibling?.textContent).toBe("Senior Backend Engineer");
+    expect(screen.queryByRole("link", { name: /^Back to/ })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: /breadcrumb/i })).toBeNull();
+  });
+
+  it("has only the hidden busy h1 while loading, beside the skeleton", () => {
+    api.listCandidates.mockReturnValue(new Promise(() => {}));
+    const { container } = renderList();
+
+    expectOneH1("Loading candidates");
+    expect(screen.getByRole("heading", { level: 1 }).className).toContain("visually-hidden");
+    expect(container.querySelectorAll(".tl-skeleton").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Filters/ })).toBeNull();
+  });
+
+  it("keeps the Page Header without the role title in the error state", async () => {
+    api.getRoleContext.mockRejectedValue(new ApiError("network"));
+    api.listCandidates.mockRejectedValue(new ApiError("network"));
+    renderList();
+
+    expect(await screen.findByRole("heading", { level: 2, name: "Candidates couldn’t be loaded" })).toBeTruthy();
+    expectOneH1("Candidates");
+    expect(screen.queryByText("Senior Backend Engineer")).toBeNull();
+  });
+
+  it("has the card's h1 only on Role not found", async () => {
+    api.getRoleContext.mockRejectedValue(new ApiError("not_found"));
+    api.listCandidates.mockRejectedValue(new ApiError("not_found"));
+    renderList();
+
+    await screen.findByText("This role doesn’t exist, or you don’t have access to it.");
+    expectOneH1("Role not found");
+  });
+
+  it("shows the empty state under the Page Header, with no Filters button (S4-E1)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([]));
+    renderList();
+
+    expect(await screen.findByRole("heading", { level: 2, name: "No candidates yet" })).toBeTruthy();
+    expectOneH1("Candidates");
+    expect(screen.getByText("0 candidates")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Filters/ })).toBeNull();
+  });
+
+  it("shows No candidates match under the Page Header, with the Filters button (S4-E14)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([], { totalCount: 12, matchingCount: 0 }));
+    renderList("fit=strong&score_min=90");
+
+    expect(await screen.findByRole("heading", { level: 2, name: "No candidates match" })).toBeTruthy();
+    expectOneH1("Candidates");
+    expect(screen.getByRole("button", { name: "Filters · 2" })).toBeTruthy();
+  });
+
+  it("has one h1 while the filters in the address are invalid", async () => {
+    renderList("score_min=abc");
+
+    await screen.findByText("Fix the filters to see candidates.");
+    expectOneH1("Candidates");
+  });
+});
+
+describe("collapsible filters (S4-B32, S4-B33, S4-AC47 to S4-AC49, D-74)", () => {
+  it("opens closed, also with valid filters in the address, and the button controls the container", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList("status=evaluated&sort=score_desc");
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+
+    const button = screen.getByRole("button", { name: /^Filters/ });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("region", { name: "Filters" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
+
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    const region = screen.getByRole("region", { name: "Filters" });
+    expect(button.getAttribute("aria-controls")).toBe(region.id);
+    expect(within(region).getByRole("button", { name: "Apply" })).toBeTruthy();
+    // The sort stays reachable inside the container.
+    expect((within(region).getByLabelText("Sort") as HTMLSelectElement).value).toBe("score_desc");
+
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("region", { name: "Filters" })).toBeNull();
+    // Closed, it stays mounted (typed values survive, S4-B28) but is inert and hidden from
+    // screen readers; CSS also hides it once it has folded away.
+    const section = document.getElementById(region.id)!.closest("section")!;
+    expect(section.hasAttribute("inert")).toBe(true);
+    expect(section.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("keeps a value typed in the container after it is closed and opened again (S4-B28)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    openFilters();
+
+    fireEvent.change(screen.getAllByLabelText("Min")[0], { target: { value: "70" } });
+    openFilters();
+    openFilters();
+    expect((screen.getAllByLabelText("Min")[0] as HTMLInputElement).value).toBe("70");
+    expect(screen.getByRole("region", { name: "Filters" }).closest("section")!.hasAttribute("inert")).toBe(false);
+  });
+
+  it("shows no count row while the filters in the address are invalid: no count, no Filters, no Refresh (S4-B6, S4-B17)", async () => {
+    renderList("score_min=abc");
+    await screen.findByText("Fix the filters to see candidates.");
+
+    expect(screen.queryByText(/candidates$/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Filters/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Refresh" })).toBeNull();
+    expect(screen.queryByText("Updating automatically")).toBeNull();
+  });
+
+  it("opens by itself with an invalid value in the address, with the inline message shown", async () => {
+    renderList("score_min=abc");
+
+    const region = await screen.findByRole("region", { name: "Filters" });
+    expect(within(region).getByText("Min: Enter a whole number.")).toBeTruthy();
+    // The design shows no Filters button while no list is shown.
+    expect(screen.queryByRole("button", { name: /^Filters/ })).toBeNull();
+  });
+
+  it("reads Filters · 2 with two filters applied and keeps Clear filters next to it while closed", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList("status=evaluated&score_min=60&sort=score_asc");
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+
+    const button = screen.getByRole("button", { name: "Filters · 2" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(navigation.router.push).toHaveBeenCalledWith(`${LIST_PATH}?sort=score_asc`, { scroll: false });
+    expect(document.activeElement).toBe(button);
+
+    // While the container is open, its own Clear filters is the only one.
+    fireEvent.click(button);
+    expect(screen.getAllByRole("button", { name: "Clear filters" })).toHaveLength(1);
+    expect(within(screen.getByRole("region", { name: "Filters" })).getByRole("button", { name: "Clear filters" })).toBeTruthy();
+  });
+
+  it("shows no Clear filters next to the button when no filter is applied", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList("sort=score_desc");
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+
+    expect(screen.getByRole("button", { name: "Filters" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
+  });
+
+  it("stays open on Apply with focus on Apply, also once the new address remounts the panel (product owner decision)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    const { rerender } = renderList();
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    openFilters();
+
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "failed" } });
+    const apply = screen.getByRole("button", { name: "Apply" });
+    apply.focus();
+    fireEvent.click(apply);
+    expect(navigation.router.push).toHaveBeenCalledWith(`${LIST_PATH}?status=failed`, { scroll: false });
+    const button = screen.getByRole("button", { name: /^Filters/ });
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(apply);
+
+    navigateTo(rerender, `${LIST_PATH}?status=failed`);
+    await screen.findByRole("button", { name: "Filters · 1" });
+    expect(screen.getByRole("region", { name: "Filters" })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Apply" }));
+  });
+
+  it("stays open with an invalid value on Apply", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    openFilters();
+
+    fireEvent.change(screen.getAllByLabelText("Max")[0], { target: { value: "120" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(screen.getByRole("region", { name: "Filters" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Filters/ }).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("heads the years filter Years · AI estimate (S4-AC49)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    openFilters();
+
+    expect(screen.getByRole("group", { name: "Years · AI estimate" })).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Years of experience · AI estimate" })).toBeNull();
+  });
+
+  it("puts the Filters button in the count row on mobile and opens the same container (360)", async () => {
+    setScreenWidth(360);
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await screen.findByRole("list", { name: "Candidates" });
+
+    const buttons = screen.getAllByRole("button", { name: /^Filters/ });
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]);
+    expect(screen.getByRole("region", { name: "Filters" })).toBeTruthy();
+  });
+});
+
+describe("rows open the candidate through one stretched link (design: the whole row opens it)", () => {
+  it("has exactly one link per row, with the candidate's name, and no other control in the row", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow(), processingRow()]));
+    renderList();
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+
+    for (const row of screen.getAllByRole("row").slice(1)) {
+      const links = within(row).getAllByRole("link");
+      expect(links).toHaveLength(1);
+      expect(within(row).queryByRole("button")).toBeNull();
+      expect(row.getAttribute("onclick")).toBeNull();
+    }
+    expect(screen.getAllByRole("row")[1].querySelectorAll("a")[0].textContent).toBe("Mei Tanaka");
   });
 });
