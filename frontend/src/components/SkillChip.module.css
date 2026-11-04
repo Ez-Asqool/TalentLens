@@ -63,3 +63,14 @@
     height: var(--tl-control-h-md);
   }
 }
+
+/* While the role form saves: the chip stays, its Remove does nothing. */
+.remove:disabled {
+  color: inherit;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.remove:disabled:hover {
+  background: transparent;
+}

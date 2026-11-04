@@ -33,6 +33,17 @@ describe("SkillChip", () => {
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
 
+  it("disables its Remove button while the form saves", () => {
+    const onRemove = vi.fn();
+    render(<SkillChip skill="Go" kind="required" onRemove={onRemove} isDisabled />);
+
+    const remove = screen.getByRole("button", { name: "Remove Go" }) as HTMLButtonElement;
+    fireEvent.click(remove);
+
+    expect(remove.disabled).toBe(true);
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+
   it("has a small read-only size", () => {
     const { container } = render(<SkillChip skill="Go" kind="required" isSmall />);
 

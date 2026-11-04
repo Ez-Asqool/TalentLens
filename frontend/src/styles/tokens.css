@@ -275,6 +275,12 @@
   --tl-roles-columns: minmax(180px, 1.6fr) minmax(96px, 0.6fr) minmax(104px, 0.6fr) minmax(150px, 1fr) 64px;
   --tl-roles-columns-md: minmax(150px, 1.4fr) 92px 104px minmax(120px, 1fr) 64px;
 
+  /* Create and Edit role (Day 18, Stage B step 6, Create Role.dc.html): design values with no
+     design token of the same value. */
+  --tl-width-form-panel: 340px; /* the sticky overview panel beside the form, from 960 */
+  --tl-stepper-input-w: 84px;   /* the number field between a stepper's minus and plus */
+  --tl-input-size-sm: 16px;     /* text in inputs below 600, so phones do not zoom in */
+
   /* Z-index, bottom to top (UI-B8, D-70): toasts sit under the shell, the drawer, and a dialog's backdrop */
   --tl-z-sticky: 10;
   --tl-z-toast: 20;

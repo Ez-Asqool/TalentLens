@@ -26,6 +26,8 @@ export const GREETING_EVENING_START_HOUR = 18;
 // Spec 2. Roles and criteria.
 export const DEFAULT_MAX_APPLICATIONS = 50;
 export const MAX_APPLICATIONS_LIMIT = 100;
+// The lowest quick value of Maximum applications; the others are the default and the limit.
+export const MAX_APPLICATIONS_QUICK_LOW = 25;
 export const MAX_ROLES_PER_USER = 5;
 export const ROLE_NEARLY_FULL_REMAINING = 5;
 export const ROLE_TITLE_MIN_LENGTH = 2;

@@ -1,4 +1,6 @@
 import { CircleAlert } from "lucide-react";
+import { formatNumber } from "@/lib/numbers";
+import { LENGTH_COUNTER_FROM_SHARE } from "./roleFormIds";
 import styles from "./RoleForm.module.css";
 
 type FieldMessageProps = {
@@ -31,18 +33,32 @@ export function FieldMessage({ id, error, helper, isAnnounced = false }: FieldMe
 }
 
 type LengthCounterProps = {
+  // The id of the hidden text that screen readers get, linked to the field from LENGTH_COUNTER_FROM_SHARE.
   id: string;
   length: number;
   maxLength: number;
-  formatted: string;
 };
 
-// "{n} / {max}", shown near the limit; it turns to the error color above it (S2-E17).
-export function LengthCounter({ id, length, maxLength, formatted }: LengthCounterProps) {
+// "{n} / {max}" inside the field's bottom right corner, always shown as in the design and in the
+// error colour above the limit (S2-E17). It is hidden from screen readers, which would hear it on
+// every change; from LENGTH_COUNTER_FROM_SHARE of the limit, a hidden "{n} / {max} characters" is
+// linked to the field instead (owner decision, Day 18).
+export function LengthCounter({ id, length, maxLength }: LengthCounterProps) {
+  const formatted = `${formatNumber(length)} / ${formatNumber(maxLength)}`;
   return (
-    <span id={id} className={`${styles.counter} ${length > maxLength ? styles.counterOver : ""}`}>
-      {formatted}
-      <span className="visually-hidden"> characters</span>
-    </span>
+    <>
+      <span aria-hidden="true" className={`${styles.counter} ${length > maxLength ? styles.counterOver : ""}`}>
+        {formatted}
+      </span>
+      {isNearLengthLimit(length, maxLength) && (
+        <span id={id} className="visually-hidden">
+          {formatted} characters
+        </span>
+      )}
+    </>
   );
+}
+
+export function isNearLengthLimit(length: number, maxLength: number): boolean {
+  return length >= Math.floor(maxLength * LENGTH_COUNTER_FROM_SHARE);
 }

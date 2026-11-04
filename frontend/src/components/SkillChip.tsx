@@ -13,14 +13,22 @@ type SkillChipProps = {
   onRemove?: () => void;
   // The 22px read-only chip of the overview panel.
   isSmall?: boolean;
+  // The Remove button while the form saves (the role form keeps its values but locks them).
+  isDisabled?: boolean;
 };
 
-export function SkillChip({ skill, kind, onRemove, isSmall = false }: SkillChipProps) {
+export function SkillChip({ skill, kind, onRemove, isSmall = false, isDisabled = false }: SkillChipProps) {
   return (
     <span className={`${styles.chip} ${styles[kind]} ${isSmall ? styles.small : ""} ${onRemove ? styles.removable : ""}`}>
       {skill}
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label={`Remove ${skill}`} className={styles.remove}>
+        <button
+          type="button"
+          onClick={onRemove}
+          disabled={isDisabled}
+          aria-label={`Remove ${skill}`}
+          className={styles.remove}
+        >
           <X aria-hidden="true" size={14} />
         </button>
       )}

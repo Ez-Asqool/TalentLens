@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 // Asks before leaving a form with unsaved changes (S2-E21).
 // - A click on any link of this app (the shell header and sidebar) is stopped and handed to
-//   onLeaveAttempt with its address, so the form can show the Leave dialog.
+//   onLeaveAttempt with its address, so the form can show the discard dialog.
 // - Reloading or closing the tab gets the browser's own prompt (a custom dialog is not allowed).
 // - Known limit: the browser's Back button cannot be held for a custom dialog in the App Router,
 //   so it leaves without asking.
@@ -48,5 +48,8 @@ function inAppLinkTarget(event: MouseEvent): string | null {
   if (!(link instanceof HTMLAnchorElement) || link.target === "_blank") return null;
   const url = new URL(link.href);
   if (url.origin !== window.location.origin) return null;
+  // A link to a place on this page (the error summary, the section steps) does not leave it.
+  const isSamePage = url.pathname === window.location.pathname && url.search === window.location.search;
+  if (isSamePage && url.hash) return null;
   return `${url.pathname}${url.search}${url.hash}`;
 }

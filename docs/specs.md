@@ -69,6 +69,7 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 | `PASSWORD_REQUIRED_CHARACTER_SETS` | 4 sets, listed below the table | Spec 1 | A password needs at least one character from each set. Sign up only (D-46) |
 | `DEFAULT_MAX_APPLICATIONS` | 50 | Spec 2 | Proposed default. Suggested when a role is created; must not exceed `MAX_APPLICATIONS_LIMIT` |
 | `MAX_APPLICATIONS_LIMIT` | 100 | Specs 2, 3, 4 | Proposed default. Hard limit enforced by the backend |
+| `MAX_APPLICATIONS_QUICK_LOW` | 25 | Spec 2 | Proposed default. The lowest quick value of Maximum applications on the role form; the other two are `DEFAULT_MAX_APPLICATIONS` and `MAX_APPLICATIONS_LIMIT` (`docs/design/Create Role.dc.html`, D-69) |
 | `MAX_ROLES_PER_USER` | 5 | Spec 2 | Proposed default |
 | `ROLE_NEARLY_FULL_REMAINING` | 5 | Spec 2 | Proposed default. When an Accepting role has this many applications or fewer left, the dashboard shows "N left" |
 | `ROLE_TITLE_MIN_LENGTH` | 2 | Spec 2 | Proposed default |

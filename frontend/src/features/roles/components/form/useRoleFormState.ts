@@ -35,8 +35,14 @@ export type RoleFormState = {
   // Messages by slot: the form's own check after the first submit, and the backend's
   // fields until the field changes (Stage B note 5).
   messages: Record<string, string>;
-  // Slots with a message, in page order (error summary and first focus).
+  // Slots with a message, in page order (error summary, section error dots).
   errorSlots: string[];
+  // Slots whose value breaks a rule, shown or not yet: a section with one is not done (S2-B22).
+  invalidSlots: string[];
+  // A submit happened since the form was loaded: the error summary may show (S2-B23).
+  isSubmitted: boolean;
+  // The field lost focus: its own errors show from now on (S2-B23).
+  markTouched: (slot: string) => void;
   entryErrors: Partial<Record<SkillListName, string>>;
   setTextField: (field: TextField, value: string) => void;
   addSkill: (list: SkillListName, skill: string) => boolean;
@@ -59,13 +65,23 @@ export function useRoleFormState(savedRole: RoleDetail | null): RoleFormState {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [serverIssues, setServerIssues] = useState<FieldRuleError[]>([]);
   const [entryErrors, setEntryErrors] = useState<Partial<Record<SkillListName, string>>>({});
+  const [touchedSlots, setTouchedSlots] = useState<ReadonlySet<string>>(() => new Set());
 
   const changes = useMemo(() => compareWithSaved(values, savedValues), [values, savedValues]);
+  const ownIssues = useMemo(() => validateRoleForm(values), [values]);
   const messages = useMemo(() => {
-    const issues = isSubmitted ? [...validateRoleForm(values), ...serverIssues] : serverIssues;
-    return fieldErrorMessages(issues, values);
-  }, [isSubmitted, serverIssues, values]);
-  const errorSlots = slotsInPageOrder(values).filter((slot) => messages[slot]);
+    // Before the first submit, a field shows its own errors only once it lost focus (S2-B23).
+    const shownOwn = isSubmitted ? ownIssues : ownIssues.filter((issue) => touchedSlots.has(messageSlot(issue.field)));
+    return fieldErrorMessages([...shownOwn, ...serverIssues], values);
+  }, [isSubmitted, ownIssues, serverIssues, touchedSlots, values]);
+  const ownMessages = useMemo(() => fieldErrorMessages(ownIssues, values), [ownIssues, values]);
+  const pageOrder = slotsInPageOrder(values);
+  const errorSlots = pageOrder.filter((slot) => messages[slot]);
+  const invalidSlots = pageOrder.filter((slot) => messages[slot] || ownMessages[slot]);
+
+  function markTouched(slot: string) {
+    setTouchedSlots((current) => (current.has(slot) ? current : new Set(current).add(slot)));
+  }
 
   function forgetServerIssues(matches: (slot: string) => boolean) {
     setServerIssues((issues) => issues.filter((issue) => !matches(messageSlot(issue.field))));
@@ -115,6 +131,8 @@ export function useRoleFormState(savedRole: RoleDetail | null): RoleFormState {
       customCriteria: current.customCriteria.filter((_, index) => index !== position),
     }));
     forgetServerIssues((slot) => slot.startsWith("custom_criteria"));
+    // The same positions now hold other criteria, which the user has not left yet.
+    setTouchedSlots((current) => new Set([...current].filter((slot) => !slot.startsWith("custom_criteria."))));
   }
 
   function changeCriterion(position: number, part: "name" | "description", value: string) {
@@ -146,6 +164,7 @@ export function useRoleFormState(savedRole: RoleDetail | null): RoleFormState {
     setIsSubmitted(false);
     setServerIssues([]);
     setEntryErrors({});
+    setTouchedSlots(new Set());
   }
 
   return {
@@ -153,6 +172,9 @@ export function useRoleFormState(savedRole: RoleDetail | null): RoleFormState {
     changes,
     messages,
     errorSlots,
+    invalidSlots,
+    isSubmitted,
+    markTouched,
     entryErrors,
     setTextField,
     addSkill,
