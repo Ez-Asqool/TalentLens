@@ -1,0 +1,78 @@
+.ring {
+  position: relative;
+  flex: none;
+  width: var(--tl-ring-size);
+  height: var(--tl-ring-size);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.track,
+.fill {
+  fill: none;
+}
+
+.track {
+  stroke: var(--tl-accent-track);
+}
+
+.fill {
+  stroke: var(--tl-accent-graphic);
+  stroke-linecap: round;
+}
+
+/* Named motion exception (D-65, NFR-28): the stroke fills from empty to the score, once per
+   evaluation. The keyframe has only a start, so it ends at the circle's own offset. Reduced
+   motion turns every animation off (tokens.css), so the ring is drawn full at once. */
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+.fillAnimated {
+  animation: ring-fill var(--tl-dur-ring) var(--tl-ease-out) both;
+}
+
+.text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.number {
+  font-size: var(--tl-ring-number);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: var(--tl-ring-number-track);
+  color: var(--tl-ink-warm);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.outOf {
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+  letter-spacing: var(--tl-ring-unit-track);
+  color: var(--tl-ink-muted);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+@media (max-width: 599px) {
+  .ring {
+    width: var(--tl-ring-size-sm);
+    height: var(--tl-ring-size-sm);
+  }
+
+  .number {
+    font-size: var(--tl-ring-number-sm);
+  }
+}

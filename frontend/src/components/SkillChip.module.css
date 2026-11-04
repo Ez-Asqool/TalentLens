@@ -1,0 +1,65 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--tl-space-4);
+  padding: 0 var(--tl-space-1_5);
+  border-radius: var(--tl-radius-pill);
+  font-size: var(--tl-small-size);
+  font-weight: 600;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.removable {
+  padding-right: 2px;
+}
+
+.small {
+  height: var(--tl-label-h-sm);
+  padding: 0 var(--tl-space-1);
+  font-size: var(--tl-caption-size);
+}
+
+.required {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+}
+
+.preferred {
+  background: var(--tl-brass-tint);
+  color: var(--tl-brass-text);
+}
+
+.remove {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-chip-remove-w);
+  height: var(--tl-space-4);
+  padding: 0;
+  border: none;
+  border-radius: var(--tl-radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+/* The design's "6% ink wash" on hover. */
+.remove:hover {
+  background: color-mix(in srgb, var(--tl-ink) 6%, transparent);
+}
+
+/* Mobile: a 44px chip with a 40px remove target. */
+@media (max-width: 599px) {
+  .chip:not(.small) {
+    height: var(--tl-control-h-md);
+  }
+
+  .remove {
+    width: var(--tl-space-5);
+    height: var(--tl-control-h-md);
+  }
+}

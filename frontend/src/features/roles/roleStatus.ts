@@ -1,8 +1,9 @@
 import type { RoleStatus } from "./types";
 
+// The interface says "Paused"; the API and the database keep the value `disabled` (S2-B18, D-67).
 export const ROLE_STATUS_WORDS: Record<RoleStatus, string> = {
   accepting: "Accepting",
-  disabled: "Disabled",
+  disabled: "Paused",
   full: "Full",
 };
 

@@ -1,0 +1,208 @@
+/* Placement (UI-B8, D-70). Desktop: centred at the top of the viewport, under the header and the
+   shell gap; the stack is fixed to the viewport, so it is centred on it whatever the sidebar does,
+   and a toast of --tl-width-toast stays clear of the sidebar. Tablet and phone: at the bottom of
+   the content, full width minus the gutter, lifted above a floating action bar. The z-index keeps
+   toasts under the shell, the drawer, and a dialog's backdrop. */
+.stack {
+  position: fixed;
+  top: calc(var(--tl-topbar) + var(--tl-shell-gap));
+  right: 0;
+  left: 0;
+  z-index: var(--tl-z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+  padding: 0 var(--tl-gutter-lg);
+  pointer-events: none;
+  --tl-toast-from: translateY(calc(-1 * var(--tl-rise)));
+}
+
+.toast {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  gap: var(--tl-space-1_5);
+  width: 100%;
+  max-width: var(--tl-width-toast);
+  /* The bottom padding leaves room for the 3px progress bar. */
+  padding: var(--tl-space-1_75) var(--tl-control-h-md) calc(var(--tl-space-1_75) + 3px) var(--tl-space-2);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-xl);
+  box-shadow: var(--tl-shadow-3);
+  color: var(--tl-ink);
+  pointer-events: auto;
+  /* Opacity and a short move (NFR-28); the duration comes from TOAST_ENTER_MILLISECONDS. */
+  animation: toast-enter var(--tl-toast-enter) var(--tl-ease-out) both;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: var(--tl-toast-from);
+  }
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-toast-icon);
+  height: var(--tl-toast-icon);
+  border-radius: 50%;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: 600;
+}
+
+.body {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.address {
+  font-family: var(--tl-font-mono);
+  font-size: var(--tl-caption-size);
+}
+
+.dismiss {
+  position: absolute;
+  top: var(--tl-space-1);
+  right: var(--tl-space-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-4);
+  height: var(--tl-space-4);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tl-ink-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.dismiss:hover {
+  background: var(--tl-surface-alt);
+  color: var(--tl-ink);
+}
+
+/* Starts full and shrinks from the right with scaleX over the lifetime (UI-B9). Paused with the
+   timer while the toast is hovered or focused. Reduced motion stops the animation (tokens.css):
+   the bar stays still and the timer still runs. */
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  transform-origin: left;
+  animation: toast-progress var(--tl-toast-lifetime) linear both;
+}
+
+.toast[data-held] .progress {
+  animation-play-state: paused;
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Kinds (the design's Toast Stack): icon tile tint and colour, and the bar colour. */
+.success .icon {
+  background: var(--tl-success-tint);
+  color: var(--tl-success);
+}
+
+.success .progress {
+  background: var(--tl-success);
+}
+
+.error .icon {
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+}
+
+.error .progress {
+  background: var(--tl-error);
+}
+
+.full .icon {
+  background: var(--tl-brass-tint);
+  color: var(--tl-brass-text);
+}
+
+.paused .icon {
+  background: var(--tl-stone-tint);
+  color: var(--tl-fit-weak-fg);
+}
+
+.notice .icon {
+  background: var(--tl-surface-alt);
+  color: var(--tl-ink-muted);
+}
+
+.full .progress,
+.paused .progress,
+.notice .progress {
+  background: var(--tl-brass-text);
+}
+
+/* Tablet and phone: the bottom of the content, newest nearest the bottom edge. --tl-shell-left is
+   set by the app shell at run time (the content's left edge); --tl-toast-bar-clearance by the
+   stack when a floating action bar is shown. */
+@media (max-width: 959px) {
+  .stack {
+    top: auto;
+    bottom: max(var(--tl-space-2), calc(var(--tl-toast-bar-clearance, 0px) + var(--tl-space-1_5)));
+    left: var(--tl-shell-left, 0px);
+    flex-direction: column-reverse;
+    padding: 0 var(--tl-gutter-md);
+    --tl-toast-from: translateY(var(--tl-rise));
+  }
+
+  .toast {
+    max-width: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .stack {
+    padding: 0 var(--tl-gutter-sm);
+  }
+
+  .toast {
+    padding-right: calc(var(--tl-control-h-md) + var(--tl-space-1));
+  }
+
+  .dismiss {
+    top: 2px;
+    right: 2px;
+    width: var(--tl-control-h-md);
+    height: var(--tl-control-h-md);
+  }
+}

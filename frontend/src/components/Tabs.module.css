@@ -1,0 +1,125 @@
+/* --tl-tab-count and --tl-tab-index are set inline by Tabs.tsx. The pill and the active segment
+   are one column wide and move by whole columns (column width plus the gap) with transform only
+   (NFR-28). */
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+  --tl-tab-gap: var(--tl-space-0_5);
+  /* The percentages resolve where the variables are used: against the tab list for the width,
+     against the moving element itself for the shift. */
+  --tl-tab-column: calc((100% - (var(--tl-tab-count) - 1) * var(--tl-tab-gap)) / var(--tl-tab-count));
+  --tl-tab-shift: translateX(calc(var(--tl-tab-index) * (100% + var(--tl-tab-gap))));
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+}
+
+.list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--tl-tab-count), minmax(0, 1fr));
+  gap: var(--tl-tab-gap);
+}
+
+.pillTrack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  width: var(--tl-tab-column);
+  height: 100%;
+  transform: var(--tl-tab-shift);
+  transition: transform var(--tl-dur-tab) var(--tl-ease-out);
+  pointer-events: none;
+}
+
+.pill {
+  width: min(100%, var(--tl-tab-pill-max));
+  height: 100%;
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-surface);
+  box-shadow: var(--tl-shadow-pill);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  height: var(--tl-control-h);
+  padding: 0 var(--tl-space-0_5);
+  border: none;
+  border-radius: var(--tl-radius-pill);
+  background: transparent;
+  color: var(--tl-ink-muted);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-small-size);
+  font-weight: var(--tl-h4-weight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--tl-dur-micro) var(--tl-ease-snappy),
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.tab:hover {
+  background: color-mix(in srgb, var(--tl-surface) 55%, transparent);
+  color: var(--tl-ink);
+}
+
+.selected,
+.selected:hover {
+  background: transparent;
+  color: var(--tl-accent);
+}
+
+.segments {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--tl-tab-count), minmax(0, 1fr));
+  gap: var(--tl-tab-gap);
+  height: var(--tl-space-0_5);
+}
+
+.segment {
+  border-radius: 2px;
+  background: var(--tl-seg-track);
+}
+
+.activeSegment {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tl-tab-column);
+  height: 100%;
+  border-radius: 2px;
+  background: var(--tl-accent-graphic);
+  transform: var(--tl-tab-shift);
+  transition: transform var(--tl-dur-tab) var(--tl-ease-out);
+}
+
+/* tl-rise (motion.css): opacity and a short rise over --tl-dur-dialog, as the design's tl-rise-in. */
+.panelEnter {
+  animation: tl-rise var(--tl-dur-dialog) var(--tl-ease-out) backwards;
+}
+
+@media (max-width: 959px) {
+  .tab {
+    height: var(--tl-control-h-md);
+  }
+}
+
+@media (max-width: 599px) {
+  .tabs {
+    gap: var(--tl-space-2);
+  }
+
+  .tab {
+    padding: 0 2px;
+    font-size: var(--tl-caption-size);
+  }
+}

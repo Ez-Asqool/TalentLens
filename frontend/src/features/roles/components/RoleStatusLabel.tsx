@@ -1,11 +1,12 @@
-import { CirclePause, DoorOpen, Users, type LucideIcon } from "lucide-react";
-import { StatusLabel } from "@/components/StatusLabel";
+import { CirclePause, Inbox, Users, type LucideIcon } from "lucide-react";
+import { StatusLabel, type StatusTone } from "@/components/StatusLabel";
 import { ROLE_STATUS_WORDS } from "../roleStatus";
 import type { RoleStatus } from "../types";
 
-const STATUS_APPEARANCE: Record<RoleStatus, { icon: LucideIcon; tone: "default" | "muted" | "brass" }> = {
-  accepting: { icon: DoorOpen, tone: "default" },
-  disabled: { icon: CirclePause, tone: "muted" },
+// One hue per status (the design's "Role status"): Accepting green, Paused stone, Full brass.
+const STATUS_APPEARANCE: Record<RoleStatus, { icon: LucideIcon; tone: StatusTone }> = {
+  accepting: { icon: Inbox, tone: "success" },
+  disabled: { icon: CirclePause, tone: "stone" },
   full: { icon: Users, tone: "brass" },
 };
 

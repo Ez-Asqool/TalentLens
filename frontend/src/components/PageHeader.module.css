@@ -1,0 +1,83 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--tl-space-2);
+}
+
+/* Shrinks and wraps so the actions never overlap it (the design's "Actions" rule). */
+.titleBlock {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--tl-space-0_75);
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--tl-space-1);
+}
+
+.back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  min-height: var(--tl-space-4);
+  margin: 0 0 var(--tl-space-0_5) calc(-1 * var(--tl-space-1));
+  padding: 0 var(--tl-space-1);
+  border-radius: var(--tl-radius-pill);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+  text-decoration: none;
+  transition: color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.back:hover {
+  color: var(--tl-accent);
+}
+
+.context {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: 600;
+  color: var(--tl-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Long role titles wrap, never truncate (the design's "Title" rule). */
+.title {
+  margin: 0;
+  font-family: var(--tl-font-title);
+  font-size: var(--tl-title-size-lg);
+  line-height: var(--tl-title-lh-lg);
+  font-weight: 600;
+  letter-spacing: var(--tl-title-track);
+  color: var(--tl-accent);
+  font-variant-numeric: var(--tl-numeric);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+@media (max-width: 959px) {
+  .title {
+    font-size: var(--tl-title-size-md);
+    line-height: var(--tl-title-lh-md);
+  }
+}
+
+@media (max-width: 599px) {
+  .title {
+    font-size: var(--tl-title-size-sm);
+    line-height: var(--tl-title-lh-sm);
+  }
+
+  .back {
+    min-height: var(--tl-control-h-md);
+  }
+}

@@ -13,10 +13,10 @@
 
 .input {
   width: 100%;
-  height: var(--tl-control-h);
-  padding: 0 var(--tl-space-1_5);
+  height: var(--tl-control-h-md);
+  padding: 0 var(--tl-space-1_75);
   border: 1px solid var(--tl-border-control);
-  border-radius: var(--tl-radius-sm);
+  border-radius: var(--tl-radius-xl);
   background: var(--tl-surface);
   color: var(--tl-text);
   font-family: var(--tl-font-sans);
@@ -27,7 +27,7 @@
   border-color: var(--tl-error);
 }
 
-/* Inputs show focus with an emerald border and a tint halo instead of the outline (D-42). */
+/* Inputs show focus with an accent border and a tint halo instead of the outline (D-64). */
 .input:focus,
 .input:focus-visible {
   outline: none;

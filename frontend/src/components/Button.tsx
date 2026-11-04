@@ -6,9 +6,13 @@ import styles from "./Button.module.css";
 type ButtonProps = {
   // "dangerOutline": a destructive action that opens a confirmation (Delete candidate, Spec 4).
   // "accentOutline": a second accent action next to a filled one (Open PDF on mobile, Spec 4).
-  variant: "primary" | "secondary" | "danger" | "dangerOutline" | "accentOutline";
+  // "text": a quiet action with no fill or border (View criteria, Cancel in the role form).
+  variant: "primary" | "secondary" | "danger" | "dangerOutline" | "accentOutline" | "text";
   icon?: LucideIcon;
+  // With isIconOnly, the children are the button's name for screen readers and are not shown.
   children: ReactNode;
+  // A round button that shows only its icon (the design's 40px pill, 48px on mobile).
+  isIconOnly?: boolean;
   href?: string;
   onClick?: () => void;
   type?: "button" | "submit";
@@ -37,6 +41,7 @@ export function Button({
   variant,
   icon: Icon,
   children,
+  isIconOnly = false,
   href,
   onClick,
   type = "button",
@@ -56,12 +61,12 @@ export function Button({
       {LeadingIcon && (
         <LeadingIcon aria-hidden="true" size={16} className={isBusy ? "tl-spin" : undefined} />
       )}
-      {children}
+      {isIconOnly ? <span className="visually-hidden">{children}</span> : children}
     </>
   );
   const sizeClasses = `${isFullWidth ? styles.fullWidth : ""} ${isSmall ? styles.small : ""} ${
     hasTabletTouchTarget ? styles.tabletTouch : ""
-  }`;
+  } ${isIconOnly ? styles.iconOnly : ""}`;
   const initialFocus = isInitialFocus ? { "data-autofocus": "" } : {};
 
   if (unavailableReasonId) {

@@ -1,14 +1,23 @@
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: var(--tl-space-0_5);
-  height: var(--tl-space-3);
-  padding: 0 var(--tl-space-1_5) 0 var(--tl-space-1);
+  gap: var(--tl-space-0_75);
+  height: var(--tl-label-h);
+  padding: 0 var(--tl-space-1_25) 0 var(--tl-space-1);
   border-radius: var(--tl-radius-pill);
   font-size: var(--tl-caption-size);
   font-weight: var(--tl-h4-weight);
   line-height: 1;
   white-space: nowrap;
+}
+
+.small {
+  height: var(--tl-label-h-sm);
+  padding: 0 var(--tl-space-1) 0 var(--tl-space-0_75);
+}
+
+.icon {
+  flex: none;
 }
 
 .strong {

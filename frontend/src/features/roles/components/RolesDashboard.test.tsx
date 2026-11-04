@@ -34,7 +34,7 @@ describe("RolesDashboard (S2-B1)", () => {
     expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
       "Product Designer. Accepting. 47 of 50 applications, 3 left. Created 2 Oct 2026.",
       "Data Analyst. Full. 50 of 50 applications. Created 2 Oct 2026.",
-      "Support Lead. Disabled. 12 of 40 applications. Created 2 Oct 2026.",
+      "Support Lead. Paused. 12 of 40 applications. Created 2 Oct 2026.",
     ]);
     expect(rows[0].getAttribute("href")).toBe("/roles/a");
     expect(screen.getByText("3 of 5 roles")).toBeTruthy();

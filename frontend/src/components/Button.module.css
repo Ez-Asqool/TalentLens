@@ -1,21 +1,28 @@
+/* The design's Button (TalentLens Design System, "Button"): a pill, 40px on desktop and 48px on
+   mobile. Hover changes colours over --tl-dur-micro and press scales (NFR-28, D-65). */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--tl-space-1);
   height: var(--tl-control-h);
-  padding: 0 var(--tl-space-2);
+  padding: 0 var(--tl-button-pad-x);
   border: 1px solid transparent;
-  border-radius: var(--tl-radius-sm);
+  border-radius: var(--tl-radius-pill);
   font-family: var(--tl-font-sans);
   font-size: var(--tl-body-size);
   font-weight: 600;
   line-height: 1;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    border-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    color var(--tl-dur-micro) var(--tl-ease-snappy),
+    transform var(--tl-dur-press) var(--tl-ease-snappy);
 }
 
-/* Colors change at once on hover: D-42 animates only transform and opacity. */
 .primary,
 .primary:hover {
   color: var(--tl-text-on-accent);
@@ -38,12 +45,12 @@
 
 .secondary {
   background: var(--tl-surface);
-  border-color: var(--tl-border);
+  border-color: var(--tl-border-control);
 }
 
 .secondary:hover {
-  background: var(--tl-surface-alt);
-  border-color: var(--tl-border-control);
+  background: var(--tl-surface-hover);
+  border-color: var(--tl-ink-muted);
 }
 
 .danger,
@@ -90,24 +97,42 @@
   background: var(--tl-accent-tint);
 }
 
+.text {
+  background: transparent;
+  color: var(--tl-accent);
+}
+
+.text:hover {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent-hover);
+}
+
 .small {
   font-size: var(--tl-small-size);
 }
 
+.iconOnly {
+  width: var(--tl-control-h);
+  padding: 0;
+}
+
 .unavailable {
-  background: var(--tl-stone-tint);
-  border-color: var(--tl-stone-tint);
+  background: var(--tl-surface-alt);
+  border-color: var(--tl-border);
   color: var(--tl-ink-disabled);
   cursor: not-allowed;
 }
 
-/* A busy button keeps its colors (Spec 1 "Loading" state); only the pointer changes. A button
-   disabled for another reason (Cancel while a dialog's request runs) reads as unavailable. */
+/* A busy button keeps its colours (the design's "Loading" state); only the pointer changes. It
+   stays `disabled`, because Specs 1 to 4 ask for a disabled button while a request runs (S1-E6,
+   S3-E15). A button disabled for another reason (Cancel while a dialog's request runs) reads as
+   unavailable. */
 .button:disabled {
   cursor: not-allowed;
 }
 
-.secondary:disabled {
+.secondary:disabled,
+.text:disabled {
   color: var(--tl-ink-disabled);
 }
 
@@ -119,6 +144,10 @@
   .tabletTouch {
     height: var(--tl-control-h-lg);
   }
+
+  .tabletTouch.iconOnly {
+    width: var(--tl-control-h-lg);
+  }
 }
 
 /* Mobile: full-width buttons with the 48px touch target. */
@@ -126,5 +155,9 @@
   .button {
     width: 100%;
     height: var(--tl-control-h-lg);
+  }
+
+  .iconOnly {
+    width: var(--tl-control-h-lg);
   }
 }

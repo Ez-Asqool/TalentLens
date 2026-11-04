@@ -53,3 +53,9 @@ export const MAX_EVALUATIONS_PER_CANDIDATE = 5;
 // Spec 7. Comparison.
 export const MIN_COMPARE_CANDIDATES = 2;
 export const MAX_COMPARE_CANDIDATES = 4;
+
+// Shared interface rules. Toasts (UI-B9, D-70). TOAST_LIFETIME_SECONDS is the single source of
+// truth for the lifetime and the progress bar; the token --tl-dur-toast only documents the design.
+export const TOAST_ENTER_MILLISECONDS = 280;
+export const TOAST_LIFETIME_SECONDS = 10;
+export const MAX_VISIBLE_TOASTS = 3;

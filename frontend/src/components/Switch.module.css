@@ -1,35 +1,36 @@
+/* The design's Switch: a 44 x 24 pill track, a round white thumb 2px inside it. */
 .switch {
   position: relative;
   flex: none;
-  width: var(--tl-space-5);
+  width: var(--tl-control-h-md);
   height: var(--tl-space-3);
   padding: 0;
-  border: 1px solid var(--tl-border-control);
-  border-radius: var(--tl-radius-sm);
-  background: var(--tl-stone-tint);
+  border: none;
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-border-control);
   cursor: pointer;
+  transition: background-color var(--tl-dur-micro) var(--tl-ease-snappy);
 }
 
-/* The thumb is the 16px step minus the 1px border on each side (architecture section 10). */
 .thumb {
   position: absolute;
-  top: var(--tl-space-0_5);
-  left: var(--tl-space-0_5);
-  width: calc(var(--tl-space-2) - 2px);
-  height: calc(var(--tl-space-2) - 2px);
-  border-radius: var(--tl-radius-xs);
-  background: var(--tl-text-secondary);
+  top: 2px;
+  left: 2px;
+  width: calc(var(--tl-space-2) + var(--tl-space-0_5));
+  height: calc(var(--tl-space-2) + var(--tl-space-0_5));
+  border-radius: 50%;
+  background: var(--tl-surface);
+  box-shadow: var(--tl-shadow-pill);
   transition: transform var(--tl-dur-micro) var(--tl-ease-out);
 }
 
 .on {
-  border-color: var(--tl-accent);
   background: var(--tl-accent);
 }
 
+/* The thumb travels the track width minus its own width and the two 2px insets: 20px. */
 .on .thumb {
-  background: var(--tl-surface);
-  transform: translateX(var(--tl-space-2));
+  transform: translateX(calc(var(--tl-space-2) + var(--tl-space-0_5)));
 }
 
 .switch[aria-busy="true"] {

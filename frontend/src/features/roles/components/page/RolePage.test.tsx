@@ -97,10 +97,10 @@ describe("RolePage states", () => {
     expect(screen.getByText("Select the link and copy it.")).toBeTruthy();
   });
 
-  it("shows Disabled with the link still shown", async () => {
+  it("shows Paused with the link still shown", async () => {
     await renderRole(roleDetail({ acceptingApplications: false, status: "disabled" }));
 
-    expect(within(linkCard()).getByText("Disabled")).toBeTruthy();
+    expect(within(linkCard()).getByText("Paused")).toBeTruthy();
     expect(within(linkCard()).getByText("Applications are turned off. The link shows the closed page.")).toBeTruthy();
     expect(within(linkCard()).getByText(/\/apply\/k7Q2mX9pR4$/)).toBeTruthy();
     expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("false");
@@ -122,12 +122,12 @@ describe("RolePage states", () => {
     expect(screen.getByText("On, but the role is full. Raise the maximum to accept more.")).toBeTruthy();
   });
 
-  it("shows Disabled for a role that is disabled and full (S2-AC10)", async () => {
+  it("shows Paused for a role that is paused and full (S2-AC10)", async () => {
     await renderRole(
       roleDetail({ candidateCount: 50, acceptingApplications: false, status: "disabled" }),
     );
 
-    expect(within(linkCard()).getByText("Disabled")).toBeTruthy();
+    expect(within(linkCard()).getByText("Paused")).toBeTruthy();
     expect(within(linkCard()).queryByText("Full")).toBeNull();
     expect(
       within(linkCard()).getByText(

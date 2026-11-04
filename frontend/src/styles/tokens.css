@@ -217,6 +217,26 @@
   --tl-shell-gap: 16px;         /* sidebar distance under the header */
   --tl-shell-bottom: 20px;      /* sidebar distance above the bottom edge */
 
+  /* Shared components (Day 18, Stage B step 2): design values with no design token and no exact
+     token sum. 1px to 3px borders and bars stay literals, as before. */
+  --tl-space-0_75: 6px;         /* label gap, Page Header gap, label padding of a small pill */
+  --tl-space-1_25: 10px;        /* status and fit label right padding */
+  --tl-space-1_75: 14px;        /* input side padding, toast top padding */
+  --tl-control-h-md: 44px;      /* inputs; tabs, toast Dismiss, skill chips, back link below 960 or 600 */
+  --tl-button-pad-x: 18px;      /* button side padding */
+  --tl-label-h: 26px;           /* status and fit labels */
+  --tl-label-h-sm: 22px;        /* small status and fit labels (tables, timeline rows) */
+  --tl-chip-remove-w: 28px;     /* the remove target of a skill chip, desktop */
+  --tl-toast-icon: 28px;        /* the round icon tile of a toast */
+  --tl-ring-size: 120px;        /* score ring, from 600 */
+  --tl-ring-size-sm: 104px;     /* score ring, below 600 */
+  --tl-ring-number: 38px;       /* the score inside the ring, from 600 */
+  --tl-ring-number-sm: 34px;    /* the score inside the ring, below 600 */
+  --tl-ring-number-track: -0.03em; /* letter spacing of the score inside the ring */
+  --tl-ring-unit-track: 0.04em; /* letter spacing of "/ 100" under the score */
+  --tl-tab-pill-max: 168px;     /* widest selected-tab pill */
+  --tl-title-track: -0.02em;    /* page title (h1) letter spacing */
+
   /* Z-index, bottom to top (UI-B8, D-70): toasts sit under the shell, the drawer, and a dialog's backdrop */
   --tl-z-sticky: 10;
   --tl-z-toast: 20;

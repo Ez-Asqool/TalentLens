@@ -11,20 +11,27 @@ export const FIT_WORDS: Record<FitLabelCode, string> = {
   weak: "Weak match",
 };
 
+// The small label of tables and timeline rows says only the first word (the design).
+export const FIT_SHORT_WORDS: Record<FitLabelCode, string> = {
+  strong: "Strong",
+  possible: "Possible",
+  weak: "Weak",
+};
+
 const FIT_ICONS: Record<FitLabelCode, LucideIcon> = {
   strong: CircleCheck,
   possible: CircleDot,
   weak: CircleMinus,
 };
 
-// A pill with an icon and the words, never color alone (NFR-24). "Weak match" is neutral, not red
-// (D-42). Shown by the candidate list and the evaluation panel (Specs 4 and 5).
-export function FitLabel({ fit }: { fit: FitLabelCode }) {
+// A tinted pill with an icon and the words, never color alone (NFR-24). "Weak match" is neutral
+// stone, not red (D-64). Shown by the lists, the evaluation panel, and the comparison.
+export function FitLabel({ fit, isSmall = false }: { fit: FitLabelCode; isSmall?: boolean }) {
   const Icon = FIT_ICONS[fit];
   return (
-    <span className={`${styles.pill} ${styles[fit]}`}>
-      <Icon aria-hidden="true" size={14} />
-      {FIT_WORDS[fit]}
+    <span className={`${styles.pill} ${styles[fit]} ${isSmall ? styles.small : ""}`}>
+      <Icon aria-hidden="true" size={14} className={styles.icon} />
+      {isSmall ? FIT_SHORT_WORDS[fit] : FIT_WORDS[fit]}
     </span>
   );
 }

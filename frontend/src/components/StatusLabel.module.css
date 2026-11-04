@@ -1,51 +1,62 @@
 .label {
   display: inline-flex;
   align-items: center;
-  gap: var(--tl-space-0_5);
-  height: 26px;
-  padding: 0 var(--tl-space-1);
-  border: 1px solid transparent;
-  border-radius: var(--tl-radius-xs);
-  font-size: var(--tl-small-size);
-  font-weight: 500;
+  gap: var(--tl-space-0_75);
+  height: var(--tl-label-h);
+  padding: 0 var(--tl-space-1_25) 0 var(--tl-space-1);
+  border-radius: var(--tl-radius-pill);
+  font-size: var(--tl-caption-size);
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
 }
 
-.default {
+.small {
+  height: var(--tl-label-h-sm);
+  padding: 0 var(--tl-space-1) 0 var(--tl-space-0_75);
+}
+
+.icon {
+  flex: none;
+}
+
+/* A fact about the system: a white pill on a soft shadow. */
+.plain {
   background: var(--tl-surface);
-  border-color: var(--tl-border);
+  box-shadow: var(--tl-shadow-1);
   color: var(--tl-text);
 }
 
-.default .icon {
-  color: var(--tl-accent);
+.plain .icon {
+  color: var(--tl-status-done-fg);
 }
 
-.muted {
-  background: var(--tl-surface-alt);
-  border-color: var(--tl-border);
-  color: var(--tl-text-secondary);
+.success {
+  background: var(--tl-success-tint);
+  color: var(--tl-success);
+}
+
+.stone {
+  background: var(--tl-stone-tint);
+  color: var(--tl-fit-weak-fg);
+}
+
+.brass {
+  background: var(--tl-brass-tint);
+  color: var(--tl-brass-text);
 }
 
 .error {
   background: var(--tl-status-failed-bg);
-  border-color: var(--tl-status-failed-bg);
   color: var(--tl-status-failed-fg);
 }
 
+/* Opacity and scale only (tl-pulse in motion.css); still under reduced motion (tokens.css). */
 .pulse {
   flex: none;
   width: var(--tl-size-pulse-dot);
   height: var(--tl-size-pulse-dot);
   border-radius: 50%;
-  background: var(--tl-accent);
+  background: var(--tl-accent-graphic);
   animation: tl-pulse var(--tl-dur-pulse) var(--tl-ease-snappy) infinite;
-}
-
-/* No border: the tint, icon, and word are enough (owner decision, Day 6). */
-.brass {
-  background: var(--tl-brass-tint);
-  color: var(--tl-brass-text);
-  font-weight: 600;
 }
