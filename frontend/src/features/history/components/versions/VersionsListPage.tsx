@@ -18,6 +18,7 @@ import { HistoryHeader } from "../HistoryHeader";
 import { HistoryMarker } from "../HistoryMarker";
 import shell from "../History.module.css";
 import styles from "./VersionsList.module.css";
+import { useHideShellPlace } from "@/components/ShellContext";
 
 const SKELETON_ROWS = 4;
 
@@ -48,8 +49,6 @@ function LoadedVersions({ roleId, list }: { roleId: string; list: VersionList })
     <div className={`tl-enter ${shell.stack}`}>
       <HistoryHeader
         overline="History"
-        backLabel="Back to role"
-        backHref={`/roles/${roleId}`}
         title={<h1 className={shell.title}>{list.roleTitle}</h1>}
       >
         <span className={shell.meta}>{versionsText(list.versions.length)}</span>
@@ -93,6 +92,7 @@ function VersionRow({ roleId, version, layout }: { roleId: string; version: Vers
 }
 
 function VersionsLoadError({ onRetry }: { onRetry: () => void }) {
+  useHideShellPlace();
   return (
     <StateBlock
       icon={TriangleAlert}

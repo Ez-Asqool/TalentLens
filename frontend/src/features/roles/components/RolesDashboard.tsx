@@ -2,6 +2,7 @@
 
 import { Briefcase, Plus, RefreshCw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/Button";
+import { useHideShellPlace } from "@/components/ShellContext";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
 import { MAX_ROLES_PER_USER } from "@/lib/constants";
@@ -20,6 +21,7 @@ export function RolesDashboard() {
 
   const roles = loadState.kind === "loaded" ? loadState.data : [];
   const hasRoles = roles.length > 0;
+  useHideShellPlace(loadState.kind === "error" || loadState.kind === "notFound");
 
   return (
     <div className={styles.page}>

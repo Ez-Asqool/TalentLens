@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { CirclePause, DoorOpen, RefreshCw, TriangleAlert } from "lucide-react";
+import { useShellRefresh } from "@/components/ShellContext";
 import { useToast } from "@/components/Toast";
 import { ApiError, SessionExpiredError, UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
 import { useLoader } from "@/lib/useLoader";
@@ -44,6 +45,8 @@ type LoadedRolePageProps = {
 function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePageProps) {
   const router = useRouter();
   const showToast = useToast();
+  // The sidebar shows the role and its status mark (UI-B2).
+  const refreshSidebar = useShellRefresh();
   const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
   const [busyAction, setBusyAction] = useState<"switch" | "dialog" | null>(null);
   const [hasDialogFailed, setHasDialogFailed] = useState(false);
@@ -82,6 +85,7 @@ function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePagePr
       async () => {
         const changed = await setAcceptingApplications(role.id, turnOn);
         onRoleChanged(changed);
+        refreshSidebar();
         showToast(toggleToast(changed, turnOn));
       },
       () => showToast({ title: UNEXPECTED_ERROR_MESSAGE, icon: TriangleAlert, tone: "muted" }),
@@ -95,6 +99,7 @@ function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePagePr
         const changed = await regeneratePublicToken(role.id);
         setOpenDialog(null);
         onRoleChanged(changed);
+        refreshSidebar();
         showToast({ title: "New link created", body: "The previous link now shows the closed page.", icon: RefreshCw });
       },
       () => setHasDialogFailed(true),
@@ -106,6 +111,7 @@ function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePagePr
       "dialog",
       async () => {
         const deletedCandidates = await deleteRole(role.id);
+        refreshSidebar();
         showToast({
           title: "Role deleted",
           body:

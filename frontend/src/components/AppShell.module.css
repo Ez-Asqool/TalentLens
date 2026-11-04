@@ -1,0 +1,307 @@
+/* The app shell (UI-B1 to UI-B7, D-71, App Shell.dc.html). The window scrolls; the header and
+   the sidebar are fixed over it. --tl-shell-left (the content's left edge) and --tl-shell-top are
+   run-time variables the shell sets for its children, not tokens: the toast stack reads
+   --tl-shell-left below 960px. */
+
+.shell {
+  --tl-shell-top: var(--tl-topbar);
+  --tl-shell-left: calc(var(--tl-shell-inset) + var(--tl-shell-rail));
+  min-height: 100vh;
+  padding-top: var(--tl-shell-top);
+  background: var(--tl-canvas);
+}
+
+.shell[data-layout="desktop"][data-sidebar="expanded"] {
+  --tl-shell-left: calc(var(--tl-shell-inset) + var(--tl-shell-width));
+}
+
+.shell[data-layout="mobile"] {
+  --tl-shell-left: 0px;
+}
+
+/* ── Content ── The left offset follows the pinned desktop sidebar. This transition is the second
+   named motion exception (UI-B7, NFR-28, D-71) and lives only here; the reduced-motion rule of
+   tokens.css drops margin from the transitioned properties, so the change is instant there. */
+
+.content {
+  min-width: 0;
+  margin-left: var(--tl-shell-left);
+}
+
+.shell[data-layout="desktop"] .content {
+  transition: margin-left var(--tl-dur-tab) var(--tl-ease-out);
+}
+
+/* ── Header: full width, the brand left, the account menu at the content gutter ── */
+
+.header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: var(--tl-z-shell);
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-4);
+  height: var(--tl-topbar);
+  padding: 0 var(--tl-gutter-lg) 0 var(--tl-space-3);
+  background: var(--tl-canvas);
+  border-bottom: 1px solid var(--tl-card-edge);
+}
+
+.shell[data-layout="tablet"] .header {
+  padding-right: var(--tl-gutter-md);
+}
+
+.shell[data-layout="mobile"] .header {
+  gap: var(--tl-space-1);
+  padding: 0 var(--tl-gutter-sm);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.menuButton {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-control-h-md);
+  height: var(--tl-control-h-md);
+  margin-right: calc(-1 * var(--tl-space-0_75));
+  border: 1px solid transparent;
+  border-radius: var(--tl-radius-pill);
+  background: transparent;
+  color: var(--tl-ink);
+  cursor: pointer;
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    border-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    transform var(--tl-dur-press) var(--tl-ease-snappy);
+}
+
+.menuButton:hover {
+  background: var(--tl-surface);
+  border-color: var(--tl-card-edge);
+}
+
+/* ── Sidebar: a floating card under the header, a fixed height that does not follow its content.
+   The nav switches its width at once (no animation): wide as soon as it opens, narrow only after
+   the card has folded back over --tl-dur-tab. ── */
+
+.nav {
+  position: fixed;
+  top: calc(var(--tl-topbar) + var(--tl-shell-gap));
+  bottom: var(--tl-shell-bottom);
+  left: var(--tl-shell-inset);
+  z-index: var(--tl-z-shell);
+  display: flex;
+  flex-direction: column;
+  width: var(--tl-shell-rail);
+  transition: width 0s linear var(--tl-dur-tab);
+}
+
+.nav[data-open] {
+  width: var(--tl-shell-width);
+  transition: width 0s;
+}
+
+.nav[data-drawer-open] {
+  z-index: var(--tl-z-drawer);
+}
+
+.cap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: var(--tl-space-6);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-seg-track);
+  border-right: none;
+  border-radius: var(--tl-radius-card) 0 0 var(--tl-radius-card);
+}
+
+/* Reaches past the nav so the card's shadow is not cut; the cap hides its left part on the rail. */
+.bodyClip {
+  position: absolute;
+  top: calc(-1 * var(--tl-space-4));
+  right: calc(-1 * var(--tl-space-6));
+  bottom: calc(-1 * var(--tl-space-6));
+  left: var(--tl-space-4);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.body {
+  position: absolute;
+  top: var(--tl-space-4);
+  bottom: var(--tl-space-6);
+  left: calc(-1 * var(--tl-space-4));
+  width: var(--tl-shell-width);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-seg-track);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+  transform: translateX(calc(var(--tl-shell-rail) - var(--tl-shell-width)));
+  transition: transform var(--tl-dur-tab) var(--tl-ease-out);
+}
+
+.nav[data-open] .body {
+  transform: translateX(0);
+}
+
+/* The peek lies over the content, so it gets the overlay shadow. */
+.peekShadow {
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-3);
+  opacity: 0;
+  transition: opacity var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.nav[data-peek] .peekShadow {
+  opacity: 1;
+}
+
+.corner {
+  position: absolute;
+  width: var(--tl-shell-corner);
+  height: var(--tl-shell-corner);
+  border: 0 solid var(--tl-accent-graphic);
+}
+
+.cornerTopLeft {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+  border-radius: var(--tl-radius-card) 0 0 0;
+}
+
+.cornerBottomLeft {
+  bottom: -1px;
+  left: -1px;
+  border-width: 0 0 2px 2px;
+  border-radius: 0 0 0 var(--tl-radius-card);
+}
+
+.cornerTopRight {
+  top: -1px;
+  right: -1px;
+  border-width: 2px 2px 0 0;
+  border-radius: 0 var(--tl-radius-card) 0 0;
+}
+
+.cornerBottomRight {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 2px 2px 0;
+  border-radius: 0 0 var(--tl-radius-card) 0;
+}
+
+/* The edge chevron, the only toggle on desktop and tablet; it rides on the card's right edge. */
+.edgeButton {
+  position: absolute;
+  top: var(--tl-space-1_25);
+  left: calc(var(--tl-shell-width) - var(--tl-control-h-md) / 2);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-control-h-md);
+  height: var(--tl-control-h-md);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transform: translateX(calc(var(--tl-shell-rail) - var(--tl-shell-width)));
+  transition: transform var(--tl-dur-tab) var(--tl-ease-out);
+}
+
+.edgeButton:focus-visible {
+  outline-offset: -4px;
+}
+
+.nav[data-open] .edgeButton {
+  transform: translateX(0);
+}
+
+.edgeDisc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--tl-space-3) + var(--tl-space-0_5));
+  height: calc(var(--tl-space-3) + var(--tl-space-0_5));
+  border: 1px solid var(--tl-border-control);
+  border-radius: 50%;
+  background: var(--tl-surface);
+  box-shadow: var(--tl-shadow-pill);
+  color: var(--tl-ink-muted);
+}
+
+.edgeChevron {
+  transform: rotate(180deg);
+  transition: transform var(--tl-dur-tab) var(--tl-ease-out);
+}
+
+.edgeButton[aria-expanded="true"] .edgeChevron {
+  transform: rotate(0deg);
+}
+
+/* ── Tablet and phone: a scrim under the open drawer, below the header ── */
+
+.scrim {
+  position: fixed;
+  top: var(--tl-topbar);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--tl-z-drawer-scrim);
+  background: var(--tl-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.scrim[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── Phone: a drawer that slides in from the left; hidden drawers leave the tab order ── */
+
+.shell[data-layout="mobile"] .nav {
+  z-index: var(--tl-z-drawer);
+  width: min(var(--tl-shell-drawer-phone), calc(100% - var(--tl-space-6) - var(--tl-space-1)));
+  visibility: hidden;
+  transform: translateX(calc(-100% - var(--tl-space-3)));
+  transition:
+    transform var(--tl-dur-dialog) var(--tl-ease-out),
+    visibility 0s linear var(--tl-dur-dialog);
+}
+
+.shell[data-layout="mobile"] .nav[data-drawer-open] {
+  visibility: visible;
+  transform: translateX(0);
+  transition:
+    transform var(--tl-dur-dialog) var(--tl-ease-out),
+    visibility 0s;
+}
+
+.shell[data-layout="mobile"] .cap {
+  display: none;
+}
+
+.shell[data-layout="mobile"] .bodyClip {
+  left: 0;
+}
+
+.shell[data-layout="mobile"] .body {
+  left: 0;
+  width: calc(100% - var(--tl-space-6));
+  transform: none;
+}

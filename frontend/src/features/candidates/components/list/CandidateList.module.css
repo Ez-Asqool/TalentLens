@@ -58,27 +58,6 @@
   color: var(--tl-brass-text);
 }
 
-.backLink,
-.backLink:hover {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--tl-space-0_5);
-  min-height: var(--tl-space-4);
-  font-size: var(--tl-small-size);
-  line-height: var(--tl-small-lh);
-  font-weight: var(--tl-caption-weight);
-  text-decoration: none;
-}
-
-.backLink {
-  color: var(--tl-text-secondary);
-}
-
-.backLink:hover {
-  color: var(--tl-accent);
-}
-
 .title {
   min-width: 0;
   font-family: var(--tl-font-serif);
@@ -221,8 +200,6 @@
   }
 
   .topLine,
-  .backLink,
-  .backLink:hover,
   .inlineRetry {
     min-height: var(--tl-control-h-lg);
   }

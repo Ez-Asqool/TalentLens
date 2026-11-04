@@ -18,7 +18,16 @@ beforeEach(() => {
 function renderProtectedPage() {
   render(
     <RecruiterSession>
-      <p>Protected content</p>
+      {(account) => (
+        <>
+          <p>Protected content</p>
+          <p>{account.email}</p>
+          <p>{account.fullName ?? "No name"}</p>
+          <button type="button" onClick={account.logOut}>
+            Log out
+          </button>
+        </>
+      )}
     </RecruiterSession>,
   );
 }
@@ -49,6 +58,20 @@ describe("RecruiterSession", () => {
     expect(await screen.findByText("Protected content")).toBeDefined();
     expect(screen.getAllByText("recruiter@example.com").length).toBeGreaterThan(0);
     expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it("gives the trimmed full name from the session's user metadata (S1-B19, D-66)", async () => {
+    installFakeSupabase(fakeSession("recruiter@example.com", "token-1", "  Sara Lindqvist "));
+    renderProtectedPage();
+
+    expect(await screen.findByText("Sara Lindqvist")).toBeDefined();
+  });
+
+  it("gives no full name for an account without one, or with a blank one (S1-E22)", async () => {
+    installFakeSupabase(fakeSession("recruiter@example.com", "token-1", "   "));
+    renderProtectedPage();
+
+    expect(await screen.findByText("No name")).toBeDefined();
   });
 
   it("logs out in this browser only and goes to the plain login page (S1-B10, S1-AC3)", async () => {

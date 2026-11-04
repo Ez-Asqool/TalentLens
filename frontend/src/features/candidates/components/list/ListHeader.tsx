@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowRight, CircleAlert, RefreshCw } from "lucide-react";
+import { CircleAlert, RefreshCw } from "lucide-react";
 import { candidatesText } from "@/lib/countText";
 import type { RoleContext } from "../../types";
 import styles from "./CandidateList.module.css";
@@ -31,10 +30,6 @@ export function ListHeader({
     <div className={styles.header}>
       <div className={styles.topLine}>
         <span className={styles.overline}>Candidates</span>
-        <Link href={`/roles/${role.id}`} className={styles.backLink}>
-          Back to role
-          <ArrowRight aria-hidden="true" size={16} />
-        </Link>
       </div>
       <h1 className={styles.title}>{role.title}</h1>
       <div className={styles.countRow}>

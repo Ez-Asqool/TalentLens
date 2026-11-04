@@ -1,0 +1,561 @@
+/* The sidebar's contents (App Shell.dc.html). The card, the rail, the peek, and the drawer are
+   in AppShell.module.css; this module draws what sits on the card. Rows are 48px wide on the rail
+   and 240px expanded: the layer is the nav's width minus a 12px margin each side. */
+
+.sidebar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ── Labels fade on the rail (opacity only, NFR-28) ── */
+
+.workspaceLabel,
+.labelGroup,
+.meter,
+.note {
+  opacity: 0;
+  transition: opacity var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.sidebar[data-labelled] .workspaceLabel,
+.sidebar[data-labelled] .labelGroup,
+.sidebar[data-labelled] .meter,
+.sidebar[data-labelled] .note {
+  opacity: 1;
+  transition: opacity var(--tl-dur-micro) var(--tl-ease-out);
+}
+
+/* ── Workspace ── */
+
+.workspace {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--tl-space-8);
+  padding-left: var(--tl-space-1_5);
+}
+
+.workspaceIcon {
+  flex: none;
+  width: var(--tl-space-6);
+  color: var(--tl-accent);
+}
+
+.workspaceLabel {
+  margin-left: var(--tl-space-1_5);
+  color: var(--tl-ink-muted);
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+  font-weight: 600;
+  letter-spacing: var(--tl-overline-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.closeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-control-h-md);
+  height: var(--tl-control-h-md);
+  margin: 0 var(--tl-space-1_25) 0 auto;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tl-ink-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.closeButton:hover {
+  background: var(--tl-surface-alt);
+  color: var(--tl-ink);
+}
+
+/* ── The list scrolls inside the card, with soft fades at an edge that has more ── */
+
+.scrollArea {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: var(--tl-space-1_75);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.scrollArea[data-fade-top] {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--tl-space-4), #000 100%);
+}
+
+.scrollArea[data-fade-bottom] {
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - var(--tl-space-4)), transparent 100%);
+}
+
+.scrollArea[data-fade-top][data-fade-bottom] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--tl-space-4),
+    #000 calc(100% - var(--tl-space-4)),
+    transparent 100%
+  );
+}
+
+.list,
+.subList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Rows ── */
+
+.row {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: calc(100% - var(--tl-space-3));
+  height: var(--tl-control-h);
+  margin: 2px 0 0 var(--tl-space-1_5);
+  overflow: hidden;
+  border-radius: var(--tl-radius-xl);
+  color: var(--tl-ink);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-small-lh);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.row:hover {
+  background: var(--tl-surface-alt);
+  color: var(--tl-ink);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.row[data-active],
+.row[data-active]:hover {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent-hover);
+}
+
+.lead {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-6);
+  height: 100%;
+}
+
+.labelGroup {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--tl-space-1);
+  min-width: 0;
+  padding-right: var(--tl-space-1_5);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iconTile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-4);
+  height: var(--tl-space-4);
+  border-radius: var(--tl-radius-lg);
+  color: var(--tl-ink-muted);
+}
+
+.row[data-active] .iconTile {
+  color: var(--tl-accent);
+}
+
+.topRow {
+  margin-top: var(--tl-space-0_5);
+}
+
+/* ── Roles: monogram, status mark at the end, a badge on the rail ── */
+
+.roleRow {
+  font-size: var(--tl-small-size);
+}
+
+.list > li:nth-child(2) > .roleRow {
+  margin-top: var(--tl-space-1);
+}
+
+.monogram {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-4);
+  height: var(--tl-space-4);
+  border-radius: var(--tl-radius-lg);
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+  font-size: var(--tl-caption-size);
+  font-weight: 600;
+  letter-spacing: var(--tl-caption-track);
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.roleRow[data-active] .monogram {
+  background: var(--tl-accent);
+  color: var(--tl-text-on-accent);
+}
+
+.railBadge {
+  position: absolute;
+  right: calc(-1 * (var(--tl-space-0_75) + 1px));
+  bottom: calc(-1 * (var(--tl-space-0_75) + 1px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-shell-badge);
+  height: var(--tl-shell-badge);
+  border-radius: 50%;
+  background: var(--tl-surface);
+  box-shadow: 0 0 0 1px var(--tl-card-edge);
+  opacity: 1;
+  transition: opacity var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.sidebar[data-labelled] .railBadge {
+  opacity: 0;
+}
+
+.trailingMark {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+
+/* Told apart by shape first (UI-B2, NFR-24): a solid dot, two 4px bars, a hollow ring. */
+.statusMark {
+  display: block;
+  width: var(--tl-space-1_5);
+  height: var(--tl-space-1_5);
+}
+
+.accepting {
+  border-radius: 50%;
+  background: var(--tl-success);
+}
+
+.paused {
+  border-radius: 1px;
+  background: linear-gradient(
+    to right,
+    var(--tl-fit-weak-fg) 0 var(--tl-space-0_5),
+    transparent var(--tl-space-0_5) var(--tl-space-1),
+    var(--tl-fit-weak-fg) var(--tl-space-1) var(--tl-space-1_5)
+  );
+}
+
+.full {
+  border: 3px solid var(--tl-brass-text);
+  border-radius: 50%;
+}
+
+/* ── The open role: Candidates, History, versions on a tree line ── */
+
+.subRow .iconTile {
+  width: calc(var(--tl-space-3) + var(--tl-space-0_5));
+  height: calc(var(--tl-space-3) + var(--tl-space-0_5));
+  border-radius: 50%;
+  background: var(--tl-surface);
+}
+
+.treeLine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--tl-space-3) - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: var(--tl-seg-track);
+}
+
+[data-line-end] > .treeLine::before {
+  bottom: 50%;
+}
+
+.versionRow {
+  height: var(--tl-shell-row-version);
+  margin-top: 0;
+  font-size: var(--tl-small-size);
+  font-weight: 400;
+}
+
+.versionRow[data-active] {
+  font-weight: 600;
+}
+
+.versionRow .labelGroup {
+  padding-left: var(--tl-space-1_75);
+}
+
+.node {
+  position: relative;
+  width: var(--tl-space-1);
+  height: var(--tl-space-1);
+  border-radius: 50%;
+  background: var(--tl-marker-neutral);
+  box-shadow: 0 0 0 3px var(--tl-surface);
+}
+
+.versionRow[data-active] .node {
+  background: var(--tl-accent);
+}
+
+.currentPill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: calc(var(--tl-space-2) + var(--tl-space-0_5));
+  padding: 0 var(--tl-space-1);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent-hover);
+  font-size: var(--tl-overline-size);
+  font-weight: 600;
+}
+
+.arrow {
+  flex: none;
+}
+
+/* ── Loading and error ── */
+
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  width: calc(100% - var(--tl-space-3));
+  height: var(--tl-control-h-md);
+  margin: 2px 0 0 var(--tl-space-1_5);
+}
+
+.skeletonTile,
+.skeletonText {
+  background: var(--tl-accent-track);
+}
+
+.skeletonTile {
+  width: var(--tl-space-4);
+  height: var(--tl-space-4);
+  border-radius: var(--tl-radius-lg);
+}
+
+.skeletonText {
+  height: var(--tl-space-1_5);
+  margin-left: var(--tl-space-1_5);
+  border-radius: var(--tl-radius-sm);
+  opacity: 0;
+}
+
+.sidebar[data-labelled] .skeletonText {
+  opacity: 1;
+}
+
+.errorBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tl-space-1_25);
+  width: calc(100% - var(--tl-space-3));
+  margin: var(--tl-space-0_75) 0 0 var(--tl-space-1_5);
+  padding: var(--tl-space-1_5) var(--tl-space-1_75);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-error-tint);
+}
+
+.errorText {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  color: var(--tl-error);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: 600;
+}
+
+.retryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_75);
+  height: calc(var(--tl-space-4) + var(--tl-space-0_5));
+  padding: 0 var(--tl-space-1_75);
+  border: 1px solid var(--tl-border-control);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-surface);
+  color: var(--tl-ink);
+  font-size: var(--tl-small-size);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.retryButton:hover {
+  background: var(--tl-surface-hover);
+}
+
+.railError {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-6);
+  height: var(--tl-control-h-md);
+  margin: 2px 0 0 var(--tl-space-1_5);
+  border: none;
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+  cursor: pointer;
+}
+
+/* ── Pinned at the bottom: the meter and New role ── */
+
+.footer {
+  position: relative;
+  flex: none;
+  padding: var(--tl-space-0_5) 0 var(--tl-space-1_75);
+}
+
+.divider {
+  display: block;
+  height: 1px;
+  margin: 0 calc(var(--tl-space-1_5) + var(--tl-space-1_25)) var(--tl-space-1_25);
+  background: var(--tl-border);
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1_25);
+  height: calc(var(--tl-space-3) + var(--tl-space-0_5));
+  padding-left: var(--tl-space-3);
+  white-space: nowrap;
+}
+
+.ticks {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+
+.tick {
+  width: var(--tl-space-1_75);
+  height: var(--tl-space-0_5);
+  border-radius: 2px;
+  background: var(--tl-seg-track);
+}
+
+.tick[data-filled] {
+  background: var(--tl-accent-graphic);
+}
+
+.meterLabel {
+  color: var(--tl-ink-muted);
+  font-size: var(--tl-caption-size);
+  line-height: var(--tl-caption-lh);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.newRoleRow {
+  margin-top: var(--tl-space-0_75);
+}
+
+.newRoleRow .iconTile {
+  width: calc(var(--tl-space-3) + var(--tl-space-0_75));
+  height: calc(var(--tl-space-3) + var(--tl-space-0_75));
+  border: 1.5px dashed var(--tl-border-control);
+  color: var(--tl-accent);
+}
+
+.newRoleRow[aria-disabled="true"],
+.newRoleRow[aria-disabled="true"]:hover {
+  background: transparent;
+  color: var(--tl-ink-muted);
+  cursor: not-allowed;
+}
+
+.newRoleRow[aria-disabled="true"] .iconTile {
+  border-color: var(--tl-border);
+  color: var(--tl-ink-disabled);
+}
+
+.note {
+  display: block;
+  width: calc(100% - var(--tl-space-3));
+  margin: var(--tl-space-0_75) 0 0 var(--tl-space-1_5);
+  padding: 0 var(--tl-space-1_5) 0 calc(var(--tl-space-6) + var(--tl-space-1_5));
+  color: var(--tl-ink-muted);
+  font-size: var(--tl-caption-size);
+  line-height: var(--tl-caption-lh);
+  text-wrap: pretty;
+}
+
+/* ── Rail tooltip: the full name beside the rail, or a cut title (decorative, aria-hidden) ── */
+
+.tooltip {
+  position: absolute;
+  left: calc(100% + var(--tl-space-1_25));
+  z-index: 3;
+  max-width: calc(var(--tl-shell-width) - var(--tl-space-3));
+  padding: var(--tl-space-0_75) var(--tl-space-1_25);
+  border-radius: var(--tl-radius-lg);
+  background: var(--tl-ink);
+  color: var(--tl-surface);
+  font-size: var(--tl-caption-size);
+  line-height: var(--tl-caption-lh);
+  font-weight: 600;
+  box-shadow: var(--tl-shadow-3);
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: tooltip-in var(--tl-dur-micro) var(--tl-ease-snappy) both;
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Phone: 44px touch targets ── */
+
+.sidebar[data-phone] .row,
+.sidebar[data-phone] .versionRow {
+  height: var(--tl-control-h-md);
+}
+
+.sidebar[data-phone] .retryButton {
+  height: var(--tl-control-h-md);
+}

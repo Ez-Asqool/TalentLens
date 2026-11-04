@@ -46,3 +46,14 @@
     transform: translateX(calc(-1 * var(--tl-brand-shift-sm)));
   }
 }
+
+/* The header link of the app shell: no hairline, no shift, no underline. */
+.headerLink {
+  flex: none;
+  border-radius: var(--tl-radius-md);
+  text-decoration: none;
+}
+
+.headerLink:hover {
+  color: var(--tl-accent-hover);
+}

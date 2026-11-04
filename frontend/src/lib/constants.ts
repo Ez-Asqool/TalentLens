@@ -62,3 +62,8 @@ export const MAX_COMPARE_CANDIDATES = 4;
 export const TOAST_ENTER_MILLISECONDS = 280;
 export const TOAST_LIFETIME_SECONDS = 10;
 export const MAX_VISIBLE_TOASTS = 3;
+
+// Shared interface rules. The app shell's sidebar (UI-B2, UI-B3, D-71).
+export const SIDEBAR_PEEK_OPEN_DELAY_MILLISECONDS = 120;
+export const SIDEBAR_PEEK_CLOSE_DELAY_MILLISECONDS = 250;
+export const SIDEBAR_MAX_VERSIONS = 5;

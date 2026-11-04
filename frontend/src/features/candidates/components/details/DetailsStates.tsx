@@ -3,10 +3,12 @@ import { Button } from "@/components/Button";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
 import styles from "./CandidateDetails.module.css";
+import { useHideShellPlace } from "@/components/ShellContext";
 
 // "Load error" (design frame C8): not the Not found page. The block is the page's only content,
 // so its title is the h1.
 export function CandidateLoadError({ onRetry }: { onRetry: () => void }) {
+  useHideShellPlace();
   return (
     <StateBlock
       icon={TriangleAlert}

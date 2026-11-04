@@ -18,6 +18,7 @@ import { HistoryHeader } from "../HistoryHeader";
 import { HistoryMarker } from "../HistoryMarker";
 import shell from "../History.module.css";
 import styles from "./EvaluationPage.module.css";
+import { useHideShellPlace } from "@/components/ShellContext";
 
 type EvaluationPageProps = {
   roleId: string;
@@ -54,8 +55,7 @@ function LoadedEvaluation({ roleId, evaluation }: { roleId: string; evaluation: 
     <div className={`tl-enter ${shell.stack}`}>
       <HistoryHeader
         overline="Evaluation"
-        backLabel="Back to candidate"
-        backHref={toCandidate}
+        back={{ label: "Back to candidate", href: toCandidate }}
         title={
           <h1 className={shell.title}>
             <Link href={toCandidate} className={styles.nameLink}>
@@ -113,6 +113,7 @@ function Note({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode 
 }
 
 function EvaluationLoadError({ onRetry }: { onRetry: () => void }) {
+  useHideShellPlace();
   return (
     <StateBlock
       icon={TriangleAlert}

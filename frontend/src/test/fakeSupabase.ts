@@ -4,12 +4,17 @@ import { vi } from "vitest";
 // the test. Install it with installFakeSupabase() and mock "@/lib/supabase/client" with
 // fakeSupabaseClient (see the component tests).
 
-export type FakeSession = { access_token: string; user: { email: string } };
+export type FakeSession = {
+  access_token: string;
+  user: { email: string; user_metadata: { full_name?: string } };
+};
 
 type AuthListener = (event: string, session: FakeSession | null) => void;
 
-export function fakeSession(email = "recruiter@example.com", accessToken = "token-1"): FakeSession {
-  return { access_token: accessToken, user: { email } };
+// Without a full name, like an account made before v2.15 (S1-E22).
+export function fakeSession(email = "recruiter@example.com", accessToken = "token-1", fullName?: string): FakeSession {
+  const userMetadata = fullName === undefined ? {} : { full_name: fullName };
+  return { access_token: accessToken, user: { email, user_metadata: userMetadata } };
 }
 
 function createFakeSupabase(initialSession: FakeSession | null) {

@@ -1,13 +1,9 @@
 import type { ReactNode } from "react";
-import { ToastProvider } from "@/components/Toast";
-import { RecruiterSession } from "@/features/auth/components/RecruiterSession";
+import { RecruiterArea } from "./RecruiterShell";
 
-// Every recruiter page needs a session (S1-B5); the top bar shows the signed-in user. Toasts
-// live here so they survive a page change.
+// Every recruiter page needs a session (S1-B5). The session check is shown without the shell;
+// once signed in, every page is inside the app shell (UI-B1, D-71). The toasts live in the
+// shell, so they survive a page change.
 export default function RecruiterLayout({ children }: { children: ReactNode }) {
-  return (
-    <ToastProvider>
-      <RecruiterSession>{children}</RecruiterSession>
-    </ToastProvider>
-  );
+  return <RecruiterArea>{children}</RecruiterArea>;
 }

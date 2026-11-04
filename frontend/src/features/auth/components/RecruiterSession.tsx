@@ -2,10 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { TopBar } from "@/components/TopBar";
 import { endSession, takeSessionEndReason } from "@/lib/supabase/session";
 import { LOGIN_PATH, currentPathWithQuery, loginPathFor } from "../redirects";
 import { useAuthSession } from "../useAuthSession";
+
+// The signed-in recruiter, as the app shell shows it (S1-B19). The full name stays in this
+// browser: it is read from the Supabase session and never sent to the backend (S1-B17).
+export type RecruiterAccount = {
+  email: string;
+  fullName: string | null;
+  // Ends the session in this browser; the page then goes to login (S1-B10).
+  logOut: () => void;
+};
 
 // Where a signed-out visitor of a recruiter page goes.
 function signedOutDestination(wasSignedIn: boolean): string {
@@ -19,9 +27,13 @@ function signedOutDestination(wasSignedIn: boolean): string {
   return loginPathFor(returnPath, { expired: true });
 }
 
-// The session check of every recruiter page, with the top bar. It is for the user's
-// experience only: the backend rejects every request without a valid token (S1-B5).
-export function RecruiterSession({ children }: { children: ReactNode }) {
+function logOut() {
+  void endSession("logout");
+}
+
+// The session check of every recruiter page, shown without the app shell (UI-B1). It is for the
+// user's experience only: the backend rejects every request without a valid token (S1-B5).
+export function RecruiterSession({ children }: { children: (account: RecruiterAccount) => ReactNode }) {
   const session = useAuthSession();
   const router = useRouter();
 
@@ -38,10 +50,5 @@ export function RecruiterSession({ children }: { children: ReactNode }) {
     );
   }
 
-  return (
-    <>
-      <TopBar email={session.email} onLogOut={() => endSession("logout")} />
-      <main>{children}</main>
-    </>
-  );
+  return children({ email: session.email, fullName: session.fullName, logOut });
 }

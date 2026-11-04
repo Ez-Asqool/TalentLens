@@ -11,6 +11,7 @@ import { publicLinkFor } from "@/lib/publicLink";
 import type { RoleContext } from "../../types";
 import table from "@/components/CandidateTable.module.css";
 import styles from "./CandidateList.module.css";
+import { useHideShellPlace } from "@/components/ShellContext";
 
 // How long the button says "Copied", from the Spec 4 design. A value of this component only.
 const COPIED_VISIBLE_MILLISECONDS = 2000;
@@ -44,6 +45,7 @@ export function ListSkeleton() {
 }
 
 export function ListLoadError({ onRetry }: { onRetry: () => void }) {
+  useHideShellPlace();
   return (
     <StateBlock
       icon={TriangleAlert}

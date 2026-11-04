@@ -216,6 +216,11 @@
   --tl-shell-inset: 12px;       /* sidebar distance from the left edge */
   --tl-shell-gap: 16px;         /* sidebar distance under the header */
   --tl-shell-bottom: 20px;      /* sidebar distance above the bottom edge */
+  --tl-shell-row-version: 34px; /* a version row under the open role, from 600 */
+  --tl-shell-badge: 18px;       /* the round status badge on a rail monogram */
+  --tl-shell-corner: 26px;      /* the accent segment on each rounded corner of the sidebar card */
+  --tl-shell-drawer-phone: 300px; /* widest phone drawer (it also keeps 56px of the page visible) */
+  --tl-width-menu: 264px;       /* the header account menu, from 600 */
 
   /* Shared components (Day 18, Stage B step 2): design values with no design token and no exact
      token sum. 1px to 3px borders and bars stay literals, as before. */

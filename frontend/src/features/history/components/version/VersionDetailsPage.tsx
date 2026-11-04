@@ -9,7 +9,7 @@ import { RoleNotFound } from "@/components/NotFoundStates";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
 import { useLoader } from "@/lib/useLoader";
-import { historyHref, parseVersionNumber, versionHref } from "../../addresses";
+import { parseVersionNumber, versionHref } from "../../addresses";
 import { getVersion, listVersions } from "../../api";
 import { dateAtTime, evaluatedCountText, versionTitle } from "../../labels";
 import type { VersionDetail, VersionSelection, VersionSummary } from "../../types";
@@ -18,6 +18,7 @@ import { HistoryMarker } from "../HistoryMarker";
 import shell from "../History.module.css";
 import { VersionCandidates } from "./VersionCandidates";
 import styles from "./VersionDetails.module.css";
+import { useHideShellPlace } from "@/components/ShellContext";
 
 type VersionPageData = {
   version: VersionDetail;
@@ -125,8 +126,6 @@ function VersionHeader({ roleId, version, versions }: VersionHeaderProps) {
   return (
     <HistoryHeader
       overline="History"
-      backLabel="Back to history"
-      backHref={historyHref(roleId)}
       title={null}
     >
       <div className={styles.headRow}>
@@ -164,6 +163,7 @@ function VersionHeader({ roleId, version, versions }: VersionHeaderProps) {
 // "History data fails to load" for the version itself (S6-E14, S6-E15). The block is the page's
 // only content, so its title is the h1.
 function VersionLoadError({ onRetry }: { onRetry: () => void }) {
+  useHideShellPlace();
   return (
     <StateBlock
       icon={TriangleAlert}

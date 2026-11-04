@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import Link from "next/link";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/Toast";
 import { ApiError } from "@/lib/api/errors";
@@ -331,6 +332,8 @@ describe("Edit role", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(cancel);
 
+    // A link of the app shell (the breadcrumb is gone, UI-B6).
+    render(<Link href="/roles">Roles</Link>);
     fireEvent.click(screen.getByRole("link", { name: "Roles" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Leave" }));
     expect(router.push).toHaveBeenCalledWith("/roles");

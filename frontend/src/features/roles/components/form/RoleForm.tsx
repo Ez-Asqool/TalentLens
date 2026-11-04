@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ChevronRight, CircleAlert, GitCompareArrows, RefreshCw } from "lucide-react";
+import { CircleAlert, GitCompareArrows, RefreshCw } from "lucide-react";
 import { Button } from "@/components/Button";
+import { useShellRefresh } from "@/components/ShellContext";
 import { useToast } from "@/components/Toast";
 import { ApiError, SessionExpiredError, UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
 import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
@@ -48,6 +48,7 @@ export function RoleForm(props: RoleFormProps) {
   const [announcement, announce] = usePoliteAnnouncement();
   const router = useRouter();
   const showToast = useToast();
+  const refreshSidebar = useShellRefresh();
   // One request at a time, from the first click until the answer (S2-E20).
   const isSendingRef = useRef(false);
   const addCriterionRef = useRef<HTMLButtonElement>(null);
@@ -99,6 +100,8 @@ export function RoleForm(props: RoleFormProps) {
       const saved = savedRole
         ? await updateRole(savedRole.id, content, savedRole.editRevision)
         : await createRole(content);
+      // A new role, a new title, or a new version changes the sidebar (UI-B2).
+      refreshSidebar();
       showSavedToast(saved);
       leaveTo(`/roles/${saved.id}`);
     } catch (error) {
@@ -184,7 +187,7 @@ export function RoleForm(props: RoleFormProps) {
       </span>
       <div className={styles.page}>
         <div className={`tl-enter ${styles.content}`}>
-          <FormHeader isCreate={isCreate} savedRole={savedRole} />
+          <FormHeader isCreate={isCreate} />
           {phase === "conflict" && <ConflictNotice onReload={reload} />}
           {showsSummary && <ErrorSummary count={form.errorSlots.length} />}
           <BasicsSection form={form} isReadOnly={isSaving} />
@@ -213,38 +216,10 @@ export function RoleForm(props: RoleFormProps) {
   );
 }
 
-function FormHeader({ isCreate, savedRole }: { isCreate: boolean; savedRole: RoleDetail | null }) {
-  const crumbs = savedRole
-    ? [
-        { text: "Roles", href: "/roles" },
-        { text: savedRole.title, href: `/roles/${savedRole.id}` },
-        { text: "Edit", href: null },
-      ]
-    : [
-        { text: "Roles", href: "/roles" },
-        { text: "Create role", href: null },
-      ];
-
+// No breadcrumb: the sidebar shows where the form is (UI-B6, D-71).
+function FormHeader({ isCreate }: { isCreate: boolean }) {
   return (
     <div className={styles.header}>
-      <nav aria-label="Breadcrumb">
-        <ol className={styles.breadcrumb}>
-          {crumbs.map((crumb, position) => (
-            <li key={crumb.text} className={styles.crumb}>
-              {position > 0 && <ChevronRight aria-hidden="true" size={12} />}
-              {crumb.href ? (
-                <Link href={crumb.href} className={styles.crumbLink}>
-                  {crumb.text}
-                </Link>
-              ) : (
-                <span aria-current="page" className={styles.crumbCurrent}>
-                  {crumb.text}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-      </nav>
       <h1 id={ROLE_FORM_IDS.heading} className={styles.heading}>
         {isCreate ? "Create role" : "Edit role"}
       </h1>

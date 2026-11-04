@@ -107,7 +107,8 @@ describe("VersionDetailsPage: the version (S6-B2 to S6-B4)", () => {
       screen.getByText(`Senior Backend Engineer · Created 10 Oct 2026 at ${formatTime("2026-10-10T15:04:00Z")} · 6 candidates evaluated`),
     ).toBeTruthy();
     expect(screen.getByText("This is the version as it was saved. It cannot be changed.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Back to history/ }).getAttribute("href")).toBe("/roles/role-1/history");
+    // The sidebar replaces the back link (UI-B6, UI-AC7).
+    expect(screen.queryByRole("link", { name: /Back to history/ })).toBeNull();
 
     const description = within(screen.getByRole("region", { name: "Description" }));
     expect(description.getByText(/We’re looking for a senior backend engineer\./).textContent).toBe(

@@ -3,9 +3,11 @@ import { Button } from "@/components/Button";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
 import styles from "./RolePage.module.css";
+import { useHideShellPlace } from "@/components/ShellContext";
 
 // "Role not found": the same page for a missing role and someone else's (S1-B6, S2-B11).
 export function RoleNotFound() {
+  useHideShellPlace();
   return (
     <StateBlock
       icon={SearchX}
@@ -24,6 +26,7 @@ export function RoleNotFound() {
 }
 
 export function RoleLoadError({ onRetry }: { onRetry: () => void }) {
+  useHideShellPlace();
   return (
     <StateBlock
       icon={TriangleAlert}

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 // Asks before leaving a form with unsaved changes (S2-E21).
-// - A click on any link of this app (top bar, breadcrumb) is stopped and handed to
+// - A click on any link of this app (the shell header and sidebar) is stopped and handed to
 //   onLeaveAttempt with its address, so the form can show the Leave dialog.
 // - Reloading or closing the tab gets the browser's own prompt (a custom dialog is not allowed).
 // - Known limit: the browser's Back button cannot be held for a custom dialog in the App Router,

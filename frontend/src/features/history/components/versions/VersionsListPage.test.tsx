@@ -35,7 +35,8 @@ describe("VersionsListPage (screen 12, S6-B1)", () => {
 
     expect(api.listVersions).toHaveBeenCalledWith("role-1");
     expect(screen.getByText("4 versions")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Back to role/ }).getAttribute("href")).toBe("/roles/role-1");
+    // The sidebar replaces the back link (UI-B6, UI-AC7).
+    expect(screen.queryByRole("link", { name: /Back to role/ })).toBeNull();
     const links = rows();
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/roles/role-1/history/4",

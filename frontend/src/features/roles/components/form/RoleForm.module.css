@@ -21,36 +21,6 @@
   padding-bottom: var(--tl-space-1);
 }
 
-.breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--tl-space-0_5) var(--tl-space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--tl-small-size);
-  line-height: var(--tl-small-lh);
-  color: var(--tl-text-secondary);
-}
-
-.crumb {
-  display: flex;
-  align-items: center;
-  gap: var(--tl-space-1);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.crumbLink,
-.crumbLink:hover {
-  color: var(--tl-text-secondary);
-}
-
-.crumbCurrent {
-  color: var(--tl-text);
-}
-
 .heading {
   font-family: var(--tl-font-serif);
   font-size: var(--tl-h1-size);
