@@ -1,6 +1,9 @@
-/* Motion recipes (D-42): only transform and opacity animate, and all timing comes from the
-   motion tokens. Reduced motion is handled once, in tokens.css: it stops every animation and
-   zeroes the rise, lift, press, and stagger tokens.
+/* Motion recipes (NFR-28, D-65): only transform and opacity animate, and all timing comes from the
+   motion tokens or the constants. Hover feedback may also change background, colour, border, or
+   shadow over --tl-dur-micro. The two named exceptions are not here: the score ring stroke lives
+   only in components/ScoreRing and the shell content offset only in components/AppShell.
+   Reduced motion is handled once, in tokens.css (as in the design file): it stops every animation,
+   keeps only opacity and colour transitions, and zeroes the rise, lift, press, and stagger tokens.
 
    These are global classes (not CSS Modules) so every component shares one set of keyframes. */
 

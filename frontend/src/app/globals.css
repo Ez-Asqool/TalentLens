@@ -1,4 +1,4 @@
-/* Base element styles. All values come from src/styles/tokens.css. Light theme only (D-42). */
+/* Base element styles. All values come from src/styles/tokens.css. Light theme only (D-64). */
 
 *,
 *::before,
@@ -47,7 +47,7 @@ button {
   background: var(--tl-accent-tint);
 }
 
-/* One visible focus ring for every control (D-42): 2px emerald outline, 2px offset. */
+/* One visible focus ring for every control (D-64): 2px accent outline, 2px offset. */
 :focus {
   outline: none;
 }
