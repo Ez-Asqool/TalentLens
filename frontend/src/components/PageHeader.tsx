@@ -14,12 +14,15 @@ type PageHeaderProps = {
   // Buttons beside the title. They keep their size and never overlap the title or the context:
   // the title block shrinks and wraps, and the actions wrap below it when there is no room.
   actions?: ReactNode;
+  // A line under the h1, inside the title block, for example the role page's status and created
+  // date. It wraps with the title, so the actions never overlap it either.
+  meta?: ReactNode;
   titleId?: string;
 };
 
 // The page's one visible h1, in the page-title style (UI-B10, D-73). Variants: title only,
 // context above, back plus context.
-export function PageHeader({ title, context, back, actions, titleId }: PageHeaderProps) {
+export function PageHeader({ title, context, back, actions, meta, titleId }: PageHeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.titleBlock}>
@@ -33,6 +36,7 @@ export function PageHeader({ title, context, back, actions, titleId }: PageHeade
         <h1 id={titleId} className={styles.title}>
           {title}
         </h1>
+        {meta && <div className={styles.meta}>{meta}</div>}
       </div>
       {actions && <div className={styles.actions}>{actions}</div>}
     </header>

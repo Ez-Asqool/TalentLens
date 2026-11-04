@@ -57,6 +57,17 @@ describe("PageHeader actions", () => {
     expect(screen.getByRole("heading", { level: 1 }).contains(action)).toBe(false);
   });
 
+  it("puts the meta line under the h1, inside the title block, outside the h1", () => {
+    render(<PageHeader title="Role" meta={<span>Created 2 Oct 2026</span>} actions={<button type="button">Edit</button>} />);
+
+    const heading = screen.getByRole("heading", { level: 1 });
+    const meta = screen.getByText("Created 2 Oct 2026");
+    expect(heading.contains(meta)).toBe(false);
+    expect(heading.compareDocumentPosition(meta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(meta.parentElement?.className).toBe(styles.meta);
+    expect(meta.parentElement?.parentElement).toBe(heading.parentElement);
+  });
+
   it("draws no actions container without actions", () => {
     const { container } = render(<PageHeader title="Role" />);
 

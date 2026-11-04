@@ -22,6 +22,15 @@
   gap: var(--tl-space-1);
 }
 
+/* The design's role page: status label and created date under the title. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-space-1) var(--tl-space-1_5);
+  margin-top: var(--tl-space-0_5);
+}
+
 .back {
   align-self: flex-start;
   display: inline-flex;
@@ -79,5 +88,14 @@
 
   .back {
     min-height: var(--tl-control-h-md);
+  }
+
+  /* Phone: the actions get their own full-width row under the title block. */
+  .titleBlock {
+    flex-basis: 100%;
+  }
+
+  .actions {
+    width: 100%;
   }
 }

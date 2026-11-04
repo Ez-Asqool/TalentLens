@@ -1,0 +1,704 @@
+/* Role page (docs/design/Role Page.dc.html). Desktop from 960px: Description and Criteria on the
+   left (7 of 12), Public link and Applications on the right (5 of 12). Below 960px one column,
+   the link card first. The page fills the shell's content area with the gutters (UI-B11). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+  padding: var(--tl-space-4) var(--tl-gutter-lg) var(--tl-space-10);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-areas:
+    "desc link"
+    "crit apps"
+    "crit .";
+  gap: var(--tl-space-3);
+  align-items: start;
+}
+
+.areaDescription {
+  grid-area: desc;
+}
+
+.areaCriteria {
+  grid-area: crit;
+}
+
+.areaLink {
+  grid-area: link;
+}
+
+.areaApplications {
+  grid-area: apps;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-2);
+  min-width: 0;
+  padding: var(--tl-space-3_5);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+}
+
+.criteriaCard {
+  gap: var(--tl-space-2_5);
+}
+
+/* ── Header ─────────────────────────────────── */
+.meta {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+}
+
+.candidatesCount {
+  font-weight: 400;
+  font-variant-numeric: var(--tl-numeric);
+}
+
+/* The round Delete button: 44px on desktop and tablet, 48px on phone, with the design's
+   destructive hover (error tint and error icon). */
+.deleteAction {
+  display: flex;
+  flex: none;
+}
+
+.deleteAction > button {
+  width: var(--tl-control-h-md);
+  height: var(--tl-control-h-md);
+}
+
+.deleteAction > button:hover {
+  background: var(--tl-error-tint);
+  border-color: var(--tl-border-control);
+  color: var(--tl-error);
+}
+
+/* ── Card heading: icon tile, h2, badges ────── */
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1_75);
+  min-width: 0;
+}
+
+.tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-control-h-md);
+  height: var(--tl-control-h-md);
+  border-radius: var(--tl-radius-xl);
+}
+
+.tileAccent {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+}
+
+.tileSuccess {
+  background: var(--tl-success-tint);
+  color: var(--tl-success);
+}
+
+.tileBrass {
+  background: var(--tl-brass-tint);
+  color: var(--tl-brass-text);
+}
+
+.headingStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_25);
+  min-width: 0;
+}
+
+.headingLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-space-0_75) var(--tl-space-1_25);
+  min-width: 0;
+}
+
+.cardHeading {
+  margin: 0;
+  font-size: var(--tl-h3-size);
+  line-height: var(--tl-h3-lh);
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  height: var(--tl-space-3);
+  padding: 0 var(--tl-space-1) 0 var(--tl-space-0_75);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-surface-alt);
+  color: var(--tl-ink);
+  font-size: var(--tl-caption-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badgeIcon {
+  flex: none;
+  color: var(--tl-ink-muted);
+}
+
+.smallMuted {
+  margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+  text-wrap: pretty;
+}
+
+/* ── Description ────────────────────────────── */
+.description {
+  margin: 0;
+  max-width: var(--tl-width-prose);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* ── Criteria ───────────────────────────────── */
+.criteriaHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tl-space-1_25) var(--tl-space-2);
+}
+
+.historyLink,
+.historyLink:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_75);
+  min-height: var(--tl-control-h);
+  margin-right: calc(-1 * var(--tl-space-1_5));
+  padding: 0 var(--tl-space-1_5);
+  border-radius: var(--tl-radius-pill);
+  font-size: var(--tl-small-size);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.historyLink {
+  color: var(--tl-accent);
+  transition: background-color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.historyLink:hover {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent-hover);
+}
+
+.historyCount {
+  font-weight: 400;
+  color: var(--tl-ink-muted);
+}
+
+.criteriaGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.groupHeading {
+  margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tl-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips > li {
+  display: flex;
+  min-width: 0;
+}
+
+.none {
+  margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+}
+
+.experience {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-1_5) var(--tl-space-2);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-band);
+}
+
+.experienceHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+}
+
+.experienceValue {
+  font-size: var(--tl-body-size);
+  font-weight: 600;
+  font-variant-numeric: var(--tl-numeric);
+  white-space: nowrap;
+}
+
+.customList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.criterion {
+  display: flex;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-1_75) var(--tl-space-2);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-xl);
+}
+
+/* The design's 9px corner has no token; --tl-radius-md (8px) is the nearest. */
+.criterionNumber {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-3_5);
+  height: var(--tl-space-3_5);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+  font-size: var(--tl-small-size);
+  font-weight: 600;
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.criterionText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_25);
+  min-width: 0;
+}
+
+.criterionName {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-row-title-lh);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.criterionDescription {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* ── Public link ────────────────────────────── */
+.linkBox {
+  display: flex;
+  align-items: center;
+  min-height: var(--tl-control-h-md);
+  padding: var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-0_5) var(--tl-space-1_75);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-band);
+}
+
+.link {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--tl-font-mono);
+  font-size: var(--tl-caption-size);
+  line-height: var(--tl-caption-lh);
+  color: var(--tl-ink);
+  overflow-wrap: anywhere;
+}
+
+.linkActions {
+  display: flex;
+  gap: var(--tl-space-1);
+}
+
+.linkActions > * {
+  flex: 1 1 0;
+}
+
+.copyAction {
+  display: flex;
+}
+
+.copyAction > button {
+  flex: 1;
+}
+
+/* "Link copied": the design's success tint until the button turns back. */
+.copied > button,
+.copied > button:hover {
+  background: var(--tl-success-tint);
+  border-color: var(--tl-success-tint);
+  color: var(--tl-success);
+}
+
+/* ── Applications ───────────────────────────── */
+.counterBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.counterLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tl-space-1);
+  margin: 0;
+}
+
+.counter {
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.count {
+  font-size: var(--tl-stat-number-size);
+  line-height: var(--tl-stat-number-lh);
+  font-weight: 400;
+  color: var(--tl-ink-warm);
+}
+
+.countMax {
+  font-size: var(--tl-body-size);
+  color: var(--tl-ink-muted);
+}
+
+.counterNote {
+  font-size: var(--tl-caption-size);
+  font-weight: 600;
+  color: var(--tl-brass-text);
+}
+
+.track {
+  display: block;
+  height: var(--tl-space-0_75);
+  overflow: hidden;
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-accent-track);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--tl-radius-pill);
+  transform: scaleX(var(--fill-ratio));
+  transform-origin: left;
+}
+
+.barAccent {
+  background: var(--tl-accent-graphic);
+}
+
+.barBrass {
+  background: var(--tl-brass-text);
+}
+
+.barMuted {
+  background: var(--tl-marker-neutral);
+}
+
+.divider {
+  height: 1px;
+  background: var(--tl-border);
+}
+
+/* The label wraps the switch, so a press on the text toggles it too (the design's whole-row
+   switch); the switch's own name and description still come from its ids. */
+.switchRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tl-space-1_75);
+  min-height: var(--tl-control-h-md);
+  padding: var(--tl-space-0_5) 0;
+  cursor: pointer;
+}
+
+.switchRow > button {
+  margin-top: var(--tl-space-0_25);
+}
+
+.switchText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_25);
+  min-width: 0;
+}
+
+.switchLabel {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-row-title-lh);
+  font-weight: 600;
+  color: var(--tl-ink);
+}
+
+/* ── Dialogs ────────────────────────────────── */
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  text-wrap: pretty;
+}
+
+.dialogLead {
+  margin: 0;
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
+}
+
+.deletedBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_75);
+  padding: var(--tl-space-1_5) var(--tl-space-2);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-band);
+}
+
+.overline {
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+  font-weight: var(--tl-overline-weight);
+  letter-spacing: var(--tl-overline-track);
+  text-transform: uppercase;
+  color: var(--tl-ink-muted);
+}
+
+.bulletList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_5);
+  margin: 0;
+  padding: 0 0 0 var(--tl-space-2_25);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+}
+
+.deletedBox .bulletList {
+  gap: var(--tl-space-0_25);
+}
+
+.cannotUndo {
+  margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: 600;
+  color: var(--tl-ink);
+}
+
+.switchNote {
+  margin: 0;
+  padding: var(--tl-space-1_25) var(--tl-space-1_75);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-band);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink);
+}
+
+.dialogFailure {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tl-space-1_25);
+  margin: 0;
+  padding: var(--tl-space-1_25) var(--tl-space-1_75);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  text-wrap: pretty;
+}
+
+.failureIcon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--tl-small-lh);
+}
+
+/* ── States: loading, error, not found ─────── */
+.skeletonHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+}
+
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_75);
+}
+
+.stateBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-8) var(--tl-space-4);
+  text-align: center;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+}
+
+.stateTile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-6);
+  height: var(--tl-space-6);
+  border-radius: var(--tl-radius-xl);
+}
+
+.stateError {
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+}
+
+/* The block's title is the state's one h1 (UI-B10): the title font in the accent colour, at the
+   h2 size of the design. */
+.stateTitle {
+  margin: var(--tl-space-1) 0 0;
+  font-family: var(--tl-font-title);
+  font-size: var(--tl-h2-size);
+  line-height: var(--tl-h2-lh);
+  font-weight: 600;
+  color: var(--tl-accent);
+  overflow-wrap: break-word;
+}
+
+.stateDescription {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
+  text-wrap: pretty;
+}
+
+.stateAction {
+  margin-top: var(--tl-space-1);
+}
+
+/* ── Tablet: one column, the link card first ── */
+@media (max-width: 959px) {
+  .page {
+    padding-left: var(--tl-gutter-md);
+    padding-right: var(--tl-gutter-md);
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "link"
+      "apps"
+      "desc"
+      "crit";
+  }
+}
+
+/* ── Phone ──────────────────────────────────── */
+@media (max-width: 599px) {
+  .page {
+    gap: var(--tl-space-2);
+    padding: var(--tl-space-3) var(--tl-gutter-sm) var(--tl-space-10);
+  }
+
+  .grid {
+    gap: var(--tl-space-2);
+  }
+
+  .card {
+    padding: var(--tl-space-2_5) var(--tl-space-2);
+  }
+
+  /* Candidates takes the row; Edit and Delete keep their size (the shared button is full width
+     on phone). */
+  .headerActions {
+    width: 100%;
+  }
+
+  .headerActions > :is(a, button) {
+    flex: none;
+    width: auto;
+  }
+
+  .headerActions > :first-child {
+    flex: 1;
+  }
+
+  .deleteAction > button {
+    width: var(--tl-control-h-lg);
+    height: var(--tl-control-h-lg);
+  }
+
+  .linkActions {
+    flex-direction: column;
+  }
+
+  .linkActions > * {
+    flex: 0 0 auto;
+  }
+
+  .stateBlock {
+    padding: var(--tl-space-5) var(--tl-gutter-sm);
+  }
+
+  .stateTitle {
+    font-size: var(--tl-h3-size);
+    line-height: var(--tl-h3-lh);
+  }
+
+  .stateAction {
+    align-self: stretch;
+  }
+}

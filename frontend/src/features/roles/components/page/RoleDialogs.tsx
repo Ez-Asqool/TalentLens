@@ -1,9 +1,8 @@
-import { CircleAlert, FileCheck, Link2Off, Minus, ToggleRight } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/Button";
 import { Dialog, DialogActions, DialogTitle } from "@/components/Dialog";
-import { UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
 import type { RoleDetail } from "../../types";
-import styles from "./RolePage.module.css";
+import styles from "./RolePageView.module.css";
 
 export function candidatesText(count: number): string {
   return count === 1 ? "1 candidate" : `${count} candidates`;
@@ -12,7 +11,7 @@ export function candidatesText(count: number): string {
 type ActionDialogProps = {
   role: RoleDetail;
   isBusy: boolean;
-  // The request failed: the dialog stays open with the approved generic message (Stage B).
+  // The request failed: the dialog stays open with its failure text (Role Page.dc.html).
   hasFailed: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -42,33 +41,30 @@ export function DeleteRoleDialog({ role, isBusy, hasFailed, onCancel, onConfirm 
     >
       <DialogTitle id={DELETE_TITLE_ID}>Delete “{role.title}”?</DialogTitle>
       <div id={DELETE_DESCRIPTION_ID} className={styles.dialogBody}>
-        <p>
+        <p className={styles.dialogLead}>
           {count > 0
             ? `This permanently deletes the role and ${candidatesText(count)}.`
             : "This permanently deletes the role."}
         </p>
         <div className={styles.deletedBox}>
           <span className={styles.overline}>Deleted permanently</span>
-          <ul className={styles.deletedList}>
+          <ul className={styles.bulletList}>
             {deletedItems.map((item) => (
-              <li key={item} className={styles.deletedItem}>
-                <span className={styles.smallIconBox}>
-                  <Minus aria-hidden="true" size={12} className={styles.mutedIcon} />
-                </span>
-                {item}
-              </li>
+              <li key={item}>{item}</li>
             ))}
           </ul>
         </div>
-        {count === 0 && <p>No candidates have applied to this role.</p>}
-        <p className={styles.smallMuted}>This can’t be undone.</p>
+        {count === 0 && <p className={styles.dialogLead}>No candidates have applied to this role.</p>}
+        <p className={styles.cannotUndo}>This can’t be undone.</p>
       </div>
-      {hasFailed && <DialogFailure />}
+      {hasFailed && (
+        <DialogFailure text="The role couldn’t be deleted. Check your connection and try again. Nothing was removed." />
+      )}
       <DialogActions>
-        <Button variant="secondary" onClick={onCancel} isDisabled={isBusy} isInitialFocus>
+        <Button variant="secondary" onClick={onCancel} isDisabled={isBusy} isInitialFocus isSmall>
           Cancel
         </Button>
-        <Button variant="danger" onClick={onConfirm} isBusy={isBusy}>
+        <Button variant="danger" onClick={onConfirm} isBusy={isBusy} isSmall>
           {isBusy ? "Deleting…" : count > 0 ? `Delete role and ${candidatesText(count)}` : "Delete role"}
         </Button>
       </DialogActions>
@@ -96,34 +92,21 @@ export function RegenerateLinkDialog({ role, isBusy, hasFailed, onCancel, onConf
     >
       <DialogTitle id={REGENERATE_TITLE_ID}>Regenerate the public link?</DialogTitle>
       <div id={REGENERATE_DESCRIPTION_ID} className={styles.dialogBody}>
-        <p className={styles.mutedText}>A new link replaces the current one.</p>
-        <ul className={styles.regenerateList}>
-          <li className={styles.regenerateItem}>
-            <span className={styles.iconBox}>
-              <Link2Off aria-hidden="true" size={16} className={styles.brassIcon} />
-            </span>
-            The current link stops working immediately. Anyone who opens it sees the closed page.
-          </li>
-          <li className={styles.regenerateItem}>
-            <span className={styles.iconBox}>
-              <FileCheck aria-hidden="true" size={16} className={styles.accentIcon} />
-            </span>
-            Applications already submitted are not affected.
-          </li>
-          <li className={styles.regenerateItem}>
-            <span className={styles.iconBox}>
-              <ToggleRight aria-hidden="true" size={16} className={styles.mutedIcon} />
-            </span>
-            {switchState}
-          </li>
+        <p className={styles.dialogLead}>A new link replaces the current one.</p>
+        <ul className={styles.bulletList}>
+          <li>The current link stops working immediately. Anyone who opens it sees the closed page.</li>
+          <li>Applications already submitted are not affected.</li>
         </ul>
+        <p className={styles.switchNote}>{switchState}</p>
       </div>
-      {hasFailed && <DialogFailure />}
+      {hasFailed && (
+        <DialogFailure text="The link couldn’t be regenerated. Check your connection and try again. The current link still works." />
+      )}
       <DialogActions>
-        <Button variant="secondary" onClick={onCancel} isDisabled={isBusy} isInitialFocus>
+        <Button variant="secondary" onClick={onCancel} isDisabled={isBusy} isInitialFocus isSmall>
           Cancel
         </Button>
-        <Button variant="primary" onClick={onConfirm} isBusy={isBusy}>
+        <Button variant="primary" onClick={onConfirm} isBusy={isBusy} isSmall>
           {isBusy ? "Regenerating…" : "Regenerate link"}
         </Button>
       </DialogActions>
@@ -131,13 +114,13 @@ export function RegenerateLinkDialog({ role, isBusy, hasFailed, onCancel, onConf
   );
 }
 
-function DialogFailure() {
+function DialogFailure({ text }: { text: string }) {
   return (
-    <p role="alert" className={styles.dialogFailure}>
-      <span className={styles.smallIconBox}>
+    <div role="alert" className={styles.dialogFailure}>
+      <span className={styles.failureIcon}>
         <CircleAlert aria-hidden="true" size={16} />
       </span>
-      {UNEXPECTED_ERROR_MESSAGE}
-    </p>
+      <span>{text}</span>
+    </div>
   );
 }

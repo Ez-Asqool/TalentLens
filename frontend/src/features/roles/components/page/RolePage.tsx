@@ -11,23 +11,24 @@ import { isAtMaximum } from "../../roleStatus";
 import type { RoleDetail } from "../../types";
 import { DescriptionCard, CriteriaCard, RoleHeader } from "./RoleDetails";
 import { candidatesText, DeleteRoleDialog, RegenerateLinkDialog } from "./RoleDialogs";
-import { PublicLinkCard } from "./PublicLinkCard";
-import { RoleLoadError, RoleNotFound, RolePageSkeleton } from "./RoleStates";
-import styles from "./RolePage.module.css";
+import { ApplicationsCard, PublicLinkCard } from "./PublicLinkCard";
+import { RolePageError, RolePageLoading, RolePageNotFound } from "./RolePageStates";
+import styles from "./RolePageView.module.css";
 
 type OpenDialog = "delete" | "regenerate" | null;
 
-// The role page (screen 8): details, criteria and version, public link and its status, the
-// counter, the switch, regenerate and delete (Spec 2 UI states).
+// The role page (screen 8, Role Page.dc.html): details, criteria and version, public link and its
+// status, the counter, the switch, regenerate and delete (Spec 2 UI states). Each state has
+// exactly one h1 (UI-B10).
 export function RolePage({ roleId }: { roleId: string }) {
   const loadRole = useCallback(() => getRole(roleId), [roleId]);
   const { state, retry, replaceData, markNotFound } = useLoader(loadRole);
 
   return (
     <div className={styles.page}>
-      {state.kind === "loading" && <RolePageSkeleton />}
-      {state.kind === "error" && <RoleLoadError onRetry={retry} />}
-      {state.kind === "notFound" && <RoleNotFound />}
+      {state.kind === "loading" && <RolePageLoading />}
+      {state.kind === "error" && <RolePageError onRetry={retry} />}
+      {state.kind === "notFound" && <RolePageNotFound />}
       {state.kind === "loaded" && (
         <LoadedRolePage role={state.data} onRoleChanged={replaceData} onRoleMissing={markNotFound} />
       )}
@@ -147,20 +148,26 @@ function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePagePr
   const isDialogBusy = busyAction === "dialog";
 
   return (
-    <div className={`tl-enter ${styles.loaded}`}>
-      <RoleHeader role={role} onDelete={() => openActionDialog("delete")} />
-      <div className={styles.grid}>
+    <>
+      <div className="tl-enter">
+        <RoleHeader role={role} onDelete={() => openActionDialog("delete")} />
+      </div>
+      {/* In reading order the link and the counter come first, as on tablet and phone. */}
+      <div className={`tl-enter ${styles.grid}`}>
         <PublicLinkCard
           role={role}
-          isSwitchBusy={busyAction === "switch"}
+          className={styles.areaLink}
           onCopy={copyLink}
           onRegenerate={() => openActionDialog("regenerate")}
+        />
+        <ApplicationsCard
+          role={role}
+          className={styles.areaApplications}
+          isSwitchBusy={busyAction === "switch"}
           onToggle={toggleApplications}
         />
-        <div className={styles.mainColumn}>
-          <DescriptionCard description={role.description} />
-          <CriteriaCard role={role} />
-        </div>
+        <DescriptionCard description={role.description} className={styles.areaDescription} />
+        <CriteriaCard role={role} className={styles.areaCriteria} />
       </div>
       {openDialog === "delete" && (
         <DeleteRoleDialog
@@ -180,7 +187,7 @@ function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePagePr
           onConfirm={regenerate}
         />
       )}
-    </div>
+    </>
   );
 }
 
