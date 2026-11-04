@@ -63,6 +63,8 @@ class RoleSummaryResponse(BaseModel):
     max_applications: int
     # Shown as "N left" only for an Accepting role close to its maximum; else null.
     applications_left: int | None
+    # The dashboard's Copy link builds the public link from it (S2-B20, D-68).
+    public_token: str
 
 
 class RoleListResponse(BaseModel):

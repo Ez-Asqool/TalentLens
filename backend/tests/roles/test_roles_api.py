@@ -104,7 +104,43 @@ async def test_dashboard_lists_own_roles_newest_first(
         "candidate_count": 0,
         "max_applications": 50,
         "applications_left": None,
+        "public_token": second["public_token"],
     }
+
+
+async def test_list_shows_each_roles_current_token_also_after_a_regenerate(
+    database_client: AsyncClient, auth_headers: Headers
+) -> None:
+    # S2-B20, D-68: the list token is the one the role page shows
+    kept = await create_role(database_client, auth_headers)
+    regenerated = await create_role(database_client, auth_headers)
+    old_token = regenerated["public_token"]
+
+    new_token = (
+        await database_client.post(
+            f"/roles/{regenerated['id']}/public-token", headers=auth_headers
+        )
+    ).json()["public_token"]
+
+    roles = (await database_client.get("/roles", headers=auth_headers)).json()["roles"]
+
+    tokens = {role["id"]: role["public_token"] for role in roles}
+    assert tokens == {kept["id"]: kept["public_token"], regenerated["id"]: new_token}
+    assert new_token != old_token
+
+
+async def test_list_never_shows_another_users_roles_or_tokens(
+    database_client: AsyncClient, auth_headers: Headers, other_auth_headers: Headers
+) -> None:
+    # S1-B6, D-68: the token joins the list item, who can read it does not change
+    mine = await create_role(database_client, auth_headers)
+    theirs = await create_role(database_client, other_auth_headers)
+
+    response = await database_client.get("/roles", headers=auth_headers)
+
+    assert [role["id"] for role in response.json()["roles"]] == [mine["id"]]
+    assert theirs["id"] not in response.text
+    assert theirs["public_token"] not in response.text
 
 
 async def test_applications_left_is_shown_for_an_accepting_role_near_its_maximum(

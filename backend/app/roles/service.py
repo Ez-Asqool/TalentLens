@@ -138,6 +138,7 @@ async def list_roles(session: AsyncSession, user_id: UUID) -> list[RoleSummaryRe
             candidate_count=counts[role.id],
             max_applications=role.max_applications,
             applications_left=applications_left_note(role, counts[role.id]),
+            public_token=role.public_token,
         )
         for role in roles
     ]
