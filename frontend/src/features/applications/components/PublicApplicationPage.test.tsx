@@ -58,6 +58,21 @@ function liveRegionText(): string {
   return document.querySelector("section [aria-live='polite']")?.textContent ?? "";
 }
 
+// The error summary box, focused after a failed Submit. It is not an alert (S2-B23 pattern).
+function errorSummary(): HTMLElement {
+  const summary = document.querySelector<HTMLElement>("section > [tabindex='-1']");
+  if (!summary) throw new Error("No error summary");
+  return summary;
+}
+
+// The class lucide-react gives an icon, for example "lucide-circle-alert".
+function iconNames(element: Element): string[] {
+  return Array.from(element.querySelectorAll("svg")).map((icon) => {
+    expect(icon.getAttribute("aria-hidden")).toBe("true");
+    return (icon.getAttribute("class") ?? "").split(" ").find((name) => name.startsWith("lucide-")) ?? "";
+  });
+}
+
 // The text linked to an element through aria-describedby.
 function descriptionOf(element: HTMLElement): string {
   const ids = (element.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean);
@@ -164,6 +179,7 @@ describe("Page and role", () => {
     expect((screen.getByLabelText("Email") as HTMLInputElement).readOnly).toBe(true);
     const submit = screen.getByRole("button", { name: "Submit application" }) as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
+    expect(submit.className).toMatch(/locked/);
     fireEvent.submit(submit.closest("form") as HTMLFormElement);
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
@@ -191,7 +207,7 @@ describe("Form rules", () => {
 
     fireEvent.click(submitButton());
 
-    const summary = screen.getByRole("alert");
+    const summary = errorSummary();
     expect(summary.textContent).toBe("4 fields need changes before you can submit.");
     expect(document.activeElement).toBe(summary);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -210,7 +226,25 @@ describe("Form rules", () => {
     fireEvent.change(name, { target: { value: VALID_NAME } });
     expect(name.getAttribute("aria-invalid")).toBeNull();
     expect(descriptionOf(name)).toBe("2 to 100 characters, English letters.");
-    expect(screen.getByRole("alert").textContent).toBe("3 fields need changes before you can submit.");
+    expect(errorSummary().textContent).toBe("3 fields need changes before you can submit.");
+  });
+
+  it("the error summary is not an alert: it takes focus and is said once in the polite live region", async () => {
+    await renderOpenRole();
+
+    fireEvent.click(submitButton());
+
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
+    expect(errorSummary().getAttribute("role")).toBeNull();
+    expect(document.activeElement).toBe(errorSummary());
+    expect(liveRegionText()).toBe("4 fields need changes before you can submit.");
+    expect(iconNames(errorSummary())).toEqual(["lucide-circle-alert"]);
+    // A field error has its icon and its text, never colour alone (NFR-24).
+    const nameMessage = document.getElementById(
+      screen.getByLabelText("Full name").getAttribute("aria-describedby") ?? "",
+    ) as HTMLElement;
+    expect(iconNames(nameMessage)).toEqual(["lucide-circle-alert"]);
+    expect(nameMessage.textContent).toBe("Enter your full name.");
   });
 
   it("checks the email shape and shows no errors before the first Submit", async () => {
@@ -299,6 +333,34 @@ describe("CV choose-time checks", () => {
     expect(liveRegionText()).toBe("Maya_CV.pdf removed.");
     expect(document.activeElement?.textContent).toBe("Choose PDF");
   });
+
+  it("draws the file row as the design: file icon, name, size, and Remove named with the file", async () => {
+    await renderOpenRole();
+
+    chooseFiles(pdfFile());
+
+    const remove = screen.getByRole("button", { name: "Remove Maya_CV.pdf" });
+    expect(remove.textContent).toBe("Remove");
+    expect(iconNames(remove)).toEqual(["lucide-x"]);
+    const row = remove.parentElement as HTMLElement;
+    expect(iconNames(row)).toEqual(["lucide-file-text", "lucide-x"]);
+    expect(row.textContent).toBe("Maya_CV.pdf248 KBRemove");
+    expect(screen.queryByText("Drag your CV here, or")).toBeNull();
+  });
+
+  it("shows the drop area with its icon, its text, and Choose PDF before a file is chosen", async () => {
+    await renderOpenRole();
+
+    const dropText = screen.getByText("Drag your CV here, or");
+    const dropArea = dropText.parentElement as HTMLElement;
+    expect(iconNames(dropArea)).toEqual(["lucide-file-up"]);
+    expect(within(dropArea).getByRole("button", { name: "Choose PDF" })).toBeTruthy();
+
+    fireEvent.dragOver(dropArea, { dataTransfer: { files: [] } });
+    expect(dropArea.textContent).toContain("Release to add your CV");
+    fireEvent.drop(dropArea, { dataTransfer: { files: [pdfFile()] } });
+    expect(screen.getByRole("button", { name: "Remove Maya_CV.pdf" })).toBeTruthy();
+  });
 });
 
 describe("Submitting", () => {
@@ -370,7 +432,7 @@ describe("Submitting", () => {
 
     fireEvent.click(submitButton());
 
-    const summary = await screen.findByRole("alert");
+    const summary = await waitFor(errorSummary);
     expect(summary.textContent).toBe("1 field needs changes before you can submit.");
     await waitFor(() => expect(document.activeElement).toBe(summary));
     expect(screen.getByText(message)).toBeTruthy();
@@ -428,6 +490,37 @@ describe("Submitting", () => {
     const first = sentRequest(1).init.body as FormData;
     const second = sentRequest(2).init.body as FormData;
     expect(Array.from(second.entries())).toEqual(Array.from(first.entries()));
+  });
+
+  it("gives each notice its icon: a clock for the rate limit, an alert and Retry icon otherwise", async () => {
+    await renderOpenRole();
+    fillValidForm();
+    fetchMock.mockResolvedValueOnce(errorResponse(429, "rate_limited"));
+    fireEvent.click(submitButton());
+
+    expect(iconNames(await screen.findByRole("alert"))).toEqual(["lucide-clock"]);
+
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    fireEvent.click(submitButton());
+
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Something went wrong"));
+    const notice = screen.getByRole("alert");
+    expect(iconNames(notice)).toEqual(["lucide-circle-alert", "lucide-refresh-cw"]);
+    expect(within(notice).getByRole("button", { name: "Try again" }).getAttribute("type")).toBe("button");
+  });
+
+  it("keeps Submit disabled while busy, with a spinner and its label, as the shared Button", async () => {
+    await renderOpenRole();
+    fillValidForm();
+    fetchMock.mockReturnValueOnce(deferred<Response>().promise);
+
+    fireEvent.click(submitButton());
+
+    const button = screen.getByRole("button", { name: "Submitting application" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute("type")).toBe("submit");
+    expect(iconNames(button)).toEqual(["lucide-loader-circle"]);
+    expect(button.querySelector("svg")?.getAttribute("class")).toContain("tl-spin");
   });
 });
 

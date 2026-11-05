@@ -136,6 +136,14 @@
   color: var(--tl-ink-disabled);
 }
 
+/* Locked (S3-B13): the design's stone Submit, also on hover. After the variants so it wins. */
+.button.locked,
+.button.locked:hover {
+  background: var(--tl-stone-tint);
+  border-color: var(--tl-stone-tint);
+  color: var(--tl-ink-disabled);
+}
+
 .fullWidth {
   width: 100%;
 }

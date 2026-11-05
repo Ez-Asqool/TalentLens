@@ -12,6 +12,7 @@ import {
   fileRemovedAnnouncement,
   nameMessage,
   submitFailure,
+  summaryText,
   type CvProblem,
   type ServerFieldRules,
 } from "./messages";
@@ -109,16 +110,21 @@ export function useApplicationForm(token: string, onOutcome: (outcome: Outcome) 
     setCv(NO_CV);
   };
 
-  const requestSummaryFocus = () => setSummaryFocusRequest((current) => current + 1);
+  // The error summary is not an alert: it takes focus, and the polite live region says it once
+  // (the Role form pattern, S2-B23).
+  const showSummary = (fieldCount: number) => {
+    setSummaryFocusRequest((current) => current + 1);
+    announce(summaryText(fieldCount));
+  };
 
   // `honeypot` is the value of the hidden honeypot input: empty for every person (S3-B2).
   const submit = (honeypot: string) => {
     if (isBusy) return;
     setIsSubmitted(true);
     setBanner(null);
-    const hasErrors = ruleOfName || ruleOfEmail || ruleOfConsent || cvProblem;
-    if (hasErrors || !cv.file) {
-      requestSummaryFocus();
+    const clientErrorCount = [ruleOfName, ruleOfEmail, cvProblem, ruleOfConsent].filter(Boolean).length;
+    if (clientErrorCount > 0 || !cv.file) {
+      showSummary(clientErrorCount);
       return;
     }
     const file = cv.file;
@@ -148,12 +154,13 @@ export function useApplicationForm(token: string, onOutcome: (outcome: Outcome) 
         setBanner("rateLimited");
         return;
       case "fields":
+        // The fields passed the browser checks, so only the server's rules are in error.
         setServerRules(failure.rules);
-        requestSummaryFocus();
+        showSummary(Object.keys(failure.rules).length);
         return;
       case "cv":
         setCv({ file, problem: failure.problem });
-        requestSummaryFocus();
+        showSummary(1);
         return;
       case "unexpected":
         setBanner("unexpected");

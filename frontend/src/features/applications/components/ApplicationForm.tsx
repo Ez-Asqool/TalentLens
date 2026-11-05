@@ -1,7 +1,8 @@
 "use client";
 
-import { CircleAlert, Clock, LoaderCircle, RefreshCw } from "lucide-react";
+import { CircleAlert, Clock, RefreshCw } from "lucide-react";
 import { useEffect, useId, useRef, type FormEvent, type Ref } from "react";
+import { Button } from "@/components/Button";
 import { HONEYPOT_FIELD } from "../api";
 import { COPY, summaryText } from "../messages";
 import type { ApplicationFormState } from "../useApplicationForm";
@@ -55,8 +56,10 @@ export function ApplicationForm({ form, formId, headingRef, isLocked = false }: 
         <p className={styles.note}>{isLocked ? COPY.formNoteLocked : COPY.formNote}</p>
       </div>
 
+      {/* No role="alert": the summary takes focus, and the live region above says it once (S2-B23
+          pattern). */}
       {form.errorCount > 0 && (
-        <div ref={summaryRef} tabIndex={-1} role="alert" className={`tl-fade-in ${styles.summary}`}>
+        <div ref={summaryRef} tabIndex={-1} className={`tl-fade-in ${styles.summary}`}>
           <span className={styles.bodyIconBox}>
             <CircleAlert aria-hidden="true" size={16} />
           </span>
@@ -153,29 +156,31 @@ export function ApplicationForm({ form, formId, headingRef, isLocked = false }: 
                 <span className={styles.noticeTitle}>{COPY.unexpectedTitle}</span>
                 <span className={styles.noticeText}>{COPY.unexpectedText}</span>
               </span>
-              <button type="button" onClick={submitWithHoneypot} className={`tl-press ${styles.secondaryButton}`}>
-                <RefreshCw aria-hidden="true" size={16} />
+              <Button variant="secondary" icon={RefreshCw} onClick={submitWithHoneypot} hasTabletTouchTarget>
                 {COPY.tryAgain}
-              </button>
+              </Button>
             </span>
           </div>
         )}
 
-        <button
+        {/* Busy keeps `disabled` (S3-E15); locked is disabled and drawn in stone (S3-B13). */}
+        <Button
+          variant="primary"
           type="submit"
-          disabled={isInactive}
-          className={`tl-press ${styles.submitButton} ${isLocked ? styles.submitLocked : ""}`}
+          isBusy={isBusy}
+          isLocked={isLocked}
+          isFullWidth
+          hasTabletTouchTarget
         >
           {isBusy ? (
             <>
-              <LoaderCircle aria-hidden="true" size={16} className="tl-spin" />
               <span aria-hidden="true">{COPY.submitting}</span>
               <span className="visually-hidden">{COPY.submittingForScreenReaders}</span>
             </>
           ) : (
             COPY.submit
           )}
-        </button>
+        </Button>
       </form>
     </section>
   );

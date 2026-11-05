@@ -21,6 +21,9 @@ type ButtonProps = {
   isBusy?: boolean;
   // Disabled for another reason, for example Cancel while a dialog's request runs.
   isDisabled?: boolean;
+  // Disabled and drawn in stone: the public form's Submit while the role information is missing
+  // (S3-B13). Only that Submit passes it.
+  isLocked?: boolean;
   isFullWidth?: boolean;
   // Small text, for actions inside a page or card (Spec 2 designs).
   isSmall?: boolean;
@@ -49,6 +52,7 @@ export function Button({
   type = "button",
   isBusy = false,
   isDisabled = false,
+  isLocked = false,
   isFullWidth = false,
   isSmall = false,
   hasTabletTouchTarget = false,
@@ -87,7 +91,7 @@ export function Button({
     );
   }
 
-  const className = `tl-press ${styles.button} ${styles[variant]} ${sizeClasses}`;
+  const className = `tl-press ${styles.button} ${styles[variant]} ${isLocked ? styles.locked : ""} ${sizeClasses}`;
 
   if (href) {
     return (
@@ -101,7 +105,7 @@ export function Button({
     <button
       type={type}
       onClick={onClick}
-      disabled={isBusy || isDisabled}
+      disabled={isBusy || isDisabled || isLocked}
       aria-describedby={describedById}
       aria-label={ariaLabel}
       title={title}

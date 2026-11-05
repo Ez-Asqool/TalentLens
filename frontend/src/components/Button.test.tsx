@@ -66,6 +66,26 @@ describe("Button busy (S1-E6, S3-E15)", () => {
   });
 });
 
+describe("Button locked (S3-B13)", () => {
+  it("is disabled, keeps its variant, adds only the locked style, and sends nothing", () => {
+    const onClick = vi.fn();
+    render(
+      <Button variant="primary" isLocked onClick={onClick}>
+        Submit application
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "Submit application" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(button.className).toContain(styles.primary);
+    expect(button.className).toContain(styles.locked);
+    expect(button.querySelector("svg")).toBeNull();
+
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
 describe("Button unavailable", () => {
   it("stays focusable with aria-disabled and is described by its reason", () => {
     render(
