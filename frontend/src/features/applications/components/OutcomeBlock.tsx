@@ -1,42 +1,37 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Link2Off } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { COPY, successText } from "../messages";
 import styles from "./ApplicationPage.module.css";
 
 type OutcomeBlockProps = { kind: "success"; roleTitle: string } | { kind: "closed" };
 
-// Success and the closed page: each replaces the whole page below the wordmark and moves focus to
-// its heading (design S01, S02).
+// Success and the closed page (design S01, S02): each replaces the whole page below the header and
+// moves focus to its heading, the state's one h1 (UI-B10). Shown as a state card with an icon tile
+// (owner decision, Day 18 step 12a; the design draws them without a card). The closed card is the
+// same for every closed case and never shows the role title (S3-B3, S3-E1).
 export function OutcomeBlock(props: OutcomeBlockProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const isSuccess = props.kind === "success";
 
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
 
   return (
-    <div role={props.kind === "success" ? "status" : undefined} className={`tl-enter ${styles.outcome}`}>
-      {props.kind === "success" ? (
-        <span className={styles.successMark}>
+    <div role={isSuccess ? "status" : undefined} className={`tl-enter ${styles.stateCard}`}>
+      <span className={`${styles.stateTile} ${isSuccess ? styles.successTile : styles.accentTile}`}>
+        {isSuccess ? (
           <Check aria-hidden="true" size={24} className="tl-fade-in" />
-        </span>
-      ) : (
-        <span aria-hidden="true" className={styles.outcomeRule} />
-      )}
-      <h1 ref={headingRef} tabIndex={-1} className={styles.outcomeTitle}>
-        {headingOf(props)}
+        ) : (
+          <Link2Off aria-hidden="true" size={24} />
+        )}
+      </span>
+      <h1 ref={headingRef} tabIndex={-1} className={styles.stateTitle}>
+        {isSuccess ? COPY.successTitle : COPY.closedTitle}
       </h1>
-      <p className={styles.outcomeText}>{textOf(props)}</p>
+      <p className={styles.stateText}>{isSuccess ? successText(props.roleTitle) : COPY.closedText}</p>
     </div>
   );
-}
-
-function headingOf(props: OutcomeBlockProps): string {
-  return props.kind === "success" ? COPY.successTitle : COPY.closedTitle;
-}
-
-function textOf(props: OutcomeBlockProps): string {
-  return props.kind === "success" ? successText(props.roleTitle) : COPY.closedText;
 }

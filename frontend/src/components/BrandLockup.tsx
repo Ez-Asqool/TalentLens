@@ -32,6 +32,22 @@ export function HeaderBrandLink() {
   );
 }
 
+// The lens and "TalentLens" in the public page's header (S3-B14, D-72, D-77): not a link, nothing
+// focusable, no sweep. The tab title ("Apply") does not name the product, so the wordmark stays
+// readable for screen readers; only the lens is hidden.
+export function StaticBrandLockup() {
+  return (
+    <span className={styles.row}>
+      <span aria-hidden="true" className={styles.lensBox}>
+        <LensMark isAnimated={false} />
+      </span>
+      <span className={styles.wordmark}>
+        <span className={styles.talent}>Talent</span>Lens
+      </span>
+    </span>
+  );
+}
+
 // The design's lens drawn in a 24-unit box: a ring, a highlight dot, and a handle that reaches
 // past the box (overflow visible), as in docs/design/Auth Screen.dc.html.
 function LensMark({ isAnimated }: { isAnimated: boolean }) {

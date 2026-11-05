@@ -8,7 +8,6 @@ import type { ConsentRule, EmailRule, NameRule } from "./validation";
 
 export const COPY = {
   tabTitle: "Apply",
-  wordmark: "TalentLens",
   aboutRole: "About this role",
   applyNow: "Apply now",
   readyToApply: "Ready to apply?",
@@ -44,6 +43,8 @@ export const COPY = {
   closedText:
     "Applications can’t be submitted with this link. If someone invited you to apply, contact them directly.",
   loading: "Loading",
+  // The hidden busy h1 of the loading state (UI-B10, design frame A01).
+  loadingTitle: "Loading the application form",
 } as const;
 
 export function successText(roleTitle: string): string {

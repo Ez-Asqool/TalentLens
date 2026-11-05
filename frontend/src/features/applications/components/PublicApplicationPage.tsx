@@ -2,6 +2,8 @@
 
 import { ArrowDown, RefreshCw, TriangleAlert } from "lucide-react";
 import { useCallback, useId, useRef, useState, type MouseEvent } from "react";
+import { StaticBrandLockup } from "@/components/BrandLockup";
+import { Button } from "@/components/Button";
 import { useLoader } from "@/lib/useLoader";
 import { getPublicRole, type PublicRole } from "../api";
 import { COPY } from "../messages";
@@ -15,7 +17,8 @@ import { RoleDescription } from "./RoleDescription";
 // The public application page /apply/[token] (Spec 3): no account, no session. Its states are the
 // design's: loading, the form, success, the closed page, which is the same for every closed case
 // and never shows the role title (S3-B3), and the role information error, which keeps the form
-// locked in place (S3-B13). The role title never goes into the tab title.
+// locked in place (S3-B13). Each state has exactly one h1 (UI-B10). The role title never goes
+// into the tab title.
 export function PublicApplicationPage({ token }: { token: string }) {
   const load = useCallback(() => getPublicRole(token), [token]);
   const { state, retry } = useLoader(load);
@@ -23,9 +26,10 @@ export function PublicApplicationPage({ token }: { token: string }) {
 
   return (
     <div className={styles.page}>
+      {/* The static lockup in every state; the page links nowhere, so no recruiter link (D-72, D-77). */}
       <header className={styles.header}>
         <span className={styles.headerInner}>
-          <span className={styles.wordmark}>{COPY.wordmark}</span>
+          <StaticBrandLockup />
         </span>
       </header>
       <main className={styles.main}>
@@ -116,21 +120,23 @@ function RoleText({ role, formId, onApplyNow }: RoleTextProps) {
 }
 
 // "Role information couldn’t be loaded" where the title and description go, with Retry (design
-// frame A07). No role title is shown; the block's title is the page's h1.
+// frame A07): a left-aligned state card beside the locked form. No role title is shown; the card's
+// title is the page's h1.
 function RoleError({ headingId, onRetry }: { headingId: string; onRetry: () => void }) {
   return (
     <div role="alert" className={`tl-enter ${styles.roleError}`}>
-      <span className={styles.roleErrorIcon}>
+      <span className={`${styles.stateTile} ${styles.errorTile}`}>
         <TriangleAlert aria-hidden="true" size={24} />
       </span>
       <h1 id={headingId} className={styles.roleErrorTitle}>
         {COPY.roleErrorTitle}
       </h1>
       <p className={styles.roleErrorText}>{COPY.roleErrorText}</p>
-      <button type="button" onClick={onRetry} className={`tl-press ${styles.secondaryButton} ${styles.roleErrorButton}`}>
-        <RefreshCw aria-hidden="true" size={16} />
-        {COPY.retry}
-      </button>
+      <div className={styles.roleErrorAction}>
+        <Button variant="secondary" icon={RefreshCw} onClick={onRetry} hasTabletTouchTarget>
+          {COPY.retry}
+        </Button>
+      </div>
     </div>
   );
 }

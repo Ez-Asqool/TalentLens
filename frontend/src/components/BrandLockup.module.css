@@ -22,6 +22,12 @@
   overflow: visible;
 }
 
+/* Holds the lens of the static lockup, so the lens can be hidden from screen readers. */
+.lensBox {
+  flex: none;
+  display: flex;
+}
+
 .wordmark {
   font-size: var(--tl-brand-size);
   line-height: var(--tl-brand-lh);

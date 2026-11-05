@@ -1,18 +1,20 @@
 /* The public application page (docs/design/Public Application Form.dc.html). Desktop from 960px:
-   12 columns, the role text in 6, one empty, the form card in 5. Tablet (600 to 959px) and mobile
-   (below 600px): one column, with "Apply now" and "Ready to apply?". Tokens only (D-42). */
+   12 columns, the role text in 6, one empty, the form card in 5, within --tl-width-content.
+   Tablet (600 to 959px) and mobile (below 600px): one column centred at --tl-width-form-lg, with
+   "Apply now" and "Ready to apply?" (S3-B12, S3-B14, UI-B11). Tokens only. */
 
 .page {
   min-height: 100vh;
   background: var(--tl-canvas);
 }
 
+/* The header holds only the static lockup (D-72, D-77): no link, no navigation. */
 .header {
   height: var(--tl-topbar);
   display: flex;
   align-items: center;
-  padding: 0 var(--tl-space-5);
-  border-bottom: 1px solid var(--tl-border);
+  padding: 0 var(--tl-gutter-lg);
+  border-bottom: 1px solid var(--tl-card-edge);
 }
 
 .headerInner {
@@ -23,19 +25,10 @@
   align-items: center;
 }
 
-/* The wordmark is not a link: the page has nowhere to go back to. */
-.wordmark {
-  font-family: var(--tl-font-serif);
-  font-size: var(--tl-h3-size);
-  line-height: var(--tl-h3-lh);
-  font-weight: var(--tl-h3-weight);
-  color: var(--tl-text-secondary);
-}
-
 .main {
-  max-width: calc(var(--tl-width-content) + 2 * var(--tl-space-5));
+  max-width: calc(var(--tl-width-content) + 2 * var(--tl-gutter-lg));
   margin: 0 auto;
-  padding: var(--tl-space-10) var(--tl-space-5) var(--tl-space-12);
+  padding: var(--tl-space-6) var(--tl-gutter-lg) var(--tl-space-12);
 }
 
 .layout {
@@ -68,12 +61,15 @@
   gap: var(--tl-space-2);
 }
 
+/* The role title is the page's h1 in the page-title style (UI-B10, D-73). */
 .title {
-  font-family: var(--tl-font-serif);
-  font-size: var(--tl-display-size);
-  line-height: var(--tl-display-lh);
-  font-weight: var(--tl-display-weight);
-  letter-spacing: var(--tl-display-track);
+  margin: 0;
+  font-family: var(--tl-font-title);
+  font-size: var(--tl-title-size-lg);
+  line-height: var(--tl-title-lh-lg);
+  font-weight: var(--tl-h1-weight);
+  letter-spacing: var(--tl-title-track);
+  color: var(--tl-accent);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -91,12 +87,12 @@
   align-items: center;
   justify-content: center;
   gap: var(--tl-space-1);
-  height: var(--tl-control-h-lg);
+  height: var(--tl-space-6);
   padding: 0 var(--tl-space-3);
   border: 1px solid var(--tl-border-control);
-  border-radius: var(--tl-radius-sm);
+  border-radius: var(--tl-radius-pill);
   background: var(--tl-surface);
-  color: var(--tl-text);
+  color: var(--tl-ink);
   font-size: var(--tl-body-size);
   font-weight: var(--tl-h4-weight);
   text-decoration: none;
@@ -104,7 +100,7 @@
 
 .applyNow:hover {
   background: var(--tl-surface-alt);
-  color: var(--tl-text);
+  color: var(--tl-ink);
 }
 
 .about {
@@ -128,7 +124,7 @@
   font-weight: var(--tl-overline-weight);
   letter-spacing: var(--tl-overline-track);
   text-transform: uppercase;
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
 .aboutLine {
@@ -153,7 +149,7 @@
 .descriptionText {
   font-size: var(--tl-body-lg-size);
   line-height: var(--tl-body-lg-lh);
-  color: var(--tl-text);
+  color: var(--tl-ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   text-wrap: pretty;
@@ -172,7 +168,7 @@
   gap: var(--tl-space-1_5);
   font-size: var(--tl-body-lg-size);
   line-height: var(--tl-body-lg-lh);
-  color: var(--tl-text);
+  color: var(--tl-ink);
 }
 
 .bulletBox {
@@ -213,7 +209,7 @@
 .readyText {
   font-size: var(--tl-body-lg-size);
   line-height: var(--tl-body-lg-lh);
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
 /* --- Loading ------------------------------------------------------------------- */
@@ -231,126 +227,126 @@
   gap: var(--tl-space-1_5);
 }
 
-.formCard {
-  grid-column: 8 / span 5;
-  padding: var(--tl-space-4);
-  background: var(--tl-surface);
-  border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-md);
-}
-
+/* The form card's frame (design A01): the card radius, edge, and shadow. */
 .skeletonCard {
+  grid-column: 8 / span 5;
   display: flex;
   flex-direction: column;
   gap: var(--tl-space-1_5);
+  padding: var(--tl-space-3_5);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
 }
 
-/* --- Success, closed, could not load ------------------------------------------- */
+/* --- State cards: success, closed, role information error ----------------------- */
+/* A local copy of the recruiter state card (HistoryStates.module.css, CandidateDetails.module.css;
+   Day 22 cleanup list). The shared StateBlock is unchanged. */
 
-.outcome {
+.stateCard {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
   gap: var(--tl-space-1_5);
-  padding: var(--tl-space-12) var(--tl-space-4);
+  max-width: var(--tl-width-form);
+  margin: 0 auto;
+  padding: var(--tl-space-8) var(--tl-space-4);
+  text-align: center;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
 }
 
-.outcomeRule {
-  display: block;
-  width: var(--tl-space-4);
-  height: 1px;
-  background: var(--tl-brass);
-}
-
-.successMark {
-  width: var(--tl-space-6);
-  height: var(--tl-space-6);
-  border-radius: 50%;
-  background: var(--tl-accent-tint);
-  color: var(--tl-accent);
+.stateTile {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: var(--tl-space-6);
+  height: var(--tl-space-6);
+  border-radius: var(--tl-radius-xl);
 }
 
-.outcomeTitle {
+.accentTile {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+}
+
+.successTile {
+  background: var(--tl-success-tint);
+  color: var(--tl-success);
+}
+
+.errorTile {
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+}
+
+/* The card is the state's only content, so its title is the h1 (UI-B10). */
+.stateTitle {
+  margin: 0;
   max-width: 20ch;
-  font-family: var(--tl-font-serif);
-  font-size: var(--tl-h1-size);
-  line-height: var(--tl-h1-lh);
+  font-family: var(--tl-font-title);
+  font-size: var(--tl-title-size-lg);
+  line-height: var(--tl-title-lh-lg);
   font-weight: var(--tl-h1-weight);
-  letter-spacing: var(--tl-h1-track);
+  letter-spacing: var(--tl-title-track);
+  color: var(--tl-accent);
   text-wrap: balance;
 }
 
-.outcomeText {
+/* The heading takes focus from the page, not from the user, and is not a control: no ring. */
+.stateTitle:focus-visible {
+  outline: none;
+}
+
+.stateText {
+  margin: 0;
   max-width: 44ch;
   font-size: var(--tl-body-size);
   line-height: var(--tl-body-lh);
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
   text-wrap: pretty;
 }
 
-.secondaryButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--tl-space-1);
-  height: var(--tl-control-h);
-  padding: 0 var(--tl-space-2);
-  border: 1px solid var(--tl-border-control);
-  border-radius: var(--tl-radius-sm);
-  background: var(--tl-surface);
-  color: var(--tl-text);
-  font-size: var(--tl-body-size);
-  font-weight: var(--tl-h4-weight);
-  cursor: pointer;
-}
-
-.secondaryButton:hover {
-  background: var(--tl-surface-alt);
-}
-
-/* The role information could not be loaded (S3-B13, design frame A07): an error block where the
-   title and the description go. */
+/* The role information could not be loaded (S3-B13, design frame A07): a left-aligned state card
+   where the title and the description go, beside the locked form. */
 .roleError {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--tl-space-1_5);
-  padding: var(--tl-space-4);
+  padding: var(--tl-space-3_5);
   background: var(--tl-surface);
-  border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-md);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
 }
 
-.roleErrorIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--tl-space-6);
-  height: var(--tl-space-6);
-  border-radius: var(--tl-radius-md);
-  background: var(--tl-error-tint);
-  color: var(--tl-error);
-}
-
+/* The design's h2 size (30/36) at every width, which is the small page-title size. */
 .roleErrorTitle {
-  font-family: var(--tl-font-serif);
-  font-size: var(--tl-h2-size);
-  line-height: var(--tl-h2-lh);
-  font-weight: var(--tl-h2-weight);
+  margin: 0;
+  font-family: var(--tl-font-title);
+  font-size: var(--tl-title-size-sm);
+  line-height: var(--tl-title-lh-sm);
+  font-weight: var(--tl-h1-weight);
+  color: var(--tl-accent);
   text-wrap: balance;
 }
 
 .roleErrorText {
+  margin: 0;
   max-width: 42ch;
-  color: var(--tl-text-secondary);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
   text-wrap: pretty;
 }
 
-.roleErrorButton {
+.roleErrorAction {
+  display: flex;
   margin-top: var(--tl-space-1);
 }
 
@@ -358,11 +354,16 @@
 
 @media (max-width: 959px) {
   .header {
-    padding: 0 var(--tl-space-3);
+    padding: 0 var(--tl-gutter-md);
+  }
+
+  .headerInner {
+    max-width: var(--tl-width-form-lg);
   }
 
   .main {
-    padding: var(--tl-space-5) var(--tl-space-3) var(--tl-space-8);
+    max-width: calc(var(--tl-width-form-lg) + 2 * var(--tl-gutter-md));
+    padding: var(--tl-space-4) var(--tl-gutter-md) var(--tl-space-10);
   }
 
   .layout {
@@ -372,12 +373,18 @@
 
   .article,
   .skeletonText,
-  .formCard {
+  .skeletonCard {
     grid-column: 1 / -1;
   }
 
   .article {
     gap: var(--tl-space-5);
+  }
+
+  .title,
+  .stateTitle {
+    font-size: var(--tl-title-size-md);
+    line-height: var(--tl-title-lh-md);
   }
 
   .applyNow {
@@ -387,47 +394,35 @@
   .readyToApply {
     display: flex;
   }
-
-  .secondaryButton {
-    height: var(--tl-control-h-lg);
-  }
 }
 
 @media (max-width: 599px) {
   .header {
-    padding: 0 var(--tl-page-margin-sm);
+    padding: 0 var(--tl-gutter-sm);
   }
 
   .main {
-    padding: var(--tl-space-3) var(--tl-page-margin-sm) var(--tl-space-6);
+    max-width: calc(var(--tl-width-form-lg) + 2 * var(--tl-gutter-sm));
+    padding: var(--tl-space-3) var(--tl-gutter-sm) var(--tl-space-6);
   }
 
-  .title {
-    font-size: var(--tl-h1-size);
-    line-height: var(--tl-h1-lh);
-    letter-spacing: var(--tl-h1-track);
+  .title,
+  .stateTitle {
+    font-size: var(--tl-title-size-sm);
+    line-height: var(--tl-title-lh-sm);
   }
 
-  .formCard,
+  .skeletonCard,
   .roleError {
-    padding: var(--tl-space-3) var(--tl-space-2);
+    padding: var(--tl-space-2_5) var(--tl-space-2);
   }
 
-  .roleErrorButton {
-    width: 100%;
+  .stateCard {
+    padding: var(--tl-space-5) var(--tl-space-2);
   }
 
-  .outcome {
-    padding: var(--tl-space-8) 0;
+  .roleErrorAction {
+    flex-direction: column;
+    align-self: stretch;
   }
-
-  .outcomeTitle {
-    font-size: var(--tl-h2-size);
-    line-height: var(--tl-h2-lh);
-  }
-}
-
-/* The heading takes focus from the page, not from the user, and is not a control: no ring. */
-.outcomeTitle:focus-visible {
-  outline: none;
 }

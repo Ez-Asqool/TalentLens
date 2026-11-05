@@ -106,7 +106,7 @@ describe("Page and role", () => {
     expect(url).toBe("http://api.test/public/roles/tok%2Fen%20%C3%BC");
     expect(init.credentials).toBe("omit");
     expect(init.headers).toBeUndefined();
-    expect(screen.getByText("TalentLens").closest("a")).toBeNull();
+    expect(screen.getByRole("banner").querySelector("a")).toBeNull();
   });
 
   it("shows the description as plain text with paragraphs, kept line breaks and bullets (S3-AC27)", async () => {
@@ -428,5 +428,121 @@ describe("Submitting", () => {
     const first = sentRequest(1).init.body as FormData;
     const second = sentRequest(2).init.body as FormData;
     expect(Array.from(second.entries())).toEqual(Array.from(first.entries()));
+  });
+});
+
+// The page frame of every state (Day 18 step 12a): the static lockup, exactly one h1 (UI-B10),
+// and no link into the recruiter area.
+const CLOSED_TEXT =
+  "Applications can’t be submitted with this link. If someone invited you to apply, contact them directly.";
+
+function expectOneH1(name: string): HTMLElement {
+  const headings = screen.getAllByRole("heading", { level: 1 });
+  expect(headings.map((heading) => heading.textContent)).toEqual([name]);
+  return headings[0];
+}
+
+// The lockup is static (D-72, D-77): not a link, nothing focusable, no sweep; the wordmark is read
+// out and only the lens is hidden.
+function expectStaticLockup() {
+  const banner = screen.getByRole("banner");
+  expect(banner.textContent).toBe("TalentLens");
+  expect(banner.querySelector("a, button, input, [tabindex]")).toBeNull();
+  const lens = banner.querySelector("svg") as SVGElement;
+  expect(lens.closest('[aria-hidden="true"]')).not.toBeNull();
+  expect(lens.getAttribute("class") ?? "").not.toContain("tl-lens-sweep");
+  const hiddenParts = Array.from(banner.querySelectorAll('[aria-hidden="true"]'));
+  expect(hiddenParts.map((part) => part.textContent).join("")).toBe("");
+}
+
+// The only link the page may have is the in-page "Apply now".
+function expectNoPageLinks() {
+  const targets = Array.from(document.querySelectorAll("a")).map((link) => link.getAttribute("href") ?? "");
+  expect(targets.every((target) => target.startsWith("#"))).toBe(true);
+}
+
+describe("Page frame and states", () => {
+  it("loading: the static lockup and the hidden busy h1", () => {
+    fetchMock.mockReturnValueOnce(deferred<Response>().promise);
+    render(<PublicApplicationPage token={TOKEN} />);
+
+    const heading = expectOneH1("Loading the application form");
+    expect(heading.getAttribute("aria-busy")).toBe("true");
+    expect(heading.className).toContain("visually-hidden");
+    expectStaticLockup();
+    expectNoPageLinks();
+  });
+
+  it("form: the role title is the one h1, and Apply now is the only link", async () => {
+    await renderOpenRole();
+
+    expectOneH1(ROLE.title);
+    expectStaticLockup();
+    expectNoPageLinks();
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Apply now"]);
+  });
+
+  // The backend answers every closed case alike (S3-B3, S3-E1, S3-AC11), so the page shows one
+  // card for all of them: paused, full, deleted, regenerated, and an unknown token.
+  it.each([
+    ["a paused, full, deleted or regenerated link", "role_closed"],
+    ["an unknown or malformed token", "not_found"],
+  ])("closed: the same card for %s", async (_, code) => {
+    fetchMock.mockResolvedValueOnce(errorResponse(404, code));
+    render(<PublicApplicationPage token={TOKEN} />);
+
+    await screen.findByRole("heading", { level: 1, name: CLOSED_TITLE });
+    const heading = expectOneH1(CLOSED_TITLE);
+    expect(document.activeElement).toBe(heading);
+    expect(heading.nextElementSibling?.textContent).toBe(CLOSED_TEXT);
+    expect(heading.parentElement?.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.queryByText(ROLE.title)).toBeNull();
+    expectStaticLockup();
+    expectNoPageLinks();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("closed while filling the form: one h1 and no links", async () => {
+    await renderOpenRole();
+    fillValidForm();
+    fetchMock.mockResolvedValueOnce(errorResponse(404, "role_closed"));
+
+    fireEvent.click(submitButton());
+
+    await screen.findByRole("heading", { level: 1, name: CLOSED_TITLE });
+    expectOneH1(CLOSED_TITLE);
+    expectStaticLockup();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("success: one h1 with the success copy, focus on it, and no links", async () => {
+    await renderOpenRole();
+    fillValidForm();
+    fetchMock.mockResolvedValueOnce(RECEIVED());
+
+    fireEvent.click(submitButton());
+
+    await screen.findByRole("heading", { level: 1, name: "Application received" });
+    const heading = expectOneH1("Application received");
+    expect(document.activeElement).toBe(heading);
+    expect(heading.nextElementSibling?.textContent).toBe(
+      "Thank you for applying for Senior Backend Engineer. You can close this page.",
+    );
+    expectStaticLockup();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("role information error: one h1, the copy, Retry as a button, and no links", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    render(<PublicApplicationPage token={TOKEN} />);
+
+    const alert = await screen.findByRole("alert");
+    expectOneH1("Role information couldn’t be loaded");
+    expect(within(alert).getByText("The connection was interrupted before the role arrived. Nothing has been lost.")).toBeTruthy();
+    expect(within(alert).getByRole("button", { name: "Retry" }).tagName).toBe("BUTTON");
+    expectStaticLockup();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 });
