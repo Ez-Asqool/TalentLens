@@ -2,24 +2,25 @@
 
 import { ChevronRight, CircleAlert, Inbox, RefreshCw } from "lucide-react";
 import Link from "next/link";
-import { useCallback } from "react";
 import { Button } from "@/components/Button";
 import { FIT_WORDS, FitLabel } from "@/components/FitLabel";
 import { formatDateTime } from "@/lib/dates";
-import { useLoader } from "@/lib/useLoader";
 import { evaluationHref } from "../../addresses";
-import { listCandidateEvaluations } from "../../api";
 import { evaluationsText } from "../../labels";
 import type { CandidateEvaluationSummary } from "../../types";
+import { useCandidateEvaluations } from "../../useCandidateEvaluations";
 import { HistoryMarker } from "../HistoryMarker";
 import styles from "./CandidateEvaluations.module.css";
 
 type CandidateEvaluationsProps = {
   roleId: string;
   candidateId: string;
-  // The time of the latest evaluation the details page shows. When it changes (a re-evaluation
-  // finished, or the first evaluation arrived), the section reads the list again.
+  // The time of the latest evaluation the details page shows. When it changes while the tab is
+  // shown (a re-evaluation finished, or the first evaluation arrived), the list is read again.
   latestEvaluatedAt: string | null;
+  // The section stays mounted, hidden, after its tab is left; each new showing reads the list
+  // again silently.
+  isShown: boolean;
 };
 
 const HEADING_ID = "candidate-evaluations-heading";
@@ -30,14 +31,8 @@ const SKELETON_ROWS = 3;
 // MAX_EVALUATIONS_PER_CANDIDATE), as one card of timeline rows. Each row opens the evaluation page.
 // Its loading and error states stay inside the card; the rest of the page keeps working. Only the
 // details page uses this component; no History page imports it.
-export function CandidateEvaluations({ roleId, candidateId, latestEvaluatedAt }: CandidateEvaluationsProps) {
-  const load = useCallback(
-    () => listCandidateEvaluations(roleId, candidateId),
-    // The latest time is not used by the request: a new value only asks for a fresh read.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [roleId, candidateId, latestEvaluatedAt],
-  );
-  const { state, retry } = useLoader(load);
+export function CandidateEvaluations({ roleId, candidateId, latestEvaluatedAt, isShown }: CandidateEvaluationsProps) {
+  const { state, retry } = useCandidateEvaluations(roleId, candidateId, isShown, latestEvaluatedAt);
   const evaluations = state.kind === "loaded" ? state.data : null;
 
   return (

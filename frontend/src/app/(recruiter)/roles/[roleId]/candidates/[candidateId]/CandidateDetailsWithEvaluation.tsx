@@ -19,11 +19,12 @@ export function CandidateDetailsWithEvaluation({ roleId, candidateId }: Props) {
       roleId={roleId}
       candidateId={candidateId}
       renderEvaluation={(context) => <EvaluationArea roleId={roleId} context={context} />}
-      renderEvaluations={(candidate) => (
+      renderEvaluations={(candidate, isShown) => (
         <CandidateEvaluations
           roleId={roleId}
           candidateId={candidate.id}
           latestEvaluatedAt={candidate.evaluation?.evaluatedAt ?? null}
+          isShown={isShown}
         />
       )}
     />

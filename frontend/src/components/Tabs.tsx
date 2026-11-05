@@ -15,8 +15,9 @@ type TabsProps<Key extends string> = {
   // The content of the selected tab's panel.
   children: ReactNode;
   // Optional: panels that stay mounted, hidden, once they were first opened, so their state
-  // survives a tab switch (the CV viewer on Candidate details, S4-B24). For these keys the content
-  // comes from here, not from children. Without this prop only the selected panel is rendered.
+  // survives a tab switch (the CV viewer, S4-B24, and the Evaluations list on Candidate details).
+  // For these keys the content comes from here, not from children. Without this prop only the
+  // selected panel is rendered.
   keptPanels?: Partial<Record<Key, ReactNode>>;
 };
 

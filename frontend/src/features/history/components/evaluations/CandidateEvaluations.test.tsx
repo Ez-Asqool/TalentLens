@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
 import { formatDateTime } from "@/lib/dates";
@@ -21,8 +22,8 @@ const five = [
   candidateEvaluation({ id: "e-1", evaluatedAt: "2026-10-20T14:36:00Z", score: 48, fitLabel: "weak", criteriaVersion: 3, isLatest: false }),
 ];
 
-function section(latestEvaluatedAt: string | null = "2026-10-24T09:41:00Z") {
-  return <CandidateEvaluations roleId="role-1" candidateId="cand-1" latestEvaluatedAt={latestEvaluatedAt} />;
+function section(latestEvaluatedAt: string | null = "2026-10-24T09:41:00Z", isShown = true) {
+  return <CandidateEvaluations roleId="role-1" candidateId="cand-1" latestEvaluatedAt={latestEvaluatedAt} isShown={isShown} />;
 }
 
 function region() {
@@ -104,5 +105,110 @@ describe("CandidateEvaluations (S6-B11)", () => {
     const row = await region().findByRole("link");
     expect(within(row).getByText("Latest")).toBeTruthy();
     expect(row.querySelectorAll("svg.lucide-chevron-right")).toHaveLength(1);
+  });
+});
+
+// The four evaluations before the newest one, the newest of them then Latest.
+const fourBefore = [{ ...five[1], isLatest: true }, ...five.slice(2)];
+
+// The tab stays mounted, hidden, after it is left (keptPanels); showing it again reads silently.
+describe("CandidateEvaluations kept mounted: silent refresh on each showing", () => {
+  type Rerender = (element: ReactElement) => void;
+
+  function leaveAndReturn(rerender: Rerender) {
+    rerender(section(undefined, false));
+    rerender(section(undefined, true));
+  }
+
+  function deferred() {
+    let resolve: (value: unknown) => void = () => {};
+    let reject: (reason: unknown) => void = () => {};
+    const promise = new Promise((resolvePromise, rejectPromise) => {
+      resolve = resolvePromise;
+      reject = rejectPromise;
+    });
+    return { promise, resolve, reject };
+  }
+
+  it("asks for the list once on the first opening", async () => {
+    api.listCandidateEvaluations.mockResolvedValue(five);
+    render(section());
+    expect(await region().findByText("5 evaluations")).toBeTruthy();
+    expect(api.listCandidateEvaluations).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the old list at once on return, with no loading state, and refreshes it once in the background", async () => {
+    const refresh = deferred();
+    api.listCandidateEvaluations.mockResolvedValueOnce(five).mockReturnValueOnce(refresh.promise);
+    const { rerender } = render(section());
+    expect(await region().findByText("5 evaluations")).toBeTruthy();
+
+    leaveAndReturn(rerender);
+    expect(api.listCandidateEvaluations).toHaveBeenCalledTimes(2);
+    expect(region().getAllByRole("link")).toHaveLength(5);
+    expect(screen.getByRole("region", { name: "Evaluations" }).getAttribute("aria-busy")).toBe("false");
+    expect(screen.queryByRole("status")).toBeNull();
+
+    await act(async () => refresh.resolve(five));
+    expect(region().getAllByRole("link")).toHaveLength(5);
+  });
+
+  it("keeps the old list and shows no error when the silent refresh fails", async () => {
+    const refresh = deferred();
+    api.listCandidateEvaluations.mockResolvedValueOnce(five).mockReturnValueOnce(refresh.promise);
+    const { rerender } = render(section());
+    expect(await region().findByText("5 evaluations")).toBeTruthy();
+
+    leaveAndReturn(rerender);
+    await act(async () => refresh.reject(new ApiError("network")));
+    expect(region().getByText("5 evaluations")).toBeTruthy();
+    expect(region().getAllByRole("link")).toHaveLength(5);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows a re-evaluation finished meanwhile after the refresh, with the count and Latest updated", async () => {
+    api.listCandidateEvaluations.mockResolvedValueOnce(fourBefore).mockResolvedValueOnce(five);
+    const { rerender } = render(section());
+    expect(await region().findByText("4 evaluations")).toBeTruthy();
+
+    leaveAndReturn(rerender);
+    expect(await region().findByText("5 evaluations")).toBeTruthy();
+    const rows = region().getAllByRole("link");
+    expect(rows[0].getAttribute("href")?.split("/").pop()).toBe("e-5");
+    expect(rows.map((row) => within(row).queryByText("Latest") !== null)).toEqual([true, false, false, false, false]);
+  });
+
+  it("starts no second request while a refresh is running", async () => {
+    const refresh = deferred();
+    api.listCandidateEvaluations.mockResolvedValueOnce(five).mockReturnValueOnce(refresh.promise).mockResolvedValue(five);
+    const { rerender } = render(section());
+    expect(await region().findByText("5 evaluations")).toBeTruthy();
+
+    leaveAndReturn(rerender);
+    leaveAndReturn(rerender);
+    expect(api.listCandidateEvaluations).toHaveBeenCalledTimes(2);
+    await act(async () => refresh.resolve(five));
+  });
+
+  it("reads nothing while hidden, also when a newer latest evaluation arrives meanwhile", async () => {
+    api.listCandidateEvaluations.mockResolvedValue(five);
+    const { rerender } = render(section("2026-10-23T16:12:00Z"));
+    expect(await region().findByText("5 evaluations")).toBeTruthy();
+
+    rerender(section("2026-10-23T16:12:00Z", false));
+    rerender(section("2026-10-24T09:41:00Z", false));
+    expect(api.listCandidateEvaluations).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores a refresh answer that arrives after the section is gone", async () => {
+    const refresh = deferred();
+    api.listCandidateEvaluations.mockResolvedValueOnce(five).mockReturnValueOnce(refresh.promise);
+    const { rerender, unmount } = render(section());
+    expect(await region().findByText("5 evaluations")).toBeTruthy();
+
+    leaveAndReturn(rerender);
+    unmount();
+    await act(async () => refresh.resolve(fourBefore));
+    expect(screen.queryByRole("region", { name: "Evaluations" })).toBeNull();
   });
 });

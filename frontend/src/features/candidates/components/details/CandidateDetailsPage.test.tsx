@@ -13,9 +13,14 @@ function EvaluationAreaStandIn({ candidate }: EvaluationAreaContext) {
   return <section aria-label="Evaluation area">{candidate.status}</section>;
 }
 
-// The Evaluations section belongs to the history feature (Spec 6, tested there).
-function EvaluationsStandIn() {
-  return <section aria-label="Evaluations section">Evaluations</section>;
+// The Evaluations section belongs to the history feature (Spec 6, tested there); the stand-in
+// shows whether the page says it is shown.
+function EvaluationsStandIn(_candidate: CandidateDetail, isShown: boolean) {
+  return (
+    <section aria-label="Evaluations section" data-shown={String(isShown)}>
+      Evaluations
+    </section>
+  );
 }
 
 function Details({ candidateId }: { candidateId: string }) {
@@ -551,6 +556,23 @@ describe("Tabs of the details page (S4-B30, S4-AC45, D-63, NFR-21)", () => {
     fireEvent.click(tab("CV"));
     expect(frame()).toBe(shownFrame);
     expect(api.createCvLink).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the Evaluations tab mounted, hidden and inert, after leaving it, and tells it when it is shown", async () => {
+    await renderDetails(candidateDetail(), "tab=evaluations");
+    const shownSection = screen.getByRole("region", { name: "Evaluations section" });
+    expect(shownSection.getAttribute("data-shown")).toBe("true");
+
+    fireEvent.click(tab("Evaluation"));
+    expect(screen.queryByRole("tabpanel", { name: "Evaluations" })).toBeNull();
+    expect(shownSection.isConnected).toBe(true);
+    expect(shownSection.getAttribute("data-shown")).toBe("false");
+    expect(shownSection.closest("[role='tabpanel']")?.hasAttribute("hidden")).toBe(true);
+    expect(shownSection.closest("[role='tabpanel']")?.hasAttribute("inert")).toBe(true);
+
+    fireEvent.click(tab("Evaluations"));
+    expect(screen.getByRole("region", { name: "Evaluations section" })).toBe(shownSection);
+    expect(shownSection.getAttribute("data-shown")).toBe("true");
   });
 });
 

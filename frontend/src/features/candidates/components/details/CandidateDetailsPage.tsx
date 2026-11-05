@@ -38,8 +38,9 @@ type DetailsPageProps = {
   roleId: string;
   candidateId: string;
   renderEvaluation: (context: EvaluationAreaContext) => ReactNode;
-  // The list of all the candidate's evaluations (Spec 6), also given by the route.
-  renderEvaluations: (candidate: CandidateDetail) => ReactNode;
+  // The list of all the candidate's evaluations (Spec 6), also given by the route. Its tab stays
+  // mounted once opened; isShown says whether it is the open tab.
+  renderEvaluations: (candidate: CandidateDetail, isShown: boolean) => ReactNode;
 };
 
 // The candidate details page (screen 10, Spec 4). Its address carries the list's filters, sort,
@@ -68,7 +69,7 @@ export function CandidateDetailsPage({ roleId, candidateId, renderEvaluation, re
           onSelectTab={selectTab}
           onCandidateMissing={markNotFound}
           evaluationArea={renderEvaluation({ candidate: state.data, refresh, markCandidateMissing: markNotFound })}
-          evaluationsArea={renderEvaluations(state.data)}
+          evaluationsArea={renderEvaluations(state.data, tab === "evaluations")}
         />
       )}
     </div>
@@ -96,6 +97,13 @@ function useDetailsTab(pagePath: string): [DetailsTab, (tab: DetailsTab) => void
   return [tab, selectTab];
 }
 
+// The tabs whose panels stay mounted once opened (keptPanels).
+type KeptTab = "cv" | "evaluations";
+
+function isKeptTab(tab: DetailsTab): tab is KeptTab {
+  return tab === "cv" || tab === "evaluations";
+}
+
 type LoadedCandidateProps = {
   candidate: CandidateDetail;
   roleId: string;
@@ -109,7 +117,8 @@ type LoadedCandidateProps = {
 
 // The header, then four tabs (S4-B4, S4-B30): Evaluation (Spec 5), CV, Evaluations (Spec 6),
 // Candidate. The CV tab stays mounted once opened, so a PDF already shown is not loaded again on
-// return (S4-B24, design note).
+// return (S4-B24, design note); so does the Evaluations tab, so its list shows at once on return
+// and is refreshed in the background.
 function LoadedCandidate({
   candidate,
   roleId,
@@ -127,9 +136,8 @@ function LoadedCandidate({
     listHref,
   );
   const isUnavailable = cv.availability === "unavailable";
-  const panels: Record<Exclude<DetailsTab, "cv">, ReactNode> = {
+  const panels: Record<Exclude<DetailsTab, KeptTab>, ReactNode> = {
     evaluation: evaluationArea,
-    evaluations: evaluationsArea,
     candidate: <CandidateTab candidate={candidate} />,
   };
 
@@ -150,9 +158,9 @@ function LoadedCandidate({
         tabs={DETAILS_TABS}
         selectedKey={tab}
         onSelect={onSelectTab}
-        keptPanels={{ cv: <CvTab candidate={candidate} cv={cv} /> }}
+        keptPanels={{ cv: <CvTab candidate={candidate} cv={cv} />, evaluations: evaluationsArea }}
       >
-        {tab !== "cv" && panels[tab]}
+        {!isKeptTab(tab) && panels[tab]}
       </Tabs>
       {isDialogOpen && (
         <DeleteCandidateDialog
