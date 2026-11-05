@@ -39,8 +39,41 @@ export function openEvaluationLabel(name: string, email: string): string {
   return `Open evaluation of ${name} (${email}), opens in a new tab`;
 }
 
-export function tableCaption(count: number, versionNumber: number): string {
+export function comparisonCaption(count: number, versionNumber: number): string {
   return `Evaluations of ${count} candidates with criteria version ${versionNumber}, in the order they were selected`;
+}
+
+// The name of a phone candidate button (S7-B20): the first name; when two selected candidates
+// share it, "First L." with the last name's initial; when that is still shared, the part of the
+// email before "@" as well, shown muted in the button.
+export type CandidateButtonName = { first: string; emailName: string | null };
+
+type NamedCandidate = { name: string; email: string };
+
+function words(name: string): string[] {
+  return name.trim().split(/\s+/).filter((word) => word !== "");
+}
+
+function firstName(name: string): string {
+  return words(name)[0] ?? "";
+}
+
+function withLastInitial(name: string): string {
+  const parts = words(name);
+  const initial = parts.length > 1 ? (/\p{L}/u.exec(parts[parts.length - 1])?.[0] ?? "") : "";
+  return initial === "" ? firstName(name) : `${firstName(name)} ${initial.toUpperCase()}.`;
+}
+
+export function candidateButtonNames(candidates: NamedCandidate[]): CandidateButtonName[] {
+  const shortNames = candidates.map((candidate) => {
+    const first = firstName(candidate.name);
+    const isShared = candidates.filter((other) => firstName(other.name) === first).length > 1;
+    return isShared ? withLastInitial(candidate.name) : first;
+  });
+  return candidates.map((candidate, index) => {
+    const isStillShared = shortNames.filter((name) => name === shortNames[index]).length > 1;
+    return { first: shortNames[index], emailName: isStillShared ? candidate.email.split("@")[0] : null };
+  });
 }
 
 export function loadedAnnouncement(count: number): string {

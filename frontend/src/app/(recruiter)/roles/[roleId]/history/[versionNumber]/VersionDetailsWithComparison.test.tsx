@@ -226,16 +226,16 @@ describe("the comparison popup from the version page (S7-B5 to S7-B12)", () => {
     const { dialog } = await openWith(picked);
 
     expect(compareApi.getComparison).toHaveBeenCalledWith("role-1", 2, picked.map((row) => row.candidateId));
-    await within(dialog).findByRole("table");
-    const headers = within(dialog).getAllByRole("columnheader").slice(1);
-    expect(headers.map((header) => within(header).getByText(/^Candidate /).textContent)).toEqual(picked.map((row) => row.name));
+    const region = await within(dialog).findByRole("region", { name: "Comparison" });
+    const headings = within(region).getAllByRole("heading", { level: 3 });
+    expect(headings.map((heading) => heading.textContent)).toEqual(picked.map((row) => row.name));
     expect(within(dialog).getByText("Senior Backend Engineer · Criteria version 2")).toBeTruthy();
   });
 
   it("closes with Escape, returns focus to Compare, and keeps the selection (S7-AC11)", async () => {
     const picked = rows.slice(0, MIN_COMPARE_CANDIDATES);
     const { dialog, compare } = await openWith(picked);
-    await within(dialog).findByRole("table");
+    await within(dialog).findByRole("region", { name: "Comparison" });
 
     fireEvent.keyDown(dialog, { key: "Escape" });
 
@@ -249,7 +249,7 @@ describe("the comparison popup from the version page (S7-B5 to S7-B12)", () => {
   it("closes with the close button the same way (S7-AC11)", async () => {
     const picked = rows.slice(0, MAX_COMPARE_CANDIDATES);
     const { dialog, compare } = await openWith(picked);
-    await within(dialog).findByRole("table");
+    await within(dialog).findByRole("region", { name: "Comparison" });
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Close comparison" }));
 
@@ -265,7 +265,7 @@ describe("the comparison popup from the version page (S7-B5 to S7-B12)", () => {
 
     fireEvent.click(await within(dialog).findByRole("button", { name: "Retry" }));
 
-    await within(dialog).findByRole("table");
+    await within(dialog).findByRole("region", { name: "Comparison" });
     expect(bar().getByText(`${picked.length} selected`)).toBeTruthy();
   });
 

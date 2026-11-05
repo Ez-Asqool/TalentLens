@@ -7,17 +7,29 @@ import { Dialog } from "@/components/Dialog";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
 import { ApiError, SessionExpiredError } from "@/lib/api/errors";
+import { initialsOf } from "@/lib/initials";
 import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
+import { useScreenLayout } from "@/lib/useScreenLayout";
 import { getComparison } from "../api";
-import { AI_NOTICE, TOO_FEW_LEFT_MESSAGE, criteriaVersionText, loadedAnnouncement, removedText } from "../copy";
-import type { Comparison, SelectedCandidate } from "../types";
-import { ComparisonTable } from "./ComparisonTable";
+import {
+  AI_NOTICE,
+  TOO_FEW_LEFT_MESSAGE,
+  candidateButtonNames,
+  comparisonCaption,
+  criteriaVersionText,
+  loadedAnnouncement,
+  removedText,
+} from "../copy";
+import type { Comparison, ComparisonColumn, SelectedCandidate } from "../types";
+import { ComparisonCards } from "./ComparisonCards";
 import styles from "./Comparison.module.css";
 
 const TITLE_ID = "comparison-title";
 const DESCRIPTION_ID = "comparison-description";
-// The skeleton's rows: score, years, date, summary, strengths, gaps, focus areas (design frame D1).
-const SKELETON_ROWS = 7;
+const CAPTION_ID = "comparison-caption";
+// The bar widths of the skeleton's parts below the ring: years, date, summary, strengths, gaps,
+// focus areas (Comparison Dialog.dc.html, loading).
+const SKELETON_PARTS = [["60%"], ["50%"], ["100%", "95%", "80%"], ["90%", "75%"], ["85%", "60%"], ["80%", "70%"]];
 
 type ComparisonView = { kind: "loading" } | { kind: "error" } | { kind: "loaded"; comparison: Comparison };
 
@@ -85,6 +97,8 @@ export function ComparisonDialog({
   const comparison = view.kind === "loaded" ? view.comparison : null;
   const removedIds = comparison?.removedCandidateIds ?? [];
   const close = () => onClose(removedIds);
+  // On phone one card is shown at a time, chosen with the candidate buttons (S7-B12, S7-B20).
+  const isPhone = useScreenLayout() === "mobile";
 
   return (
     <Dialog
@@ -107,18 +121,16 @@ export function ComparisonDialog({
         </p>
       </header>
       {removedIds.length > 0 && <RemovedNotice removedIds={removedIds} candidates={candidates} />}
-      {view.kind === "loading" && <ComparisonSkeleton columnCount={candidateIds.length} />}
+      {view.kind === "loading" && <ComparisonSkeleton cardCount={isPhone ? 1 : candidateIds.length} />}
       {view.kind === "error" && <ComparisonError onRetry={retry} />}
       {comparison?.status === "tooFewLeft" && <TooFewLeft onClose={close} />}
       {comparison?.status === "ready" && (
         <>
-          <div tabIndex={0} role="region" aria-label="Comparison table" className={styles.scrollArea}>
-            <ComparisonTable
-              columns={comparison.columns}
-              versionNumber={comparison.versionNumber}
-              evaluationHref={evaluationHref}
-            />
-          </div>
+          <LoadedComparison
+            comparison={comparison}
+            isPhone={isPhone}
+            evaluationHref={evaluationHref}
+          />
           {/* The comparison never ranks or picks a candidate (S7-B8). */}
           <p className={styles.aiNotice}>
             <Sparkles aria-hidden="true" size={16} className={styles.accent} />
@@ -149,39 +161,122 @@ function RemovedNotice({ removedIds, candidates }: { removedIds: string[]; candi
   );
 }
 
-// Skeleton columns, one per selected candidate (design frame D1).
-function ComparisonSkeleton({ columnCount }: { columnCount: number }) {
+type LoadedComparisonProps = {
+  comparison: Comparison;
+  isPhone: boolean;
+  evaluationHref: (candidateId: string, evaluationId: string) => string;
+};
+
+// The cards in the one scroll area (S7-E6). On phone, the candidate buttons above it choose the
+// one card shown, and a new choice starts that card at its top (S7-B20).
+function LoadedComparison({ comparison, isPhone, evaluationHref }: LoadedComparisonProps) {
+  const [chosenIndex, setChosenIndex] = useState(0);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const { columns } = comparison;
+  const shownColumns = isPhone ? columns.slice(chosenIndex, chosenIndex + 1) : columns;
+
+  const choose = (index: number) => {
+    setChosenIndex(index);
+    if (scrollAreaRef.current) scrollAreaRef.current.scrollTop = 0;
+  };
+
+  return (
+    <>
+      {isPhone && columns.length > 1 && (
+        <CandidateButtons columns={columns} chosenIndex={chosenIndex} onChoose={choose} />
+      )}
+      <div
+        ref={scrollAreaRef}
+        tabIndex={0}
+        role="region"
+        aria-label="Comparison"
+        aria-describedby={CAPTION_ID}
+        className={styles.scrollArea}
+      >
+        <p id={CAPTION_ID} className="visually-hidden">
+          {comparisonCaption(columns.length, comparison.versionNumber)}
+        </p>
+        <ComparisonCards columns={shownColumns} allColumns={columns} evaluationHref={evaluationHref} />
+      </div>
+    </>
+  );
+}
+
+type CandidateButtonsProps = {
+  columns: ComparisonColumn[];
+  chosenIndex: number;
+  onChoose: (index: number) => void;
+};
+
+// The phone's candidate buttons: the pressed one is the card shown, at least 44px high, named as
+// S7-B20 says (copy.ts).
+function CandidateButtons({ columns, chosenIndex, onChoose }: CandidateButtonsProps) {
+  const names = candidateButtonNames(columns);
+  return (
+    <div role="group" aria-label="Candidates" className={styles.candidateButtons}>
+      {columns.map((column, index) => {
+        const { first, emailName } = names[index];
+        return (
+          <button
+            key={column.candidateId}
+            type="button"
+            aria-pressed={index === chosenIndex}
+            // The flex gap is the only space between the two words, so the name is spelled out.
+            aria-label={emailName === null ? undefined : `${first} ${emailName}`}
+            onClick={() => onChoose(index)}
+            className={styles.candidateButton}
+          >
+            <span aria-hidden="true" className={styles.buttonMonogram}>
+              {initialsOf(column.name)}
+            </span>
+            {first}
+            {emailName !== null && <span className={styles.buttonEmailName}>{emailName}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// Skeleton cards, one per selected candidate, one on phone (Comparison Dialog.dc.html, loading).
+function ComparisonSkeleton({ cardCount }: { cardCount: number }) {
   return (
     <div aria-busy="true" className={styles.scrollArea}>
       <p role="status" className="visually-hidden">
         Loading comparison
       </p>
-      <div
-        aria-hidden="true"
-        className={styles.skeletonGrid}
-        style={{ "--compare-columns": columnCount } as CSSProperties}
-      >
-        {Array.from({ length: SKELETON_ROWS }, (_, row) => (
-          <SkeletonRow key={row} columnCount={columnCount} />
+      <div aria-hidden="true" className={styles.cards} style={{ "--compare-columns": cardCount } as CSSProperties}>
+        {Array.from({ length: cardCount }, (_, card) => (
+          <SkeletonCard key={card} />
         ))}
       </div>
     </div>
   );
 }
 
-function SkeletonRow({ columnCount }: { columnCount: number }) {
+function SkeletonCard() {
   return (
-    <>
-      <span className={styles.skeletonLabel}>
-        <Skeleton width="60%" height="12px" />
-      </span>
-      {Array.from({ length: columnCount }, (_, column) => (
-        <span key={column} className={styles.skeletonCell}>
-          <Skeleton width="90%" height="12px" />
-          <Skeleton width="70%" height="12px" />
+    <div className={styles.skeletonCard}>
+      <div className={styles.skeletonHead}>
+        <Skeleton width="var(--tl-control-h-md)" height="var(--tl-control-h-md)" />
+        <span className={styles.skeletonLines}>
+          <Skeleton width="70%" height="var(--tl-space-1_75)" />
+          <Skeleton width="90%" height="var(--tl-space-1_25)" />
         </span>
+      </div>
+      <div className={styles.scoreRow}>
+        <span className={styles.skeletonRing} />
+        <Skeleton width="var(--tl-space-12)" height="var(--tl-space-3)" />
+      </div>
+      {SKELETON_PARTS.map((bars, part) => (
+        <div key={part} className={styles.part}>
+          <Skeleton width="40%" height="var(--tl-space-1_25)" />
+          {bars.map((width, bar) => (
+            <Skeleton key={bar} width={width} height="var(--tl-space-1_5)" />
+          ))}
+        </div>
       ))}
-    </>
+    </div>
   );
 }
 

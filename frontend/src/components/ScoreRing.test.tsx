@@ -47,6 +47,24 @@ describe("ScoreRing geometry", () => {
   });
 });
 
+describe("ScoreRing size", () => {
+  it("draws the default ring when no size is given", () => {
+    const { container } = render(<ScoreRing score={86} evaluationId="size-1" />);
+
+    expect(container.firstElementChild?.className).toBe(styles.ring);
+    expect(fill(container)?.getAttribute("stroke-width")).toBe("12");
+  });
+
+  it("draws the small comparison ring with a thicker stroke and the same text", () => {
+    const { container } = render(<ScoreRing score={86} evaluationId="size-2" size="small" />);
+
+    expect(container.firstElementChild?.className).toBe(`${styles.ring} ${styles.small}`);
+    expect(fill(container)?.getAttribute("stroke-width")).toBe("14");
+    expect(fill(container)?.getAttribute("stroke-dashoffset")).toBe("14");
+    expect(container.textContent).toBe(`Fit score86/ ${MAX_SCORE}`);
+  });
+});
+
 describe("ScoreRing fill animation (once per evaluation)", () => {
   it("plays the first time an evaluation is shown", () => {
     const { container } = render(<ScoreRing score={60} evaluationId="once-1" />);

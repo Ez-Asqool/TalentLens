@@ -1,11 +1,14 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import ringStyles from "@/components/ScoreRing.module.css";
 import { ApiError, SessionExpiredError } from "@/lib/api/errors";
 import { MAX_COMPARE_CANDIDATES, MIN_COMPARE_CANDIDATES } from "@/lib/constants";
 import { formatDateTime } from "@/lib/dates";
+import { resetScreenWidth, setScreenWidth } from "@/test/candidates";
 import { comparison, comparisonColumn, selectedCandidates } from "@/test/compare";
 import type { SelectedCandidate } from "../types";
 import { ComparisonDialog } from "./ComparisonDialog";
+import styles from "./Comparison.module.css";
 
 const api = vi.hoisted(() => ({ getComparison: vi.fn() }));
 vi.mock("../api", () => api);
@@ -48,13 +51,34 @@ function renderDialog(candidates: SelectedCandidate[]) {
 async function renderLoaded(candidates: SelectedCandidate[], columns = candidates.map((item) => comparisonColumn(item))) {
   api.getComparison.mockResolvedValue(comparison(columns));
   const view = renderDialog(candidates);
-  await screen.findByRole("table");
+  await screen.findByRole("region", { name: "Comparison" });
   return view;
 }
 
+// The candidate cards in the scroll area, in the order shown.
+function cards(): HTMLElement[] {
+  return within(screen.getByRole("region", { name: "Comparison" })).getAllByRole("group");
+}
+
 function columnNames(): string[] {
-  const headers = within(screen.getByRole("table")).getAllByRole("columnheader");
-  return headers.slice(1).map((header) => within(header).getAllByText(/./)[0].textContent ?? "");
+  return cards().map((card) => within(card).getByRole("heading", { level: 3 }).textContent ?? "");
+}
+
+// The part labels of a card, in the order shown.
+function partLabels(card: HTMLElement): string[] {
+  return Array.from(card.querySelectorAll(`.${styles.partLabel}`)).map((label) => label.textContent ?? "");
+}
+
+// The text of a card's part without its label.
+function partText(card: HTMLElement, label: string): string {
+  const labelElement = Array.from(card.querySelectorAll(`.${styles.partLabel}`)).find(
+    (element) => element.textContent === label,
+  );
+  const part = labelElement?.parentElement?.closest(`.${styles.part}, .${styles.scoreRow}`)?.cloneNode(true) as
+    | HTMLElement
+    | undefined;
+  part?.querySelector(`.${styles.partLabel}`)?.remove();
+  return part?.textContent ?? "";
 }
 
 describe("ComparisonDialog: loading (S7-B5, S7-B10)", () => {
@@ -74,7 +98,7 @@ describe("ComparisonDialog: loading (S7-B5, S7-B10)", () => {
     const grid = dialog.querySelector<HTMLElement>('[aria-busy="true"] [style]');
     expect(grid?.style.getPropertyValue("--compare-columns")).toBe(String(MAX_COMPARE_CANDIDATES));
     expect(within(dialog).getByText("Senior Backend Engineer · Criteria version 2")).toBeTruthy();
-    expect(within(dialog).queryByRole("table")).toBeNull();
+    expect(within(dialog).queryByRole("region", { name: "Comparison" })).toBeNull();
   });
 });
 
@@ -86,7 +110,7 @@ describe("ComparisonDialog: loaded (S7-B6 to S7-B8)", () => {
     expect(columnNames()).toEqual(candidates.map((item) => item.name));
     expect(within(dialog).getByText("Senior Backend Engineer · Criteria version 2")).toBeTruthy();
     expect(dialog.getAttribute("aria-describedby")).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Comparison table" }).getAttribute("tabindex")).toBe("0");
+    expect(screen.getByRole("region", { name: "Comparison" }).getAttribute("tabindex")).toBe("0");
     expect(
       within(dialog).getByText(
         `Evaluations of ${MAX_COMPARE_CANDIDATES} candidates with criteria version 2, in the order they were selected`,
@@ -102,17 +126,12 @@ describe("ComparisonDialog: loaded (S7-B6 to S7-B8)", () => {
     ];
     await renderLoaded([first, second], columns);
 
-    const rowHeaders = within(screen.getByRole("table")).getAllByRole("rowheader").map((cell) => cell.textContent);
-    expect(rowHeaders).toEqual(ROW_LABELS);
-    const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
-    const cellsOf = (label: string) =>
-      within(rows[ROW_LABELS.indexOf(label)])
-        .getAllByRole("cell")
-        .map((cell) => cell.textContent);
+    for (const card of cards()) expect(partLabels(card)).toEqual(ROW_LABELS);
+    const cellsOf = (label: string) => cards().map((card) => partText(card, label));
 
     expect(screen.getByText(first.email)).toBeTruthy();
     expect(screen.getByText(second.email)).toBeTruthy();
-    expect(cellsOf("Fit score")).toEqual(["82/ 100Strong match", "41/ 100Weak match"]);
+    expect(cellsOf("Fit score")).toEqual(["Fit score82/ 100Strong match", "Fit score41/ 100Weak match"]);
     expect(cellsOf("Years of experience")).toEqual(["1 yearAI estimate", "9 yearsAI estimate"]);
     expect(cellsOf("Evaluated")).toEqual([
       formatDateTime("2026-10-16T09:20:00Z"),
@@ -139,9 +158,9 @@ describe("ComparisonDialog: loaded (S7-B6 to S7-B8)", () => {
     const [first, second] = selectedCandidates(MIN_COMPARE_CANDIDATES);
     await renderLoaded([first, second], [comparisonColumn(first), comparisonColumn(second, { newerVersion: 4 })]);
 
-    const headers = within(screen.getByRole("table")).getAllByRole("columnheader");
-    expect(within(headers[1]).queryByText(/Newer evaluation exists/)).toBeNull();
-    expect(within(headers[2]).getByText("Newer evaluation exists (version 4)")).toBeTruthy();
+    const [firstCard, secondCard] = cards();
+    expect(within(firstCard).queryByText(/Newer evaluation exists/)).toBeNull();
+    expect(within(secondCard).getByText("Newer evaluation exists (version 4)")).toBeTruthy();
   });
 
   it("links each column to its evaluation page in a new tab (S7-B7)", async () => {
@@ -184,12 +203,12 @@ describe("ComparisonDialog: loaded (S7-B6 to S7-B8)", () => {
     expect(columnNames()).toEqual(candidates.map((item) => item.name));
     const dialogText = screen.getByRole("dialog").textContent ?? "";
     expect(dialogText).not.toMatch(/\b(best|top|rank|ranked|winner|recommended|#1)\b/i);
-    // Every column looks the same: the same classes in every row.
-    const rows = within(screen.getByRole("table")).getAllByRole("row");
-    for (const [index, row] of rows.entries()) {
-      const candidateCells = Array.from(row.querySelectorAll("td, th[scope='col']")).slice(index === 0 ? 1 : 0);
-      expect(candidateCells).toHaveLength(candidates.length);
-      expect(new Set(candidateCells.map((cell) => cell.className)).size).toBe(1);
+    // Every card looks the same: the same classes on the card and on each of its rows.
+    const allCards = cards();
+    expect(allCards).toHaveLength(candidates.length);
+    expect(new Set(allCards.map((card) => card.className)).size).toBe(1);
+    for (let row = 0; row < ROW_LABELS.length + 1; row += 1) {
+      expect(new Set(allCards.map((card) => card.children[row].className)).size).toBe(1);
     }
   });
 
@@ -230,7 +249,7 @@ describe("ComparisonDialog: error (S7-E5)", () => {
     api.getComparison.mockResolvedValueOnce(comparison(candidates.map((item) => comparisonColumn(item))));
     fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
 
-    await screen.findByRole("table");
+    await screen.findByRole("region", { name: "Comparison" });
     expect(api.getComparison).toHaveBeenCalledTimes(2);
     expect(api.getComparison.mock.calls[1]).toEqual(api.getComparison.mock.calls[0]);
   });
@@ -294,7 +313,7 @@ describe("ComparisonDialog: removed candidates (S7-B10, S7-AC12)", () => {
         `Fewer than ${MIN_COMPARE_CANDIDATES} candidates are left, so there is nothing to compare.`,
       ),
     ).toBeTruthy();
-    expect(within(dialog).queryByRole("table")).toBeNull();
+    expect(within(dialog).queryByRole("region", { name: "Comparison" })).toBeNull();
     expect(within(dialog).queryByText("AI-generated assessments. The decision is yours.")).toBeNull();
     expect(
       within(dialog).getByText(`${candidates[MIN_COMPARE_CANDIDATES - 1].name} is no longer available and was removed from the comparison.`),
@@ -328,5 +347,163 @@ describe("ComparisonDialog: closing (S7-B12)", () => {
 
     fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(lastLink);
+  });
+});
+
+describe("ComparisonDialog: candidate cards (S7-B19, D-76)", () => {
+  it.each([MIN_COMPARE_CANDIDATES, MIN_COMPARE_CANDIDATES + 1, MAX_COMPARE_CANDIDATES])(
+    "shows %i cards side by side on one grid, each with the same parts in the same order",
+    async (count) => {
+      const candidates = selectedCandidates(count);
+      await renderLoaded(candidates);
+
+      expect(cards()).toHaveLength(count);
+      expect(columnNames()).toEqual(candidates.map((item) => item.name));
+      for (const card of cards()) {
+        expect(partLabels(card)).toEqual(ROW_LABELS);
+        expect(card.children).toHaveLength(ROW_LABELS.length + 1);
+      }
+      const grid = cards()[0].parentElement as HTMLElement;
+      expect(grid.style.getPropertyValue("--compare-columns")).toBe(String(count));
+      expect(screen.queryByRole("group", { name: "Candidates" })).toBeNull();
+    },
+  );
+
+  it("names each card by the candidate, adding the email when two names are the same (S7-E7)", async () => {
+    const [first, second, third] = selectedCandidates(MIN_COMPARE_CANDIDATES + 1);
+    const twin = { ...second, name: first.name };
+    await renderLoaded([first, twin, third], [comparisonColumn(first), comparisonColumn(twin), comparisonColumn(third)]);
+
+    expect(cards().map((card) => card.getAttribute("aria-label"))).toEqual([
+      `${first.name} (${first.email})`,
+      `${first.name} (${twin.email})`,
+      third.name,
+    ]);
+  });
+
+  it.each([
+    ["strong", 86, "Strong match"],
+    ["possible", 62, "Possible match"],
+    ["weak", 31, "Weak match"],
+  ] as const)("reads the %s ring once as Fit score %i / 100, with the label beside it", async (fit, score, words) => {
+    const [first, second] = selectedCandidates(MIN_COMPARE_CANDIDATES);
+    await renderLoaded([first, second], [comparisonColumn(first, { score, fitLabel: fit }), comparisonColumn(second)]);
+
+    const card = cards()[0];
+    const ring = card.querySelector(`.${ringStyles.ring}`) as HTMLElement;
+    expect(ring.textContent).toBe(`Fit score${score}/ 100`);
+    expect(ring.className).toContain(ringStyles.small);
+    // The visible "Fit score" beside the ring is hidden, so the score is read once.
+    expect(card.querySelector(`.${styles.partLabel}[aria-hidden='true']`)?.textContent).toBe("Fit score");
+    expect(within(card).getByText(words)).toBeTruthy();
+  });
+
+  it("draws every ring the same way, the highest score included (S7-AC23)", async () => {
+    const candidates = selectedCandidates(MAX_COMPARE_CANDIDATES);
+    const scores = [55, 97, 70, 40];
+    await renderLoaded(
+      candidates,
+      candidates.map((item, index) => comparisonColumn(item, { score: scores[index], evaluationId: `ring-${index}` })),
+    );
+
+    const rings = cards().map((card) => card.querySelector(`.${ringStyles.ring}`) as HTMLElement);
+    expect(new Set(rings.map((ring) => ring.className)).size).toBe(1);
+    const fills = rings.map((ring) => ring.querySelector("[data-testid='score-ring-fill']") as SVGElement);
+    expect(new Set(fills.map((fill) => fill.getAttribute("class"))).size).toBe(1);
+  });
+
+  it("compares the rest when one of four is no longer available (S7-B10)", async () => {
+    const candidates = selectedCandidates(MAX_COMPARE_CANDIDATES);
+    const [first, gone, ...rest] = candidates;
+    api.getComparison.mockResolvedValue(
+      comparison([first, ...rest].map((item) => comparisonColumn(item)), { removedCandidateIds: [gone.candidateId] }),
+    );
+    renderDialog(candidates);
+
+    expect(await screen.findByText(`${gone.name} is no longer available and was removed from the comparison.`)).toBeTruthy();
+    expect(columnNames()).toEqual([first, ...rest].map((item) => item.name));
+  });
+});
+
+describe("ComparisonDialog: phone, one card and the candidate buttons (S7-B12, S7-B20)", () => {
+  beforeEach(() => setScreenWidth(360));
+  afterEach(() => resetScreenWidth());
+
+  function candidateButtons(): HTMLElement[] {
+    return within(screen.getByRole("group", { name: "Candidates" })).getAllByRole("button");
+  }
+
+  it("shows one skeleton card while loading", () => {
+    api.getComparison.mockReturnValue(new Promise(() => {}));
+    const { dialog } = renderDialog(selectedCandidates(MAX_COMPARE_CANDIDATES));
+
+    const grid = dialog.querySelector<HTMLElement>('[aria-busy="true"] [style]');
+    expect(grid?.style.getPropertyValue("--compare-columns")).toBe("1");
+  });
+
+  it("shows the first card, and a pressed button switches the card and starts it at the top", async () => {
+    const candidates = selectedCandidates(MIN_COMPARE_CANDIDATES + 1);
+    await renderLoaded(candidates);
+
+    // The monogram inside each button is hidden; the name is the first name.
+    for (const [index, candidate] of candidates.entries()) {
+      expect(candidateButtons()[index]).toBe(screen.getByRole("button", { name: candidate.name.split(" ")[0] }));
+    }
+    expect(candidateButtons().map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
+    expect(columnNames()).toEqual([candidates[0].name]);
+
+    const region = screen.getByRole("region", { name: "Comparison" });
+    region.scrollTop = 120;
+    fireEvent.click(candidateButtons()[2]);
+
+    expect(candidateButtons().map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "true"]);
+    expect(columnNames()).toEqual([candidates[2].name]);
+    expect(partLabels(cards()[0])).toEqual(ROW_LABELS);
+    expect(region.scrollTop).toBe(0);
+    // The caption still names every candidate of the comparison.
+    expect(
+      screen.getByText(`Evaluations of ${candidates.length} candidates with criteria version 2, in the order they were selected`),
+    ).toBeTruthy();
+  });
+
+  it.each([
+    [["Anna Kowalski", "Omar Haddad"], ["Anna", "Omar"]],
+    [["Anna Kowalski", "Anna Lee"], ["Anna K.", "Anna L."]],
+    [["Anna Kowalski", "Anna Kim", "Omar Haddad"], ["Anna K. anna.1", "Anna K. anna.2", "Omar"]],
+  ])("names the buttons for %j as %j (S7-AC22)", async (names, expected) => {
+    const candidates = names.map((name, index) => ({
+      candidateId: `c-${index + 1}`,
+      name,
+      email: `${name.split(" ")[0].toLowerCase()}.${index + 1}@mail.com`,
+    }));
+    await renderLoaded(candidates);
+
+    expect(candidateButtons()).toHaveLength(expected.length);
+    for (const name of expected) {
+      expect(within(screen.getByRole("group", { name: "Candidates" })).getByRole("button", { name })).toBeTruthy();
+    }
+  });
+
+  it("keeps Tab inside the dialog through the buttons, and Escape closes it", async () => {
+    const { dialog, onClose } = await renderLoaded(selectedCandidates(MIN_COMPARE_CANDIDATES));
+    const close = within(dialog).getByRole("button", { name: "Close comparison" });
+    const lastLink = within(dialog).getAllByRole("link").at(-1) as HTMLElement;
+
+    lastLink.focus();
+    fireEvent.keyDown(dialog, { key: "Tab" });
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(lastLink);
+
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledWith([]);
+  });
+
+  it("shows no buttons when only the error is shown", async () => {
+    api.getComparison.mockRejectedValue(new ApiError("network"));
+    renderDialog(selectedCandidates(MIN_COMPARE_CANDIDATES));
+
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("group", { name: "Candidates" })).toBeNull();
   });
 });

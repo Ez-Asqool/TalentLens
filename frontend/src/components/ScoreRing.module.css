@@ -76,3 +76,25 @@
     font-size: var(--tl-ring-number-sm);
   }
 }
+
+/* The small ring of the comparison cards (D-76): 68px at every width, so it comes after the
+   phone rule above. */
+.ring.small {
+  width: var(--tl-ring-size-xs);
+  height: var(--tl-ring-size-xs);
+}
+
+.small .text {
+  gap: 0;
+}
+
+.small .number {
+  font-size: var(--tl-ring-number-xs);
+  line-height: var(--tl-space-3);
+}
+
+.small .outOf {
+  font-size: var(--tl-ring-unit-xs);
+  line-height: var(--tl-space-1_5);
+  letter-spacing: 0;
+}

@@ -1,25 +1,17 @@
-/* The comparison popup (docs/design/Comparison Dialog.dc.html). Desktop from 960px, tablet from
-   600px, mobile below (full screen, components/Dialog wide). Sizes without a token: the labels
-   column (160px, mobile 112px) is --tl-space-12 + --tl-space-8 (mobile + --tl-space-2); the
-   candidate column minimum (240px, mobile 220px) is 2 × --tl-space-12 + --tl-space-6 (mobile
-   + --tl-space-3, 216px, the nearest); the design's 2px gaps are left out. */
+/* The comparison popup as column cards (docs/design/Comparison Dialog.dc.html, D-76). Desktop
+   from 960px, tablet from 600px, mobile below (full screen, components/Dialog wide). The cards
+   keep --tl-compare-card-min, so four scroll sideways at 834; on phone one card is shown. */
 
 .header,
 .removed,
-.aiNotice {
+.candidateButtons,
+.aiNotice,
+.scrollArea {
   --compare-pad-x: var(--tl-space-3);
 }
 
 .scrollArea {
-  --compare-label-width: calc(var(--tl-space-12) + var(--tl-space-8));
-  --compare-column-min: calc(2 * var(--tl-space-12) + var(--tl-space-6));
-  --compare-pad-x: var(--tl-space-3);
-}
-
-/* --compare-columns is set on the table (and the skeleton) itself, so the width is worked out there. */
-.table,
-.skeletonGrid {
-  min-width: calc(var(--compare-label-width) + var(--compare-columns, 1) * var(--compare-column-min));
+  --compare-body-pad-x: var(--tl-space-3);
 }
 
 /* ── Header ─────────────────────────────────── */
@@ -30,15 +22,17 @@
   min-width: 0;
   /* Room for the close button of components/Dialog on the right. */
   padding: var(--tl-space-2) calc(var(--tl-space-2) + var(--tl-space-6)) var(--tl-space-2) var(--compare-pad-x);
-  border-bottom: 1px solid var(--tl-border);
+  border-bottom: 1px solid var(--tl-card-edge);
 }
 
+/* A dialog title: ink Fira Sans, not the page-title style (D-73, UI-B10). */
 .title {
   margin: 0;
-  font-family: var(--tl-font-serif);
+  font-family: var(--tl-font-sans);
   font-size: var(--tl-h2-size);
   line-height: var(--tl-h2-lh);
   font-weight: var(--tl-h2-weight);
+  color: var(--tl-ink);
 }
 
 .subtitle {
@@ -58,7 +52,7 @@
   gap: var(--tl-space-0_5);
   padding: var(--tl-space-1_5) var(--compare-pad-x);
   background: var(--tl-surface-alt);
-  border-bottom: 1px solid var(--tl-border);
+  border-bottom: 1px solid var(--tl-card-edge);
 }
 
 .removedLine {
@@ -77,104 +71,144 @@
   color: var(--tl-ink-muted);
 }
 
-/* ── Scroll area and table ──────────────────── */
+/* ── Phone candidate buttons (S7-B20) ───────── */
+.candidateButtons {
+  flex: none;
+  display: flex;
+  gap: var(--tl-space-1);
+  overflow-x: auto;
+  padding: var(--tl-space-1_5) var(--compare-pad-x);
+  background: var(--tl-surface);
+  border-bottom: 1px solid var(--tl-card-edge);
+}
+
+.candidateButton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  min-height: var(--tl-control-h-md);
+  padding: 0 var(--tl-space-1_75) 0 var(--tl-space-1);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-surface);
+  color: var(--tl-ink);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-small-size);
+  font-weight: var(--tl-h4-weight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.candidateButton[aria-pressed="true"] {
+  border-color: var(--tl-accent);
+  background: var(--tl-accent-tint);
+}
+
+.buttonMonogram {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-chip-remove-w);
+  height: var(--tl-chip-remove-w);
+  border-radius: var(--tl-radius-lg);
+  background: var(--tl-accent);
+  color: var(--tl-text-on-accent);
+  font-size: var(--tl-overline-size);
+  font-weight: var(--tl-h4-weight);
+  letter-spacing: var(--tl-monogram-track);
+}
+
+.buttonEmailName {
+  font-weight: var(--tl-body-weight);
+  color: var(--tl-ink-muted);
+}
+
+/* ── Scroll area and the card grid ──────────── */
 /* The only part that scrolls, in both directions; long content is shown in full (S7-E6). */
 .scrollArea {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  background: var(--tl-canvas);
 }
 
-.table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: var(--tl-body-size);
-  line-height: var(--tl-body-lh);
+/* --compare-columns is set on the grid itself (ComparisonCards and the skeleton). The rows are
+   shared through subgrid, so every part lines up across the cards (S7-B19). */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(var(--compare-columns, 1), minmax(var(--tl-compare-card-min), 1fr));
+  grid-template-rows: repeat(8, auto);
+  column-gap: var(--tl-space-2);
+  min-width: calc(
+    var(--compare-columns, 1) * var(--tl-compare-card-min) + (var(--compare-columns, 1) - 1) * var(--tl-space-2) +
+      2 * var(--compare-body-pad-x)
+  );
+  padding: var(--tl-space-2_5) var(--compare-body-pad-x) var(--tl-space-3);
 }
 
-.labelColumn {
-  width: var(--compare-label-width);
-}
-
-/* The labels column stays in view while the columns scroll sideways (S7-B12, S7-AC16). */
-.rowLabel {
-  position: sticky;
-  left: 0;
-  z-index: var(--tl-z-sticky);
-  padding: var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-2) var(--compare-pad-x);
+/* Every card has the same styles: no highlight (S7-B8, S7-AC23). */
+.card,
+.skeletonCard {
+  grid-row: 1 / span 8;
+  display: grid;
+  grid-template-rows: subgrid;
+  min-width: 0;
   background: var(--tl-surface);
-  border-right: 1px solid var(--tl-border);
-  border-bottom: 1px solid var(--tl-stone-tint);
-  text-align: left;
-  vertical-align: top;
-  font-size: var(--tl-overline-size);
-  line-height: var(--tl-overline-lh);
-  font-weight: var(--tl-overline-weight);
-  letter-spacing: var(--tl-overline-track);
-  text-transform: uppercase;
-  color: var(--tl-ink-muted);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
 }
 
-.rowLabelText {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--tl-space-0_5);
-}
-
-.labelIcon {
-  flex: none;
-}
-
-/* The candidate header row stays in view while the table scrolls down (design). */
-.candidateHead,
-.corner {
+/* The head stays in view while the cards scroll down (design). */
+.cardHead {
   position: sticky;
   top: 0;
-  border-bottom: 1px solid var(--tl-border);
+  z-index: var(--tl-z-sticky);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  padding: var(--tl-space-2_25) var(--tl-space-2_25) var(--tl-space-1_5);
   background: var(--tl-surface);
-}
-
-.candidateHead {
-  z-index: calc(var(--tl-z-sticky) + 1);
-  padding: var(--tl-space-2);
-  text-align: left;
-  vertical-align: top;
-  font-weight: var(--tl-body-weight);
-}
-
-.corner {
-  z-index: calc(var(--tl-z-sticky) + 2);
-}
-
-/* Every candidate column has the same styles: no highlight (S7-B8). */
-.cell {
-  padding: var(--tl-space-2);
-  border-bottom: 1px solid var(--tl-stone-tint);
-  vertical-align: top;
-}
-
-.candidateHead + .candidateHead,
-.cell + .cell {
-  border-left: 1px solid var(--tl-stone-tint);
-}
-
-tbody tr:last-child .cell,
-tbody tr:last-child .rowLabel {
-  border-bottom: none;
+  border-radius: var(--tl-radius-card) var(--tl-radius-card) 0 0;
 }
 
 .who {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+  min-width: 0;
+}
+
+.monogram {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-control-h-md);
+  height: var(--tl-control-h-md);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-accent);
+  color: var(--tl-text-on-accent);
+  font-size: var(--tl-body-size);
+  line-height: 1;
+  font-weight: var(--tl-h4-weight);
+  letter-spacing: var(--tl-monogram-track);
+  box-shadow: var(--tl-shadow-pill);
+}
+
+.identity {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
 .name {
-  font-size: var(--tl-body-size);
-  line-height: var(--tl-small-lh);
+  margin: 0;
+  font-size: var(--tl-h4-size);
+  line-height: var(--tl-h4-lh);
   font-weight: var(--tl-h4-weight);
   color: var(--tl-ink);
   overflow-wrap: anywhere;
@@ -187,19 +221,6 @@ tbody tr:last-child .rowLabel {
   word-break: break-all;
 }
 
-.newerNote {
-  display: flex;
-  align-items: center;
-  gap: var(--tl-space-0_5);
-  font-size: var(--tl-small-size);
-  line-height: var(--tl-small-lh);
-  color: var(--tl-ink-muted);
-}
-
-.noteIcon {
-  flex: none;
-}
-
 .openLink,
 .openLink:hover {
   align-self: flex-start;
@@ -207,7 +228,6 @@ tbody tr:last-child .rowLabel {
   align-items: center;
   gap: var(--tl-space-0_5);
   min-height: var(--tl-space-3);
-  margin-top: var(--tl-space-0_5);
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
   font-weight: var(--tl-h4-weight);
@@ -223,28 +243,107 @@ tbody tr:last-child .rowLabel {
   color: var(--tl-accent-hover);
 }
 
-.scoreLine {
+.newerNote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tl-space-0_75);
+  font-size: var(--tl-caption-size);
+  line-height: var(--tl-caption-lh);
+  color: var(--tl-ink-muted);
+}
+
+.noteIcon {
+  flex: none;
+  margin-top: var(--tl-space-0_25);
+}
+
+.scoreRow {
   display: flex;
   align-items: center;
+  gap: var(--tl-space-1_75);
+  padding: var(--tl-space-0_5) var(--tl-space-2_25) var(--tl-space-2_25);
+}
+
+.scoreSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tl-space-0_75);
+  min-width: 0;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_75);
+  min-width: 0;
+  padding: var(--tl-space-1_75) var(--tl-space-2_25);
+  border-top: 1px solid var(--tl-stone-tint);
+}
+
+.listPart {
+  gap: var(--tl-space-1);
+}
+
+.lastPart {
+  padding-bottom: var(--tl-space-2_5);
+}
+
+.partLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-0_75);
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+  font-weight: var(--tl-overline-weight);
+  letter-spacing: var(--tl-overline-track);
+  text-transform: uppercase;
+  color: var(--tl-ink-muted);
+}
+
+.labelIcon {
+  flex: none;
+}
+
+.accent {
+  flex: none;
+  color: var(--tl-accent);
+}
+
+.years {
+  display: flex;
   flex-wrap: wrap;
-  gap: var(--tl-space-1) var(--tl-space-1_5);
+  align-items: center;
+  gap: var(--tl-space-0_5) var(--tl-space-1);
 }
 
-.score {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--tl-space-0_5);
-  font-variant-numeric: var(--tl-numeric);
-}
-
-.scoreValue {
-  font-size: var(--tl-h3-size);
-  line-height: var(--tl-h3-lh);
+.yearsValue {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
   font-weight: var(--tl-h4-weight);
+  font-variant-numeric: var(--tl-numeric);
+  white-space: nowrap;
 }
 
-.scoreMax {
+.aiTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  height: var(--tl-label-h-sm);
+  padding: 0 var(--tl-space-1) 0 var(--tl-space-0_75);
+  border: 1px solid var(--tl-seg-track);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-surface);
+  font-size: var(--tl-caption-size);
+  font-weight: var(--tl-h4-weight);
+  color: var(--tl-accent);
+  white-space: nowrap;
+}
+
+.notEstimated,
+.noGaps {
   font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
   color: var(--tl-ink-muted);
 }
 
@@ -257,6 +356,8 @@ tbody tr:last-child .rowLabel {
 /* Paragraph breaks as stored, wrapped, never cut (S7-E6). */
 .summary {
   margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
   white-space: pre-line;
   overflow-wrap: anywhere;
   text-wrap: pretty;
@@ -265,7 +366,7 @@ tbody tr:last-child .rowLabel {
 .items {
   display: flex;
   flex-direction: column;
-  gap: var(--tl-space-1);
+  gap: var(--tl-space-0_75);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -273,24 +374,43 @@ tbody tr:last-child .rowLabel {
 
 .item {
   display: flex;
-  gap: var(--tl-space-1);
+  gap: var(--tl-space-1_25);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 
-.bulletBox {
+.markerBox {
   flex: none;
   display: flex;
   align-items: center;
-  height: var(--tl-body-lh);
+  height: var(--tl-small-lh);
 }
 
-.bullet {
+.marker {
   display: block;
-  width: var(--tl-space-0_5);
-  height: var(--tl-space-0_5);
   border-radius: 50%;
-  background: currentColor;
+}
+
+/* The markers differ by shape as well as colour (NFR-24). */
+.strength {
+  width: var(--tl-space-1);
+  height: var(--tl-space-1);
+  background: var(--tl-success);
+}
+
+.gap {
+  width: var(--tl-space-1_25);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--tl-marker-neutral);
+}
+
+.focus {
+  width: var(--tl-space-0_75);
+  height: var(--tl-space-0_75);
+  background: var(--tl-ink-muted);
 }
 
 .itemText {
@@ -302,23 +422,6 @@ tbody tr:last-child .rowLabel {
   align-items: center;
   gap: var(--tl-space-1);
   margin: 0;
-  color: var(--tl-ink-muted);
-}
-
-.accent {
-  color: var(--tl-accent);
-}
-
-.brass {
-  color: var(--tl-brass-text);
-}
-
-.bullet.brass {
-  color: var(--tl-brass);
-}
-
-.muted {
-  color: var(--tl-ink-muted);
 }
 
 /* ── AI notice (S7-B8) ──────────────────────── */
@@ -337,27 +440,27 @@ tbody tr:last-child .rowLabel {
 }
 
 /* ── Loading, error, too few left ───────────── */
-.skeletonGrid {
-  display: grid;
-  grid-template-columns: var(--compare-label-width) repeat(var(--compare-columns, 1), minmax(var(--compare-column-min), 1fr));
+.skeletonHead {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-2_25);
 }
 
-.skeletonLabel,
-.skeletonCell {
+.skeletonLines {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--tl-space-1);
-  padding: var(--tl-space-2);
-  border-bottom: 1px solid var(--tl-stone-tint);
 }
 
-.skeletonLabel {
-  padding-left: var(--compare-pad-x);
-  border-right: 1px solid var(--tl-border);
-}
-
-.skeletonCell + .skeletonCell {
-  border-left: 1px solid var(--tl-stone-tint);
+/* The empty ring: the same size as the small score ring, with no fill. */
+.skeletonRing {
+  flex: none;
+  width: var(--tl-ring-size-xs);
+  height: var(--tl-ring-size-xs);
+  border: var(--tl-space-0_75) solid var(--tl-accent-track);
+  border-radius: 50%;
 }
 
 .stateArea {
@@ -367,18 +470,20 @@ tbody tr:last-child .rowLabel {
   padding: var(--tl-space-8) var(--tl-space-4);
 }
 
-/* ── Mobile ─────────────────────────────────── */
+/* ── Tablet and mobile ──────────────────────── */
+@media (max-width: 959px) {
+  .scrollArea {
+    --compare-body-pad-x: var(--tl-space-2_5);
+  }
+}
+
 @media (max-width: 599px) {
   .header,
   .removed,
+  .candidateButtons,
   .aiNotice,
   .scrollArea {
     --compare-pad-x: var(--tl-page-margin-sm);
-  }
-
-  .scrollArea {
-    --compare-label-width: calc(var(--tl-space-12) + var(--tl-space-2));
-    --compare-column-min: calc(2 * var(--tl-space-12) + var(--tl-space-3));
   }
 
   .header {
@@ -388,6 +493,13 @@ tbody tr:last-child .rowLabel {
   .title {
     font-size: var(--tl-h3-size);
     line-height: var(--tl-h3-lh);
+  }
+
+  /* One card at a time, as wide as the screen (S7-B12). */
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    padding: var(--tl-space-2) var(--compare-body-pad-x) var(--tl-space-2_5);
   }
 
   .stateArea {

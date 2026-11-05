@@ -176,7 +176,7 @@ describe("no model or prompt version on any recruiter page (S5-AC25, S6-AC15)", 
 
     fireEvent.click(screen.getByRole("button", { name: /Compare/ }));
 
-    await screen.findByRole("table", { name: /Evaluations of/ });
+    await screen.findByRole("region", { name: "Comparison" });
     expectNoInternalFields();
   });
 
