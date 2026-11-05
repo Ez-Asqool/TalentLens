@@ -1,24 +1,21 @@
 "use client";
 
-import { FileMinus, History, ListChecks, RefreshCw, Sparkles, TriangleAlert, type LucideIcon } from "lucide-react";
+import { ArrowLeft, FileMinus, History, ListChecks, RefreshCw, SearchX, TriangleAlert, User, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, type ReactNode } from "react";
 import { Button } from "@/components/Button";
-import { EvaluationResult } from "@/components/EvaluationResult";
-import { CandidateNotFound } from "@/components/NotFoundStates";
+import { EvaluationCards } from "@/components/EvaluationCards";
+import { LoadingTitle, PageHeader } from "@/components/PageHeader";
+import { useHideShellPlace } from "@/components/ShellContext";
 import { Skeleton } from "@/components/Skeleton";
-import { StateBlock } from "@/components/StateBlock";
+import { formatDate } from "@/lib/dates";
 import { useLoader } from "@/lib/useLoader";
 import { candidateHref, versionHref } from "../../addresses";
 import { getEvaluation } from "../../api";
-import { dateAtTime } from "../../labels";
 import type { EvaluationDetail } from "../../types";
 import { useRetryAnnouncement } from "../../useRetryAnnouncement";
-import { HistoryHeader } from "../HistoryHeader";
 import { HistoryMarker } from "../HistoryMarker";
-import shell from "../History.module.css";
 import styles from "./EvaluationPage.module.css";
-import { useHideShellPlace } from "@/components/ShellContext";
 
 type EvaluationPageProps = {
   roleId: string;
@@ -26,85 +23,119 @@ type EvaluationPageProps = {
   evaluationId: string;
 };
 
-// One stored evaluation, read only (screen 11, S6-B12, S6-B13): the full result as on the details
-// page, its date, the criteria version it used, and whether it is the candidate's latest. No
-// Re-evaluate or any other action (S6-B14). Missing or someone else's: the Candidate not found
-// page, unchanged (S6-B15).
+const BACK_LABEL = "Back to evaluations";
+
+// The candidate details page on its Evaluations tab (S6-B19, D-63).
+function evaluationsTabHref(roleId: string, candidateId: string): string {
+  return `${candidateHref(roleId, candidateId)}?tab=evaluations`;
+}
+
+// One stored evaluation, read only (screen 11, S6-B12, S6-B13), as Candidate Details in past
+// mode (docs/design/Evaluation Page.dc.html): no tabs, the evaluation cards, and no Re-evaluate,
+// Download, or Delete (S6-B14). It has only four states: loading, loaded, error, and not found.
 export function EvaluationPage({ roleId, candidateId, evaluationId }: EvaluationPageProps) {
   const load = useCallback(() => getEvaluation(roleId, candidateId, evaluationId), [roleId, candidateId, evaluationId]);
   const loader = useLoader(load);
   const { announcement, retry } = useRetryAnnouncement(loader.state, "Evaluation loaded.", loader.retry);
   const { state } = loader;
+  const backHref = evaluationsTabHref(roleId, candidateId);
 
   return (
-    <div className={shell.page}>
+    <div className={styles.page}>
       <p aria-live="polite" className="visually-hidden">
         {announcement}
       </p>
       {state.kind === "loading" && <EvaluationSkeleton />}
       {state.kind === "error" && <EvaluationLoadError onRetry={retry} />}
-      {state.kind === "notFound" && <CandidateNotFound listHref={`/roles/${roleId}/candidates`} />}
-      {state.kind === "loaded" && <LoadedEvaluation roleId={roleId} evaluation={state.data} />}
+      {state.kind === "notFound" && <EvaluationNotFound backHref={backHref} />}
+      {state.kind === "loaded" && <LoadedEvaluation roleId={roleId} evaluation={state.data} backHref={backHref} />}
     </div>
   );
 }
 
-function LoadedEvaluation({ roleId, evaluation }: { roleId: string; evaluation: EvaluationDetail }) {
-  const toCandidate = candidateHref(roleId, evaluation.candidateId);
+type LoadedEvaluationProps = {
+  roleId: string;
+  evaluation: EvaluationDetail;
+  backHref: string;
+};
+
+function LoadedEvaluation({ roleId, evaluation, backHref }: LoadedEvaluationProps) {
   return (
-    <div className={`tl-enter ${shell.stack}`}>
-      <HistoryHeader
-        overline="Evaluation"
-        back={{ label: "Back to candidate", href: toCandidate }}
-        title={
-          <h1 className={shell.title}>
-            <Link href={toCandidate} className={styles.nameLink}>
-              {evaluation.candidateName}
-            </Link>
-          </h1>
-        }
-      >
-        <span className={shell.meta}>Evaluated {dateAtTime(evaluation.evaluatedAt)}</span>
-        <div className={styles.metaLine}>
-          <Link href={versionHref(roleId, evaluation.criteriaVersion)} className={styles.versionLink}>
-            <ListChecks aria-hidden="true" size={16} />
-            Criteria version {evaluation.criteriaVersion}
-          </Link>
-          <span aria-hidden="true" className={styles.divider} />
-          <HistoryMarker kind={evaluation.isLatest ? "latest" : "notLatest"} />
-        </div>
-      </HistoryHeader>
-      <div className={styles.grid}>
-        <section aria-label="Evaluation result" className={styles.result}>
-          <div className={styles.body}>
-            <Notes evaluation={evaluation} />
-            <EvaluationResult evaluation={evaluation} />
-          </div>
-          <div className={styles.notice}>
-            <Sparkles aria-hidden="true" size={16} className={styles.accentIcon} />
-            AI-generated assessment. The decision is yours.
-          </div>
-        </section>
+    <div className={styles.loaded}>
+      <EvaluationHeader roleId={roleId} evaluation={evaluation} backHref={backHref} />
+      <section aria-label="Evaluation result">
+        <EvaluationCards
+          evaluation={evaluation}
+          meta={`Evaluated by criteria version ${evaluation.criteriaVersion}, ${formatDate(evaluation.evaluatedAt)}`}
+          notes={<Notes evaluation={evaluation} />}
+        />
+      </section>
+    </div>
+  );
+}
+
+// The first letters of the first and last words of the name; empty when the name has no letter.
+// A copy of the Candidate details header's helper (a feature never imports another feature).
+function initialsOf(name: string): string {
+  const letters = name
+    .split(/\s+/)
+    .map((word) => /\p{L}/u.exec(word)?.[0] ?? "")
+    .filter((letter) => letter !== "");
+  if (letters.length === 0) return "";
+  return (letters.length > 1 ? letters[0] + letters[letters.length - 1] : letters[0]).toUpperCase();
+}
+
+// "Back to evaluations" (S6-B19, UI-B6), then the initials tile beside the Page Header: the
+// context "Evaluation", the candidate's name as the h1 and a link to the candidate (S6-B12), and
+// under it the latest marker (S6-B13) and the link to the criteria version (S6-B12).
+function EvaluationHeader({ roleId, evaluation, backHref }: LoadedEvaluationProps) {
+  const initials = initialsOf(evaluation.candidateName);
+  return (
+    <div className={styles.header}>
+      <Link href={backHref} className={styles.backLink}>
+        <ArrowLeft aria-hidden="true" size={16} />
+        {BACK_LABEL}
+      </Link>
+      <div className={styles.identity}>
+        <span aria-hidden="true" className={styles.initialsTile}>
+          {initials || <User size={24} />}
+        </span>
+        <PageHeader
+          title={evaluation.candidateName}
+          titleHref={candidateHref(roleId, evaluation.candidateId)}
+          context="Evaluation"
+          meta={
+            <>
+              <HistoryMarker kind={evaluation.isLatest ? "latest" : "notLatest"} />
+              <span aria-hidden="true" className={styles.divider} />
+              <Link href={versionHref(roleId, evaluation.criteriaVersion)} className={styles.versionLink}>
+                <ListChecks aria-hidden="true" size={16} />
+                Criteria version {evaluation.criteriaVersion}
+              </Link>
+            </>
+          }
+        />
       </div>
     </div>
   );
 }
 
-// Quiet notes above the result, older criteria first (design frame P2, S6-B13, S5-B10).
+// Quiet notes in the summary card, older criteria first (S6-B13, S5-B10, design notes order).
 function Notes({ evaluation }: { evaluation: EvaluationDetail }) {
   if (!evaluation.criteriaOutdated && !evaluation.textTruncated) return null;
   return (
-    <div className={shell.notes}>
+    <>
       {evaluation.criteriaOutdated && <Note icon={History}>Based on an older version of the criteria</Note>}
       {evaluation.textTruncated && <Note icon={FileMinus}>Only part of this CV was assessed because it is very long.</Note>}
-    </div>
+    </>
   );
 }
 
+// A copy of the evaluation panel's quiet note (Day 22 cleanup list).
 function Note({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
-    <div className={shell.note}>
-      <span className={shell.noteIconBox}>
+    <div className={styles.note}>
+      <span className={styles.noteIconBox}>
         <Icon aria-hidden="true" size={16} />
       </span>
       <span>{children}</span>
@@ -112,47 +143,88 @@ function Note({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode 
   );
 }
 
+type StateCardProps = {
+  icon: LucideIcon;
+  tone: "error" | "muted";
+  title: string;
+  description: string;
+  isAlert?: boolean;
+  children: ReactNode;
+};
+
+// The design's state card, with its title as the page's one h1 (UI-B10). A local copy of the
+// Candidate details state card; the shared StateBlock and NotFoundStates are unchanged.
+function StateCard({ icon: Icon, tone, title, description, isAlert = false, children }: StateCardProps) {
+  return (
+    <section role={isAlert ? "alert" : undefined} className={`tl-enter ${styles.stateCard}`}>
+      <span className={`${styles.stateTile} ${styles[tone]}`}>
+        <Icon aria-hidden="true" size={22} />
+      </span>
+      <h1 className={styles.statePageTitle}>{title}</h1>
+      <p className={styles.stateDescription}>{description}</p>
+      <div className={styles.stateAction}>{children}</div>
+    </section>
+  );
+}
+
+// The error page marks nothing in the sidebar (UI-B5).
 function EvaluationLoadError({ onRetry }: { onRetry: () => void }) {
   useHideShellPlace();
   return (
-    <StateBlock
+    <StateCard
       icon={TriangleAlert}
       tone="error"
       title="Evaluation couldn’t be loaded"
       description="The connection was interrupted before the evaluation arrived. Nothing has been lost."
       isAlert
-      isPageHeading
     >
       <Button variant="secondary" icon={RefreshCw} onClick={onRetry} hasTabletTouchTarget>
         Retry
       </Button>
-    </StateBlock>
+    </StateCard>
   );
 }
 
-// "Loading": the header and the result card (design frame P3); announced once.
+// A missing evaluation and someone else's look the same (S6-B15, S6-B20, S6-E8).
+function EvaluationNotFound({ backHref }: { backHref: string }) {
+  useHideShellPlace();
+  return (
+    <StateCard
+      icon={SearchX}
+      tone="muted"
+      title="Evaluation not found"
+      description="This evaluation doesn’t exist, or you don’t have access to it."
+    >
+      <Button variant="primary" icon={ArrowLeft} href={backHref} hasTabletTouchTarget>
+        {BACK_LABEL}
+      </Button>
+    </StateCard>
+  );
+}
+
+// "Loading": the hidden busy h1 beside the skeleton of the tile and name and a card with the ring
+// and lines. The design's tab-row bar is left out: this page has no tabs.
 function EvaluationSkeleton() {
   return (
-    <div className={shell.stack}>
-      <p role="status" className="visually-hidden">
-        Loading evaluation
-      </p>
-      <div aria-hidden="true" className={shell.skeletonHeader}>
-        <Skeleton width="90px" height="11px" />
-        <Skeleton width="min(240px, 100%)" height="40px" />
-        <Skeleton width="200px" height="14px" />
-        <Skeleton width="min(300px, 100%)" height="20px" />
+    <div className={styles.loaded}>
+      <LoadingTitle>Loading evaluation</LoadingTitle>
+      <div aria-hidden="true" className={styles.skeletonHead}>
+        <span className={styles.skeletonTile} />
+        <span className={styles.skeletonLines}>
+          <Skeleton width="min(calc(var(--tl-space-12) * 2 + var(--tl-space-3) + var(--tl-space-0_5)), 100%)" height="var(--tl-space-3_5)" />
+          <Skeleton width="min(calc(var(--tl-space-12) * 3 + var(--tl-space-1_5)), 100%)" height="var(--tl-space-1_75)" />
+        </span>
       </div>
-      <div aria-hidden="true" className={styles.grid}>
-        <div className={`${styles.result} ${styles.skeletonBody}`}>
-          <Skeleton width="14%" height="12px" />
-          <Skeleton width="12%" height="40px" />
-          <Skeleton width="100%" height="8px" />
-          <Skeleton width="20%" height="12px" />
-          <Skeleton width="100%" height="12px" />
-          <Skeleton width="92%" height="12px" />
-          <Skeleton width="70%" height="12px" />
-        </div>
+      <div aria-hidden="true" className={styles.skeletonCard}>
+        <span className={styles.skeletonRing} />
+        <span className={styles.skeletonCardLines}>
+          <Skeleton width="30%" height="var(--tl-label-h-sm)" />
+          <Skeleton width="70%" height="var(--tl-space-1_5)" />
+          <Skeleton width="96%" height="var(--tl-space-1_5)" />
+          <Skeleton width="90%" height="var(--tl-space-1_5)" />
+          <Skeleton width="60%" height="var(--tl-space-1_5)" />
+          <Skeleton width="48%" height="var(--tl-space-8)" />
+        </span>
       </div>
     </div>
   );

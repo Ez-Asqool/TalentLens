@@ -73,6 +73,20 @@
   text-wrap: balance;
 }
 
+/* A title that is a link keeps the title's look; the underline shows on hover only. */
+.titleLink {
+  border-radius: var(--tl-radius-xs);
+  color: inherit;
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: var(--tl-space-0_5);
+}
+
+.titleLink:hover {
+  color: var(--tl-accent-hover);
+  text-decoration-line: underline;
+}
+
 @media (max-width: 959px) {
   .title {
     font-size: var(--tl-title-size-md);

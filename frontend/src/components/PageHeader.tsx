@@ -18,11 +18,14 @@ type PageHeaderProps = {
   // date. It wraps with the title, so the actions never overlap it either.
   meta?: ReactNode;
   titleId?: string;
+  // Makes the whole title a link inside the h1, in the title's own look (the evaluation page's
+  // candidate name, S6-B12).
+  titleHref?: string;
 };
 
 // The page's one visible h1, in the page-title style (UI-B10, D-73). Variants: title only,
 // context above, back plus context.
-export function PageHeader({ title, context, back, actions, meta, titleId }: PageHeaderProps) {
+export function PageHeader({ title, context, back, actions, meta, titleId, titleHref }: PageHeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.titleBlock}>
@@ -34,7 +37,13 @@ export function PageHeader({ title, context, back, actions, meta, titleId }: Pag
         )}
         {context && <span className={styles.context}>{context}</span>}
         <h1 id={titleId} className={styles.title}>
-          {title}
+          {titleHref ? (
+            <Link href={titleHref} className={styles.titleLink}>
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </h1>
         {meta && <div className={styles.meta}>{meta}</div>}
       </div>

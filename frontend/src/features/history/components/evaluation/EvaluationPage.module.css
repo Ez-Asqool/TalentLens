@@ -1,31 +1,77 @@
-/* Evaluation page (docs/design/Evaluation Page.dc.html). The stored result uses the evaluation
-   panel's card at 8 of 12 columns on desktop, like the main column of Candidate Details; tablet
-   and mobile use the full width. */
+/* Evaluation page (docs/design/Evaluation Page.dc.html: Candidate Details in past mode), inside
+   the app shell. The page fills the content area with the 40 / 24 / 20px gutters (UI-B11).
+   Desktop from 960px, tablet from 600px, mobile below. The result is components/EvaluationCards.
+   The header, the state cards, and the skeleton copy the Candidate details module (a feature never
+   imports another feature's styles); the copies are on the Day 22 cleanup list. */
 
-.nameLink,
-.nameLink:hover {
-  border-radius: var(--tl-radius-xs);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  /* The design's 6px offset has no token: the nearest, 4px. */
-  text-underline-offset: var(--tl-space-0_5);
+.page {
+  padding: var(--tl-space-3) var(--tl-gutter-lg) var(--tl-space-8);
 }
 
-.nameLink {
-  color: var(--tl-text);
-  text-decoration-color: var(--tl-border-control);
-}
-
-.nameLink:hover {
-  color: var(--tl-accent);
-  text-decoration-color: currentColor;
-}
-
-.metaLine {
+.loaded {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+}
+
+/* ── Header ─────────────────────────────────── */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+/* The same look as the Page Header's back link; it sits above the initials tile (design). */
+.backLink {
+  align-self: flex-start;
+  display: inline-flex;
   align-items: center;
-  gap: var(--tl-space-1) var(--tl-space-2);
+  gap: var(--tl-space-0_5);
+  min-height: var(--tl-space-4);
+  margin-left: calc(-1 * var(--tl-space-1));
+  padding: 0 var(--tl-space-1);
+  border-radius: var(--tl-radius-pill);
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+  text-decoration: none;
+  transition: color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.backLink:hover {
+  color: var(--tl-accent);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-2);
+  min-width: 0;
+}
+
+/* 64px from 960 (--tl-space-8), 56px from 600 (--tl-space-7), 52px below (--tl-space-6 +
+   --tl-space-0_5). */
+.initialsTile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-8);
+  height: var(--tl-space-8);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-accent);
+  box-shadow: var(--tl-shadow-pill);
+  color: var(--tl-text-on-accent);
+  font-size: var(--tl-h3-size);
+  line-height: 1;
+  font-weight: var(--tl-h4-weight);
+  letter-spacing: var(--tl-monogram-track);
+}
+
+.divider {
+  width: 1px;
+  height: var(--tl-space-2);
+  background: var(--tl-border);
 }
 
 .versionLink,
@@ -34,6 +80,7 @@
   align-items: center;
   gap: var(--tl-space-0_5);
   min-height: var(--tl-space-3);
+  border-radius: var(--tl-radius-xs);
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
   font-weight: var(--tl-h4-weight);
@@ -49,82 +96,197 @@
   color: var(--tl-accent-hover);
 }
 
-.divider {
-  width: 1px;
-  height: var(--tl-space-2);
-  background: var(--tl-border);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--tl-grid-gutter);
-  align-items: start;
-}
-
-.result {
-  grid-column: 1 / span 8;
+/* ── Notes in the summary card ──────────────── */
+/* On the AI card the notes are white chips with muted text (D-64), as in the evaluation panel. */
+.note {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--tl-surface);
-  border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-md);
-  box-shadow: var(--tl-shadow-1);
-  overflow: hidden;
-}
-
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tl-space-3);
-  padding: var(--tl-space-3);
-}
-
-.skeletonBody {
-  gap: var(--tl-space-1_5);
-  padding: var(--tl-space-3);
-}
-
-.notice {
-  display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--tl-space-1);
-  padding: var(--tl-space-1_5) var(--tl-space-3);
-  background: var(--tl-canvas);
-  border-top: 1px solid var(--tl-border);
+  padding: var(--tl-space-1_25) var(--tl-space-1_5);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-surface);
+  color: var(--tl-ink-muted);
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
-  font-weight: var(--tl-h4-weight);
+  text-wrap: pretty;
 }
 
-.accentIcon {
+.noteIconBox {
   flex: none;
-  color: var(--tl-accent);
+  height: var(--tl-small-lh);
+  display: flex;
+  align-items: center;
 }
 
+/* ── States ─────────────────────────────────── */
+.stateCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+  max-width: var(--tl-width-form);
+  margin: var(--tl-space-4) auto 0;
+  padding: var(--tl-space-6) var(--tl-space-4);
+  text-align: center;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+}
+
+.stateTile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-6);
+  height: var(--tl-space-6);
+  border-radius: 50%;
+}
+
+.error {
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+}
+
+.muted {
+  background: var(--tl-canvas);
+  color: var(--tl-ink-muted);
+}
+
+/* The state's h1 (UI-B10): the title font in the accent colour, at the phone title size (the
+   design's 26 and 28px). */
+.statePageTitle {
+  margin: 0;
+  font-family: var(--tl-font-title);
+  font-size: var(--tl-title-size-sm);
+  line-height: var(--tl-title-lh-sm);
+  font-weight: 600;
+  color: var(--tl-accent);
+  overflow-wrap: break-word;
+}
+
+.stateDescription {
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
+  text-wrap: pretty;
+}
+
+.stateAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: var(--tl-space-1);
+}
+
+/* ── Loading ────────────────────────────────── */
+.skeletonHead {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-2);
+}
+
+.skeletonTile {
+  flex: none;
+  width: var(--tl-space-8);
+  height: var(--tl-space-8);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-seg-track);
+}
+
+.skeletonLines,
+.skeletonCardLines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  min-width: 0;
+}
+
+.skeletonCard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tl-space-4);
+  padding: var(--tl-space-4);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+}
+
+/* A ring outline in the ring's size, its stroke about 7% of it (the design's skeleton). */
+.skeletonRing {
+  flex: none;
+  width: var(--tl-ring-size);
+  height: var(--tl-ring-size);
+  border: calc(var(--tl-ring-size) * 0.07) solid var(--tl-stone-tint);
+  border-radius: 50%;
+}
+
+.skeletonCardLines {
+  flex: 1 1 calc(var(--tl-space-12) * 2 + var(--tl-space-6));
+  gap: var(--tl-space-1_5);
+}
+
+/* ── Tablet ─────────────────────────────────── */
 @media (max-width: 959px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
+  .page {
+    padding: var(--tl-space-3) var(--tl-gutter-md) var(--tl-space-6);
   }
 
-  .result {
-    grid-column: 1 / -1;
+  .backLink {
+    min-height: var(--tl-control-h-md);
   }
 
+  /* As before this rebuild: the version link keeps the 48px touch target. */
   .versionLink,
   .versionLink:hover {
     min-height: var(--tl-control-h-lg);
   }
-}
 
-@media (max-width: 599px) {
-  .body,
-  .skeletonBody {
-    padding: var(--tl-space-2);
+  .initialsTile {
+    width: var(--tl-space-7);
+    height: var(--tl-space-7);
+    font-size: var(--tl-body-lg-size);
   }
 
-  .notice {
-    padding: var(--tl-space-1_5) var(--tl-space-2);
+  .skeletonCard {
+    padding: var(--tl-space-3);
+  }
+}
+
+/* ── Mobile ─────────────────────────────────── */
+@media (max-width: 599px) {
+  .page {
+    padding: var(--tl-space-2) var(--tl-gutter-sm) var(--tl-space-6);
+  }
+
+  .loaded {
+    gap: var(--tl-space-2);
+  }
+
+  .identity {
+    gap: var(--tl-space-1_5);
+  }
+
+  .initialsTile,
+  .skeletonTile {
+    width: calc(var(--tl-space-6) + var(--tl-space-0_5));
+    height: calc(var(--tl-space-6) + var(--tl-space-0_5));
+  }
+
+  .stateCard {
+    padding: var(--tl-space-4) var(--tl-space-2);
+  }
+
+  .stateAction {
+    align-items: stretch;
+  }
+
+  .skeletonCard {
+    padding: var(--tl-space-2);
   }
 }

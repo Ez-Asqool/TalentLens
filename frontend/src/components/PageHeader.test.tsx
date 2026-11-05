@@ -73,6 +73,18 @@ describe("PageHeader actions", () => {
 
     expect(container.querySelector(`.${styles.actions}`)).toBeNull();
   });
+
+  it("title link: the whole title is a link inside the one h1 (S6-B12)", () => {
+    render(<PageHeader title="Priya Raman" titleHref="/roles/r1/candidates/c1" context="Evaluation" />);
+
+    const headings = screen.getAllByRole("heading", { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(headings[0].textContent).toBe("Priya Raman");
+    const link = screen.getByRole("link", { name: "Priya Raman" });
+    expect(link.getAttribute("href")).toBe("/roles/r1/candidates/c1");
+    expect(link.parentElement).toBe(headings[0]);
+    expect(link.className).toBe(styles.titleLink);
+  });
 });
 
 describe("LoadingTitle", () => {

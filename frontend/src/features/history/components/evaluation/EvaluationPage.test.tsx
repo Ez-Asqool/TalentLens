@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
-import { formatTime } from "@/lib/dates";
+import { MAX_SCORE } from "@/lib/constants";
 import { evaluationDetail } from "@/test/history";
 import { EvaluationPage } from "./EvaluationPage";
 
@@ -22,7 +22,7 @@ describe("EvaluationPage (screen 11, S6-B12, S6-B13)", () => {
   it("shows the skeleton while loading", () => {
     api.getEvaluation.mockReturnValue(new Promise(() => {}));
     render(page());
-    expect(screen.getByRole("status").textContent).toBe("Loading evaluation");
+    expect(screen.getByRole("heading", { level: 1, name: "Loading evaluation" })).toBeTruthy();
   });
 
   it("shows the latest evaluation in full, with its date, criteria version link, and marker", async () => {
@@ -31,8 +31,10 @@ describe("EvaluationPage (screen 11, S6-B12, S6-B13)", () => {
     expect(api.getEvaluation).toHaveBeenCalledWith("role-1", "cand-1", "eval-1");
     const nameLink = screen.getByRole("link", { name: "Priya Raman" });
     expect(nameLink.getAttribute("href")).toBe("/roles/role-1/candidates/cand-1");
-    expect(screen.getByRole("link", { name: /Back to candidate/ }).getAttribute("href")).toBe("/roles/role-1/candidates/cand-1");
-    expect(screen.getByText(`Evaluated 24 Oct 2026 at ${formatTime("2026-10-24T10:05:00Z")}`)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Back to evaluations" }).getAttribute("href")).toBe(
+      "/roles/role-1/candidates/cand-1?tab=evaluations",
+    );
+    expect(screen.getByText("Evaluated by criteria version 4, 24 Oct 2026")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Criteria version 4" }).getAttribute("href")).toBe("/roles/role-1/history/4");
     expect(screen.getByText("Latest evaluation")).toBeTruthy();
     expect(screen.queryByText("Not the latest evaluation of this candidate")).toBeNull();
@@ -44,7 +46,9 @@ describe("EvaluationPage (screen 11, S6-B12, S6-B13)", () => {
     expect(result.getByText("Six years of backend work.")).toBeTruthy();
     expect(result.getByText("Kubernetes appears only as used.")).toBeTruthy();
     expect(result.getByText("How she would design an API that other teams depend on.")).toBeTruthy();
-    expect(result.getByText("6 years")).toBeTruthy();
+    const years = within(result.getByRole("region", { name: "Years of experience" }));
+    expect(years.getByText("6")).toBeTruthy();
+    expect(years.getByText("years")).toBeTruthy();
     expect(result.getByText("AI estimate")).toBeTruthy();
     expect(result.getByText("AI-generated assessment. The decision is yours.")).toBeTruthy();
     // No notes for the newest evaluation of the current criteria (S6-E1).
@@ -107,11 +111,74 @@ describe("EvaluationPage (screen 11, S6-B12, S6-B13)", () => {
     expect(screen.getByText("Evaluation loaded.")).toBeTruthy();
   });
 
-  it("shows the Candidate not found page unchanged for a missing or someone else's evaluation (S6-B15, S6-E8)", async () => {
+  it("shows Evaluation not found for a missing or someone else's evaluation (S6-B15, S6-B20, S6-E8, S6-AC24)", async () => {
     api.getEvaluation.mockRejectedValue(new ApiError("not_found"));
     render(page());
-    expect(await screen.findByRole("heading", { level: 1, name: "Candidate not found" })).toBeTruthy();
-    expect(screen.getByText("This candidate doesn’t exist, or you don’t have access to it.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Back to candidates" }).getAttribute("href")).toBe("/roles/role-1/candidates");
+    expect(await screen.findByRole("heading", { level: 1, name: "Evaluation not found" })).toBeTruthy();
+    expect(screen.getByText("This evaluation doesn’t exist, or you don’t have access to it.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Back to evaluations" }).getAttribute("href")).toBe(
+      "/roles/role-1/candidates/cand-1?tab=evaluations",
+    );
+  });
+
+  it("has exactly one h1 in every state (UI-B10, UI-AC11)", async () => {
+    api.getEvaluation.mockReturnValue(new Promise(() => {}));
+    const loading = render(page());
+    expect(screen.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent)).toEqual(["Loading evaluation"]);
+    loading.unmount();
+
+    await renderEvaluation();
+    expect(screen.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent)).toEqual(["Priya Raman"]);
+    cleanup();
+
+    api.getEvaluation.mockRejectedValue(new ApiError("network"));
+    render(page());
+    await screen.findByRole("alert");
+    expect(screen.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent)).toEqual(["Evaluation couldn’t be loaded"]);
+    cleanup();
+
+    api.getEvaluation.mockRejectedValue(new ApiError("not_found"));
+    render(page());
+    await screen.findByText("This evaluation doesn’t exist, or you don’t have access to it.");
+    expect(screen.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent)).toEqual(["Evaluation not found"]);
+  });
+
+  it("puts the context, the name linked to the candidate, and Back to evaluations in the header (S6-B12, S6-B19, S6-AC23)", async () => {
+    await renderEvaluation();
+    const header = screen.getByRole("banner");
+    const heading = within(header).getByRole("heading", { level: 1 });
+    expect(heading.textContent).toBe("Priya Raman");
+    expect(within(heading).getByRole("link").getAttribute("href")).toBe("/roles/role-1/candidates/cand-1");
+    expect(within(header).getByText("Evaluation")).toBeTruthy();
+    const back = screen.getByRole("link", { name: "Back to evaluations" });
+    expect(back.getAttribute("href")).toBe("/roles/role-1/candidates/cand-1?tab=evaluations");
+    expect(back.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Back to candidate$|Back to candidates/ })).toBeNull();
+  });
+
+  it("shows the marker and the criteria version link in the header meta line (S6-B12, S6-B13)", async () => {
+    await renderEvaluation(evaluationDetail({ criteriaVersion: 3, isLatest: false }));
+    const header = within(screen.getByRole("banner"));
+    expect(header.getByText("Not the latest evaluation of this candidate")).toBeTruthy();
+    expect(header.getByRole("link", { name: "Criteria version 3" }).getAttribute("href")).toBe("/roles/role-1/history/3");
+  });
+
+  it.each([
+    { fitLabel: "strong" as const, score: 86, word: "Strong match" },
+    { fitLabel: "possible" as const, score: 62, word: "Possible match" },
+    { fitLabel: "weak" as const, score: 30, word: "Weak match" },
+  ])("shows the score ring with $score and $word (S5-B25)", async ({ fitLabel, score, word }) => {
+    await renderEvaluation(evaluationDetail({ fitLabel, score }));
+    const scoreCard = screen.getByRole("region", { name: "Fit score" });
+    expect(scoreCard.textContent).toContain(`Fit score${score}/ ${MAX_SCORE}`);
+    expect(within(scoreCard).getByRole("heading", { level: 3, name: word })).toBeTruthy();
+    expect(within(scoreCard).getByTestId("score-ring-fill")).toBeTruthy();
+  });
+
+  it("has no Download CV or Delete candidate in the header (S6-B14)", async () => {
+    await renderEvaluation();
+    expect(screen.queryByRole("button", { name: /Download CV|Delete candidate/ })).toBeNull();
+    expect(screen.queryByText("Download CV")).toBeNull();
+    expect(screen.queryByRole("group", { name: "Candidate actions" })).toBeNull();
   });
 });
