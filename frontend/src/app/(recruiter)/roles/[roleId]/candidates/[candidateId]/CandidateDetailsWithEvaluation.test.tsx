@@ -7,7 +7,7 @@ import { STATUS_REFRESH_INTERVAL_SECONDS } from "@/lib/constants";
 import { candidateDetail, evaluation } from "@/test/candidates";
 import { CandidateDetailsWithEvaluation } from "./CandidateDetailsWithEvaluation";
 
-const navigation = vi.hoisted(() => ({ router: { push: vi.fn() } }));
+const navigation = vi.hoisted(() => ({ router: { push: vi.fn(), replace: vi.fn() } }));
 const candidatesApi = vi.hoisted(() => ({ getCandidate: vi.fn(), createCvLink: vi.fn(), deleteCandidate: vi.fn() }));
 const evaluationsApi = vi.hoisted(() => ({ reEvaluate: vi.fn() }));
 const historyApi = vi.hoisted(() => ({ listCandidateEvaluations: vi.fn() }));
@@ -64,7 +64,11 @@ async function renderPage() {
 }
 
 function panel() {
-  return screen.getByRole("region", { name: "Evaluation" });
+  return screen.getByRole("tabpanel", { name: "Evaluation" });
+}
+
+function openTab(name: string) {
+  fireEvent.click(screen.getByRole("tab", { name }));
 }
 
 function header() {
@@ -217,34 +221,51 @@ describe("details page refresh while the evaluation runs (architecture.md sectio
     expect(within(panel()).getByText(/has reached the limit of/)).toBeTruthy();
   });
 
-  it("shows the evaluation panel above the CV viewer", async () => {
+  it("opens on the Evaluation tab with the panel; the CV viewer is not shown there (D-63)", async () => {
     answer(evaluated);
     await renderPage();
-    const regions = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label") ?? region.id);
-    const panelIndex = screen.getAllByRole("region").indexOf(panel());
-    expect(panelIndex).toBeLessThan(regions.indexOf("CV"));
+    expect(within(panel()).getByText("86")).toBeTruthy();
+    expect(screen.queryByTitle(/CV preview/)).toBeNull();
   });
 });
 
-describe("the Evaluations section on the details page (S6-B11, Spec 6 design)", () => {
-  it("comes after the candidate card and reads the list again when a re-evaluation finishes", async () => {
+describe("one h1 with the real evaluation panel (UI-B10)", () => {
+  it.each([
+    ["the first evaluation is pending", firstEvaluationRunning],
+    ["a re-evaluation runs", reEvaluating],
+    ["the evaluation failed", candidateDetail({ status: "failed", evaluation: null, lastFailure: { reason: "timed_out", failedAt: "2026-10-24T09:00:00Z" } })],
+    ["the candidate is evaluated", evaluated],
+  ])("has the name as the only h1 while %s", async (_state, candidate) => {
+    answer(candidate);
+    await renderPage();
+    expect(screen.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent)).toEqual(["Mei Tanaka"]);
+  });
+});
+
+describe("the Evaluations tab on the details page (S6-B11, S6-AC14, Spec 6 design)", () => {
+  it("lists the evaluations in its tab and reads the list again after a re-evaluation", async () => {
     historyApi.listCandidateEvaluations.mockResolvedValueOnce([
       { id: "e-1", evaluatedAt: evaluated.evaluation?.evaluatedAt ?? "", score: 86, fitLabel: "strong", criteriaVersion: 3, isLatest: true },
     ]);
     answer(evaluated);
     await renderPage();
+    expect(historyApi.listCandidateEvaluations).not.toHaveBeenCalled();
 
-    const section = screen.getByRole("region", { name: "Evaluations" });
-    const card = screen.getByRole("complementary", { name: "Candidate" });
-    expect(card.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    openTab("Evaluations");
+    await settle();
+    const section = within(screen.getByRole("tabpanel", { name: "Evaluations" })).getByRole("region", { name: "Evaluations" });
     expect(within(section).getByRole("link").getAttribute("href")).toBe("/roles/role-1/candidates/cand-1/evaluations/e-1");
     expect(historyApi.listCandidateEvaluations).toHaveBeenCalledWith("role-1", "cand-1");
 
+    openTab("Evaluation");
     answer(reEvaluating, reEvaluated);
     fireEvent.click(within(panel()).getByRole("button", { name: "Re-evaluate" }));
     await settle();
     await settle(INTERVAL);
     expect(within(panel()).getByText("91")).toBeTruthy();
+
+    openTab("Evaluations");
+    await settle();
     expect(historyApi.listCandidateEvaluations).toHaveBeenCalledTimes(2);
   });
 });

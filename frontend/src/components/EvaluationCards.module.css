@@ -1,0 +1,512 @@
+/* The evaluation cards (docs/design/Candidate Details.dc.html, Evaluation tab). From 600px a grid
+   of six columns: row 1 Score (4) and Years (2), row 2 the summary, row 3 Strengths and Gaps
+   (3 each), row 4 Interview focus areas. Below 600px one column in the same order. Design sizes
+   without a token use the nearest type token (card titles 18px: --tl-h4-size; the fit heading
+   26 and 22px: --tl-h3-size; the summary 17 and 16px: --tl-body-lg-size) or a token sum, listed
+   where used. 1px and 2px borders and bars stay literals, as before. */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--tl-space-3);
+  align-items: stretch;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  min-width: 0;
+  padding: var(--tl-space-3);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+}
+
+.score {
+  grid-column: 1 / 5;
+  grid-row: 1;
+}
+
+.scoreWide {
+  grid-column: 1 / 7;
+  grid-row: 1;
+}
+
+.years {
+  grid-column: 5 / 7;
+  grid-row: 1;
+}
+
+.summary,
+.reason {
+  grid-column: 1 / 7;
+  grid-row: 2;
+}
+
+.strengths {
+  grid-column: 1 / 4;
+  grid-row: 3;
+}
+
+.gaps {
+  grid-column: 4 / 7;
+  grid-row: 3;
+}
+
+.focus {
+  grid-column: 1 / 7;
+  grid-row: 4;
+}
+
+/* ── Score card ─────────────────────────────── */
+.scoreCard {
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content);
+  grid-template-areas: "ring text";
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  column-gap: var(--tl-space-4);
+  row-gap: var(--tl-space-1);
+}
+
+.ringBox {
+  grid-area: ring;
+}
+
+.scoreText {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--tl-space-1);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_25);
+  min-width: 0;
+}
+
+.fitTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  font-size: var(--tl-h3-size);
+  line-height: var(--tl-h3-lh);
+  font-weight: var(--tl-h4-weight);
+  text-wrap: balance;
+}
+
+.fitTitle svg {
+  flex: none;
+}
+
+.fit_strong {
+  color: var(--tl-fit-strong-fg);
+}
+
+.fit_possible {
+  color: var(--tl-fit-possible-fg);
+}
+
+.fit_weak {
+  color: var(--tl-fit-weak-fg);
+}
+
+.failedOverline {
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+  font-weight: var(--tl-overline-weight);
+  letter-spacing: var(--tl-overline-track);
+  text-transform: uppercase;
+  color: var(--tl-error);
+}
+
+/* The notice with its icon in the first column; the meta line lines up under the text. */
+.info {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--tl-space-0_75);
+  row-gap: var(--tl-space-0_25);
+  min-width: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+}
+
+.notice {
+  display: contents;
+  text-wrap: pretty;
+}
+
+.noticeIconBox {
+  display: flex;
+  align-items: center;
+  height: var(--tl-small-lh);
+}
+
+.accentIcon {
+  color: var(--tl-accent);
+}
+
+.infoLine {
+  grid-column: 2;
+  font-variant-numeric: var(--tl-numeric);
+  text-wrap: pretty;
+}
+
+/* The ring's own track as an empty ring: its stroke is 12 of 200 units (6%), as in ScoreRing. */
+.emptyRing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-ring-size);
+  height: var(--tl-ring-size);
+  border: calc(var(--tl-ring-size) * 0.06) solid var(--tl-accent-track);
+  border-radius: 50%;
+}
+
+.ringPulse {
+  width: var(--tl-size-pulse-dot);
+  height: var(--tl-size-pulse-dot);
+  border-radius: 50%;
+  background: var(--tl-accent-graphic);
+  animation: tl-pulse var(--tl-dur-pulse) var(--tl-ease-snappy) infinite;
+}
+
+.noScore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  color: var(--tl-ink-muted);
+}
+
+.noScoreDash {
+  font-size: var(--tl-ring-number);
+  line-height: 1;
+  font-weight: var(--tl-h4-weight);
+}
+
+.noScoreText {
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+}
+
+/* ── Years card ─────────────────────────────── */
+.yearsCard {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.yearsTitle {
+  margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: var(--tl-h4-weight);
+  color: var(--tl-ink-muted);
+}
+
+.yearsValue {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--tl-space-1);
+}
+
+/* 56px from 600 (--tl-display-size), 48px below (--tl-space-6). */
+.yearsNumber {
+  font-size: var(--tl-display-size);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: var(--tl-ring-number-track);
+  color: var(--tl-ink-warm);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.yearsUnit,
+.notEstimated {
+  font-size: var(--tl-body-lg-size);
+  line-height: var(--tl-body-lg-lh);
+  color: var(--tl-ink-muted);
+}
+
+/* The 26px pill: --tl-label-h. */
+.aiTag,
+.aiChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  padding: 0 var(--tl-space-1_25);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-surface);
+  box-shadow: var(--tl-shadow-1);
+  font-size: var(--tl-caption-size);
+  font-weight: var(--tl-h4-weight);
+  color: var(--tl-accent);
+  white-space: nowrap;
+}
+
+.aiTag {
+  height: var(--tl-label-h);
+  border: 1px solid var(--tl-seg-track);
+  letter-spacing: var(--tl-caption-track);
+}
+
+/* ── Summary card ───────────────────────────── */
+.summaryCard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "chip action"
+    "notes notes"
+    "text text";
+  align-items: center;
+  column-gap: var(--tl-space-1_5);
+  row-gap: 0;
+  padding: var(--tl-space-3) var(--tl-space-4);
+  background: var(--tl-ai-card);
+  border-radius: var(--tl-radius-sm) var(--tl-radius-card) var(--tl-radius-card) var(--tl-radius-card);
+}
+
+/* The 28px chip: --tl-space-3_5. Accent text sits on the white chip, never on the AI card. */
+.aiChip {
+  grid-area: chip;
+  justify-self: start;
+  height: var(--tl-space-3_5);
+  letter-spacing: var(--tl-ring-unit-track);
+}
+
+.summaryAction {
+  grid-area: action;
+  justify-self: end;
+  min-width: 0;
+}
+
+.summaryNotes {
+  grid-area: notes;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_5);
+  min-width: 0;
+  margin-top: var(--tl-space-1_5);
+}
+
+.summaryText {
+  grid-area: text;
+  max-width: 70ch;
+  margin: var(--tl-space-1_5) 0 0;
+  font-size: var(--tl-body-lg-size);
+  line-height: var(--tl-body-lg-lh);
+  color: var(--tl-ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* ── List cards ─────────────────────────────── */
+.cardTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  font-size: var(--tl-h4-size);
+  line-height: var(--tl-h4-lh);
+  font-weight: var(--tl-h4-weight);
+}
+
+/* The 22px count pill: --tl-label-h-sm. */
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tl-space-3);
+  height: var(--tl-label-h-sm);
+  padding: 0 var(--tl-space-1);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-band);
+  border: 1px solid var(--tl-border);
+  font-size: var(--tl-caption-size);
+  font-weight: var(--tl-h4-weight);
+  color: var(--tl-ink-muted);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Focus areas sit side by side from 600px, each at least 14rem (224px: --tl-space-12 * 2 +
+   --tl-space-4) wide. */
+.focusItems {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--tl-space-12) * 2 + var(--tl-space-4))), 1fr));
+}
+
+.item,
+.empty {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tl-space-1_5);
+  min-width: 0;
+  margin: 0;
+  padding: var(--tl-space-1_5) var(--tl-space-2);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-band);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.empty {
+  align-items: center;
+  gap: var(--tl-space-1);
+  color: var(--tl-ink-muted);
+}
+
+.itemText {
+  min-width: 0;
+}
+
+.markerBox {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-1_5);
+  height: var(--tl-body-lh);
+}
+
+.strengthDot {
+  width: var(--tl-space-1);
+  height: var(--tl-space-1);
+  border-radius: 50%;
+  background: var(--tl-success);
+}
+
+.gapBar {
+  width: var(--tl-space-1_25);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--tl-marker-neutral);
+}
+
+.number {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-3);
+  height: var(--tl-space-3);
+  border-radius: 50%;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  color: var(--tl-accent);
+  font-size: var(--tl-caption-size);
+  line-height: 1;
+  font-weight: var(--tl-h4-weight);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+/* ── Placeholders while processing ──────────── */
+.placeholderTitle {
+  font-size: var(--tl-h4-size);
+  line-height: var(--tl-h4-lh);
+  font-weight: var(--tl-h4-weight);
+  color: var(--tl-ink-disabled);
+}
+
+.placeholderBar {
+  height: var(--tl-space-6);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-band);
+}
+
+.tallBar {
+  flex: 1 0 var(--tl-space-6);
+}
+
+/* ── Mobile ─────────────────────────────────── */
+@media (max-width: 599px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tl-space-2);
+  }
+
+  .score,
+  .scoreWide,
+  .years,
+  .summary,
+  .reason,
+  .strengths,
+  .gaps,
+  .focus {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .card,
+  .summaryCard {
+    padding: var(--tl-space-2);
+  }
+
+  .scoreCard {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "ring head"
+      "info info";
+    justify-content: stretch;
+    column-gap: var(--tl-space-2);
+  }
+
+  .scoreText {
+    display: contents;
+  }
+
+  .head {
+    grid-area: head;
+  }
+
+  .info {
+    grid-area: info;
+    padding-top: var(--tl-space-0_5);
+  }
+
+  .emptyRing {
+    width: var(--tl-ring-size-sm);
+    height: var(--tl-ring-size-sm);
+    border-width: calc(var(--tl-ring-size-sm) * 0.06);
+  }
+
+  .noScoreDash {
+    font-size: var(--tl-ring-number-sm);
+  }
+
+  .yearsNumber {
+    font-size: var(--tl-space-6);
+  }
+
+  .item,
+  .empty {
+    padding: var(--tl-space-1_5) var(--tl-space-1_75);
+  }
+
+  .focusItems {
+    display: flex;
+  }
+}

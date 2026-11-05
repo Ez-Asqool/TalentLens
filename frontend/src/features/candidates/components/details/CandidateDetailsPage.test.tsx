@@ -29,7 +29,7 @@ function Details({ candidateId }: { candidateId: string }) {
   );
 }
 
-const navigation = vi.hoisted(() => ({ search: "", router: { push: vi.fn() } }));
+const navigation = vi.hoisted(() => ({ search: "", router: { push: vi.fn(), replace: vi.fn() } }));
 const api = vi.hoisted(() => ({ getCandidate: vi.fn(), createCvLink: vi.fn(), deleteCandidate: vi.fn() }));
 const browser = vi.hoisted(() => ({
   openBlankTab: vi.fn(),
@@ -79,8 +79,15 @@ async function renderDetails(candidate: CandidateDetail = candidateDetail(), sea
   await screen.findByRole("heading", { level: 1, name: candidate.name });
 }
 
+// The CV tab's address (S4-B30): the CV tests open the page on it.
+const CV_TAB = "tab=cv";
+
 function viewer() {
-  return screen.getByRole("region", { name: "CV" });
+  return screen.getByRole("tabpanel", { name: "CV" });
+}
+
+function viewButton(name: "PDF" | "Extracted text"): HTMLButtonElement {
+  return within(screen.getByRole("group", { name: "CV view" })).getByRole("button", { name }) as HTMLButtonElement;
 }
 
 function frame(): HTMLIFrameElement {
@@ -103,18 +110,18 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
         <Details candidateId="cand-1" />
       </ToastStackProvider>,
     );
-    expect(screen.getByRole("status").textContent).toBe("Loading candidate");
+    expect(screen.getByRole("heading", { level: 1, name: "Loading candidate" }).getAttribute("aria-busy")).toBe("true");
   });
 
   it("shows name, email, date in local time, status, and the consent record as stored (NFR-2, S3-AC20)", async () => {
     const candidate = candidateDetail();
-    await renderDetails(candidate, "status=evaluated&page=2");
+    await renderDetails(candidate, "status=evaluated&page=2&tab=candidate");
     const localTime = formatTime(candidate.appliedAt);
 
     expect(screen.getByText("Senior Backend Engineer")).toBeTruthy();
     expect(screen.getByText(`Applied 20 Oct 2026 at ${localTime}`)).toBeTruthy();
     expect(screen.getAllByText("Evaluated").length).toBeGreaterThan(0);
-    const card = within(screen.getByRole("complementary", { name: "Candidate" }));
+    const card = within(screen.getByRole("tabpanel", { name: "Candidate" }));
     expect(card.getByText("mei.tanaka@mail.com")).toBeTruthy();
     expect(card.getAllByText(`20 Oct 2026, ${localTime}`)).toHaveLength(2);
     expect(card.getByText("Consent text version")).toBeTruthy();
@@ -130,13 +137,14 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
     expect(screen.queryByRole("button", { name: /Edit/ })).toBeNull();
   });
 
-  it("shows the evaluation area first, then the CV, the card, and the Evaluations section (Spec 5 and 6 designs)", async () => {
+  it("opens on the Evaluation tab with the evaluation area; the Evaluations tab shows the Evaluations section (D-63)", async () => {
     await renderDetails();
-    const regions = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label"));
-    expect(regions.indexOf("Evaluation area")).toBeLessThan(regions.indexOf("CV"));
-    expect(regions.indexOf("CV")).toBeLessThan(regions.indexOf("Evaluations section"));
-    expect(screen.queryByText("All evaluations (defined in Spec 6)")).toBeNull();
-    expect(screen.queryByText("Evaluation (defined in Spec 5)")).toBeNull();
+    expect(within(screen.getByRole("tabpanel", { name: "Evaluation" })).getByRole("region", { name: "Evaluation area" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Evaluations section" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Evaluations" }));
+    expect(within(screen.getByRole("tabpanel", { name: "Evaluations" })).getByRole("region", { name: "Evaluations section" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Evaluation area" })).toBeNull();
   });
 
   it("shows Candidate not found for a missing or someone else's candidate (S4-AC8, S4-E2)", async () => {
@@ -170,7 +178,7 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
 
 describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
   it("shows the PDF in an iframe on a view link, with no sandbox and no referrer (S4-AC32)", async () => {
-    await renderDetails();
+    await renderDetails(candidateDetail(), CV_TAB);
 
     await waitFor(() => expect(frame().getAttribute("src")).toBe(VIEW_URL));
     expect(api.createCvLink).toHaveBeenCalledWith("role-1", "cand-1", "view");
@@ -179,12 +187,12 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
     expect(api.createCvLink).toHaveBeenCalledTimes(1);
     expect(frame().hasAttribute("sandbox")).toBe(false);
     expect(frame().getAttribute("referrerpolicy")).toBe("no-referrer");
-    expect(within(viewer()).getByRole("tab", { name: "CV" }).getAttribute("aria-selected")).toBe("true");
+    expect(viewButton("PDF").getAttribute("aria-pressed")).toBe("true");
     expect(within(viewer()).getByText("CV - Mei Tanaka.pdf")).toBeTruthy();
   });
 
   it("shows Loading PDF… with the toolbar disabled until the PDF has loaded", async () => {
-    await renderDetails();
+    await renderDetails(candidateDetail(), CV_TAB);
     await waitFor(() => frame());
 
     expect(screen.getByText("Loading PDF…")).toBeTruthy();
@@ -199,33 +207,33 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
 
   it("shows the extracted text as plain text in its tab, with HTML shown literally (S4-AC5, S4-E10)", async () => {
     const cvText = 'SUMMARY\n<script>alert(1)</script>\n<b>Backend</b> <img src=x onerror="alert(2)">';
-    await renderDetails(candidateDetail({ cvText }));
+    await renderDetails(candidateDetail({ cvText }), CV_TAB);
 
-    const textTab = within(viewer()).getByRole("tab", { name: "Extracted text" });
-    fireEvent.click(textTab);
-    expect(textTab.getAttribute("aria-selected")).toBe("true");
+    const textButton = viewButton("Extracted text");
+    fireEvent.click(textButton);
+    expect(textButton.getAttribute("aria-pressed")).toBe("true");
     const region = screen.getByRole("region", { name: "Extracted CV text" });
     expect(region.textContent).toBe(cvText);
     expect(document.body.querySelector("script, b, img")).toBeNull();
     expect(region.getAttribute("tabindex")).toBe("0");
   });
 
-  it("moves between the tabs with the arrow keys", async () => {
-    await renderDetails();
-    const cvTab = within(viewer()).getByRole("tab", { name: "CV" });
-    cvTab.focus();
+  it("switches between PDF and Extracted text with the CV view buttons, both in the tab order (design)", async () => {
+    await renderDetails(candidateDetail(), CV_TAB);
+    expect(screen.queryByRole("tablist", { name: "CV views" })).toBeNull();
+    expect([viewButton("PDF").tabIndex, viewButton("Extracted text").tabIndex]).toEqual([0, 0]);
 
-    fireEvent.keyDown(cvTab, { key: "ArrowRight" });
-    const textTab = within(viewer()).getByRole("tab", { name: "Extracted text" });
-    expect(textTab.getAttribute("aria-selected")).toBe("true");
-    expect(document.activeElement).toBe(textTab);
-    fireEvent.keyDown(textTab, { key: "Home" });
-    expect(cvTab.getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(viewButton("Extracted text"));
+    expect(viewButton("Extracted text").getAttribute("aria-pressed")).toBe("true");
+    expect(viewButton("PDF").getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(viewButton("PDF"));
+    expect(viewButton("PDF").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("region", { name: "Extracted CV text" })).toBeNull();
   });
 
   it("shows File unavailable and hides the viewer, Open in new tab, and both Downloads (S4-B26, S4-AC37, S4-E4)", async () => {
     api.createCvLink.mockRejectedValue(new ApiError("unexpected", [], "cv_unavailable"));
-    await renderDetails();
+    await renderDetails(candidateDetail(), CV_TAB);
 
     expect(await screen.findByRole("heading", { name: "File unavailable" })).toBeTruthy();
     expect(screen.queryByTitle(/CV preview/)).toBeNull();
@@ -233,20 +241,19 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
     expect(screen.queryByRole("button", { name: /Download/ })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "View extracted text" }));
-    const textTab = within(viewer()).getByRole("tab", { name: "Extracted text" });
-    expect(textTab.getAttribute("aria-selected")).toBe("true");
-    expect(document.activeElement).toBe(textTab);
+    expect(viewButton("Extracted text").getAttribute("aria-pressed")).toBe("true");
+    expect(document.activeElement).toBe(viewButton("Extracted text"));
   });
 
   it("shows a generic error with Retry when storage cannot be reached, not File unavailable (S4-E22, S4-AC38)", async () => {
     api.createCvLink.mockRejectedValueOnce(new ApiError("service_unavailable"));
-    await renderDetails();
+    await renderDetails(candidateDetail(), CV_TAB);
 
     expect(await screen.findByText("The CV couldn’t be loaded right now.")).toBeTruthy();
     expect(screen.queryByText("File unavailable")).toBeNull();
-    fireEvent.click(within(viewer()).getByRole("tab", { name: "Extracted text" }));
+    fireEvent.click(viewButton("Extracted text"));
     expect(screen.getByRole("region", { name: "Extracted CV text" })).toBeTruthy();
-    fireEvent.click(within(viewer()).getByRole("tab", { name: "CV" }));
+    fireEvent.click(viewButton("PDF"));
 
     fireEvent.click(within(viewer()).getByRole("button", { name: "Retry" }));
     await waitFor(() => expect(frame()).toBeTruthy());
@@ -255,10 +262,10 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
 
   it("opens on the Extracted text tab when the browser has no PDF viewer; Open and Download stay (S4-E21, S4-AC39)", async () => {
     browser.hasPdfViewer.mockReturnValue(false);
-    await renderDetails();
+    await renderDetails(candidateDetail(), CV_TAB);
 
-    expect(within(viewer()).getByRole("tab", { name: "Extracted text" }).getAttribute("aria-selected")).toBe("true");
-    fireEvent.click(within(viewer()).getByRole("tab", { name: "CV" }));
+    expect(viewButton("Extracted text").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(viewButton("PDF"));
     expect(screen.getByRole("note").textContent).toBe("This browser can’t show the PDF here. Use Open in new tab or Download CV.");
     expect(screen.queryByTitle(/CV preview/)).toBeNull();
     expect(toolbarButton("Open in new tab").disabled).toBe(false);
@@ -268,11 +275,11 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
 
   it("shows the mobile file card with Open PDF, then the extracted text, and no viewer (S4-B25, S4-AC36)", async () => {
     setScreenWidth(390);
-    await renderDetails();
+    await renderDetails(candidateDetail(), CV_TAB);
 
     const card = within(screen.getByRole("region", { name: "CV - Mei Tanaka.pdf" }));
     expect(card.getByText("PDF")).toBeTruthy();
-    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.queryByRole("group", { name: "CV view" })).toBeNull();
     expect(screen.queryByTitle(/CV preview/)).toBeNull();
     expect(screen.getByRole("heading", { name: "Extracted text" })).toBeTruthy();
 
@@ -285,7 +292,7 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
     vi.setSystemTime(new Date("2026-10-21T10:00:00Z"));
     setScreenWidth(1280);
     try {
-      await renderDetails();
+      await renderDetails(candidateDetail(), CV_TAB);
       await waitFor(() => expect(frame().getAttribute("src")).toBe(VIEW_URL));
       fireEvent.load(frame());
 
@@ -308,7 +315,7 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
     vi.setSystemTime(new Date("2026-10-21T10:00:00Z"));
     setScreenWidth(1280);
     try {
-      await renderDetails();
+      await renderDetails(candidateDetail(), CV_TAB);
       await waitFor(() => expect(frame().getAttribute("src")).toBe(VIEW_URL));
 
       vi.setSystemTime(new Date("2026-10-21T10:02:00Z"));
@@ -325,7 +332,7 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
   it("shows File unavailable in the mobile file card", async () => {
     setScreenWidth(390);
     api.createCvLink.mockRejectedValue(new ApiError("unexpected", [], "cv_unavailable"));
-    await renderDetails();
+    await renderDetails(candidateDetail(), CV_TAB);
 
     expect(await screen.findByText("PDF · not available")).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toContain("File unavailable.");
@@ -336,7 +343,7 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
 
 describe("Open in new tab and Download CV (S4-B5, S4-B23, S4-B24)", () => {
   async function renderLoadedViewer() {
-    await renderDetails();
+    await renderDetails(candidateDetail(), CV_TAB);
     await waitFor(() => frame());
     fireEvent.load(frame());
   }
@@ -438,6 +445,211 @@ describe("Open in new tab and Download CV (S4-B5, S4-B23, S4-B24)", () => {
 
     fireEvent.click(toolbarButton("Open in new tab"));
     expect(await screen.findByRole("heading", { level: 1, name: "Candidate not found" })).toBeTruthy();
+  });
+});
+
+function tab(name: string): HTMLElement {
+  return screen.getByRole("tab", { name });
+}
+
+// Renders the page at an address; the read answers the sample candidate, or fails.
+function renderAt(search: string, failure?: ApiError) {
+  navigation.search = search;
+  if (failure) api.getCandidate.mockRejectedValue(failure);
+  else api.getCandidate.mockResolvedValue(candidateDetail());
+  return render(
+    <ToastStackProvider>
+      <Details candidateId="cand-1" />
+    </ToastStackProvider>,
+  );
+}
+
+describe("Tabs of the details page (S4-B30, S4-AC45, D-63, NFR-21)", () => {
+  it("shows four tabs named for screen readers, Evaluation selected, only the selected one in the tab order", async () => {
+    await renderDetails();
+
+    expect(screen.getByRole("tablist", { name: "Candidate sections" })).toBeTruthy();
+    expect(screen.getAllByRole("tab").map((element) => element.textContent)).toEqual(["Evaluation", "CV", "Evaluations", "Candidate"]);
+    expect(tab("Evaluation").getAttribute("aria-selected")).toBe("true");
+    expect(screen.getAllByRole("tab").map((element) => element.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(tab("Evaluation").getAttribute("aria-controls")).toBe(screen.getByRole("tabpanel", { name: "Evaluation" }).id);
+  });
+
+  it.each([
+    ["tab=evaluations", "Evaluations"],
+    ["tab=candidate", "Candidate"],
+    ["tab=cv", "CV"],
+    ["tab=xyz", "Evaluation"],
+    ["", "Evaluation"],
+    ["tab=", "Evaluation"],
+  ])("opens the tab of ?%s on %s, without rewriting the address", async (search, name) => {
+    await renderDetails(candidateDetail(), search);
+
+    expect(tab(name).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tabpanel", { name })).toBeTruthy();
+    expect(navigation.router.replace).not.toHaveBeenCalled();
+  });
+
+  it("writes the chosen tab with a replace, keeping the list's filters, and adds no history entry", async () => {
+    await renderDetails(candidateDetail(), "status=evaluated&page=2");
+    fireEvent.click(tab("Candidate"));
+
+    expect(navigation.router.replace).toHaveBeenCalledWith("/roles/role-1/candidates/cand-1?status=evaluated&page=2&tab=candidate", {
+      scroll: false,
+    });
+    expect(navigation.router.push).not.toHaveBeenCalled();
+    expect(tab("Candidate").getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("moves with the arrow keys, Home, and End, and writes each tab to the address", async () => {
+    await renderDetails();
+    tab("Evaluation").focus();
+
+    fireEvent.keyDown(tab("Evaluation"), { key: "ArrowRight" });
+    expect(document.activeElement).toBe(tab("CV"));
+    expect(tab("CV").getAttribute("aria-selected")).toBe("true");
+    fireEvent.keyDown(tab("CV"), { key: "End" });
+    expect(document.activeElement).toBe(tab("Candidate"));
+    fireEvent.keyDown(tab("Candidate"), { key: "Home" });
+    expect(document.activeElement).toBe(tab("Evaluation"));
+    fireEvent.keyDown(tab("Evaluation"), { key: "ArrowLeft" });
+    expect(tab("Candidate").getAttribute("aria-selected")).toBe("true");
+
+    expect(navigation.router.replace.mock.calls.map((call) => new URL(call[0], "https://app.test").searchParams.get("tab"))).toEqual([
+      "cv",
+      "candidate",
+      "evaluation",
+      "candidate",
+    ]);
+  });
+
+  it("follows the address when it changes, as Back and Forward do", async () => {
+    const view = renderAt("tab=cv");
+    await screen.findByRole("heading", { level: 1, name: "Mei Tanaka" });
+    expect(tab("CV").getAttribute("aria-selected")).toBe("true");
+
+    navigation.search = "tab=evaluations";
+    view.rerender(
+      <ToastStackProvider>
+        <Details candidateId="cand-1" />
+      </ToastStackProvider>,
+    );
+    expect(tab("Evaluations").getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("keeps the CV tab mounted, hidden, after leaving it: the PDF is not loaded again (S4-B24)", async () => {
+    await renderDetails(candidateDetail(), CV_TAB);
+    await waitFor(() => frame());
+    const shownFrame = frame();
+
+    fireEvent.click(tab("Candidate"));
+    expect(screen.queryByRole("tabpanel", { name: "CV" })).toBeNull();
+    expect(shownFrame.isConnected).toBe(true);
+    expect(shownFrame.closest("[role='tabpanel']")?.hasAttribute("hidden")).toBe(true);
+    expect(shownFrame.closest("[role='tabpanel']")?.hasAttribute("inert")).toBe(true);
+
+    fireEvent.click(tab("CV"));
+    expect(frame()).toBe(shownFrame);
+    expect(api.createCvLink).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("One h1 in every state (UI-B10, UI-AC11)", () => {
+  function h1Names(): string[] {
+    return screen.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent ?? "");
+  }
+
+  it("has the hidden busy h1 only while loading", () => {
+    api.getCandidate.mockReturnValue(new Promise(() => {}));
+    render(
+      <ToastStackProvider>
+        <Details candidateId="cand-1" />
+      </ToastStackProvider>,
+    );
+    expect(h1Names()).toEqual(["Loading candidate"]);
+    expect(screen.getByRole("heading", { level: 1 }).className).toBe("visually-hidden");
+  });
+
+  it("has the error card's h1 only", async () => {
+    renderAt("", new ApiError("network"));
+    await screen.findByRole("heading", { level: 1, name: "Candidate couldn’t be loaded" });
+    expect(h1Names()).toEqual(["Candidate couldn’t be loaded"]);
+    expect(screen.getByRole("alert").textContent).toContain("Nothing has been lost.");
+  });
+
+  it("has the Not found card's h1 only", async () => {
+    renderAt("", new ApiError("not_found"));
+    await screen.findByRole("heading", { level: 1, name: "Candidate not found" });
+    expect(h1Names()).toEqual(["Candidate not found"]);
+  });
+
+  it.each(["evaluation", "cv", "evaluations", "candidate"])("has the name as the only h1 on the %s tab", async (key) => {
+    await renderDetails(candidateDetail(), `tab=${key}`);
+    expect(h1Names()).toEqual(["Mei Tanaka"]);
+  });
+
+  it.each([
+    ["processing", candidateDetail({ status: "processing", evaluation: null })],
+    ["failed", candidateDetail({ status: "failed", evaluation: null })],
+  ])("has the name as the only h1 while %s", async (_status, candidate) => {
+    await renderDetails(candidate);
+    expect(h1Names()).toEqual(["Mei Tanaka"]);
+  });
+});
+
+describe("Header (design, D-73, UI-B6, S4-B34)", () => {
+  it("keeps Back to candidates, to the list of the same role with its filters and without the tab (S4-AC50)", async () => {
+    await renderDetails(candidateDetail(), "sort=score_asc&page=2&tab=cv");
+    const back = screen.getByRole("link", { name: "Back to candidates" });
+
+    expect(back.getAttribute("href")).toBe("/roles/role-1/candidates?sort=score_asc&page=2");
+    expect(screen.queryByRole("navigation", { name: /breadcrumb/i })).toBeNull();
+  });
+
+  it("points Back to candidates at the plain list when the address has no filters", async () => {
+    await renderDetails();
+    expect(screen.getByRole("link", { name: "Back to candidates" }).getAttribute("href")).toBe("/roles/role-1/candidates");
+  });
+
+  it("puts the role title as the context line above the name", async () => {
+    await renderDetails();
+    const title = screen.getByRole("heading", { level: 1, name: "Mei Tanaka" });
+    const context = screen.getByText("Senior Backend Engineer");
+    expect(context.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("shows Delete as a round icon-only button with its accessible name and a pointer tooltip", async () => {
+    await renderDetails();
+    const button = headerButton("Delete candidate");
+
+    expect(button.getAttribute("title")).toBe("Delete candidate");
+    expect(button.querySelector(".visually-hidden")?.textContent).toBe("Delete candidate");
+  });
+
+  it("shows the initials of the first and last words in the tile, hidden from screen readers", async () => {
+    await renderDetails(candidateDetail({ name: "Ana-María de la Cruz" }));
+    expect(screen.getByText("AC").getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("shows a person icon in the tile when the name has no letter", async () => {
+    await renderDetails(candidateDetail({ name: "— —" }));
+    const title = screen.getByRole("heading", { level: 1, name: "— —" });
+    const tile = title.closest("header")?.previousElementSibling;
+    expect(tile?.querySelector("svg.lucide-user")).toBeTruthy();
+  });
+
+  it("shows the score chip on the other tabs only, not beside the ring of the Evaluation tab", async () => {
+    await renderDetails();
+    expect(screen.queryByText("86 · Strong match")).toBeNull();
+
+    fireEvent.click(tab("Candidate"));
+    expect(screen.getByText("86 · Strong match")).toBeTruthy();
+  });
+
+  it("shows a long name in full as the h1", async () => {
+    const name = "Maximiliana Alexandrina Konstantinopoulou-Vanderbilt Rodríguez";
+    await renderDetails(candidateDetail({ name }));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(name);
   });
 });
 

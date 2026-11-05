@@ -136,6 +136,55 @@ describe("Tabs keyboard (NFR-21, NFR-22)", () => {
   });
 });
 
+// A panel that counts its mounts, so a test can tell "kept" from "mounted again".
+let keptMounts = 0;
+function KeptContent() {
+  const [mountNumber] = useState(() => ++keptMounts);
+  return <p>Kept panel, mount {mountNumber}</p>;
+}
+
+function KeptHost({ initial = "evaluation" }: { initial?: Section }) {
+  const [selected, setSelected] = useState<Section>(initial);
+  return (
+    <Tabs label="Candidate sections" tabs={SECTIONS} selectedKey={selected} onSelect={setSelected} keptPanels={{ cv: <KeptContent /> }}>
+      <p>Panel of {selected}</p>
+    </Tabs>
+  );
+}
+
+describe("Tabs kept panels (optional keptPanels)", () => {
+  it("mounts a kept panel only when it is first opened", () => {
+    keptMounts = 0;
+    render(<KeptHost />);
+
+    expect(screen.queryByText(/Kept panel/)).toBeNull();
+    expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+    fireEvent.click(tab("CV"));
+
+    const panel = screen.getByRole("tabpanel", { name: "CV" });
+    expect(panel.textContent).toBe("Kept panel, mount 1");
+    expect(tab("CV").getAttribute("aria-controls")).toBe(panel.id);
+    expect(screen.queryByText("Panel of cv")).toBeNull();
+  });
+
+  it("keeps it mounted but hidden, out of the accessibility tree and not focusable, while another tab is open", () => {
+    keptMounts = 0;
+    const { container } = render(<KeptHost initial="cv" />);
+    fireEvent.click(tab("Evaluations"));
+
+    expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+    expect(screen.getByRole("tabpanel", { name: "Evaluations" }).textContent).toBe("Panel of evaluations");
+    const hiddenPanel = container.querySelector<HTMLElement>("[role='tabpanel'][hidden]");
+    expect(hiddenPanel?.textContent).toBe("Kept panel, mount 1");
+    expect(hiddenPanel?.hasAttribute("inert")).toBe(true);
+    expect(hiddenPanel?.tabIndex).toBe(-1);
+
+    fireEvent.click(tab("CV"));
+    expect(screen.getByRole("tabpanel", { name: "CV" }).textContent).toBe("Kept panel, mount 1");
+    expect(keptMounts).toBe(1);
+  });
+});
+
 describe("Tabs layout values", () => {
   it("gives the CSS the tab count and the selected index for the equal columns and the pill", () => {
     const { container } = render(<Host />);

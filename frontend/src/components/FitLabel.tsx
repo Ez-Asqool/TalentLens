@@ -18,7 +18,8 @@ export const FIT_SHORT_WORDS: Record<FitLabelCode, string> = {
   weak: "Weak",
 };
 
-const FIT_ICONS: Record<FitLabelCode, LucideIcon> = {
+// Also used by the fit heading of the Score card and the score chip of Candidate details.
+export const FIT_ICONS: Record<FitLabelCode, LucideIcon> = {
   strong: CircleCheck,
   possible: CircleDot,
   weak: CircleMinus,

@@ -1,7 +1,7 @@
 "use client";
 
-import { CloudOff, Download, ExternalLink, FileText, FileX, Info, LoaderCircle, RefreshCw, Text } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { CloudOff, Download, ExternalLink, FileText, FileX, Info, LoaderCircle, RefreshCw, Text, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { Button } from "@/components/Button";
 import { Skeleton } from "@/components/Skeleton";
 import { hasPdfViewer } from "../../browserTabs";
@@ -9,7 +9,7 @@ import { hasExpired, type FileAvailability, type ViewerLink } from "../../useCvF
 import { ExtractedText } from "./ExtractedText";
 import styles from "./CandidateDetails.module.css";
 
-type Tab = "cv" | "text";
+type View = "pdf" | "text";
 
 type CvViewerProps = {
   fileName: string;
@@ -23,20 +23,18 @@ type CvViewerProps = {
   onDownload: () => void;
 };
 
-const TAB_IDS: Record<Tab, string> = { cv: "cv-tab-cv", text: "cv-tab-text" };
-const PANEL_IDS: Record<Tab, string> = { cv: "cv-panel-cv", text: "cv-panel-text" };
-
-// The CV on desktop and tablet (S4-B4, S4-AC32): the PDF itself in the browser's own viewer, as
-// the primary panel, and the extracted text in a second tab. The iframe has no sandbox and sends
-// no referrer (D-53). It stays mounted while the text tab is open, so a PDF already shown stays
-// as it is (S4-B24). A browser without a PDF viewer opens on the text tab (S4-E21).
+// The CV tab on desktop and tablet (S4-B4, S4-AC32): one card with the "CV view" switch (PDF or
+// Extracted text, buttons with aria-pressed, design), the file name, Open in new tab and Download,
+// then the PDF in the browser's own viewer or the extracted text. The iframe has no sandbox and
+// sends no referrer (D-53). It stays mounted while the text is shown, so a PDF already shown stays
+// as it is (S4-B24). A browser without a PDF viewer opens on the text (S4-E21).
 export function CvViewer(props: CvViewerProps) {
   const { fileName, cvText, availability, viewerLink, isDownloadBusy, isOpenBusy, onReloadViewer, onOpenInNewTab, onDownload } =
     props;
   const [canShowPdf] = useState(hasPdfViewer);
-  const [tab, setTab] = useState<Tab>(canShowPdf ? "cv" : "text");
+  const [view, setView] = useState<View>(canShowPdf ? "pdf" : "text");
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
-  const tabListRef = useRef<HTMLDivElement>(null);
+  const textButtonRef = useRef<HTMLButtonElement>(null);
 
   // The viewer is shown again (it was unmounted, for example by the mobile layout) with a link
   // that expired meanwhile: ask for a new one instead of loading a dead link (S4-B24, S4-E20).
@@ -48,57 +46,51 @@ export function CvViewer(props: CvViewerProps) {
   const isPdfLoading =
     canShowPdf && (viewerLink.kind === "loading" || (viewerLink.kind === "ready" && loadedUrl !== viewerLink.url));
 
-  function selectTab(next: Tab, moveFocus: boolean) {
-    setTab(next);
-    if (moveFocus) tabListRef.current?.querySelector<HTMLElement>(`#${TAB_IDS[next]}`)?.focus();
-  }
-
-  // Arrow keys, Home, and End move between the two tabs (WAI-ARIA tabs pattern).
-  function handleTabKey(event: KeyboardEvent<HTMLDivElement>) {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const next: Tab = event.key === "Home" ? "cv" : event.key === "End" ? "text" : tab === "cv" ? "text" : "cv";
-    selectTab(next, true);
+  // "View extracted text" moves focus to the switch's Extracted text button (design).
+  function showText() {
+    setView("text");
+    textButtonRef.current?.focus();
   }
 
   return (
-    <section aria-label="CV" className={styles.viewerCard}>
-      <div ref={tabListRef} role="tablist" aria-label="CV views" onKeyDown={handleTabKey} className={styles.tabList}>
-        <TabButton tab="cv" label="CV" icon={FileText} selected={tab} onSelect={(next) => selectTab(next, false)} />
-        <TabButton tab="text" label="Extracted text" icon={Text} selected={tab} onSelect={(next) => selectTab(next, false)} />
-      </div>
-
-      <div role="tabpanel" id={PANEL_IDS.cv} aria-labelledby={TAB_IDS.cv} hidden={tab !== "cv"} className={styles.panel}>
-        <div className={styles.toolbar}>
+    <div className={styles.viewerCard}>
+      <div className={styles.toolbar}>
+        <div role="group" aria-label="CV view" className={styles.viewSwitch}>
+          <ViewButton label="PDF" icon={FileText} isPressed={view === "pdf"} onPress={() => setView("pdf")} />
+          <ViewButton label="Extracted text" icon={Text} isPressed={view === "text"} onPress={() => setView("text")} buttonRef={textButtonRef} />
+        </div>
+        <span className={styles.fileLabel}>
           <FileText aria-hidden="true" size={16} className={styles.mutedIcon} />
           <span className={styles.fileName}>{fileName}</span>
-          <span className={styles.toolbarSpacer} />
-          {!isUnavailable && (
-            <>
-              <button
-                type="button"
-                onClick={onOpenInNewTab}
-                disabled={isPdfLoading || isOpenBusy}
-                className={styles.toolButton}
-              >
-                <ExternalLink aria-hidden="true" size={16} />
-                Open in new tab
-              </button>
-              <button
-                type="button"
-                onClick={onDownload}
-                disabled={isPdfLoading || isDownloadBusy}
-                aria-label={isDownloadBusy ? "Preparing download" : "Download CV"}
-                className={styles.toolButton}
-              >
-                <Download aria-hidden="true" size={16} />
-                Download
-              </button>
-            </>
-          )}
-        </div>
+        </span>
+        {!isUnavailable && (
+          <div className={styles.toolButtons}>
+            <button
+              type="button"
+              onClick={onOpenInNewTab}
+              disabled={isPdfLoading || isOpenBusy}
+              className={styles.toolButton}
+            >
+              <ExternalLink aria-hidden="true" size={16} />
+              Open in new tab
+            </button>
+            <button
+              type="button"
+              onClick={onDownload}
+              disabled={isPdfLoading || isDownloadBusy}
+              aria-label={isDownloadBusy ? "Preparing download" : "Download CV"}
+              className={styles.toolButton}
+            >
+              <Download aria-hidden="true" size={16} />
+              Download
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div hidden={view !== "pdf"} className={styles.viewBody}>
         {isUnavailable ? (
-          <FileUnavailable onShowText={() => selectTab("text", true)} />
+          <FileUnavailable onShowText={showText} />
         ) : !canShowPdf ? (
           <NoPdfViewer />
         ) : (
@@ -112,39 +104,29 @@ export function CvViewer(props: CvViewerProps) {
         )}
       </div>
 
-      <div role="tabpanel" id={PANEL_IDS.text} aria-labelledby={TAB_IDS.text} hidden={tab !== "text"} className={styles.panel}>
-        <div className={styles.toolbar}>
-          <Info aria-hidden="true" size={16} className={styles.mutedIcon} />
-          <span className={styles.toolbarNote}>The plain text the AI read from the PDF. Layout is not kept.</span>
-        </div>
+      <div hidden={view !== "text"} className={`${styles.viewBody} ${styles.textWell}`}>
+        <span className={styles.textNote}>
+          <Info aria-hidden="true" size={15} />
+          The plain text the AI read from the PDF. Layout is not kept.
+        </span>
         <ExtractedText text={cvText} label="Extracted CV text" isTall />
       </div>
-    </section>
+    </div>
   );
 }
 
-type TabButtonProps = {
-  tab: Tab;
+type ViewButtonProps = {
   label: string;
-  icon: typeof FileText;
-  selected: Tab;
-  onSelect: (tab: Tab) => void;
+  icon: LucideIcon;
+  isPressed: boolean;
+  onPress: () => void;
+  buttonRef?: Ref<HTMLButtonElement>;
 };
 
-function TabButton({ tab, label, icon: Icon, selected, onSelect }: TabButtonProps) {
-  const isSelected = tab === selected;
+function ViewButton({ label, icon: Icon, isPressed, onPress, buttonRef }: ViewButtonProps) {
   return (
-    <button
-      type="button"
-      role="tab"
-      id={TAB_IDS[tab]}
-      aria-selected={isSelected}
-      aria-controls={PANEL_IDS[tab]}
-      tabIndex={isSelected ? 0 : -1}
-      onClick={() => onSelect(tab)}
-      className={styles.tab}
-    >
-      <Icon aria-hidden="true" size={16} />
+    <button ref={buttonRef} type="button" aria-pressed={isPressed} onClick={onPress} className={styles.viewButton}>
+      <Icon aria-hidden="true" size={15} />
       {label}
     </button>
   );

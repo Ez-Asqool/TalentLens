@@ -48,9 +48,13 @@ describe("CandidateEvaluations (S6-B11)", () => {
     expect(within(row).getByText(formatDateTime("2026-10-24T09:41:00Z"))).toBeTruthy();
     expect(within(row).getByText("86")).toBeTruthy();
     expect(within(row).getByText("Strong match")).toBeTruthy();
-    expect(within(row).getByText("Version 4")).toBeTruthy();
+    expect(within(row).getByText("Criteria version 4")).toBeTruthy();
     expect(within(row).getByText("Latest")).toBeTruthy();
     expect(row.querySelectorAll("svg.lucide-chevron-right")).toHaveLength(1);
+    expect(row.getAttribute("aria-label")).toBe(
+      `${formatDateTime("2026-10-24T09:41:00Z")}, Latest, score 86, Strong match, Criteria version 4`,
+    );
+    expect(region().getByText("1 evaluation").parentElement?.textContent).toBe("1 evaluation · newest first");
   });
 
   it("lists all five evaluations newest first, Latest on the newest only, with no pagination (S6-AC14)", async () => {
@@ -61,7 +65,8 @@ describe("CandidateEvaluations (S6-B11)", () => {
     const rows = region().getAllByRole("link");
     expect(rows.map((row) => row.getAttribute("href")?.split("/").pop())).toEqual(["e-5", "e-4", "e-3", "e-2", "e-1"]);
     expect(rows.map((row) => within(row).queryByText("Latest") !== null)).toEqual([true, false, false, false, false]);
-    expect(within(rows[2]).getByText("Version 3")).toBeTruthy();
+    expect(within(rows[2]).getByText("Criteria version 3")).toBeTruthy();
+    expect(rows[1].getAttribute("aria-label")).not.toContain("Latest");
     expect(screen.queryByRole("navigation", { name: "Pagination" })).toBeNull();
   });
 
@@ -92,12 +97,12 @@ describe("CandidateEvaluations (S6-B11)", () => {
     expect(api.listCandidateEvaluations).toHaveBeenCalledTimes(2);
   });
 
-  it("puts the marker beside the date on mobile and drops the chevron", async () => {
+  it("keeps the marker and the chevron on mobile (design frame V1 at 360)", async () => {
     setScreenWidth(390);
     api.listCandidateEvaluations.mockResolvedValue([candidateEvaluation()]);
     render(section());
     const row = await region().findByRole("link");
     expect(within(row).getByText("Latest")).toBeTruthy();
-    expect(row.querySelectorAll("svg.lucide-chevron-right")).toHaveLength(0);
+    expect(row.querySelectorAll("svg.lucide-chevron-right")).toHaveLength(1);
   });
 });

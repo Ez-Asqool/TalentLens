@@ -49,8 +49,13 @@ function renderPanel(changes: Partial<EvaluationPanelProps> = {}) {
   return render(<EvaluationPanel {...panelProps(changes)} />);
 }
 
+// The tab panel of the details page names the panel; alone, it is found by its test id.
 function panel() {
-  return screen.getByRole("region", { name: "Evaluation" });
+  return screen.getByTestId("evaluation-panel");
+}
+
+function yearsCard() {
+  return within(screen.getByRole("region", { name: "Years of experience" }));
 }
 
 function liveRegion(): HTMLElement {
@@ -76,7 +81,8 @@ describe("EvaluationPanel: result (S5-B16, S5-AC20, design frames E2 and E3)", (
     expect(within(panel()).getByRole("heading", { name: "Gaps 2" })).toBeTruthy();
     expect(within(panel()).getByRole("heading", { name: "Interview focus areas 3" })).toBeTruthy();
     expect(within(panel()).getAllByRole("listitem")).toHaveLength(9);
-    expect(within(panel()).getByText("10 years")).toBeTruthy();
+    expect(yearsCard().getByText("10")).toBeTruthy();
+    expect(yearsCard().getByText("years")).toBeTruthy();
     expect(within(panel()).getByText("AI estimate")).toBeTruthy();
     expect(within(panel()).getByText(`Evaluated 21 Oct 2026 at ${localTime} · Criteria version 3`)).toBeTruthy();
     expect(within(panel()).getByText(NOTICE)).toBeTruthy();
@@ -104,45 +110,46 @@ describe("EvaluationPanel: result (S5-B16, S5-AC20, design frames E2 and E3)", (
 
   it("writes 1 year in the singular", () => {
     renderPanel({ evaluation: evaluation({ estimatedYears: 1 }) });
-    expect(within(panel()).getByText("1 year")).toBeTruthy();
+    expect(yearsCard().getByText("1")).toBeTruthy();
+    expect(yearsCard().getByText("year")).toBeTruthy();
   });
 });
 
-describe("EvaluationPanel: score bar (D-42)", () => {
-  it("places the ticks at the fit thresholds from the constants", () => {
-    const { container } = renderPanel();
-    const ticks = Array.from(container.querySelectorAll<HTMLElement>("[data-tick]"));
+describe("EvaluationPanel: score ring (S5-B25, D-65)", () => {
+  it("reads the ring as the fit score out of the maximum, next to the fit label, with the drawing hidden", () => {
+    const { container } = renderPanel({ evaluation: evaluation({ score: 86 }) });
+    const scoreCard = screen.getByRole("region", { name: "Fit score" });
 
-    expect(ticks.map((tick) => Number(tick.dataset.tick))).toEqual([FIT_POSSIBLE_MIN_SCORE, FIT_STRONG_MIN_SCORE]);
-    expect(ticks.map((tick) => tick.style.left)).toEqual([
-      `${((FIT_POSSIBLE_MIN_SCORE - MIN_SCORE) / (MAX_SCORE - MIN_SCORE)) * 100}%`,
-      `${((FIT_STRONG_MIN_SCORE - MIN_SCORE) / (MAX_SCORE - MIN_SCORE)) * 100}%`,
-    ]);
-    expect(SCORE_TICKS).toEqual([MIN_SCORE, FIT_POSSIBLE_MIN_SCORE, FIT_STRONG_MIN_SCORE, MAX_SCORE]);
+    expect(within(scoreCard).getByText("86")).toBeTruthy();
+    expect(within(scoreCard).getByText(`/ ${MAX_SCORE}`)).toBeTruthy();
+    expect(within(scoreCard).getByRole("heading", { level: 3, name: "Strong match" })).toBeTruthy();
+    expect(scoreCard.textContent).toContain(`Fit score86/ ${MAX_SCORE}`);
+    expect(container.querySelector("[data-testid='score-ring-fill']")?.getAttribute("stroke-dashoffset")).toBe("14");
+    expect(scoreCard.querySelector("svg[viewBox='0 0 200 200']")?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("labels the scale with the values of the specs Constants table (0, 50, 75, 100)", () => {
-    // constants.test.ts compares every constant with docs/specs.md; this pins the four the bar uses.
+  it("draws no ticks or scale labels on the ring (D-65)", () => {
+    const { container } = renderPanel();
+    expect(container.querySelectorAll("[data-tick]")).toHaveLength(0);
+    expect(container.querySelector(".tl-grow-x")).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Fit score" })).queryByText(String(FIT_STRONG_MIN_SCORE))).toBeNull();
+  });
+
+  it("keeps the score bar's scale values of the specs Constants table for the evaluation page (0, 50, 75, 100)", () => {
+    // constants.test.ts compares every constant with docs/specs.md; the evaluation page's bar still uses these.
+    expect(SCORE_TICKS).toEqual([MIN_SCORE, FIT_POSSIBLE_MIN_SCORE, FIT_STRONG_MIN_SCORE, MAX_SCORE]);
     expect(SCORE_TICKS).toEqual([0, 50, 75, 100]);
   });
-
-  it("fills the bar with transform only, to the score's share of the scale", () => {
-    const { container } = renderPanel({ evaluation: evaluation({ score: 86 }) });
-    const fill = container.querySelector<HTMLElement>(".tl-grow-x");
-    expect(fill?.style.transform).toBe("scaleX(0.86)");
-    expect(fill?.style.width).toBe("");
-  });
 });
 
-describe("EvaluationPanel: processing, first evaluation (design frame E1)", () => {
-  it("shows Evaluating… with a progress bar, no result and no Re-evaluate", () => {
+describe("EvaluationPanel: processing, first evaluation (design frame E2)", () => {
+  it("shows Evaluating… with a pulsing ring, no result and no Re-evaluate", () => {
     renderPanel(STATES.processing);
 
     expect(within(panel()).getByRole("status").textContent).toContain("Evaluating…");
-    expect(within(panel()).getByRole("progressbar", { name: "Evaluating" })).toBeTruthy();
     expect(within(panel()).getByText("The result appears here automatically.")).toBeTruthy();
     expect(within(panel()).queryByRole("button")).toBeNull();
-    expect(within(panel()).queryByText("Fit score")).toBeNull();
+    expect(within(panel()).queryByText(`/ ${MAX_SCORE}`)).toBeNull();
     expect(panel().getAttribute("aria-busy")).toBe("true");
     expect(within(panel()).getByText(NOTICE)).toBeTruthy();
   });
@@ -180,10 +187,11 @@ describe("EvaluationPanel: failed with no result (S5-E1, S5-E14, S5-AC24, design
     ["openai.APIConnectionError: Connection refused", "Unexpected error", "No result was saved. Try again."],
   ])("shows the text of %s and a primary Re-evaluate", (reason, title, explanation) => {
     renderPanel({ ...STATES.failed, lastFailure: { reason, failedAt: "2026-10-22T07:14:00Z" } });
-    const alert = within(panel()).getByRole("alert");
+    const alert = within(panel()).getByRole("alert", { name: "What happened" });
 
-    expect(within(alert).getByText("Evaluation failed")).toBeTruthy();
-    expect(within(alert).getByRole("heading", { name: title })).toBeTruthy();
+    expect(within(panel()).getByText("Evaluation failed")).toBeTruthy();
+    expect(within(panel()).getByRole("heading", { name: title })).toBeTruthy();
+    expect(within(panel()).getByText("No score")).toBeTruthy();
     expect(within(alert).getByText(explanation)).toBeTruthy();
     expect(within(alert).getByRole("button", { name: "Re-evaluate" })).toBeTruthy();
     expect(panel().textContent).not.toContain("openai");
@@ -231,14 +239,14 @@ describe("EvaluationPanel: notes (S5-B10, S5-B12, S5-AC15, S5-AC21, design frame
     expect(within(panel()).getByText("Only part of this CV was assessed because it is very long.")).toBeTruthy();
   });
 
-  it("stacks both notes above the result, older criteria first", () => {
+  it("stacks both notes above the summary text, older criteria first", () => {
     const { container } = renderPanel({ evaluation: evaluation({ criteriaOutdated: true, textTruncated: true }) });
     const text = container.textContent ?? "";
     const older = text.indexOf("Based on an older version of the criteria");
     const truncated = text.indexOf("Only part of this CV was assessed");
     expect(older).toBeGreaterThan(-1);
     expect(older).toBeLessThan(truncated);
-    expect(truncated).toBeLessThan(text.indexOf("Fit score"));
+    expect(truncated).toBeLessThan(text.indexOf("Experienced backend engineer with ten years"));
   });
 });
 

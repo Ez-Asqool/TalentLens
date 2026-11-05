@@ -14,6 +14,10 @@ type TabsProps<Key extends string> = {
   onSelect: (key: Key) => void;
   // The content of the selected tab's panel.
   children: ReactNode;
+  // Optional: panels that stay mounted, hidden, once they were first opened, so their state
+  // survives a tab switch (the CV viewer on Candidate details, S4-B24). For these keys the content
+  // comes from here, not from children. Without this prop only the selected panel is rendered.
+  keptPanels?: Partial<Record<Key, ReactNode>>;
 };
 
 // The next tab for a key of the tab pattern, or null for any other key. The arrows wrap around.
@@ -28,14 +32,21 @@ function nextTabIndex(key: string, currentIndex: number, count: number): number 
 // Equal tab columns with a sliding selected pill (D-63, the design's Candidate Details). Keyboard:
 // the arrow keys, Home, and End move focus and selection together; Tab leaves the list for the
 // panel, because only the selected tab is in the tab order (NFR-21, NFR-22).
-export function Tabs<Key extends string>({ label, tabs, selectedKey, onSelect, children }: TabsProps<Key>) {
+export function Tabs<Key extends string>({ label, tabs, selectedKey, onSelect, children, keptPanels }: TabsProps<Key>) {
   const idPrefix = useId();
   const tabRefs = useRef(new Map<Key, HTMLButtonElement>());
   // The panel animates in only after a switch, not when the page first shows it.
   const [hasSwitched, setHasSwitched] = useState(false);
+  const keptKeys = keptPanels ? tabs.map((tab) => tab.key).filter((key) => Object.hasOwn(keptPanels, key)) : [];
+  const isKeptSelected = keptKeys.includes(selectedKey);
+  // A kept panel is mounted from its first opening on, not before (it may load a file).
+  const [openedKeptKeys, setOpenedKeptKeys] = useState<readonly Key[]>(isKeptSelected ? [selectedKey] : []);
+  if (isKeptSelected && !openedKeptKeys.includes(selectedKey)) setOpenedKeptKeys([...openedKeptKeys, selectedKey]);
   const selectedIndex = Math.max(0, tabs.findIndex((tab) => tab.key === selectedKey));
   const tabId = (key: Key) => `${idPrefix}-tab-${key}`;
   const panelId = `${idPrefix}-panel`;
+  const keptPanelId = (key: Key) => `${idPrefix}-panel-${key}`;
+  const enterClass = hasSwitched ? styles.panelEnter : undefined;
 
   function select(key: Key) {
     if (key === selectedKey) return;
@@ -74,7 +85,7 @@ export function Tabs<Key extends string>({ label, tabs, selectedKey, onSelect, c
                 role="tab"
                 id={tabId(tab.key)}
                 aria-selected={isSelected}
-                aria-controls={isSelected ? panelId : undefined}
+                aria-controls={isSelected ? (isKeptSelected ? keptPanelId(tab.key) : panelId) : undefined}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => select(tab.key)}
                 className={`${styles.tab} ${isSelected ? styles.selected : ""}`}
@@ -91,16 +102,39 @@ export function Tabs<Key extends string>({ label, tabs, selectedKey, onSelect, c
           <span className={styles.activeSegment} />
         </div>
       </div>
-      <div
-        key={selectedKey}
-        role="tabpanel"
-        id={panelId}
-        aria-labelledby={tabId(tabs[selectedIndex].key)}
-        tabIndex={0}
-        className={hasSwitched ? styles.panelEnter : undefined}
-      >
-        {children}
-      </div>
+      {!isKeptSelected && (
+        <div
+          key={selectedKey}
+          role="tabpanel"
+          id={panelId}
+          aria-labelledby={tabId(tabs[selectedIndex].key)}
+          tabIndex={0}
+          className={enterClass}
+        >
+          {children}
+        </div>
+      )}
+      {keptKeys
+        .filter((key) => openedKeptKeys.includes(key))
+        .map((key) => {
+          const isShown = key === selectedKey;
+          // hidden takes the panel out of the layout and the accessibility tree; inert also keeps
+          // focus out of it in browsers that would otherwise reach it.
+          return (
+            <div
+              key={key}
+              role="tabpanel"
+              id={keptPanelId(key)}
+              aria-labelledby={tabId(key)}
+              tabIndex={isShown ? 0 : -1}
+              hidden={!isShown}
+              inert={!isShown}
+              className={isShown ? enterClass : undefined}
+            >
+              {keptPanels?.[key]}
+            </div>
+          );
+        })}
     </div>
   );
 }

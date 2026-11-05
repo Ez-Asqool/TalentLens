@@ -3,22 +3,23 @@
 import { CircleAlert } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import { CandidateNotFound } from "@/components/NotFoundStates";
 import { useShellRefresh } from "@/components/ShellContext";
+import { Tabs } from "@/components/Tabs";
 import { useShowToast } from "@/components/ToastStack";
 import { ApiError, SessionExpiredError } from "@/lib/api/errors";
-import { useLoader } from "@/lib/useLoader";
-import { deleteCandidate, getCandidate } from "../../api";
 import { listQueryToSearch, parseListQuery } from "@/lib/listQuery";
+import { useLoader } from "@/lib/useLoader";
+import { useScreenLayout } from "@/lib/useScreenLayout";
+import { deleteCandidate, getCandidate } from "../../api";
+import { DETAILS_TABS, parseDetailsTab, searchWithTab, type DetailsTab } from "../../detailsTab";
 import type { CandidateDetail } from "../../types";
 import { useCandidateRefresh } from "../../useCandidateRefresh";
 import { useCvFile, type CvActionFailure } from "../../useCvFile";
-import { useScreenLayout } from "@/lib/useScreenLayout";
-import { CandidateInfoCard } from "./CandidateInfoCard";
+import { CandidateTab } from "./CandidateTab";
 import { CvViewer } from "./CvViewer";
 import { DeleteCandidateDialog } from "./DeleteCandidateDialog";
 import { DetailsHeader } from "./DetailsHeader";
-import { CandidateLoadError, DetailsSkeleton } from "./DetailsStates";
+import { CandidateLoadError, DetailsNotFound, DetailsSkeleton } from "./DetailsStates";
 import { MobileFileCard } from "./MobileFileCard";
 import styles from "./CandidateDetails.module.css";
 
@@ -42,11 +43,13 @@ type DetailsPageProps = {
 };
 
 // The candidate details page (screen 10, Spec 4). Its address carries the list's filters, sort,
-// and page, so "Back to candidates" and the page after a delete keep them (owner decision C).
+// and page, so "Back to candidates" and the page after a delete keep them (owner decision C,
+// S4-B34), and the open tab as `?tab=` (S4-B30).
 export function CandidateDetailsPage({ roleId, candidateId, renderEvaluation, renderEvaluations }: DetailsPageProps) {
   const searchParams = useSearchParams();
   const listSearch = listQueryToSearch(parseListQuery(new URLSearchParams(searchParams.toString())).query);
   const listHref = `/roles/${roleId}/candidates${listSearch ? `?${listSearch}` : ""}`;
+  const [tab, selectTab] = useDetailsTab(`/roles/${roleId}/candidates/${candidateId}`);
   const loadCandidate = useCallback(() => getCandidate(roleId, candidateId), [roleId, candidateId]);
   const { state, retry, replaceData, markNotFound } = useLoader(loadCandidate);
   const refresh = useCandidateRefresh(loadCandidate, state.kind === "loaded" ? state.data : null, replaceData, markNotFound);
@@ -55,12 +58,14 @@ export function CandidateDetailsPage({ roleId, candidateId, renderEvaluation, re
     <div className={styles.page}>
       {state.kind === "loading" && <DetailsSkeleton />}
       {state.kind === "error" && <CandidateLoadError onRetry={retry} />}
-      {state.kind === "notFound" && <CandidateNotFound listHref={listHref} />}
+      {state.kind === "notFound" && <DetailsNotFound listHref={listHref} />}
       {state.kind === "loaded" && (
         <LoadedCandidate
           candidate={state.data}
           roleId={roleId}
           listHref={listHref}
+          tab={tab}
+          onSelectTab={selectTab}
           onCandidateMissing={markNotFound}
           evaluationArea={renderEvaluation({ candidate: state.data, refresh, markCandidateMissing: markNotFound })}
           evaluationsArea={renderEvaluations(state.data)}
@@ -70,27 +75,51 @@ export function CandidateDetailsPage({ roleId, candidateId, renderEvaluation, re
   );
 }
 
+// The open tab: read from `?tab=` (also after back and forward), written with a replace, so a tab
+// switch adds no history entry and Back leaves the page (architecture.md section 10).
+function useDetailsTab(pagePath: string): [DetailsTab, (tab: DetailsTab) => void] {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const addressTab = parseDetailsTab(searchParams.get("tab"));
+  const [tab, setTab] = useState(addressTab);
+  const [seenAddressTab, setSeenAddressTab] = useState(addressTab);
+  if (addressTab !== seenAddressTab) {
+    setSeenAddressTab(addressTab);
+    setTab(addressTab);
+  }
+
+  function selectTab(next: DetailsTab) {
+    setTab(next);
+    router.replace(`${pagePath}?${searchWithTab(searchParams.toString(), next)}`, { scroll: false });
+  }
+
+  return [tab, selectTab];
+}
+
 type LoadedCandidateProps = {
   candidate: CandidateDetail;
   roleId: string;
   listHref: string;
+  tab: DetailsTab;
+  onSelectTab: (tab: DetailsTab) => void;
   onCandidateMissing: () => void;
   evaluationArea: ReactNode;
   evaluationsArea: ReactNode;
 };
 
-// Desktop: the evaluation above the CV in the main column, then the Evaluations section, and the
-// candidate card on the right. Tablet and mobile: one column in the order evaluation, CV,
-// candidate card, Evaluations (Spec 5 and Spec 6 designs).
+// The header, then four tabs (S4-B4, S4-B30): Evaluation (Spec 5), CV, Evaluations (Spec 6),
+// Candidate. The CV tab stays mounted once opened, so a PDF already shown is not loaded again on
+// return (S4-B24, design note).
 function LoadedCandidate({
   candidate,
   roleId,
   listHref,
+  tab,
+  onSelectTab,
   onCandidateMissing,
   evaluationArea,
   evaluationsArea,
 }: LoadedCandidateProps) {
-  const layout = useScreenLayout();
   const cv = useCvFile(roleId, candidate.id, candidate.cvFileName, onCandidateMissing);
   const { isDialogOpen, isDeleting, hasDeleteFailed, openDialog, closeDialog, confirmDelete } = useCandidateDelete(
     roleId,
@@ -98,48 +127,33 @@ function LoadedCandidate({
     listHref,
   );
   const isUnavailable = cv.availability === "unavailable";
+  const panels: Record<Exclude<DetailsTab, "cv">, ReactNode> = {
+    evaluation: evaluationArea,
+    evaluations: evaluationsArea,
+    candidate: <CandidateTab candidate={candidate} />,
+  };
 
   return (
     <div className={`tl-enter ${styles.loaded}`}>
       <DetailsHeader
         candidate={candidate}
         listHref={listHref}
+        showsScore={tab !== "evaluation"}
         showDownload={!isUnavailable}
         isDownloadBusy={cv.busyAction === "download"}
         onDownload={cv.download}
         onDelete={openDialog}
       />
       {cv.failedAction && !isUnavailable && <CvActionError failure={cv.failedAction} onRetry={cv.retryFailedAction} />}
-      <div className={styles.grid}>
-        <div className={styles.evaluationArea}>{evaluationArea}</div>
-        <div className={styles.mainColumn}>
-          {layout === "mobile" ? (
-            <MobileFileCard
-              fileName={candidate.cvFileName}
-              cvText={candidate.cvText}
-              availability={cv.availability}
-              isOpenBusy={cv.busyAction === "open"}
-              onOpenPdf={cv.openInNewTab}
-            />
-          ) : (
-            <CvViewer
-              fileName={candidate.cvFileName}
-              cvText={candidate.cvText}
-              availability={cv.availability}
-              viewerLink={cv.viewerLink}
-              isDownloadBusy={cv.busyAction === "download"}
-              isOpenBusy={cv.busyAction === "open"}
-              onReloadViewer={cv.reloadViewer}
-              onOpenInNewTab={cv.openInNewTab}
-              onDownload={cv.download}
-            />
-          )}
-        </div>
-        <div className={styles.sideColumn}>
-          <CandidateInfoCard candidate={candidate} />
-        </div>
-        <div className={styles.evaluationsArea}>{evaluationsArea}</div>
-      </div>
+      <Tabs
+        label="Candidate sections"
+        tabs={DETAILS_TABS}
+        selectedKey={tab}
+        onSelect={onSelectTab}
+        keptPanels={{ cv: <CvTab candidate={candidate} cv={cv} /> }}
+      >
+        {tab !== "cv" && panels[tab]}
+      </Tabs>
       {isDialogOpen && (
         <DeleteCandidateDialog
           candidate={candidate}
@@ -150,6 +164,36 @@ function LoadedCandidate({
         />
       )}
     </div>
+  );
+}
+
+// Desktop and tablet: the viewer card. Mobile: no embedded viewer, the file card and the text
+// (S4-B25).
+function CvTab({ candidate, cv }: { candidate: CandidateDetail; cv: ReturnType<typeof useCvFile> }) {
+  const layout = useScreenLayout();
+  if (layout === "mobile") {
+    return (
+      <MobileFileCard
+        fileName={candidate.cvFileName}
+        cvText={candidate.cvText}
+        availability={cv.availability}
+        isOpenBusy={cv.busyAction === "open"}
+        onOpenPdf={cv.openInNewTab}
+      />
+    );
+  }
+  return (
+    <CvViewer
+      fileName={candidate.cvFileName}
+      cvText={candidate.cvText}
+      availability={cv.availability}
+      viewerLink={cv.viewerLink}
+      isDownloadBusy={cv.busyAction === "download"}
+      isOpenBusy={cv.busyAction === "open"}
+      onReloadViewer={cv.reloadViewer}
+      onOpenInNewTab={cv.openInNewTab}
+      onDownload={cv.download}
+    />
   );
 }
 

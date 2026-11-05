@@ -192,8 +192,11 @@ describe("no model or prompt version on any recruiter page (S5-AC25, S6-AC15)", 
         <CandidateDetailsWithEvaluation roleId="role-1" candidateId="cand-1" />
       </ToastStackProvider>,
     );
-    await screen.findByText("1 evaluation");
     await screen.findByText("Backend engineer with six years in Go.");
+    expectNoInternalFields();
+    // The Evaluations section is its own tab (D-63).
+    fireEvent.click(screen.getByRole("tab", { name: "Evaluations" }));
+    await screen.findByText("1 evaluation");
     expectNoInternalFields();
   });
 });

@@ -4,14 +4,12 @@ import { ChevronRight, CircleAlert, Inbox, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useCallback } from "react";
 import { Button } from "@/components/Button";
-import { FitLabel } from "@/components/FitLabel";
-import { Skeleton } from "@/components/Skeleton";
+import { FIT_WORDS, FitLabel } from "@/components/FitLabel";
 import { formatDateTime } from "@/lib/dates";
 import { useLoader } from "@/lib/useLoader";
-import { useScreenLayout } from "@/lib/useScreenLayout";
 import { evaluationHref } from "../../addresses";
 import { listCandidateEvaluations } from "../../api";
-import { evaluationsText, versionTitle } from "../../labels";
+import { evaluationsText } from "../../labels";
 import type { CandidateEvaluationSummary } from "../../types";
 import { HistoryMarker } from "../HistoryMarker";
 import styles from "./CandidateEvaluations.module.css";
@@ -27,10 +25,11 @@ type CandidateEvaluationsProps = {
 const HEADING_ID = "candidate-evaluations-heading";
 const SKELETON_ROWS = 3;
 
-// The "Evaluations" section of the candidate details page (S6-B11): every stored evaluation,
-// newest first, with no pagination (at most MAX_EVALUATIONS_PER_CANDIDATE). Each row opens the
-// evaluation page. Its loading and error states stay inside the section; the rest of the page
-// keeps working (design frames S4, S5).
+// The Evaluations tab of the candidate details page (S6-B11, docs/design/Candidate Details.dc.html
+// frames V1 to V5): every stored evaluation, newest first, with no pagination (at most
+// MAX_EVALUATIONS_PER_CANDIDATE), as one card of timeline rows. Each row opens the evaluation page.
+// Its loading and error states stay inside the card; the rest of the page keeps working. Only the
+// details page uses this component; no History page imports it.
 export function CandidateEvaluations({ roleId, candidateId, latestEvaluatedAt }: CandidateEvaluationsProps) {
   const load = useCallback(
     () => listCandidateEvaluations(roleId, candidateId),
@@ -48,7 +47,9 @@ export function CandidateEvaluations({ roleId, candidateId, latestEvaluatedAt }:
           Evaluations
         </h2>
         {evaluations !== null && evaluations.length > 0 && (
-          <span className={styles.count}>{evaluationsText(evaluations.length)}</span>
+          <span className={styles.count}>
+            <span>{evaluationsText(evaluations.length)}</span> · newest first
+          </span>
         )}
       </div>
       {state.kind === "loading" && <EvaluationsSkeleton />}
@@ -62,8 +63,9 @@ export function CandidateEvaluations({ roleId, candidateId, latestEvaluatedAt }:
       )}
       {evaluations !== null && evaluations.length > 0 && (
         <ol className={styles.list}>
-          {evaluations.map((evaluation) => (
+          {evaluations.map((evaluation, index) => (
             <li key={evaluation.id} className={styles.item}>
+              {index < evaluations.length - 1 && <span aria-hidden="true" className={styles.connector} />}
               <EvaluationRow roleId={roleId} candidateId={candidateId} evaluation={evaluation} />
             </li>
           ))}
@@ -79,19 +81,28 @@ type EvaluationRowProps = {
   evaluation: CandidateEvaluationSummary;
 };
 
-// Date and time, score, fit label, version, and the Latest marker on the newest (S6-B11).
+// A dot, the date and time, and the Latest marker on the newest; the score, the fit label, and
+// "Criteria version N" in fixed columns; a chevron (S6-B11). The link reads as one sentence
+// (design).
 function EvaluationRow({ roleId, candidateId, evaluation }: EvaluationRowProps) {
-  const isMobile = useScreenLayout() === "mobile";
+  const dateTime = formatDateTime(evaluation.evaluatedAt);
+  const version = `Criteria version ${evaluation.criteriaVersion}`;
+  const name = `${dateTime}${evaluation.isLatest ? ", Latest" : ""}, score ${evaluation.score}, ${FIT_WORDS[evaluation.fitLabel]}, ${version}`;
   return (
-    <Link href={evaluationHref(roleId, candidateId, evaluation.id)} className={styles.row}>
-      <span className={styles.date}>{formatDateTime(evaluation.evaluatedAt)}</span>
-      <span className={styles.data}>
-        <span className={styles.score}>{evaluation.score}</span>
-        <FitLabel fit={evaluation.fitLabel} />
-        <span className={styles.version}>{versionTitle(evaluation.criteriaVersion)}</span>
+    <Link href={evaluationHref(roleId, candidateId, evaluation.id)} aria-label={name} className={styles.row}>
+      <span className={styles.rowBody}>
+        <span className={styles.when}>
+          <span aria-hidden="true" className={`${styles.dot} ${evaluation.isLatest ? styles.latestDot : ""}`} />
+          <span className={styles.date}>{dateTime}</span>
+          {evaluation.isLatest && <HistoryMarker kind="latest" isShort />}
+        </span>
+        <span className={styles.data}>
+          <span className={styles.score}>{evaluation.score}</span>
+          <FitLabel fit={evaluation.fitLabel} />
+          <span className={styles.version}>{version}</span>
+        </span>
       </span>
-      <span className={styles.marker}>{evaluation.isLatest && <HistoryMarker kind="latest" isShort />}</span>
-      {!isMobile && <ChevronRight aria-hidden="true" size={16} className={styles.chevron} />}
+      <ChevronRight aria-hidden="true" size={18} className={styles.chevron} />
     </Link>
   );
 }
@@ -112,7 +123,7 @@ function EvaluationsLoadError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-// Skeleton rows inside the section (design frame S4); announced once for screen readers.
+// Skeleton rows inside the card (design frame V2); announced once for screen readers.
 function EvaluationsSkeleton() {
   return (
     <div className={styles.list}>
@@ -120,11 +131,7 @@ function EvaluationsSkeleton() {
         Loading evaluations
       </p>
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-        <div key={index} aria-hidden="true" className={`${styles.item} ${styles.skeletonRow}`}>
-          <Skeleton width="130px" height="14px" />
-          <Skeleton width="160px" height="22px" />
-          <Skeleton width="60px" height="12px" />
-        </div>
+        <span key={index} aria-hidden="true" className={`tl-skeleton ${styles.skeletonRow}`} />
       ))}
     </div>
   );
