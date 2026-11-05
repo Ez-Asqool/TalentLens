@@ -1,30 +1,31 @@
 "use client";
 
-import { ChevronDown, EyeOff, Lock, RefreshCw, TriangleAlert } from "lucide-react";
+import { ChevronDown, EyeOff, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, type ChangeEvent } from "react";
-import { Button } from "@/components/Button";
+import { useCallback, useState, type ChangeEvent } from "react";
 import { CriteriaList } from "@/components/CriteriaList";
-import { RoleNotFound } from "@/components/NotFoundStates";
+import { LoadingTitle, PageHeader } from "@/components/PageHeader";
 import { Skeleton } from "@/components/Skeleton";
-import { StateBlock } from "@/components/StateBlock";
+import { ApiError } from "@/lib/api/errors";
 import { useLoader } from "@/lib/useLoader";
 import { parseVersionNumber, versionHref } from "../../addresses";
 import { getVersion, listVersions } from "../../api";
 import { dateAtTime, evaluatedCountText, versionTitle } from "../../labels";
 import type { VersionDetail, VersionSelection, VersionSummary } from "../../types";
-import { HistoryHeader } from "../HistoryHeader";
 import { HistoryMarker } from "../HistoryMarker";
-import shell from "../History.module.css";
+import { HistoryRoleNotFound, VersionLoadError, VersionNotFound } from "../HistoryStates";
 import { VersionCandidates } from "./VersionCandidates";
 import styles from "./VersionDetails.module.css";
-import { useHideShellPlace } from "@/components/ShellContext";
 
-type VersionPageData = {
-  version: VersionDetail;
-  // Every version of the role, for the selector (S6-B4).
-  versions: VersionSummary[];
-};
+type VersionPageData =
+  | {
+      kind: "found";
+      version: VersionDetail;
+      // Every version of the role, for the selector (S6-B4).
+      versions: VersionSummary[];
+    }
+  // The role is the user's, but it has no such version.
+  | { kind: "versionMissing" };
 
 type VersionDetailsPageProps = {
   roleId: string;
@@ -36,18 +37,39 @@ type VersionDetailsPageProps = {
 
 // The version details page (screen 13, S6-B2 to S6-B10): the version exactly as saved, read only,
 // with a selector to the other versions and the candidates evaluated with it. A version number
-// that names no version shows Not found without a request (S6-E9).
+// that names no version shows Version not found without a request (S6-E9). Each state has exactly
+// one h1 (UI-B10). There is no back link: the sidebar replaces it (UI-B6).
 export function VersionDetailsPage({ roleId, versionParam, selection }: VersionDetailsPageProps) {
   const versionNumber = parseVersionNumber(versionParam);
   return (
-    <div className={shell.page}>
+    <div className={styles.page}>
       {versionNumber === null ? (
-        <RoleNotFound />
+        <VersionNotFound roleId={roleId} />
       ) : (
         <VersionPage roleId={roleId} versionNumber={versionNumber} selection={selection} />
       )}
     </div>
   );
+}
+
+function isNotFound(error: unknown): boolean {
+  return error instanceof ApiError && error.kind === "not_found";
+}
+
+// The versions list answers for the role and the version for itself, so a missing role (or
+// someone else's, S1-B6) gives Role not found and a missing version of the user's own role gives
+// Version not found. Any other failure is the page error (S6-E15).
+async function loadVersionPage(roleId: string, versionNumber: number): Promise<VersionPageData> {
+  const [versionResult, listResult] = await Promise.allSettled([
+    getVersion(roleId, versionNumber),
+    listVersions(roleId),
+  ]);
+  if (listResult.status === "rejected") throw listResult.reason;
+  if (versionResult.status === "rejected") {
+    if (isNotFound(versionResult.reason)) return { kind: "versionMissing" };
+    throw versionResult.reason;
+  }
+  return { kind: "found", version: versionResult.value, versions: listResult.value.versions };
 }
 
 type VersionPageProps = {
@@ -57,26 +79,28 @@ type VersionPageProps = {
 };
 
 function VersionPage({ roleId, versionNumber, selection }: VersionPageProps) {
-  const load = useCallback(async (): Promise<VersionPageData> => {
-    const [version, list] = await Promise.all([getVersion(roleId, versionNumber), listVersions(roleId)]);
-    return { version, versions: list.versions };
-  }, [roleId, versionNumber]);
-  const { state, retry, markNotFound } = useLoader(load);
+  const load = useCallback(() => loadVersionPage(roleId, versionNumber), [roleId, versionNumber]);
+  const { state, retry } = useLoader(load);
+  // The candidates or the comparison found the role or the version gone (deleted meanwhile). That
+  // answer cannot tell which of the two, so the page shows the design's Version not found.
+  const [isGone, setIsGone] = useState(false);
+  const markGone = useCallback(() => setIsGone(true), []);
 
   if (state.kind === "loading") return <VersionSkeleton />;
   if (state.kind === "error") return <VersionLoadError onRetry={retry} />;
-  if (state.kind === "notFound") return <RoleNotFound />;
+  if (state.kind === "notFound") return <HistoryRoleNotFound />;
+  if (state.data.kind === "versionMissing" || isGone) return <VersionNotFound roleId={roleId} />;
 
   const { version, versions } = state.data;
   return (
-    <div className={`tl-enter ${shell.stack}`}>
+    <div className={`tl-enter ${styles.loaded}`}>
       <VersionHeader roleId={roleId} version={version} versions={versions} />
       <p className={styles.readOnlyLine}>
         <Lock aria-hidden="true" size={16} className={styles.lineIcon} />
         This is the version as it was saved. It cannot be changed.
       </p>
       <div className={styles.grid}>
-        <section aria-labelledby="version-description-heading" className={`${styles.card} ${styles.descriptionCard}`}>
+        <section aria-labelledby="version-description-heading" className={styles.card}>
           <h2 id="version-description-heading" className={styles.cardHeading}>
             Description
           </h2>
@@ -96,12 +120,7 @@ function VersionPage({ roleId, versionNumber, selection }: VersionPageProps) {
           <CriteriaList criteria={version} />
         </section>
       </div>
-      <VersionCandidates
-        roleId={roleId}
-        version={version}
-        selection={selection}
-        onVersionMissing={markNotFound}
-      />
+      <VersionCandidates roleId={roleId} version={version} selection={selection} onVersionMissing={markGone} />
     </div>
   );
 }
@@ -112,9 +131,11 @@ type VersionHeaderProps = {
   versions: VersionSummary[];
 };
 
-// Title with the Current label, the role title as context, the created date, and the count; the
-// version selector on the right (below on mobile). The title, maximum applications, and link
-// settings are not part of a version (S6-B3).
+// The Page Header with the role title as context and the Current badge beside the h1, then the
+// created date and the count; the version selector on the right (below on mobile). The role title
+// is not repeated in the date line, because the context line already shows it (owner decision,
+// as on the evaluation page). The title, maximum applications, and link settings are not part of
+// a version (S6-B3).
 function VersionHeader({ roleId, version, versions }: VersionHeaderProps) {
   const router = useRouter();
 
@@ -124,19 +145,15 @@ function VersionHeader({ roleId, version, versions }: VersionHeaderProps) {
   }
 
   return (
-    <HistoryHeader
-      overline="History"
-      title={null}
-    >
+    <div className={styles.header}>
       <div className={styles.headRow}>
         <div className={styles.titleBlock}>
           <div className={styles.titleLine}>
-            <h1 className={shell.title}>{versionTitle(version.versionNumber)}</h1>
+            <PageHeader title={versionTitle(version.versionNumber)} context={version.roleTitle} />
             {version.isCurrent && <HistoryMarker kind="current" />}
           </div>
-          <span className={shell.meta}>
-            {version.roleTitle} · Created {dateAtTime(version.createdAt)} ·{" "}
-            {evaluatedCountText(version.evaluatedCandidateCount)}
+          <span className={styles.meta}>
+            Created {dateAtTime(version.createdAt)} · {evaluatedCountText(version.evaluatedCandidateCount)}
           </span>
         </div>
         <div className={styles.selectField}>
@@ -156,56 +173,34 @@ function VersionHeader({ roleId, version, versions }: VersionHeaderProps) {
           </div>
         </div>
       </div>
-    </HistoryHeader>
+    </div>
   );
 }
 
-// "History data fails to load" for the version itself (S6-E14, S6-E15). The block is the page's
-// only content, so its title is the h1.
-function VersionLoadError({ onRetry }: { onRetry: () => void }) {
-  useHideShellPlace();
-  return (
-    <StateBlock
-      icon={TriangleAlert}
-      tone="error"
-      title="Version couldn’t be loaded"
-      description="The connection was interrupted before the version arrived. Nothing has been lost."
-      isAlert
-      isPageHeading
-    >
-      <Button variant="secondary" icon={RefreshCw} onClick={onRetry} hasTabletTouchTarget>
-        Retry
-      </Button>
-    </StateBlock>
-  );
-}
-
-// "Loading": the page's shape (design frame V4); announced once for screen readers.
+// "Loading": the hidden busy h1 (UI-B10, as the design's Loading frame), then the page's shape.
 function VersionSkeleton() {
   return (
-    <div className={shell.stack}>
-      <p role="status" className="visually-hidden">
-        Loading version
-      </p>
-      <div aria-hidden="true" className={shell.skeletonHeader}>
-        <Skeleton width="80px" height="11px" />
-        <Skeleton width="min(220px, 100%)" height="40px" />
-        <Skeleton width="min(320px, 100%)" height="14px" />
+    <div className={styles.loaded}>
+      <LoadingTitle>Loading version</LoadingTitle>
+      <div aria-hidden="true" className={styles.header}>
+        <Skeleton width="calc(var(--tl-space-12) * 2)" height="var(--tl-space-1_5)" />
+        <Skeleton width="min(calc(var(--tl-space-12) * 2 + var(--tl-space-3)), 100%)" height="var(--tl-space-5)" />
+        <Skeleton width="min(calc(var(--tl-space-12) * 3 + var(--tl-space-4)), 100%)" height="var(--tl-space-1_75)" />
       </div>
       <div aria-hidden="true" className={styles.grid}>
-        <div className={`${styles.card} ${styles.descriptionCard}`}>
-          <Skeleton width="30%" height="20px" />
-          <Skeleton width="100%" height="12px" />
-          <Skeleton width="94%" height="12px" />
-          <Skeleton width="80%" height="12px" />
-          <Skeleton width="60%" height="12px" />
+        <div className={styles.card}>
+          <Skeleton width="30%" height="var(--tl-space-2_5)" />
+          <Skeleton width="100%" height="var(--tl-space-1_5)" />
+          <Skeleton width="94%" height="var(--tl-space-1_5)" />
+          <Skeleton width="80%" height="var(--tl-space-1_5)" />
+          <Skeleton width="60%" height="var(--tl-space-1_5)" />
         </div>
         <div className={`${styles.card} ${styles.criteriaCard}`}>
-          <Skeleton width="30%" height="20px" />
-          <Skeleton width="70%" height="28px" />
-          <Skeleton width="50%" height="28px" />
-          <Skeleton width="40%" height="14px" />
-          <Skeleton width="90%" height="36px" />
+          <Skeleton width="30%" height="var(--tl-space-2_5)" />
+          <Skeleton width="70%" height="var(--tl-space-3_5)" />
+          <Skeleton width="50%" height="var(--tl-space-3_5)" />
+          <Skeleton width="40%" height="var(--tl-space-1_75)" />
+          <Skeleton width="90%" height="var(--tl-space-4_5)" />
         </div>
       </div>
     </div>

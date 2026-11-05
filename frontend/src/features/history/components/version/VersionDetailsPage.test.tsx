@@ -66,7 +66,7 @@ function page(versionParam = "2") {
 async function renderVersion(search = "", versionParam = "2") {
   navigation.search = search;
   const view = render(page(versionParam));
-  await screen.findByRole("heading", { level: 1 });
+  await waitFor(() => expect(screen.getByRole("heading", { level: 1 }).textContent).not.toBe("Loading version"));
   return view;
 }
 
@@ -74,6 +74,10 @@ async function renderWithRows(search = "") {
   const view = await renderVersion(search);
   await screen.findByText("Tomás Herrera");
   return view;
+}
+
+function openFilters() {
+  fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
 }
 
 function candidatesArea() {
@@ -85,7 +89,7 @@ describe("VersionDetailsPage: the version (S6-B2 to S6-B4)", () => {
     "shows Not found for the version number %j without a request (S6-E9)",
     (versionParam) => {
       render(page(versionParam));
-      expect(screen.getByRole("heading", { level: 1, name: "Role not found" })).toBeTruthy();
+      expect(screen.getByRole("heading", { level: 1, name: "Version not found" })).toBeTruthy();
       expect(api.getVersion).not.toHaveBeenCalled();
       expect(api.listVersionCandidates).not.toHaveBeenCalled();
     },
@@ -94,7 +98,7 @@ describe("VersionDetailsPage: the version (S6-B2 to S6-B4)", () => {
   it("shows the page skeleton while loading", () => {
     api.getVersion.mockReturnValue(new Promise(() => {}));
     render(page());
-    expect(screen.getByRole("status").textContent).toBe("Loading version");
+    expect(screen.getByRole("heading", { level: 1, name: "Loading version" }).getAttribute("aria-busy")).toBe("true");
   });
 
   it("shows an older version read only, exactly as saved, with its date and count", async () => {
@@ -104,8 +108,9 @@ describe("VersionDetailsPage: the version (S6-B2 to S6-B4)", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Version 2");
     expect(screen.queryByText("Current")).toBeNull();
     expect(
-      screen.getByText(`Senior Backend Engineer · Created 10 Oct 2026 at ${formatTime("2026-10-10T15:04:00Z")} · 6 candidates evaluated`),
+      screen.getByText(`Created 10 Oct 2026 at ${formatTime("2026-10-10T15:04:00Z")} · 6 candidates evaluated`),
     ).toBeTruthy();
+    expect(screen.getByText("Senior Backend Engineer")).toBeTruthy();
     expect(screen.getByText("This is the version as it was saved. It cannot be changed.")).toBeTruthy();
     // The sidebar replaces the back link (UI-B6, UI-AC7).
     expect(screen.queryByRole("link", { name: /Back to history/ })).toBeNull();
@@ -180,14 +185,22 @@ describe("VersionDetailsPage: the version (S6-B2 to S6-B4)", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Version 2" })).toBeTruthy();
   });
 
-  it("shows Role not found for a missing version or someone else's role (S6-B15)", async () => {
+  it("shows Version not found for a missing version of the user's role (S6-B15, S6-E9)", async () => {
     api.getVersion.mockRejectedValue(new ApiError("not_found"));
+    render(page());
+    expect(await screen.findByRole("heading", { level: 1, name: "Version not found" })).toBeTruthy();
+  });
+
+  it("shows Role not found for a missing or someone else's role (S6-B15)", async () => {
+    api.getVersion.mockRejectedValue(new ApiError("not_found"));
+    api.listVersions.mockRejectedValue(new ApiError("not_found"));
     render(page());
     expect(await screen.findByRole("heading", { level: 1, name: "Role not found" })).toBeTruthy();
   });
 
   it("offers no control that changes the version (S6-B14, S6-AC6)", async () => {
     await renderWithRows();
+    openFilters();
     const names = screen.getAllByRole("button").map((button) => button.textContent);
     expect(names).toEqual(expect.arrayContaining(["Apply", "Clear filters"]));
     expect(names.some((name) => /Edit|Delete|Re-evaluate|Save|Compare/.test(name ?? ""))).toBe(false);
@@ -242,12 +255,13 @@ describe("VersionDetailsPage: the candidates of the version (S6-B5 to S6-B10)", 
 
   it("uses the candidate list's filter bar without Status, with the History sort words (S6-B7, S6-B8)", async () => {
     await renderWithRows();
+    openFilters();
     const panel = within(screen.getByRole("region", { name: "Filter and sort" }));
     expect(panel.queryByLabelText("Status")).toBeNull();
     expect(panel.getByRole("group", { name: "Fit" })).toBeTruthy();
     expect(panel.getByLabelText("Fit label")).toBeTruthy();
     expect(panel.getByRole("group", { name: "Score" })).toBeTruthy();
-    expect(panel.getByRole("group", { name: "Years of experience · AI estimate" })).toBeTruthy();
+    expect(panel.getByRole("group", { name: "Years · AI estimate" })).toBeTruthy();
     const sort = panel.getByLabelText("Sort") as HTMLSelectElement;
     expect(Array.from(sort.options).map((option) => option.textContent)).toEqual([
       "Newest evaluation first",
@@ -258,6 +272,7 @@ describe("VersionDetailsPage: the candidates of the version (S6-B5 to S6-B10)", 
 
   it("applies filters and sort to page 1 in the address (S6-B9, S6-AC13)", async () => {
     await renderWithRows("page=3");
+    openFilters();
     fireEvent.change(screen.getByLabelText("Fit label"), { target: { value: "strong" } });
     fireEvent.change(screen.getAllByLabelText("Min")[0], { target: { value: "60" } });
     fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "score_desc" } });
@@ -369,7 +384,7 @@ describe("VersionDetailsPage: the candidates of the version (S6-B5 to S6-B10)", 
   it("shows Not found when the version disappears while its list loads", async () => {
     api.listVersionCandidates.mockRejectedValue(new ApiError("not_found"));
     await renderVersion();
-    expect(await screen.findByRole("heading", { level: 1, name: "Role not found" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Version not found" })).toBeTruthy();
   });
 
   it("shows names, emails, and scores as plain text (S6-AC19)", async () => {
@@ -452,12 +467,12 @@ describe("VersionDetailsPage: the selection checkbox and the selection slot (S6-
     await waitFor(() => expect(api.listVersionCandidates).toHaveBeenCalledTimes(2));
   });
 
-  it("shows Role not found when the route says the version is gone", async () => {
+  it("shows Version not found when the route says the version is gone", async () => {
     await renderWithRows();
 
     act(() => selection.render.mock.lastCall?.[0].markVersionMissing());
 
-    expect(await screen.findByText("Role not found")).toBeTruthy();
+    expect(await screen.findByText("Version not found")).toBeTruthy();
   });
 });
 
@@ -470,7 +485,7 @@ describe("VersionDetailsPage: tablet and mobile layouts", () => {
     expect(screen.getByText(`Evaluated ${formatDateTime("2026-10-16T09:20:00Z")}`)).toBeTruthy();
   });
 
-  it("shows cards with a checkbox, the Filters toggle, and the mobile footer on a phone", async () => {
+  it("shows cards with a checkbox, the Filters button, and the mobile footer on a phone", async () => {
     setScreenWidth(390);
     await renderWithRows();
 
@@ -484,9 +499,189 @@ describe("VersionDetailsPage: tablet and mobile layouts", () => {
     expect(within(cards[0]).getByText("Newer evaluation exists (version 4)")).toBeTruthy();
     expect(within(cards[1]).getByText("Years not estimated")).toBeTruthy();
 
-    const toggle = screen.getByRole("button", { name: /Filters/ });
+    const toggle = screen.getByRole("button", { name: "Filters" });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(toggle.textContent).toContain("Newest evaluation first");
     expect(screen.getByRole("navigation", { name: "Pagination" })).toBeTruthy();
+  });
+});
+
+function expectOneH1(name: string) {
+  const headings = screen.getAllByRole("heading", { level: 1 });
+  expect(headings).toHaveLength(1);
+  expect(headings[0].textContent).toBe(name);
+}
+
+describe("VersionDetailsPage: one h1 per state (UI-B10, UI-AC11)", () => {
+  it("has only the hidden busy h1 while loading", () => {
+    api.getVersion.mockReturnValue(new Promise(() => {}));
+    render(page());
+    expectOneH1("Loading version");
+    expect(screen.getByRole("heading", { level: 1 }).className).toBe("visually-hidden");
+  });
+
+  it("has the Page Header's h1 with the role title as context and Current beside it", async () => {
+    api.getVersion.mockResolvedValue(versionDetail({ versionNumber: 4, isCurrent: true }));
+    await renderVersion("", "4");
+    expectOneH1("Version 4");
+    const titleLine = screen.getByRole("heading", { level: 1 }).closest("header")!.parentElement!;
+    expect(within(titleLine).getByText("Current")).toBeTruthy();
+    expect(within(titleLine).getByText("Senior Backend Engineer")).toBeTruthy();
+  });
+
+  it("has the card's h1 only when the version fails to load (S6-E15)", async () => {
+    api.getVersion.mockRejectedValue(new ApiError("network"));
+    render(page());
+    await screen.findByRole("alert");
+    expectOneH1("Version couldn’t be loaded");
+    expect(screen.queryByRole("region", { name: "Criteria" })).toBeNull();
+  });
+
+  it("has the card's h1 only on Version not found, with its Back to history button", async () => {
+    api.getVersion.mockRejectedValue(new ApiError("not_found"));
+    render(page());
+    await screen.findByText("This version doesn’t exist, or you don’t have access to this role.");
+    expectOneH1("Version not found");
+    expect(screen.getByRole("link", { name: "Back to history" }).getAttribute("href")).toBe("/roles/role-1/history");
+  });
+
+  it("has the card's h1 only on Role not found, with its Back to roles button", async () => {
+    api.listVersions.mockRejectedValue(new ApiError("not_found"));
+    render(page());
+    await screen.findByText("This role doesn’t exist, or you don’t have access to it.");
+    expectOneH1("Role not found");
+    expect(screen.getByRole("link", { name: "Back to roles" }).getAttribute("href")).toBe("/roles");
+  });
+
+  it("keeps one h1 when the candidates fail, are empty, match nobody, or the filters are invalid", async () => {
+    api.listVersionCandidates.mockRejectedValueOnce(new ApiError("network"));
+    const failed = await renderVersion();
+    await screen.findByText("Candidates couldn’t be loaded");
+    expectOneH1("Version 2");
+    failed.unmount();
+
+    api.listVersionCandidates.mockResolvedValue(versionCandidatePage([]));
+    const empty = await renderVersion();
+    await screen.findByText("No candidates were evaluated with this version yet");
+    expectOneH1("Version 2");
+    empty.unmount();
+
+    api.listVersionCandidates.mockResolvedValue(versionCandidatePage([], { totalCount: 6, matchingCount: 0 }));
+    const noMatch = await renderVersion("fit=strong");
+    await screen.findByText("No candidates match");
+    expectOneH1("Version 2");
+    noMatch.unmount();
+
+    await renderVersion("score_min=high");
+    await screen.findByText("Fix the filters to see candidates.");
+    expectOneH1("Version 2");
+  });
+});
+
+describe("VersionDetailsPage: no back links (UI-B6, UI-AC7)", () => {
+  it("has no back link or breadcrumb in the loaded state", async () => {
+    await renderWithRows();
+    expect(screen.queryByRole("link", { name: /^Back to/ })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: /breadcrumb/i })).toBeNull();
+  });
+});
+
+describe("VersionDetailsPage: collapsible filters (S6-B21, S6-AC25, S4-AC47, S4-AC48, D-74)", () => {
+  it("opens closed, also with valid filters in the address, and the button controls the container", async () => {
+    await renderWithRows("fit=possible&sort=score_desc");
+
+    const button = screen.getByRole("button", { name: /^Filters/ });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("region", { name: "Filters" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
+
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    const region = screen.getByRole("region", { name: "Filters" });
+    expect(button.getAttribute("aria-controls")).toBe(region.id);
+    expect((within(region).getByLabelText("Sort") as HTMLSelectElement).value).toBe("score_desc");
+
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    const section = document.getElementById(region.id)!.closest("section")!;
+    expect(section.hasAttribute("inert")).toBe(true);
+    expect(section.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("sits under the heading of the candidates, before the selection bar and the rows", async () => {
+    await renderWithRows();
+    const button = candidatesArea().getByRole("button", { name: /^Filters/ });
+    const heading = screen.getByRole("heading", { level: 2, name: "Candidates evaluated with this version" });
+    expect(heading.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(button.compareDocumentPosition(screen.getByText("Selection bar")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("opens by itself with an invalid value in the address, with no Filters button", async () => {
+    await renderVersion("score_min=high");
+    const region = await screen.findByRole("region", { name: "Filters" });
+    expect(within(region).getByText("Min: Enter a whole number.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Filters/ })).toBeNull();
+  });
+
+  it("has no Filters button for a version nobody was evaluated with", async () => {
+    api.listVersionCandidates.mockResolvedValue(versionCandidatePage([]));
+    await renderVersion();
+    await screen.findByText("No candidates were evaluated with this version yet");
+    expect(screen.queryByRole("button", { name: /^Filters/ })).toBeNull();
+  });
+
+  it("reads Filters · 2 with two filters applied, keeps Clear filters next to it while closed, and moves focus to Filters", async () => {
+    await renderWithRows("fit=possible&score_min=60&sort=score_asc");
+
+    const button = screen.getByRole("button", { name: "Filters · 2" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(navigation.router.push).toHaveBeenCalledWith(`${VERSION_PATH}?sort=score_asc`, { scroll: false });
+    expect(document.activeElement).toBe(button);
+
+    // While the container is open, its own Clear filters is the only one.
+    fireEvent.click(button);
+    expect(screen.getAllByRole("button", { name: "Clear filters" })).toHaveLength(1);
+    expect(within(screen.getByRole("region", { name: "Filters" })).getByRole("button", { name: "Clear filters" })).toBeTruthy();
+  });
+
+  it("shows no Clear filters next to the button when no filter is applied", async () => {
+    await renderWithRows("sort=score_desc");
+    expect(screen.getByRole("button", { name: "Filters" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
+  });
+
+  it("stays open on Apply with focus on Apply, also once the new address remounts the panel (product owner decision)", async () => {
+    const { rerender } = await renderWithRows();
+    openFilters();
+
+    fireEvent.change(screen.getByLabelText("Fit label"), { target: { value: "strong" } });
+    const apply = screen.getByRole("button", { name: "Apply" });
+    apply.focus();
+    fireEvent.click(apply);
+    expect(navigation.router.push).toHaveBeenCalledWith(`${VERSION_PATH}?fit=strong`, { scroll: false });
+    expect(screen.getByRole("button", { name: /^Filters/ }).getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(apply);
+
+    navigation.search = "fit=strong";
+    rerender(page());
+    await screen.findByRole("button", { name: "Filters · 1" });
+    expect(screen.getByRole("region", { name: "Filters" })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Apply" }));
+  });
+
+  it("stays open with an invalid value on Apply", async () => {
+    await renderWithRows();
+    openFilters();
+    fireEvent.change(screen.getAllByLabelText("Max")[0], { target: { value: "120" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(screen.getByRole("region", { name: "Filters" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Filters/ }).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("heads the years filter Years · AI estimate (S4-B33)", async () => {
+    await renderWithRows();
+    openFilters();
+    expect(screen.getByRole("group", { name: "Years · AI estimate" })).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Years of experience · AI estimate" })).toBeNull();
   });
 });

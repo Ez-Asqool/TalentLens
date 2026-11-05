@@ -72,7 +72,7 @@ export function VersionCandidateRows({ roleId, rows, layout, caption, selected, 
           <th scope="col" className={table.scoreColumn}>
             Score
           </th>
-          <th scope="col" className={styles.fitColumn}>
+          <th scope="col" className={table.fitColumn}>
             Fit
           </th>
           <th scope="col" className={isDesktop ? undefined : table.lastColumn}>
@@ -104,7 +104,7 @@ export function VersionCandidateRows({ roleId, rows, layout, caption, selected, 
             <td className={table.scoreColumn}>
               <span className={table.score}>{row.score}</span>
             </td>
-            <td className={styles.fitColumn}>
+            <td className={table.fitColumn}>
               <FitLabel fit={row.fitLabel} />
             </td>
             <td className={isDesktop ? undefined : table.lastColumn}>

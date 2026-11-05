@@ -1,14 +1,13 @@
 "use client";
 
-import { ChevronDown, CircleAlert, SlidersHorizontal } from "lucide-react";
-import { useState, type ChangeEvent, type ReactNode } from "react";
+import { ChevronDown, CircleAlert } from "lucide-react";
+import { useState, type ChangeEvent } from "react";
 import { FIT_WORDS, type FitLabelCode } from "@/components/FitLabel";
 import { MAX_EXPERIENCE_YEARS, MAX_SCORE, MIN_SCORE } from "@/lib/constants";
 import {
   ALL,
   MIN_YEARS,
   SORT_ORDERS,
-  activeFilterCount,
   filterErrorMessage,
   filterErrorSummary,
   rangeValue,
@@ -27,25 +26,21 @@ type FilterPanelProps = {
   applied: ListQuery;
   // Errors of the filters in the address (an edited address, or a backend that disagreed).
   addressErrors: FilterErrors;
-  isMobile: boolean;
   // The words of the status select; a list without a status filter (Spec 6, S6-B7) leaves it out.
   statusWords?: Record<CandidateStatus, string>;
   sortWords: Record<SortOrder, string>;
   onApply: (filters: ListFilters, sort: SortOrder) => void;
   onClear: () => void;
-  // Opt-in collapsible container (S4-B32, D-74): the page owns the open state and draws the shared
-  // FiltersButton in its count row. It stays mounted while closed, so typed values survive
-  // (S4-B28); closed, it is inert and hidden from screen readers. Left out, the panel keeps its
-  // earlier behaviour: always shown on desktop and tablet, behind its own toggle on mobile (a
-  // version's list until it moves over).
-  isOpen?: boolean;
+  // The collapsible container (S4-B32, S6-B21, D-74): the page owns the open state and draws the
+  // shared FiltersButton. It stays mounted while closed, so typed values survive (S4-B28);
+  // closed, it is inert and hidden from screen readers.
+  isOpen: boolean;
 };
 
 // The container's id, for the aria-controls of the Filters button.
 export const FILTER_PANEL_ID = "candidate-filters";
 // The Apply button's id, so the page can keep focus on it when Apply remounts the panel.
 export const FILTER_APPLY_ID = "filter-apply";
-const PANEL_ID = FILTER_PANEL_ID;
 const FIELD_ORDER: readonly RangeField[] = ["score_min", "score_max", "years_min", "years_max"];
 
 function fieldId(field: RangeField): string {
@@ -60,24 +55,12 @@ function errorId(field: RangeField): string {
 // S6-B7, S6-B8). Nothing changes the list until Apply. Errors appear on Apply, then follow the
 // typing (design assumption), and focus moves to the first invalid field. The parent remounts the
 // panel when the address changes, so it always starts from the applied values.
-export function FilterPanel({
-  applied,
-  addressErrors,
-  isMobile,
-  statusWords,
-  sortWords,
-  onApply,
-  onClear,
-  isOpen: collapsibleOpen,
-}: FilterPanelProps) {
-  const isCollapsible = collapsibleOpen !== undefined;
-  const isCollapsedAway = isCollapsible && !collapsibleOpen;
+export function FilterPanel({ applied, addressErrors, statusWords, sortWords, onApply, onClear, isOpen }: FilterPanelProps) {
   const [draft, setDraft] = useState<ListFilters>(applied.filters);
   const [sort, setSort] = useState<SortOrder>(applied.sort);
   const [showErrors, setShowErrors] = useState(Object.keys(addressErrors).length > 0);
   // The backend's errors stay until the recruiter changes a value.
   const [backendErrors, setBackendErrors] = useState<FilterErrors>(addressErrors);
-  const [isOpen, setIsOpen] = useState(false);
 
   const errors: FilterErrors = showErrors ? { ...backendErrors, ...validateFilters(draft) } : {};
   const errorCount = Object.keys(errors).length;
@@ -98,7 +81,6 @@ export function FilterPanel({
     onApply(draft, sort);
   }
 
-  const isPanelShown = isCollapsible || !isMobile || isOpen;
   const fitSelect = (
     <SelectField
       id="filter-fit"
@@ -112,38 +94,17 @@ export function FilterPanel({
   return (
     <section
       aria-label="Filter and sort"
-      data-open={collapsibleOpen || undefined}
+      data-open={isOpen || undefined}
       // Not focusable or clickable from the moment it starts closing; CSS hides it once closed.
-      inert={isCollapsedAway}
-      aria-hidden={isCollapsedAway || undefined}
-      className={`${styles.section} ${isCollapsible ? styles.collapsible : ""}`}
+      inert={!isOpen}
+      aria-hidden={!isOpen || undefined}
+      className={styles.section}
     >
-      {isMobile && !isCollapsible && (
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          aria-controls={PANEL_ID}
-          onClick={() => setIsOpen((current) => !current)}
-          className={styles.toggle}
-        >
-          <SlidersHorizontal aria-hidden="true" size={16} />
-          Filters
-          {activeFilterCount(applied.filters) > 0 && (
-            <span className={styles.activeCount}>{activeFilterCount(applied.filters)} active</span>
-          )}
-          <span className={styles.toggleSpacer} />
-          <span className={styles.toggleSort}>{sortWords[applied.sort]}</span>
-          <ChevronDown aria-hidden="true" size={16} className={isOpen ? styles.chevronOpen : styles.chevron} />
-        </button>
-      )}
-      <ClipWhenCollapsible isCollapsible={isCollapsible}>
-        <div
-          id={PANEL_ID}
-          hidden={!isPanelShown}
-          role={isCollapsible ? "region" : undefined}
-          aria-label={isCollapsible ? "Filters" : undefined}
-          className={styles.panel}
-        >
+      {/* The clipping box: its row of the section's grid grows from 0fr to 1fr, so the panel's
+          height opens and closes and the content below moves with it (a named motion exception,
+          product owner decision, FilterPanel.module.css). */}
+      <div className={styles.clip}>
+        <div id={FILTER_PANEL_ID} role="region" aria-label="Filters" className={styles.panel}>
           <div className={`${styles.groups} ${statusWords ? "" : styles.groupsWithoutStatus}`}>
             {statusWords ? (
               <div role="group" aria-labelledby="filter-group-status" className={`${styles.group} ${styles.statusGroup}`}>
@@ -181,8 +142,7 @@ export function FilterPanel({
             />
             <RangeGroup
               name="years"
-              // D-74 renames the heading together with the collapse (S4-B33).
-              legend={isCollapsible ? "Years · AI estimate" : "Years of experience · AI estimate"}
+              legend="Years · AI estimate"
               minField="years_min"
               maxField="years_max"
               draft={draft}
@@ -219,17 +179,9 @@ export function FilterPanel({
             )}
           </div>
         </div>
-      </ClipWhenCollapsible>
+      </div>
     </section>
   );
-}
-
-// The collapsible container's clipping box: its row of the section's grid grows from 0fr to 1fr,
-// so the panel's height opens and closes and the content below moves with it (a named motion
-// exception, NFR-28). The earlier layout has no such box.
-function ClipWhenCollapsible({ isCollapsible, children }: { isCollapsible: boolean; children: ReactNode }) {
-  if (!isCollapsible) return <>{children}</>;
-  return <div className={styles.clip}>{children}</div>;
 }
 
 function entries(words: Record<string, string>): [string, string][] {

@@ -1,0 +1,96 @@
+/* The History state cards (docs/design/History Versions.dc.html, Version Details.dc.html). A local
+   copy of the candidate list's state card (CandidateList.module.css, Day 22 cleanup list). */
+
+.stateCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tl-space-1_5);
+  padding: var(--tl-space-8) var(--tl-space-4);
+  text-align: center;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+}
+
+.stateTile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-6);
+  height: var(--tl-space-6);
+  border-radius: var(--tl-radius-xl);
+}
+
+.error {
+  background: var(--tl-error-tint);
+  color: var(--tl-error);
+}
+
+.accent {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+}
+
+.muted {
+  background: var(--tl-surface-alt);
+  color: var(--tl-ink-muted);
+}
+
+.stateRule {
+  width: var(--tl-space-4);
+  height: 1px;
+  margin: var(--tl-space-0_5) 0;
+  background: var(--tl-brass);
+}
+
+.stateTitle {
+  margin: 0;
+  max-width: 24ch;
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-h2-size);
+  line-height: var(--tl-h2-lh);
+  font-weight: var(--tl-h2-weight);
+  color: var(--tl-ink);
+  text-wrap: balance;
+}
+
+/* A card that is the page's only content has the state's h1 (UI-B10): the title font in the accent
+   colour, at the h2 size of the design. */
+.statePageTitle {
+  margin: 0;
+  font-family: var(--tl-font-title);
+  font-size: var(--tl-h2-size);
+  line-height: var(--tl-h2-lh);
+  font-weight: 600;
+  color: var(--tl-accent);
+  overflow-wrap: break-word;
+}
+
+.stateDescription {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
+  text-wrap: pretty;
+}
+
+.stateAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: var(--tl-space-1);
+}
+
+@media (max-width: 599px) {
+  .stateCard {
+    padding: var(--tl-space-5) var(--tl-space-2);
+  }
+
+  .stateAction {
+    align-items: stretch;
+  }
+}

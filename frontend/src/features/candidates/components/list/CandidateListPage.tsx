@@ -207,7 +207,6 @@ function LoadedList({
           key={panelKey}
           applied={query}
           addressErrors={data.filterErrors}
-          isMobile={layout === "mobile"}
           statusWords={STATUS_WORDS}
           sortWords={SORT_WORDS}
           onApply={applyKeepingOpen}

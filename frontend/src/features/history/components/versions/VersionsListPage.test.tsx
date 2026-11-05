@@ -16,7 +16,7 @@ afterEach(() => {
 async function renderLoaded(list = versionList()) {
   api.listVersions.mockResolvedValue(list);
   render(<VersionsListPage roleId="role-1" />);
-  await screen.findByRole("heading", { level: 1, name: list.roleTitle });
+  await screen.findByRole("heading", { level: 1, name: "History" });
 }
 
 function rows() {
@@ -27,7 +27,7 @@ describe("VersionsListPage (screen 12, S6-B1)", () => {
   it("shows skeleton rows while loading", () => {
     api.listVersions.mockReturnValue(new Promise(() => {}));
     render(<VersionsListPage roleId="role-1" />);
-    expect(screen.getByRole("status").textContent).toBe("Loading versions");
+    expect(screen.getByRole("heading", { level: 1, name: "Loading versions" }).getAttribute("aria-busy")).toBe("true");
   });
 
   it("lists every version newest first, each row a link to the version, Current on the latest only", async () => {
@@ -81,7 +81,7 @@ describe("VersionsListPage (screen 12, S6-B1)", () => {
     render(<VersionsListPage roleId="role-1" />);
 
     const alert = await screen.findByRole("alert");
-    expect(within(alert).getByRole("heading", { level: 1, name: "History couldn’t be loaded" })).toBeTruthy();
+    expect(within(alert).getByRole("heading", { level: 2, name: "History couldn’t be loaded" })).toBeTruthy();
     expect(alert.textContent).toContain("The connection was interrupted before the versions arrived. Nothing has been lost.");
     expect(screen.queryByRole("list")).toBeNull();
 
@@ -103,12 +103,76 @@ describe("VersionsListPage (screen 12, S6-B1)", () => {
 
   it("shows the role title as plain text (S6-AC19)", async () => {
     await renderLoaded({ ...versionList(), roleTitle: "<b>Lead</b> <script>x()</script>" });
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("<b>Lead</b> <script>x()</script>");
+    expect(screen.getByText("<b>Lead</b> <script>x()</script>")).toBeTruthy();
     expect(document.querySelector("main b, h1 b, h1 script")).toBeNull();
   });
 
   it("offers no control that changes data (S6-B14)", async () => {
     await renderLoaded();
     expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+});
+
+function expectOneH1(name: string) {
+  const headings = screen.getAllByRole("heading", { level: 1 });
+  expect(headings).toHaveLength(1);
+  expect(headings[0].textContent).toBe(name);
+}
+
+describe("VersionsListPage: one h1 per state (UI-B10, UI-AC11)", () => {
+  it("has only the hidden busy h1 while loading", () => {
+    api.listVersions.mockReturnValue(new Promise(() => {}));
+    render(<VersionsListPage roleId="role-1" />);
+    expectOneH1("Loading versions");
+    expect(screen.getByRole("heading", { level: 1 }).className).toBe("visually-hidden");
+  });
+
+  it("has the Page Header's h1 History with the role title as context once loaded", async () => {
+    await renderLoaded();
+    expectOneH1("History");
+    expect(screen.getByText("Senior Backend Engineer")).toBeTruthy();
+  });
+
+  it("keeps the Page Header's h1 without the role title on the error", async () => {
+    api.listVersions.mockRejectedValue(new ApiError("network"));
+    render(<VersionsListPage roleId="role-1" />);
+    await screen.findByRole("alert");
+    expectOneH1("History");
+    expect(screen.queryByText("Senior Backend Engineer")).toBeNull();
+    expect(screen.queryByText(/versions?$/)).toBeNull();
+  });
+
+  it("has the card's h1 only on Role not found, with its Back to roles button", async () => {
+    api.listVersions.mockRejectedValue(new ApiError("not_found"));
+    render(<VersionsListPage roleId="other" />);
+    await screen.findByText("This role doesn’t exist, or you don’t have access to it.");
+    expectOneH1("Role not found");
+    expect(screen.queryByRole("heading", { level: 1, name: "History" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Back to roles" }).getAttribute("href")).toBe("/roles");
+  });
+});
+
+describe("VersionsListPage: version cards and back links (S6-B18, S6-AC22, UI-B6)", () => {
+  it("has no back link or breadcrumb in the loaded state (UI-AC7)", async () => {
+    await renderLoaded();
+    expect(screen.queryByRole("link", { name: /^Back to/ })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: /breadcrumb/i })).toBeNull();
+  });
+
+  it("makes each whole card one link that holds the version, its date, its count, and Current", async () => {
+    await renderLoaded();
+    const cards = within(screen.getByRole("list", { name: "Criteria versions, newest first" })).getAllByRole("listitem");
+    expect(cards).toHaveLength(4);
+    cards.forEach((card) => expect(within(card).getAllByRole("link")).toHaveLength(1));
+    const first = within(cards[0]).getByRole("link");
+    expect(first.textContent).toContain("Version 4");
+    expect(first.textContent).toContain("Current");
+    expect(first.textContent).toContain("Created 23 Oct 2026");
+    expect(first.textContent).toContain("4 candidates evaluated");
+  });
+
+  it("says 0 candidates evaluated for a version nobody was evaluated with", async () => {
+    await renderLoaded(versionList([versionSummary({ versionNumber: 1, isCurrent: true, evaluatedCandidateCount: 0 })]));
+    expect(within(rows()[0]).getByText("0 candidates evaluated")).toBeTruthy();
   });
 });

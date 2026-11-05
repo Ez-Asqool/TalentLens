@@ -1,48 +1,85 @@
-/* Versions list (docs/design/History Versions.dc.html). Desktop and tablet: one card with divided
-   rows. Mobile: stacked cards. Rows are 72px on desktop and 80px from tablet down. */
+/* History, the versions list (docs/design/History Versions.dc.html), inside the app shell. Desktop
+   from 960px, tablet from 600px, mobile below. The page fills the content area with the 40 / 24 /
+   20px gutters (UI-B11). Each version is its own card with no outer container (D-75): an 8px gap
+   and the 14px radius on desktop and tablet, a 12px gap and the 22px card radius on phone. Cards
+   are 72px high on desktop and 80px from tablet down. */
 
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+  padding: var(--tl-space-4) var(--tl-gutter-lg) var(--tl-space-10);
+}
+
+.loaded {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+}
+
+/* ── Header: Page Header, then the count ─────── */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  padding-bottom: var(--tl-space-3);
+  border-bottom: 1px solid var(--tl-card-edge);
+}
+
+.count {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+/* ── Version cards ──────────────────────────── */
 .list {
   display: flex;
   flex-direction: column;
+  gap: var(--tl-space-1);
   margin: 0;
   padding: 0;
   list-style: none;
-  background: var(--tl-surface);
-  border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-md);
-  box-shadow: var(--tl-shadow-1);
-  overflow: hidden;
 }
 
-.item + .item {
-  border-top: 1px solid var(--tl-stone-tint);
+.item {
+  min-width: 0;
 }
 
-.row,
-.row:hover {
+/* Hover is the design's warm feedback (background, border, shadow over --tl-dur-micro, D-65);
+   the press is a scale (tl-press). */
+.card {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) var(--tl-space-2);
   align-items: center;
   gap: var(--tl-space-0_5) var(--tl-space-3);
   min-height: calc(var(--tl-space-8) + var(--tl-space-1));
   padding: var(--tl-space-2) var(--tl-space-3);
-  color: var(--tl-text);
-  text-decoration: none;
-  transition: background-color var(--tl-dur-micro) var(--tl-ease-snappy);
-}
-
-.row {
   background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-xl);
+  box-shadow: var(--tl-shadow-card);
+  color: var(--tl-ink);
+  text-decoration: none;
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    border-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    box-shadow var(--tl-dur-micro) var(--tl-ease-snappy),
+    transform var(--tl-dur-press) var(--tl-ease-snappy);
 }
 
-.row:hover {
+.card:hover {
   background: var(--tl-surface-hover);
+  border-color: var(--tl-accent-graphic);
+  box-shadow: var(--tl-shadow-3);
+  color: var(--tl-ink);
 }
 
 .main {
   display: flex;
   flex-direction: column;
-  gap: var(--tl-space-0_5);
+  gap: var(--tl-space-0_25);
   min-width: 0;
 }
 
@@ -54,7 +91,6 @@
 }
 
 .versionTitle {
-  font-family: var(--tl-font-serif);
   font-size: var(--tl-h3-size);
   line-height: var(--tl-h3-lh);
   font-weight: var(--tl-h3-weight);
@@ -62,18 +98,18 @@
 }
 
 .muted,
-.count,
-.countText {
+.countText,
+.countWithIcon {
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
   font-variant-numeric: var(--tl-numeric);
 }
 
 .muted {
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
-.count {
+.countWithIcon {
   display: flex;
   align-items: center;
   gap: var(--tl-space-1);
@@ -82,54 +118,71 @@
 
 .mutedIcon {
   flex: none;
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
-.skeletonRow {
+.skeletonCard {
   display: flex;
   align-items: center;
   gap: var(--tl-space-1) var(--tl-space-4);
   min-height: calc(var(--tl-space-8) + var(--tl-space-1));
   padding: var(--tl-space-2) var(--tl-space-3);
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-xl);
+  box-shadow: var(--tl-shadow-card);
 }
 
+/* The middle bar takes the free width, as in the design. */
+.skeletonCard > :nth-child(2) {
+  flex: 1;
+}
+
+/* ── Tablet ─────────────────────────────────── */
 @media (max-width: 959px) {
-  .row,
-  .row:hover {
+  .page {
+    padding: var(--tl-space-3_5) var(--tl-gutter-md) var(--tl-space-8);
+  }
+
+  .card {
     grid-template-columns: minmax(0, 1fr) auto var(--tl-space-2);
     min-height: var(--tl-space-10);
   }
 
-  .skeletonRow {
+  .skeletonCard {
     min-height: var(--tl-space-10);
   }
 }
 
+/* ── Mobile ─────────────────────────────────── */
 @media (max-width: 599px) {
+  .page {
+    gap: var(--tl-space-2);
+    padding: var(--tl-space-3) var(--tl-gutter-sm) var(--tl-space-6);
+  }
+
+  .loaded {
+    gap: var(--tl-space-2);
+  }
+
   .list {
-    gap: var(--tl-space-1);
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
+    gap: var(--tl-space-1_5);
   }
 
-  .item + .item {
-    border-top: none;
-  }
-
-  .row,
-  .row:hover,
-  .skeletonRow {
+  .card {
     grid-template-columns: minmax(0, 1fr) var(--tl-space-2);
     padding: var(--tl-space-2);
-    border: 1px solid var(--tl-border);
-    border-radius: var(--tl-radius-md);
+    border-radius: var(--tl-radius-card);
   }
 
-  .skeletonRow {
+  .skeletonCard {
     flex-direction: column;
     align-items: flex-start;
-    background: var(--tl-surface);
+    padding: var(--tl-space-2);
+    border-radius: var(--tl-radius-card);
+  }
+
+  .skeletonCard > :nth-child(2) {
+    flex: none;
   }
 }

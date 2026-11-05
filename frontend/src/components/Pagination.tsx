@@ -11,8 +11,8 @@ type PaginationProps = {
   onPage: (page: number) => void;
 };
 
-// "Showing page x of y" with the number of candidates, filtered or not (S4-B13). The same footer
-// on the candidate list and a version's candidate list (S6-B9).
+// "Showing page x of y" with the number of candidates, filtered or not (S4-B13, S6-B9). Used by a
+// version's candidate list; the candidate list has its own copy, ListPagination (Day 22 cleanup).
 export function Pagination({ page, pageCount, matchingCount, totalCount, hasActiveFilters, onPage }: PaginationProps) {
   const isFirst = page <= 1;
   const isLast = page >= pageCount;

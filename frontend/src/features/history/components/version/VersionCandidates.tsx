@@ -1,13 +1,13 @@
 "use client";
 
-import { Funnel, Inbox, RefreshCw, SearchX, TriangleAlert } from "lucide-react";
+import { Funnel, Inbox, SearchX, TriangleAlert } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { Button } from "@/components/Button";
-import { FilterPanel } from "@/components/FilterPanel";
+import { FILTER_APPLY_ID, FILTER_PANEL_ID, FilterPanel } from "@/components/FilterPanel";
+import { FiltersButton } from "@/components/FiltersButton";
 import { Pagination } from "@/components/Pagination";
 import { Skeleton } from "@/components/Skeleton";
-import { StateBlock } from "@/components/StateBlock";
 import table from "@/components/CandidateTable.module.css";
 import { candidatesText } from "@/lib/countText";
 import {
@@ -25,6 +25,7 @@ import { useScreenLayout } from "@/lib/useScreenLayout";
 import { SORT_WORDS, evaluatedCountText, versionTitle } from "../../labels";
 import type { VersionDetail, VersionSelection } from "../../types";
 import { useVersionCandidates, type VersionCandidatesData } from "../../useVersionCandidates";
+import { HistoryStateCard, RetryButton } from "../HistoryStates";
 import { VersionCandidateRows } from "./VersionCandidateRows";
 import styles from "./VersionDetails.module.css";
 
@@ -160,6 +161,7 @@ function LoadedCandidates({
   const { result } = data;
   const hasCandidates = result !== null && result.totalCount > 0;
   const hasRows = result !== null && result.candidates.length > 0;
+  const activeCount = activeFilterCount(query.filters);
   // Only a change of the applied filters or sort remounts the panel (as on the candidate list).
   const panelKey = listQueryToSearch({ ...query, page: FIRST_PAGE });
   // While the filters in the address are invalid there is no list, so the version's count is used.
@@ -169,17 +171,55 @@ function LoadedCandidates({
   const hasSelectionBar = versionCandidateCount > 0;
   const shownIds = new Set(result?.candidates.map((row) => row.candidateId) ?? []);
 
+  // The filter container is closed when the page opens (S6-B21, S4-B32). Invalid filters in the
+  // address (result null) keep it open, so their inline messages are visible (S4-B17); the design
+  // shows no Filters button in that state.
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const isPanelShown = result === null || isPanelOpen;
+  const filtersButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Apply keeps the container open with focus on Apply (product owner decision, as on the
+  // candidate list). New applied values remount the panel (panelKey), which drops the focus: the
+  // effect below gives it back to the new Apply button.
+  const keepApplyFocusRef = useRef(false);
+  function applyKeepingOpen(filters: ListFilters, sort: SortOrder) {
+    setIsPanelOpen(true);
+    keepApplyFocusRef.current = listQueryToSearch({ filters, sort, page: FIRST_PAGE }) !== panelKey;
+    onApply(filters, sort);
+  }
+
+  useEffect(() => {
+    if (!keepApplyFocusRef.current) return;
+    keepApplyFocusRef.current = false;
+    document.getElementById(FILTER_APPLY_ID)?.focus();
+  }, [panelKey]);
+
+  // The inline "Clear filters" disappears once the filters are cleared, so focus moves to Filters.
+  function clearFromFilterRow() {
+    filtersButtonRef.current?.focus();
+    onClear();
+  }
+
   return (
     <>
+      {hasCandidates && (
+        <FilterRow
+          isOpen={isPanelOpen}
+          activeCount={activeCount}
+          buttonRef={filtersButtonRef}
+          onToggle={() => setIsPanelOpen((current) => !current)}
+          onClear={clearFromFilterRow}
+        />
+      )}
       {(result === null || hasCandidates) && (
         <FilterPanel
           key={panelKey}
           applied={query}
           addressErrors={data.filterErrors}
-          isMobile={layout === "mobile"}
           sortWords={SORT_WORDS}
-          onApply={onApply}
+          onApply={applyKeepingOpen}
           onClear={onClear}
+          isOpen={isPanelShown}
         />
       )}
       {hasSelectionBar &&
@@ -198,20 +238,26 @@ function LoadedCandidates({
           </p>
         )}
         {result !== null && result.totalCount === 0 && (
-          <StateBlock icon={Inbox} tone="muted" title="No candidates were evaluated with this version yet" showRule isSectionHeading />
+          <HistoryStateCard
+            icon={Inbox}
+            tone="muted"
+            title="No candidates were evaluated with this version yet"
+            headingLevel={3}
+            showRule
+          />
         )}
         {hasCandidates && !hasRows && (
-          <StateBlock
+          <HistoryStateCard
             icon={SearchX}
             tone="muted"
             title="No candidates match"
             description={`None of the ${candidatesText(result.totalCount)} match these filters. Try wider ranges, or clear the filters.`}
-            isSectionHeading
+            headingLevel={3}
           >
             <Button variant="secondary" onClick={onClear} hasTabletTouchTarget>
               Clear filters
             </Button>
-          </StateBlock>
+          </HistoryStateCard>
         )}
         {hasRows && (
           <div className={layout === "mobile" ? table.mobileList : table.tableCard}>
@@ -228,7 +274,7 @@ function LoadedCandidates({
               pageCount={result.pageCount}
               matchingCount={result.matchingCount}
               totalCount={result.totalCount}
-              hasActiveFilters={activeFilterCount(query.filters) > 0}
+              hasActiveFilters={activeCount > 0}
               onPage={onPage}
             />
           </div>
@@ -239,21 +285,48 @@ function LoadedCandidates({
   );
 }
 
-// Error block with Retry and no partial list (S6-E14, design frame V8); the criteria stay.
+type FilterRowProps = {
+  isOpen: boolean;
+  activeCount: number;
+  buttonRef: Ref<HTMLButtonElement>;
+  onToggle: () => void;
+  onClear: () => void;
+};
+
+// The shared Filters button under the heading (design), with "Clear filters" next to it while the
+// container is closed and filters are applied (S4-B32, S6-B21).
+function FilterRow({ isOpen, activeCount, buttonRef, onToggle, onClear }: FilterRowProps) {
+  return (
+    <div className={styles.filterRow}>
+      <FiltersButton
+        ref={buttonRef}
+        isOpen={isOpen}
+        activeCount={activeCount}
+        controlsId={FILTER_PANEL_ID}
+        onToggle={onToggle}
+      />
+      {!isOpen && activeCount > 0 && (
+        <button type="button" onClick={onClear} className={styles.inlineClear}>
+          Clear filters
+        </button>
+      )}
+    </div>
+  );
+}
+
+// Error card with Retry and no partial list (S6-E14); the criteria stay.
 function CandidatesLoadError({ onRetry }: { onRetry: () => void }) {
   return (
-    <StateBlock
+    <HistoryStateCard
       icon={TriangleAlert}
       tone="error"
       title="Candidates couldn’t be loaded"
       description="The connection was interrupted before the list arrived. Nothing has been lost."
+      headingLevel={3}
       isAlert
-      isSectionHeading
     >
-      <Button variant="secondary" icon={RefreshCw} onClick={onRetry} hasTabletTouchTarget>
-        Retry
-      </Button>
-    </StateBlock>
+      <RetryButton onRetry={onRetry} />
+    </HistoryStateCard>
   );
 }
 
@@ -265,10 +338,10 @@ function CandidatesSkeleton() {
       </p>
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
         <div key={index} aria-hidden="true" className={table.skeletonRow}>
-          <Skeleton width="18px" height="18px" />
-          <Skeleton width="min(220px, 50%)" height="28px" />
-          <Skeleton width="40px" height="16px" />
-          <Skeleton width="120px" height="22px" />
+          <Skeleton width="var(--tl-checkbox-size)" height="var(--tl-checkbox-size)" />
+          <Skeleton width="min(calc(var(--tl-space-12) * 2 + var(--tl-space-3)), 50%)" height="var(--tl-space-3_5)" />
+          <Skeleton width="var(--tl-space-5)" height="var(--tl-space-2)" />
+          <Skeleton width="calc(var(--tl-space-12) + var(--tl-space-3))" height="calc(var(--tl-space-2_5) + var(--tl-space-0_25))" />
         </div>
       ))}
     </div>

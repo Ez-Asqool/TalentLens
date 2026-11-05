@@ -1,27 +1,36 @@
-/* Candidate rows: a table in a card on desktop and tablet, cards on mobile. Shared by the candidate
-   list (docs/design/Candidate List.dc.html) and a version's candidate list (Version Details.dc.html).
-   Rows are 72px on desktop and 80px from tablet down. */
+/* Candidate rows of a version's candidate list (docs/design/Version Details.dc.html), in the same
+   look as the candidate list's own copy (features/candidates/components/list/CandidateRows.module.css,
+   Day 22 cleanup list). Desktop and tablet: one white card holding separate soft white rows (14px
+   radius, hairline border); rows are 72px on desktop and 80px from tablet down. Mobile: cards.
+   The years classes are also used by the comparison (Spec 7). */
 
 .tableCard {
+  padding: 0 var(--tl-space-1_5);
   background: var(--tl-surface);
-  border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-md);
-  box-shadow: var(--tl-shadow-1);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
   overflow: hidden;
 }
 
 .skeletonRow {
   display: flex;
   align-items: center;
-  gap: var(--tl-space-3);
+  gap: var(--tl-space-1) var(--tl-space-3);
   min-height: calc(var(--tl-space-8) + var(--tl-space-1));
-  padding: var(--tl-space-2) var(--tl-space-3);
+  padding: var(--tl-space-2) var(--tl-space-1_5);
   border-bottom: 1px solid var(--tl-stone-tint);
+}
+
+.skeletonRow:last-child {
+  border-bottom: none;
 }
 
 .table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 var(--tl-space-0_75);
+  font-size: var(--tl-body-size);
   line-height: var(--tl-small-lh);
 }
 
@@ -29,29 +38,35 @@
   height: calc(var(--tl-space-5) + var(--tl-space-0_5));
   padding: 0 var(--tl-space-1_5);
   text-align: left;
-  background: var(--tl-canvas);
-  border-bottom: 1px solid var(--tl-border);
   font-size: var(--tl-overline-size);
   font-weight: var(--tl-overline-weight);
   letter-spacing: var(--tl-overline-track);
   text-transform: uppercase;
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
 .table td {
   height: calc(var(--tl-space-8) + var(--tl-space-1));
   padding: var(--tl-space-1) var(--tl-space-1_5);
-  border-bottom: 1px solid var(--tl-stone-tint);
   vertical-align: middle;
+  background: var(--tl-surface);
+  border-top: 1px solid var(--tl-border);
+  border-bottom: 1px solid var(--tl-border);
+  transition: background-color var(--tl-dur-micro) var(--tl-ease-snappy);
 }
 
-.table tbody tr:hover {
-  background: var(--tl-surface-hover);
+.table tbody tr:hover > td {
+  background: var(--tl-accent-tint);
 }
 
-.table th.firstColumn,
-.table td.firstColumn {
-  padding-left: var(--tl-space-3);
+.table td:first-child {
+  border-left: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-xl) 0 0 var(--tl-radius-xl);
+}
+
+.table td:last-child {
+  border-right: 1px solid var(--tl-border);
+  border-radius: 0 var(--tl-radius-xl) var(--tl-radius-xl) 0;
 }
 
 .table th.lastColumn,
@@ -64,25 +79,27 @@
   text-align: right;
 }
 
+.table th.fitColumn,
+.table td.fitColumn {
+  padding-left: var(--tl-space-2);
+}
+
 .who {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.nameLink,
-.nameLink:hover {
+.nameLink {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
   min-height: var(--tl-space-3);
   font-weight: var(--tl-h4-weight);
-  overflow-wrap: anywhere;
-}
-
-.nameLink {
-  color: var(--tl-text);
+  color: var(--tl-ink);
   text-decoration: none;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
 .nameLink:hover {
@@ -111,20 +128,12 @@
   white-space: nowrap;
 }
 
+/* Numbers in Fira Sans 400, warm ink (D-64). */
 .score {
   font-size: var(--tl-h4-size);
-  font-weight: var(--tl-h4-weight);
+  font-weight: 400;
+  color: var(--tl-ink-warm);
   font-variant-numeric: var(--tl-numeric);
-}
-
-.scorePending {
-  display: inline-block;
-  vertical-align: middle;
-}
-
-.scorePending > span {
-  width: calc(var(--tl-space-3) + var(--tl-space-0_5));
-  height: var(--tl-space-1_5);
 }
 
 .years {
@@ -164,40 +173,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--tl-space-1);
+  margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.card,
-.card:hover {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tl-space-1_5);
-  padding: var(--tl-space-2);
-  border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-md);
-  color: var(--tl-text);
-  text-decoration: none;
-}
-
-.card {
-  background: var(--tl-surface);
-}
-
-.card:hover {
-  background: var(--tl-surface-hover);
-}
-
-.cardTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--tl-space-1_5);
-}
-
-.cardName {
-  font-weight: var(--tl-h4-weight);
-  overflow-wrap: anywhere;
 }
 
 .cardResult {
@@ -215,13 +193,20 @@
   font-weight: var(--tl-overline-weight);
   letter-spacing: var(--tl-overline-track);
   text-transform: uppercase;
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
 .cardScore {
   display: inline-flex;
   align-items: baseline;
   gap: var(--tl-space-0_5);
+}
+
+/* The card's score is ink at 600, as the design's mobile card shows. */
+.cardScore .score {
+  line-height: var(--tl-h4-lh);
+  font-weight: var(--tl-h4-weight);
+  color: var(--tl-ink);
 }
 
 .spacer {
@@ -234,8 +219,7 @@
     height: var(--tl-space-10);
   }
 
-  .nameLink,
-  .nameLink:hover {
+  .nameLink {
     min-height: var(--tl-control-h-lg);
   }
 }

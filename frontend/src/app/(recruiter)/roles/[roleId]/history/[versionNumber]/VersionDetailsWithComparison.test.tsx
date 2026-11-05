@@ -305,7 +305,7 @@ describe("the comparison popup from the version page (S7-B5 to S7-B12)", () => {
 
     fireEvent.click(compareButton());
 
-    expect(await screen.findByText("Role not found")).toBeTruthy();
+    expect(await screen.findByText("Version not found")).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

@@ -1,10 +1,29 @@
-/* Version details (docs/design/Version Details.dc.html). Desktop: description and criteria side
-   by side (6 + 6 of 12 columns); tablet and mobile: one column. The candidates area reuses the
-   candidate list's filter bar, table, cards, and footer. Sizes without a token: the 280px version
-   select is half of --tl-width-form; the 52px and 64px checkbox columns are --tl-space-6 and
-   --tl-space-8. */
+/* Version details (docs/design/Version Details.dc.html), inside the app shell. Desktop from 960px,
+   tablet from 600px, mobile below. The page fills the content area with the 40 / 24 / 20px gutters
+   (UI-B11). The Description and Criteria cards are stacked at every width (product owner
+   decision; the design shows them side by side on desktop). The candidates area uses the shared rows (components/CandidateTable) and
+   footer (components/Pagination). Sizes without a token: the 280px version select is half of
+   --tl-width-form; the 52px and 64px checkbox columns are --tl-space-6 and --tl-space-8. */
 
-/* ── Header ─────────────────────────────────── */
+.page {
+  padding: var(--tl-space-4) var(--tl-gutter-lg) var(--tl-space-10);
+}
+
+.loaded {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
+}
+
+/* ── Header: Page Header with the Current badge, the date line, the select ── */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  padding-bottom: var(--tl-space-3);
+  border-bottom: 1px solid var(--tl-card-edge);
+}
+
 .headRow {
   display: flex;
   align-items: flex-end;
@@ -19,11 +38,20 @@
   min-width: 0;
 }
 
+/* The badge sits on the h1's baseline side, as in the design. */
 .titleLine {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--tl-space-1) var(--tl-space-2);
+}
+
+.meta {
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
+  font-variant-numeric: var(--tl-numeric);
+  overflow-wrap: anywhere;
 }
 
 .selectField {
@@ -44,15 +72,15 @@
   position: relative;
 }
 
-/* Styled like the candidate list's filter selects. */
+/* Styled like the filter selects of the collapsible panel. */
 .select {
   width: 100%;
   height: var(--tl-control-h);
   padding: 0 var(--tl-space-4) 0 var(--tl-space-1_5);
   border: 1px solid var(--tl-border-control);
-  border-radius: var(--tl-radius-sm);
+  border-radius: var(--tl-radius-xl);
   background: var(--tl-surface);
-  color: var(--tl-text);
+  color: var(--tl-ink);
   font-family: var(--tl-font-sans);
   font-size: var(--tl-body-size);
   appearance: none;
@@ -73,7 +101,7 @@
   top: 50%;
   right: var(--tl-space-1_5);
   transform: translateY(-50%);
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
   pointer-events: none;
 }
 
@@ -84,19 +112,20 @@
   margin: 0;
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
 .lineIcon {
   flex: none;
 }
 
-/* ── Description and criteria ───────────────── */
+/* ── Description and criteria cards ───────────
+   Stacked at every width, each card full width and as tall as its own content, with the page's
+   gap between them (product owner decision, replacing the design's side-by-side cards). */
 .grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--tl-grid-gutter);
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-3);
 }
 
 .card {
@@ -106,17 +135,13 @@
   min-width: 0;
   padding: var(--tl-space-4);
   background: var(--tl-surface);
-  border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-md);
-  box-shadow: var(--tl-shadow-1);
-}
-
-.descriptionCard {
-  grid-column: 1 / span 6;
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
 }
 
 .criteriaCard {
-  grid-column: 7 / span 6;
+  gap: var(--tl-space-3);
 }
 
 .cardIntro {
@@ -126,10 +151,12 @@
 }
 
 .cardHeading {
-  font-family: var(--tl-font-serif);
+  margin: 0;
+  font-family: var(--tl-font-sans);
   font-size: var(--tl-h3-size);
   line-height: var(--tl-h3-lh);
   font-weight: var(--tl-h3-weight);
+  color: var(--tl-ink);
 }
 
 .cardNote {
@@ -138,21 +165,26 @@
   gap: var(--tl-space-0_5);
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
 .description {
-  max-width: var(--tl-width-prose);
+  margin: 0;
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
   white-space: pre-line;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 
-/* ── Candidates area ────────────────────────── */
+/* ── Candidates area ────────────────────────────
+   The collapsible filter container takes this gap inside its clipping box, so it folds away with
+   it (components/FilterPanel.module.css). */
 .candidates {
+  --filter-panel-offset: var(--tl-space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--tl-space-3);
+  gap: var(--filter-panel-offset);
   padding-top: var(--tl-space-2);
 }
 
@@ -165,15 +197,52 @@
 }
 
 .candidatesTitle {
-  font-family: var(--tl-font-serif);
+  margin: 0;
+  font-family: var(--tl-font-sans);
   font-size: var(--tl-h2-size);
   line-height: var(--tl-h2-lh);
   font-weight: var(--tl-h2-weight);
+  color: var(--tl-ink);
 }
 
 .candidatesCount {
-  color: var(--tl-text-secondary);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
   font-variant-numeric: var(--tl-numeric);
+}
+
+/* The Filters button and, while the container is closed with filters applied, Clear filters. */
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+}
+
+/* A local copy of the candidate list's inline Clear filters (Day 22 cleanup list). */
+.inlineClear {
+  display: inline-flex;
+  align-items: center;
+  height: var(--tl-control-h);
+  padding: 0 var(--tl-space-1_5);
+  border: 1px solid transparent;
+  border-radius: var(--tl-radius-pill);
+  background: transparent;
+  color: var(--tl-accent);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-small-size);
+  font-weight: var(--tl-h4-weight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.inlineClear:hover {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent-hover);
 }
 
 /* A new address is loading: the last list stays, slightly faded. */
@@ -182,14 +251,16 @@
   transition: opacity var(--tl-dur-micro) var(--tl-ease-snappy);
 }
 
-/* Invalid filters from the address (design frame V7): one muted line instead of the list. */
+/* Invalid filters from the address (design frame "urlInvalid"): one muted line instead of the list. */
 .fixFilters {
   display: flex;
   align-items: center;
   gap: var(--tl-space-1);
   margin: 0;
   padding: var(--tl-space-1) 0;
-  color: var(--tl-text-secondary);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
 }
 
 /* ── Rows ───────────────────────────────────── */
@@ -205,11 +276,6 @@ td.selectColumn {
 th.candidateColumn,
 td.candidateColumn {
   padding-left: var(--tl-space-1);
-}
-
-th.fitColumn,
-td.fitColumn {
-  padding-left: var(--tl-space-2);
 }
 
 .selectHit {
@@ -233,9 +299,10 @@ td.fitColumn {
   display: flex;
   align-items: center;
   gap: var(--tl-space-0_5);
+  margin-top: var(--tl-space-0_25);
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
-  color: var(--tl-text-secondary);
+  color: var(--tl-ink-muted);
 }
 
 .newerIcon {
@@ -248,7 +315,7 @@ td.fitColumn {
   padding: 0 var(--tl-space-2) var(--tl-space-2) 0;
   background: var(--tl-surface);
   border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-md);
+  border-radius: var(--tl-radius-xl);
 }
 
 .candidateCard .selectHit {
@@ -265,41 +332,54 @@ td.fitColumn {
   min-width: 0;
 }
 
-.cardNameLink,
-.cardNameLink:hover {
+.cardNameLink {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
   min-height: var(--tl-space-6);
   font-weight: var(--tl-h4-weight);
+  color: var(--tl-ink);
   text-decoration: underline;
   text-decoration-color: var(--tl-border-control);
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
 
-.cardNameLink {
-  color: var(--tl-text);
-}
-
 .cardNameLink:hover {
   color: var(--tl-accent);
 }
 
+/* ── Selection for comparison (Spec 7) ──────── */
+/* A ticked row has a light accent tint, a ticked mobile card an accent outline (design). On the
+   cells, so the table's row hover does not hide the tint. */
+.selectedRow > td {
+  background: var(--tl-accent-tint);
+}
+
+.selectedCard {
+  border-color: var(--tl-accent);
+  box-shadow: 0 0 0 1px var(--tl-accent);
+}
+
+/* Room under the last card for the selection bar pinned to the bottom of a phone screen:
+   --tl-space-12 + --tl-space-8 (160px), as in the design. */
+.pinnedBarSpace {
+  height: calc(var(--tl-space-12) + var(--tl-space-8));
+}
+
 /* ── Tablet ─────────────────────────────────── */
 @media (max-width: 959px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .descriptionCard,
-  .criteriaCard {
-    grid-column: 1 / -1;
+  .page {
+    padding: var(--tl-space-3_5) var(--tl-gutter-md) var(--tl-space-8);
   }
 
   .select {
     height: var(--tl-control-h-lg);
     font-size: var(--tl-body-lg-size);
+  }
+
+  .inlineClear {
+    height: var(--tl-control-h-lg);
   }
 
   .selectColumn {
@@ -314,6 +394,15 @@ td.fitColumn {
 
 /* ── Mobile ─────────────────────────────────── */
 @media (max-width: 599px) {
+  .page {
+    padding: var(--tl-space-3) var(--tl-gutter-sm) var(--tl-space-6);
+  }
+
+  .loaded,
+  .grid {
+    gap: var(--tl-space-2);
+  }
+
   .headRow {
     flex-direction: column;
     align-items: stretch;
@@ -328,24 +417,6 @@ td.fitColumn {
   }
 
   .candidates {
-    gap: var(--tl-space-2);
+    --filter-panel-offset: var(--tl-space-2);
   }
-}
-
-/* ── Selection for comparison (Spec 7) ──────── */
-/* A ticked row has a light emerald tint, a ticked mobile card an emerald outline (design). */
-/* On the cells, so the table's row hover does not hide the tint. */
-.selectedRow > td {
-  background: var(--tl-accent-tint);
-}
-
-.selectedCard {
-  border-color: var(--tl-accent);
-  box-shadow: 0 0 0 1px var(--tl-accent);
-}
-
-/* Room under the last card for the selection bar pinned to the bottom of a phone screen:
-   --tl-space-12 + --tl-space-8 (160px), as in the design. */
-.pinnedBarSpace {
-  height: calc(var(--tl-space-12) + var(--tl-space-8));
 }
