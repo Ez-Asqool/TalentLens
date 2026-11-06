@@ -1,6 +1,6 @@
 .cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--tl-space-2_5);
   margin: 0;
   padding: 0;
@@ -12,7 +12,7 @@
   align-items: center;
   gap: var(--tl-space-2);
   min-width: 0;
-  padding: var(--tl-space-2_5) var(--tl-space-3);
+  padding: var(--tl-space-2_5);
   background: var(--tl-surface);
   border: 1px solid var(--tl-card-edge);
   border-radius: var(--tl-radius-card);
@@ -36,7 +36,12 @@
 
 .stone {
   background: var(--tl-stone-tint);
-  color: var(--tl-fit-weak-fg);
+  color: var(--tl-paused-fg);
+}
+
+.brass {
+  background: var(--tl-brass-tint);
+  color: var(--tl-brass-text);
 }
 
 .accent {
@@ -99,8 +104,10 @@
   height: var(--tl-space-1_25);
 }
 
+/* Tablet and phone: two by two (Roles Dashboard.dc.html). */
 @media (max-width: 959px) {
   .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--tl-space-2);
   }
 
@@ -109,7 +116,7 @@
   }
 }
 
-/* Phone: three narrow cards side by side, the tile above the number. */
+/* Phone: the tile above the number. */
 @media (max-width: 599px) {
   .cards {
     gap: var(--tl-space-1);

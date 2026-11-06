@@ -38,7 +38,7 @@
 
 .stone {
   background: var(--tl-stone-tint);
-  color: var(--tl-fit-weak-fg);
+  color: var(--tl-paused-fg);
 }
 
 .brass {

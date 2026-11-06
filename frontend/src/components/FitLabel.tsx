@@ -25,8 +25,9 @@ export const FIT_ICONS: Record<FitLabelCode, LucideIcon> = {
   weak: CircleMinus,
 };
 
-// A tinted pill with an icon and the words, never color alone (NFR-24). "Weak match" is neutral
-// stone, not red (D-64). Shown by the lists, the evaluation panel, and the comparison.
+// A tinted pill with an icon and the words, never color alone (NFR-24). The tints are the score
+// tones through --tl-fit-*: Strong green, Possible orange, Weak red (S5-B26, D-64 amendment).
+// Shown by the lists, the evaluation panel, and the comparison.
 export function FitLabel({ fit, isSmall = false }: { fit: FitLabelCode; isSmall?: boolean }) {
   const Icon = FIT_ICONS[fit];
   return (

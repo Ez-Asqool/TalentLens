@@ -160,17 +160,24 @@ describe("RolesDashboard greeting (S1-B18)", () => {
 });
 
 describe("RolesDashboard summary cards (S2-B19)", () => {
-  it("shows 2 Accepting, 1 Paused and 7 candidates from the list itself (S2-AC32)", async () => {
+  it("shows 2 Accepting, 1 Paused, 1 Full and 7 candidates from the list itself, in that order (S2-AC32)", async () => {
     api.listRoles.mockResolvedValue([
       ACCEPTING,
       summary({ id: "b", title: "Engineer", candidateCount: 0 }),
-      PAUSED,
+      summary({ id: "c", title: "Support Lead", status: "disabled", candidateCount: 2 }),
+      summary({ id: "d", title: "Data Analyst", status: "full", candidateCount: 2, maxApplications: 2 }),
     ]);
 
     renderDashboard();
 
     const cards = within(await screen.findByRole("list", { name: "Summary" })).getAllByRole("listitem");
-    expect(cards.map((card) => card.textContent)).toEqual(["Accepting roles2", "Paused roles1", "Candidates7"]);
+    expect(cards.map((card) => card.textContent)).toEqual([
+      "Accepting roles2",
+      "Paused roles1",
+      "Full roles1",
+      "Candidates7",
+    ]);
+    expect(api.listRoles).toHaveBeenCalledTimes(1);
   });
 
   it("says Paused for a disabled role in its row (S2-B18, S2-AC31)", async () => {
@@ -270,6 +277,9 @@ describe("RolesDashboard states (S2 UI states, UI-B10)", () => {
     expect(headings[0].textContent).toBe("Loading");
     expect(screen.getByRole("status").textContent).toBe("Loading roles…");
     expect(screen.queryByRole("list", { name: "Summary" })).toBeNull();
+    // The skeleton covers all four cards, hidden from screen readers (S2 UI states).
+    const skeletonCards = document.querySelectorAll("ul[aria-label='Summary'][aria-hidden='true'] > li");
+    expect(skeletonCards).toHaveLength(4);
     expect(screen.getByRole("link", { name: "Create role" }).getAttribute("href")).toBe("/roles/new");
   });
 

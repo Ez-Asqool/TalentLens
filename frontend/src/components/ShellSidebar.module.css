@@ -273,9 +273,9 @@
   border-radius: 1px;
   background: linear-gradient(
     to right,
-    var(--tl-fit-weak-fg) 0 var(--tl-space-0_5),
+    var(--tl-paused-fg) 0 var(--tl-space-0_5),
     transparent var(--tl-space-0_5) var(--tl-space-1),
-    var(--tl-fit-weak-fg) var(--tl-space-1) var(--tl-space-1_5)
+    var(--tl-paused-fg) var(--tl-space-1) var(--tl-space-1_5)
   );
 }
 

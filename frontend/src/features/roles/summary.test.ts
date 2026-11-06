@@ -16,23 +16,27 @@ function role(status: RoleSummary["status"], candidateCount: number): RoleSummar
 }
 
 describe("summarizeRoles (S2-B19)", () => {
-  it("counts two Accepting, one Paused, and 7 candidates (S2-AC32)", () => {
-    expect(summarizeRoles([role("accepting", 3), role("accepting", 0), role("disabled", 4)])).toEqual({
+  it("counts two Accepting, one Paused, one Full, and 7 candidates (S2-AC32)", () => {
+    expect(
+      summarizeRoles([role("accepting", 3), role("accepting", 0), role("disabled", 2), role("full", 2)]),
+    ).toEqual({
       acceptingRoles: 2,
       pausedRoles: 1,
+      fullRoles: 1,
       candidates: 7,
     });
   });
 
-  it("counts a Full role in neither card but adds its candidates", () => {
-    expect(summarizeRoles([role("full", 50), role("disabled", 2)])).toEqual({
+  it("counts a Full role in the Full card only and adds its candidates", () => {
+    expect(summarizeRoles([role("full", 50), role("full", 25), role("disabled", 2)])).toEqual({
       acceptingRoles: 0,
       pausedRoles: 1,
-      candidates: 52,
+      fullRoles: 2,
+      candidates: 77,
     });
   });
 
   it("is all zeros for no roles", () => {
-    expect(summarizeRoles([])).toEqual({ acceptingRoles: 0, pausedRoles: 0, candidates: 0 });
+    expect(summarizeRoles([])).toEqual({ acceptingRoles: 0, pausedRoles: 0, fullRoles: 0, candidates: 0 });
   });
 });

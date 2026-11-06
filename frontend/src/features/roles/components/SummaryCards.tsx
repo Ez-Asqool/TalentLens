@@ -1,4 +1,4 @@
-import { CirclePause, Inbox, Users, type LucideIcon } from "lucide-react";
+import { CirclePause, FileUser, Inbox, Users, type LucideIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { RolesSummary } from "../summary";
 import styles from "./SummaryCards.module.css";
@@ -7,17 +7,19 @@ type SummaryCard = {
   key: keyof RolesSummary;
   label: string;
   icon: LucideIcon;
-  tone: "success" | "stone" | "accent";
+  tone: "success" | "stone" | "brass" | "accent";
 };
 
-// The same hues as the role status labels: Accepting green, Paused stone (S2-B18, S2-B19).
+// The same hues and icons as the role status labels: Accepting green, Paused stone, Full brass
+// with the users icon (S2-B18, S2-B19). Candidates has its own icon, so none repeats (D-68).
 const CARDS: SummaryCard[] = [
   { key: "acceptingRoles", label: "Accepting roles", icon: Inbox, tone: "success" },
   { key: "pausedRoles", label: "Paused roles", icon: CirclePause, tone: "stone" },
-  { key: "candidates", label: "Candidates", icon: Users, tone: "accent" },
+  { key: "fullRoles", label: "Full roles", icon: Users, tone: "brass" },
+  { key: "candidates", label: "Candidates", icon: FileUser, tone: "accent" },
 ];
 
-// The three summary cards above the list (S2-B19). With no summary yet they are skeletons,
+// The four summary cards above the list (S2-B19). With no summary yet they are skeletons,
 // hidden from screen readers; the page's busy h1 says it is loading.
 export function SummaryCards({ summary }: { summary: RolesSummary | null }) {
   return (
