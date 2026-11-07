@@ -206,15 +206,27 @@ describe("Create role", () => {
   });
 
   it("limits custom criteria and focuses a new criterion's name", () => {
-    renderCreate();
-    const addButton = () => screen.getByRole("button", { name: "Add criterion" });
-
-    fireEvent.click(addButton());
+    const { unmount } = renderCreate();
+    fireEvent.click(screen.getByRole("button", { name: "Add criterion" }));
     expect(document.activeElement).toBe(screen.getAllByLabelText("Name")[0]);
-    for (let index = 1; index < MAX_CUSTOM_CRITERIA; index += 1) fireEvent.click(addButton());
+    unmount();
 
+    // Start one below the limit instead of clicking Add criterion nine times: each
+    // role query walks the whole form, which made this test slow.
+    const criteria = Array.from({ length: MAX_CUSTOM_CRITERIA - 1 }, (_, index) => ({
+      name: `Criterion ${index + 1}`,
+      description: "A description for this criterion.",
+    }));
+    renderEdit(roleDetail({ customCriteria: criteria }));
+    fireEvent.click(screen.getByRole("button", { name: "Add criterion" }));
+
+    const names = screen.getAllByLabelText("Name");
+    expect(names).toHaveLength(MAX_CUSTOM_CRITERIA);
+    expect(document.activeElement).toBe(names[MAX_CUSTOM_CRITERIA - 1]);
     const fullButton = screen.getByRole("button", { name: "You’ve added the maximum of 10 criteria." });
     expect(fullButton.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(fullButton);
+    expect(screen.getAllByLabelText("Name")).toHaveLength(MAX_CUSTOM_CRITERIA);
   });
 
   it("shows the backend's field rules with the form's own messages (Stage B note 5)", async () => {
@@ -584,10 +596,13 @@ describe("Live summary, How applications will be evaluated", () => {
 
 describe("10 of 10 criteria", () => {
   it("keeps the full button focusable, says why, and adds nothing more", () => {
-    renderCreate();
-    for (let index = 0; index < MAX_CUSTOM_CRITERIA; index += 1) {
-      fireEvent.click(screen.getByRole("button", { name: "Add criterion" }));
-    }
+    // Start one below the limit instead of clicking Add criterion nine times (see above).
+    const criteria = Array.from({ length: MAX_CUSTOM_CRITERIA - 1 }, (_, index) => ({
+      name: `Criterion ${index + 1}`,
+      description: "A description for this criterion.",
+    }));
+    renderEdit(roleDetail({ customCriteria: criteria }));
+    fireEvent.click(screen.getByRole("button", { name: "Add criterion" }));
     const full = screen.getByRole("button", { name: "You’ve added the maximum of 10 criteria." });
 
     fireEvent.click(full);
