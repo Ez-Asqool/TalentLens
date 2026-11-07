@@ -20,6 +20,7 @@ The documents in `docs/` are the source of truth. Code follows them, not the oth
 | `docs/decisions.md` | Why each technical choice was made (D-01 and up) |
 | `docs/architecture.md` | How it is built: hosting, auth, tables, storage, queue, PDF, AI, structure, screens, flows, components |
 | `docs/ai-log.md` | Log of AI-assisted work (the human maintains it) |
+| `docs/backlog.md` | Open work by plan day (Day 21 testing and fixes, Day 22 cleanup) and other open items |
 | `docs/design/` | How it looks: the design system page, screen designs, and the tokens in `tokens/` (D-42) |
 | `docs/case-study.md` | Skeleton of the case study, written at the end of the build |
 

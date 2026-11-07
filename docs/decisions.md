@@ -79,6 +79,11 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-76 | The comparison dialog is a set of column cards with no winner (superseded by D-78) | Yes (fold into D-78) |
 | D-77 | Log in and Sign up show the lens lockup with one short animation | No |
 | D-78 | The comparison orders the chosen candidates by score and marks the top match; score strip on tablet and phone | Yes |
+| D-79 | Apply keeps the filter container open (differs from the design) | No |
+| D-80 | Version details stacks Description, then Criteria (differs from the design) | No |
+| D-81 | Read-only criteria in two columns with a custom-criteria grid (differs from the design) | No |
+| D-82 | Success and closed states of the public page are cards (differs from the design) | No |
+| D-83 | The public form card uses `--tl-shadow-card` only (differs from the design file) | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -611,12 +616,13 @@ A running record of the key product and technical decisions for TalentLens: what
 
 ## D-65: The score is a ring; its stroke animation is a named exception to "only transform and opacity"
 - Day: 18 (merged with 23)
-- Status: Decided (amended 2026-11-06: count-up, score tones, the in-memory played record, replay in the comparison, see Amendment)
+- Status: Decided (amended 2026-11-06: count-up, score tones, the in-memory played record, replay in the comparison, see Amendment; amended 2026-11-07: 2400ms and the ring-only easing, see Amendment 2)
 - Decision: The fit score is shown as a ring with the score number inside and the fit label next to it (Candidate Details, the evaluation page, and the comparison, D-76). The ring is one SVG circle whose `stroke-dashoffset` fills once per evaluation over `--tl-dur-ring` (900ms) with `--tl-ease-out`, and is drawn full at once under reduced motion. The ring has no ticks or scale labels. It is one of two named exceptions to the D-42 rule that only `transform` and `opacity` are animated; the other is the shell's content offset (D-71). Hover feedback that changes background, colour, border, or shadow over `--tl-dur-micro`, used throughout the design and already before this redesign, is not covered by that rule either; it is accepted as hover feedback, and the token file keeps it under reduced motion. This supersedes the "score as a bar" and "only transform and opacity" parts of D-42.
 - Alternatives: Keep the score bar (D-42); a ring with no animation.
 - Why: A ring reads faster than a bar and gives the product a recognisable mark.
 - Trade-off: A named exception to the motion rule, animated on a property the browser cannot hand to the compositor; it runs once and on one element only.
 - Amendment (2026-11-06, owner decision, D-78): (1) The number inside the ring counts up from 0 to the score over the same `--tl-dur-ring` and `--tl-ease-out`, finishing with the arc. It is a text update driven by animation frames with tabular figures, so no new property is animated and the width does not jump; the counting number is hidden from screen readers, and the ring's accessible name, "Score {n} out of 100, {fit label}", carries the final values from the first render. Reduced motion shows the final number and the full arc at once. (2) The ring takes the score tone of its fit label (D-64 amendment, S5-B26); "every ring the same accent colour" (D-76) no longer holds. (3) "Once per evaluation" is a record kept in memory for one page load, not per browser and not in storage: a reload plays the fill again. It applies to the details page and the evaluation page. (4) In the comparison the fill and the count-up play every time the popup opens, each column starting `--tl-stagger` after the one before (S7-B24), still only on the stroke plus transform and opacity. Why: the count-up makes the score land with the arc instead of appearing before it; the comparison is a fresh reading of a chosen set each time it opens, while replaying on a tab switch of one candidate's page would only distract. A page opened in a background tab (for example by Open evaluation) plays the fill unseen and is shown full when the tab is viewed; accepted.
+- Amendment 2 (2026-11-07, owner decision, found in the build): the ring fill and the count-up take 2400ms (`--tl-dur-ring`, was 900ms) and use the ring-only easing `--tl-ease-ring`, `cubic-bezier(0.33, 1, 0.68, 1)` (ease-out cubic), instead of `--tl-ease-out`. `--tl-ease-out` stays for every other movement. Why: at 900ms the count was over before it could be read, and with `--tl-ease-out` stretched to 2.4s the number reached about 90% in the first third and then crawled; ease-out cubic spreads the count evenly enough to watch. The design file carries both values from tokens v3.8. Build finding: the production build's CSS minifier (Lightning CSS) rewrites token values, so Chrome's `getComputedStyle` returns "2.4s" (earlier ".9s") and "cubic-bezier(.33, 1, .68, 1)" instead of the written "2400ms" and "cubic-bezier(0.33, 1, 0.68, 1)"; a parser that reads only the written form fails on these values, and the count-up then shows the final number at once. The count-up hook (`useCountUp`) now reads the tokens with parsers that accept any CSS number form (milliseconds or seconds, a leading dot, spaces, upper case, exponent form) and the standard curve keywords, and on the development server it warns in the console when a token cannot be read; it still shows the final number in that case. This replaces "over `--tl-dur-ring` (900ms) with `--tl-ease-out`" in the Decision and "the same `--tl-dur-ring` and `--tl-ease-out`" in Amendment (1). Trade-off: a 2.4s animation on every page that shows a ring, once per evaluation; a reader who opens many candidates in a row waits a little longer each time for the final number to settle (the accessible name has it from the first render).
 
 ## D-66: The recruiter's full name is asked at Sign up and kept in Supabase `user_metadata` for display only
 - Day: 18 (merged with 23)
@@ -724,6 +730,46 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: Keep D-76 (selection order, no highlight, one card at a time on phone); order by score without the badge; per-criterion rows (no such data exists, per-criterion scoring is out of scope in Spec 5).
 - Why: Owner decision with the approved design: a chosen set is read faster when it is in score order. This orders a set the user chose. There is no automatic selection, no recommendation, and no decision made by the tool: the recruiter picks who is compared and decides, and "The decision is yours" stays. It is not the out-of-scope "Automated candidate ranking that replaces human decisions" (`v1-scope.md`): that would choose or filter candidates for the recruiter. The summary and interview focus, the longest texts, are folded so the rows that differ most (experience, gaps, strengths) are read side by side; a strip of rings on small screens shows the whole set at once instead of one card at a time.
 - Trade-off: The tool now visibly favours the highest AI score, so the recruiter may lean on a number that is not exact between runs (S5-B17); the AI notice and the visible gaps carry that caution. The gap chip relies on the `eval-v2` wording (S5-B24) and can split an older text that happens to have a short "word: " opening. Two more items in the motion exceptions. The S7 wording of v2.15 and its tests change.
+
+## D-79: Apply keeps the filter container open
+- Day: 18 (Stage B, recorded 2026-11-07)
+- Status: Decided (owner decision; differs from the design)
+- Decision: On the candidate list and on a version's candidate list, Apply applies the filters and leaves the filter container open, with focus kept on Apply, also when the new address makes the panel render again. An invalid value keeps it open too (S4-B17). The design closes the container on Apply (`docs/design/Candidate List.dc.html`, `Version Details.dc.html`).
+- Alternatives: Close on Apply, as the design shows.
+- Why: Owner decision, reason not written down.
+- Trade-off: The open container keeps pushing the list down until the recruiter closes it.
+
+## D-80: Version details shows the Description first, then the Criteria
+- Day: 18 (Stage B, recorded 2026-11-07)
+- Status: Decided (owner decision; differs from the design)
+- Decision: On Version details the version's Description card and its Criteria card are stacked at every width, Description first, each full width. The design puts them side by side from 960px, six columns each on a 12-column grid, and stacks them below (`docs/design/Version Details.dc.html`).
+- Alternatives: The design's side-by-side layout.
+- Why: Description and Criteria in boxes of different heights looked uneven; the owner chose them stacked.
+- Trade-off: A longer page before the candidates of the version.
+
+## D-81: The read-only criteria are two columns, Required and Preferred, with a grid for custom criteria
+- Day: 18 (Stage B, recorded 2026-11-07)
+- Status: Decided (owner decision; differs from the design)
+- Decision: The read-only criteria of a version (`components/CriteriaList.tsx`, used by Version details only) put each label above its value: Required skills and Preferred skills side by side from 960px, then a compact Minimum experience line, then the custom criteria as a grid of cards, all full width; below 960px everything stacks. The reading order is the visual order. The design uses a label column on the left (a 9em term column beside the value, `docs/design/Version Details.dc.html`).
+- Alternatives: The design's label column.
+- Why: Owner decision, reason not written down.
+- Trade-off: The layout differs from the design file, which still shows the label column.
+
+## D-82: The success and closed states of the public page are cards
+- Day: 18 (Stage B, recorded 2026-11-07)
+- Status: Decided (owner decision; differs from the design)
+- Decision: On the public application page, "Application received" (S3-B9, also after a duplicate or honeypot, S3-B2, S3-B6) and the closed page (S3-B3) are each shown as a white state card with an icon tile, its title as the state's one h1 (UI-B10), in the page frame with the static brand lockup (D-77). The design shows them as open, centred blocks with no card (`docs/design/Public Application Form.dc.html`).
+- Alternatives: The design's open blocks.
+- Why: The closed public page needed a better design: the site name in orange with the lens, as a card.
+- Trade-off: One more state-card variant (the Day 22 cleanup lists the duplicate state cards).
+
+## D-83: The public form card uses `--tl-shadow-card` only
+- Day: 18 (Stage B, recorded 2026-11-07)
+- Status: Decided (owner decision; differs from the design file)
+- Decision: The form card of the public application page uses `--tl-shadow-card`, like the other white cards. The design file declares `box-shadow` twice on that card (`var(--tl-shadow-card)` then `var(--tl-shadow-1)`), so in the design the second, `--tl-shadow-1`, wins (`docs/design/Public Application Form.dc.html`).
+- Alternatives: Copy the design's effective `--tl-shadow-1`.
+- Why: Owner decision at the Stage B review of the public page. Every other white card on the peach page uses `--tl-shadow-card` (D-64, `docs/design/readme.md`), and the design's other public-page cards do too.
+- Trade-off: The built card does not match what the design file renders until Claude Design removes the second declaration.
 
 ---
 
