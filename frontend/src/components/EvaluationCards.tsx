@@ -96,7 +96,7 @@ export function ResultScoreCard({ evaluation, meta }: { evaluation: Evaluation; 
   const FitIcon = FIT_ICONS[evaluation.fitLabel];
   return (
     <ScoreShell
-      ring={<ScoreRing score={evaluation.score} evaluationId={evaluation.evaluatedAt} />}
+      ring={<ScoreRing score={evaluation.score} fit={evaluation.fitLabel} evaluationId={evaluation.evaluatedAt} />}
       head={
         <h3 className={styles.fitTitle}>
           <FitIcon aria-hidden="true" size={22} className={styles[`fit_${evaluation.fitLabel}`]} />

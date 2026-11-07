@@ -1,0 +1,172 @@
+/* TalentLens — "Peach & Orange" design tokens · v3.0 · light theme */
+:root {
+  /* ── Color: base ─────────────────────────────── */
+  --canvas: #FCEFE5;          /* app background — warm peach-cream */
+  --surface: #FFFFFF;         /* cards, inputs, dialogs */
+  --card-edge: rgba(150, 96, 56, 0.10);
+  --seg-track: #F5DCCB;
+  --surface-alt: #F2F1EE;     /* inset panels, table header, CV text */
+  --stone-tint: #ECE8E0;      /* neutral labels (Weak match) */
+  --border: #E6E4DF;          /* hairlines, card borders */
+  --border-strong: #8A8378;   /* v3.1: was #8F8676 — form controls, secondary buttons, switch off. 3.75:1 on surface, 3.33:1 on canvas */
+  --ink: #1C1B19;             /* primary text — 16.5:1 on canvas */
+  --ink-warm: #4A3B31;        /* score and years numbers */
+  --ink-muted: #5F5A52;       /* secondary text — 6.4:1 on canvas */
+  --ink-subtle: #736C61;      /* placeholders, captions — 4.9:1 on canvas */
+  --accent-graphic: #C4622D;  /* orange — ring, tab underline, dots (non-text) */
+  --accent: #AE4F1E;          /* deep orange — primary actions, links, selection text */
+  --accent-hover: #933F15;
+  --accent-press: #7C3511;
+  --accent-tint: #FBEFE7;
+  --accent-tint-hover: #F6E2D5;
+  --accent-track: #F1E6DE;
+  --ai-card: #F9E4D5;         /* ink only; accent text 4.34:1 fails — use a white chip, or --accent-hover (5.77:1) */
+  --success: #17694D;         /* Strong match, Evaluated, confirmations, consent */
+  --success-hover: #105640;
+  --success-tint: #E5F2EB;
+  --marker-neutral: #8A8378;  /* Gaps bullets */
+  --brass: #A8843A;           /* decoration only: rules, ticks. Never text. */
+  --brass-text: #7A5C1E;      /* brass-toned text — 5.2:1 on brass-tint */
+  --brass-tint: #F4EBD6;
+  --error: #B4233F;           /* errors only — cooler crimson */
+  --error-hover: #941A33;
+  --error-tint: #FCEAEE;
+  --on-accent: #FFFFFF;
+
+  /* ── Color: interaction states ───────────────── */
+  --hover-surface: #F5F4F1;
+  --selected-surface: #FDF5F0;
+  --disabled-bg: #EFEBE4;
+  --disabled-ink: #9A9387;    /* exempt from contrast (inactive UI) */
+  --disabled-border: #E6E4DF;
+  --overlay: rgba(28, 27, 25, 0.32);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+  --focus-ring-error: 0 0 0 2px var(--surface), 0 0 0 4px var(--error);
+
+  /* ── Color: semantic aliases ─────────────────── */
+  --text-body: var(--ink);
+  --text-secondary: var(--ink-muted);
+  --text-placeholder: var(--ink-subtle);
+  --text-link: var(--accent);
+  --bg-app: var(--canvas);
+  --bg-card: var(--surface);
+  --bg-inset: var(--surface-alt);
+  --fit-strong-bg: var(--score-strong-track);     --fit-strong-fg: var(--score-strong-text);
+  --fit-possible-bg: var(--score-possible-track); --fit-possible-fg: var(--score-possible-text);
+  --fit-weak-bg: var(--score-weak-track);         --fit-weak-fg: var(--score-weak-text);
+  --paused-fg: #3F3B35;
+  --status-failed-bg: var(--error-tint); --status-failed-fg: var(--error);
+  --score-strong-arc: #17694D;   --score-strong-track: #DCEEE4;   --score-strong-text: #17694D;
+  --score-possible-arc: #C4622D; --score-possible-track: #FBEFE7; --score-possible-text: #AE4F1E;
+  --score-weak-arc: #C42B3C;     --score-weak-track: #FBE1E3;     --score-weak-text: #A11D2D;
+
+  /* ── Typography ──────────────────────────────── */
+  --font-serif: var(--font-sans);   /* retired alias */
+  --font-sans: 'Fira Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* font shorthand: weight size/line-height family  +  tracking */
+  --type-display: 600 56px/1.05 var(--font-sans);  --tracking-display: -0.01em;
+  --type-h1: 600 40px/1.1 var(--font-sans);        --tracking-h1: -0.005em;
+  --type-h2: 600 30px/1.2 var(--font-sans);        --tracking-h2: 0;
+  --type-h3: 600 23px/1.3 var(--font-sans);        --tracking-h3: 0;
+  --type-h4: 600 17px/1.4 var(--font-sans);         --tracking-h4: 0;
+  --type-body-lg: 400 17px/1.6 var(--font-sans);    --tracking-body-lg: 0;
+  --type-body: 400 15px/1.55 var(--font-sans);      --tracking-body: 0;
+  --type-ui: 600 14px/1 var(--font-sans);           --tracking-ui: 0.01em;
+  --type-small: 400 13px/1.5 var(--font-sans);      --tracking-small: 0;
+  --type-caption: 400 12px/1.4 var(--font-sans);    --tracking-caption: 0.01em;
+  --type-overline: 600 11px/1.3 var(--font-sans);   --tracking-overline: 0.12em; /* uppercase */
+  --type-score: 400 72px/1 var(--font-sans);       /* with tabular-nums */
+  --type-mono: 400 13.5px/1.75 var(--font-mono);
+  --numeric: tabular-nums lining-nums;              /* font-variant-numeric */
+
+  /* ── Spacing (8px scale, 4/12 half-steps) ────── */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+  --space-9: 64px;
+  --space-10: 80px;
+  --space-11: 96px;
+
+  /* ── Layout ──────────────────────────────────── */
+  --width-prose: 68ch;
+  --width-form: 560px;
+  --width-form-lg: 680px;      /* v3.2 new — public application form */
+  --width-sm: 640px;
+  --width-md: 960px;
+  --width-lg: 1200px;
+  --width-xl: 1440px;
+  --sidebar-width: 232px;
+  --topbar-height: 56px;
+  --grid-columns: 12;          /* desktop ≥1200 · 8 at 640–1199 · 4 below 640 */
+  --grid-gutter: 24px;         /* 16px below 640 */
+  --page-margin: 40px;         /* v3.1: 24px at 600–959 · 20px below 600 (was 24 / 16) */
+  --gutter-lg: 40px;           /* v3.1 new */
+  --gutter-md: 24px;           /* v3.1 new */
+  --gutter-sm: 20px;           /* v3.1 new */
+  --width-dialog: 480px;       /* v3.1 new */
+  --width-dialog-wide: 1200px; /* v3.1 new */
+  --width-toast: 360px;        /* v3.1 new */
+  --dur-toast: 10000ms;        /* v3.3 new — toast lifetime */
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;          /* also the mobile minimum hit target */
+  /* breakpoints (use literally in media queries): sm 640px · md 960px · lg 1200px */
+
+  /* ── Radius ──────────────────────────────────── */
+  --radius-xs: 4px;            /* checkbox, status label, chips */
+  --radius-sm: 6px;            /* buttons, inputs */
+  --radius-md: 8px;            /* cards, menus, toasts */
+  --radius-lg: 10px;           /* dialogs, page panels */
+  --radius-xl: 14px;           /* soft evaluation panels */
+  --radius-card: 22px;         /* white cards and dialogs on the page */
+  --radius-pill: 999px;        /* fit labels only */
+
+  /* ── Elevation (very soft, warm-ink shadows) ── */
+  --shadow-0: none;
+  --shadow-1: 0 1px 2px rgba(28, 27, 25, 0.04), 0 1px 1px rgba(28, 27, 25, 0.03);
+  --shadow-2: 0 2px 4px rgba(28, 27, 25, 0.04), 0 8px 20px -6px rgba(28, 27, 25, 0.10);
+  --shadow-3: 0 4px 8px rgba(28, 27, 25, 0.04), 0 18px 44px -10px rgba(28, 27, 25, 0.18);
+  --shadow-card: 0 1px 2px rgba(150, 80, 40, 0.04), 0 18px 44px -18px rgba(150, 80, 40, 0.22);
+  --shadow-pill: 0 1px 2px rgba(120, 72, 40, 0.10), 0 3px 10px -3px rgba(120, 72, 40, 0.18);
+
+  /* ── Motion ──────────────────────────────────── */
+  --dur-press: 90ms;
+  --dur-micro: 180ms;          /* hover, focus, small state changes */
+  --dur-dropdown: 200ms;
+  --dur-dialog: 280ms;         /* dialogs, page transitions, list entrance */
+  --dur-exit: 200ms;           /* exits run faster than entrances */
+  --dur-success: 600ms;        /* score count-up, success confirmation */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* standard */
+  --ease-snappy: cubic-bezier(0.4, 0, 0.2, 1);     /* press, exits */
+  --ease-success: cubic-bezier(0.34, 1.16, 0.64, 1); /* success only — ~2% overshoot */
+  --stagger: 35ms;
+  --stagger-cap: 10;           /* items beyond the 10th enter together */
+  --rise: 8px;                 /* dialog / toast / list entrance offset */
+  --lift-sm: -1px;             /* row hover */
+  --lift-md: -2px;             /* card hover */
+
+  /* ── Z-index ─────────────────────────────────── */
+  --z-sticky: 10;
+  --z-dropdown: 100;
+  --z-overlay: 200;
+  --z-dialog: 210;
+  --z-toast: 300;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rise: 0px;
+    --lift-sm: 0px;
+    --lift-md: 0px;
+    --stagger: 0ms;
+    --dur-success: 0ms;
+    --ease-success: linear;
+  }
+}

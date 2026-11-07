@@ -131,7 +131,8 @@ describe("ComparisonDialog: loaded (S7-B6 to S7-B8)", () => {
 
     expect(screen.getByText(first.email)).toBeTruthy();
     expect(screen.getByText(second.email)).toBeTruthy();
-    expect(cellsOf("Fit score")).toEqual(["Fit score82/ 100Strong match", "Fit score41/ 100Weak match"]);
+    // The small ring shows the number only (D-78); its name is checked in the candidate cards tests.
+    expect(cellsOf("Fit score")).toEqual(["82Strong match", "41Weak match"]);
     expect(cellsOf("Years of experience")).toEqual(["1 yearAI estimate", "9 yearsAI estimate"]);
     expect(cellsOf("Evaluated")).toEqual([
       formatDateTime("2026-10-16T09:20:00Z"),
@@ -385,14 +386,15 @@ describe("ComparisonDialog: candidate cards (S7-B19, D-76)", () => {
     ["strong", 86, "Strong match"],
     ["possible", 62, "Possible match"],
     ["weak", 31, "Weak match"],
-  ] as const)("reads the %s ring once as Fit score %i / 100, with the label beside it", async (fit, score, words) => {
+  ] as const)("reads the %s ring once as Score %i out of 100 with its label, in its tone (S5-B26)", async (fit, score, words) => {
     const [first, second] = selectedCandidates(MIN_COMPARE_CANDIDATES);
     await renderLoaded([first, second], [comparisonColumn(first, { score, fitLabel: fit }), comparisonColumn(second)]);
 
     const card = cards()[0];
-    const ring = card.querySelector(`.${ringStyles.ring}`) as HTMLElement;
-    expect(ring.textContent).toBe(`Fit score${score}/ 100`);
+    const ring = within(card).getByRole("img", { name: `Score ${score} out of 100, ${words}` });
+    expect(ring.textContent).toBe(`${score}`);
     expect(ring.className).toContain(ringStyles.small);
+    expect(ring.className).toContain(ringStyles[fit]);
     // The visible "Fit score" beside the ring is hidden, so the score is read once.
     expect(card.querySelector(`.${styles.partLabel}[aria-hidden='true']`)?.textContent).toBe("Fit score");
     expect(within(card).getByText(words)).toBeTruthy();

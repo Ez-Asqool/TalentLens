@@ -17,18 +17,53 @@
   fill: none;
 }
 
-.track {
-  stroke: var(--tl-accent-track);
-}
-
 .fill {
-  stroke: var(--tl-accent-graphic);
   stroke-linecap: round;
 }
 
+/* The score tones, from the backend's fit label (S5-B26, D-64 amendment): arc, track, and number. */
+.strong .track {
+  stroke: var(--tl-score-strong-track);
+}
+
+.strong .fill {
+  stroke: var(--tl-score-strong-arc);
+}
+
+.strong .number {
+  color: var(--tl-score-strong-text);
+}
+
+.possible .track {
+  stroke: var(--tl-score-possible-track);
+}
+
+.possible .fill {
+  stroke: var(--tl-score-possible-arc);
+}
+
+.possible .number {
+  color: var(--tl-score-possible-text);
+}
+
+.weak .track {
+  stroke: var(--tl-score-weak-track);
+}
+
+.weak .fill {
+  stroke: var(--tl-score-weak-arc);
+}
+
+.weak .number {
+  color: var(--tl-score-weak-text);
+}
+
 /* Named motion exception (D-65, NFR-28): the stroke fills from empty to the score, once per
-   evaluation. The keyframe has only a start, so it ends at the circle's own offset. Reduced
-   motion turns every animation off (tokens.css), so the ring is drawn full at once. */
+   evaluation, or on every open in the comparison, each column --tl-stagger later than the one
+   before (S7-B24; the index is set on the circle). The keyframe has only a start, so it ends at
+   the circle's own offset; "both" holds it empty during the delay. Reduced motion turns every
+   animation off (tokens.css), so the ring is drawn full at once. The number's count-up runs in
+   useCountUp with the same tokens, as text, not as an animated property. */
 @keyframes ring-fill {
   from {
     stroke-dashoffset: 100;
@@ -36,7 +71,8 @@
 }
 
 .fillAnimated {
-  animation: ring-fill var(--tl-dur-ring) var(--tl-ease-out) both;
+  animation: ring-fill var(--tl-dur-ring) var(--tl-ease-ring) both;
+  animation-delay: calc(var(--tl-stagger) * var(--ring-stagger-index, 0));
 }
 
 .text {
@@ -54,7 +90,6 @@
   line-height: 1;
   font-weight: 400;
   letter-spacing: var(--tl-ring-number-track);
-  color: var(--tl-ink-warm);
   font-variant-numeric: var(--tl-numeric);
 }
 
@@ -78,7 +113,7 @@
 }
 
 /* The small ring of the comparison cards (D-76): 68px at every width, so it comes after the
-   phone rule above. */
+   phone rule above. It shows the number only, without "/ 100" (D-78). */
 .ring.small {
   width: var(--tl-ring-size-xs);
   height: var(--tl-ring-size-xs);
@@ -91,10 +126,4 @@
 .small .number {
   font-size: var(--tl-ring-number-xs);
   line-height: var(--tl-space-3);
-}
-
-.small .outOf {
-  font-size: var(--tl-ring-unit-xs);
-  line-height: var(--tl-space-1_5);
-  letter-spacing: 0;
 }

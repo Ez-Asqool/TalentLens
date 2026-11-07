@@ -173,7 +173,7 @@
   --tl-dur-exit: 200ms;
   --tl-dur-success: 600ms;
   --tl-dur-brand: 900ms;          /* new — lens sweep, once when Log in / Sign up opens */
-  --tl-dur-ring: 900ms;           /* v2 new — score ring fill, once per evaluation */
+  --tl-dur-ring: 2400ms;          /* v2 new — score ring fill and count-up; owner decision 2026-11-07: was 900ms */
   --tl-dur-tab: 240ms;            /* v2.1 new — active tab pill slide (transform only) */
   --tl-dur-pulse: 1600ms;         /* Processing pulse (already an app token, now in the design file) */
   --tl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* entrances, movement */
@@ -215,6 +215,11 @@
 
   /* Spec 5 evaluation panel (2026-10-24) */
   --tl-width-reason: 36ch;      /* the reason under a disabled Re-evaluate, desktop and tablet */
+
+  /* Score ring (owner decision 2026-11-07): the curve of the ring fill and the count-up over
+     --tl-dur-ring. Ease-out cubic, gentler than --tl-ease-out, so a 2.4s count does not reach
+     about 90% in the first third and then crawl. Every other movement keeps --tl-ease-out. */
+  --tl-ease-ring: cubic-bezier(0.33, 1, 0.68, 1);
 
   /* Skeleton shimmer (motion.css); the regenerated design file no longer carries it */
   --tl-dur-shimmer: 1400ms;
@@ -304,7 +309,6 @@
      with no design token of the same value */
   --tl-ring-size-xs: 68px;      /* the small score ring of a comparison card, every width */
   --tl-ring-number-xs: 22px;    /* the score inside the small ring */
-  --tl-ring-unit-xs: 10px;      /* "/ 100" under the score inside the small ring */
   --tl-compare-card-min: 220px; /* narrowest comparison card; four scroll sideways below it */
 
   /* Z-index, bottom to top (UI-B8, D-70): toasts sit under the shell, the drawer, and a dialog's backdrop */

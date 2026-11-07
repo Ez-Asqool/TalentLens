@@ -54,12 +54,26 @@
   --tl-text-link: var(--tl-accent);
   --tl-text-on-accent: #FFFFFF;
 
-  --tl-fit-strong-bg: var(--tl-success-tint);   /* v2.1: was accent */
-  --tl-fit-strong-fg: var(--tl-success);
-  --tl-fit-possible-bg: var(--tl-brass-tint);
-  --tl-fit-possible-fg: var(--tl-brass-text);
-  --tl-fit-weak-bg: var(--tl-stone-tint);
-  --tl-fit-weak-fg: #3F3B35;
+  /* Fit label pills (v3.6): follow the score tones, so pill, ring and chip always agree */
+  --tl-fit-strong-bg: var(--tl-score-strong-track);     /* v3.6: was success-tint */
+  --tl-fit-strong-fg: var(--tl-score-strong-text);
+  --tl-fit-possible-bg: var(--tl-score-possible-track); /* v3.6: was brass-tint */
+  --tl-fit-possible-fg: var(--tl-score-possible-text);  /* v3.6: was brass-text */
+  --tl-fit-weak-bg: var(--tl-score-weak-track);         /* v3.6: was stone-tint */
+  --tl-fit-weak-fg: var(--tl-score-weak-text);          /* v3.6: was #3F3B35 */
+  --tl-paused-fg: #3F3B35;        /* v3.6 new — Paused pill, stat tile, sidebar bars, toast (took over the old fit-weak-fg value). 9.7:1 on stone-tint */
+
+  /* Score tones (v3.5 new): ring arc, ring track and chip ground, and score text. Same thresholds as Fit: ≥75 / 50–74 / <50.
+     Arc vs its own track ≥3:1; text vs white, canvas and its track ≥4.5:1. Colour is never the only signal — number + Fit label stay. */
+  --tl-score-strong-arc: #17694D;     /* = success. 5.5:1 on strong-track, 6.4:1 on white */
+  --tl-score-strong-track: #DCEEE4;   /* ring track + chip ground */
+  --tl-score-strong-text: #17694D;    /* 5.5:1 on track, 6.4:1 white, 5.9:1 canvas */
+  --tl-score-possible-arc: #C4622D;   /* v3.6: = accent-graphic (was amber #9C7210). 3.6:1 on possible-track, 4.1:1 on white */
+  --tl-score-possible-track: #FBEFE7; /* v3.6: = accent-tint (was #F4E8CC) */
+  --tl-score-possible-text: #AE4F1E;  /* v3.6: = accent (was #7A5C1E). 4.7:1 on track, 5.3:1 white, 5.0:1 canvas */
+  --tl-score-weak-arc: #C42B3C;       /* v3.7: true red, hue ≈353° (was rose #C2415F). 4.52:1 on weak-track, 5.59:1 on white. --tl-error is unchanged */
+  --tl-score-weak-track: #FBE1E3;     /* v3.7: was #F8E0E6 — ring track, chip and Fit pill ground */
+  --tl-score-weak-text: #A11D2D;      /* v3.7: was #9E2A47. 6.22:1 on track, 7.69:1 white, 6.82:1 canvas */
 
   --tl-status-failed-bg: var(--tl-error-tint);
   --tl-status-failed-fg: var(--tl-error);
@@ -151,7 +165,7 @@
   --tl-dur-exit: 200ms;
   --tl-dur-success: 600ms;
   --tl-dur-brand: 900ms;          /* new — lens sweep, once when Log in / Sign up opens */
-  --tl-dur-ring: 900ms;           /* v2 new — score ring fill, once per evaluation */
+  --tl-dur-ring: 2400ms;          /* v2 new — score ring fill and count-up; owner decision 2026-11-07: was 900ms */
   --tl-dur-tab: 240ms;            /* v2.1 new — active tab pill slide (transform only) */
   --tl-dur-pulse: 1600ms;         /* Processing pulse (already an app token, now in the design file) */
   --tl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* entrances, movement */

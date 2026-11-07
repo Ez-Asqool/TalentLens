@@ -120,12 +120,12 @@ function CardHead({ column, href }: { column: ComparisonColumn; href: string }) 
   );
 }
 
-// The ring already reads "Fit score N / 100", so the visible label is hidden from screen readers
-// and the score is read once.
+// The ring already reads "Score N out of 100, fit label", so the visible label is hidden from
+// screen readers and the score is read once.
 function FitScore({ column }: { column: ComparisonColumn }) {
   return (
     <div className={styles.scoreRow}>
-      <ScoreRing score={column.score} evaluationId={column.evaluationId} size="small" />
+      <ScoreRing score={column.score} fit={column.fitLabel} evaluationId={column.evaluationId} size="small" />
       <div className={styles.scoreSide}>
         <span aria-hidden="true" className={styles.partLabel}>
           <Gauge size={14} className={styles.labelIcon} />
