@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3.8">
 <style>
 html,body{margin:0;height:100%;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -155,7 +155,7 @@ const EM = { id: 'engineering-manager-platform', key: 'em', title: 'Engineering 
 const LONG = { id: 'senior-staff-engineer-developer-productivity', key: 'long', title: 'Senior Staff Engineer, Developer Productivity and Internal Platforms', status: 'accepting', versions: 1 };
 const ST = {
   accepting: { word: 'Accepting', s: '12px', r: '50%', bg: 'var(--tl-success)', bd: 'none', mask: 'none' },
-  disabled: { word: 'Paused', s: '12px', r: '1px', bg: 'linear-gradient(to right, var(--tl-fit-weak-fg) 0 4px, transparent 4px 8px, var(--tl-fit-weak-fg) 8px 12px)', bd: 'none', mask: 'none' },
+  disabled: { word: 'Paused', s: '12px', r: '1px', bg: 'linear-gradient(to right, var(--tl-paused-fg) 0 4px, transparent 4px 8px, var(--tl-paused-fg) 8px 12px)', bd: 'none', mask: 'none' },
   full: { word: 'Full', s: '12px', r: '50%', bg: 'transparent', bd: '3px solid var(--tl-brass-text)', mask: 'none' }
 };
 const mono = t => t.split(/[\s,]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();

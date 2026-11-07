@@ -165,12 +165,13 @@
   --tl-dur-exit: 200ms;
   --tl-dur-success: 600ms;
   --tl-dur-brand: 900ms;          /* new — lens sweep, once when Log in / Sign up opens */
-  --tl-dur-ring: 2400ms;          /* v2 new — score ring fill and count-up; owner decision 2026-11-07: was 900ms */
+  --tl-dur-ring: 2400ms;          /* v3.8 — score ring fill + number count-up, once per evaluation */
   --tl-dur-tab: 240ms;            /* v2.1 new — active tab pill slide (transform only) */
   --tl-dur-pulse: 1600ms;         /* Processing pulse (already an app token, now in the design file) */
   --tl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* entrances, movement */
   --tl-ease-snappy: cubic-bezier(0.4, 0, 0.2, 1);     /* hover, press, exits */
   --tl-ease-success: cubic-bezier(0.34, 1.2, 0.64, 1);/* success check only — ~2% overshoot */
+  --tl-ease-ring: cubic-bezier(0.33, 1, 0.68, 1);     /* v3.8 — score ring only (arc + count-up), ease-out cubic */
   --tl-stagger: 35ms;  --tl-stagger-cap: 8;           /* items after the 8th share the 8th delay */
   --tl-rise: 8px;      /* dialog / toast enter distance */
   --tl-lift: -2px;     /* card hover */

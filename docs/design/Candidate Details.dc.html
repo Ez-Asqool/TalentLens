@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <title>TalentLens — Candidate details</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3.8">
 <style>
 html,body{margin:0;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -102,7 +102,7 @@ a:hover{color:var(--tl-accent-hover)}
                   <sc-if value="{{ hdrEval }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 8px;border-radius:var(--tl-radius-pill);background:var(--tl-surface);box-shadow:var(--tl-shadow-1);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);color:var(--tl-ink)"><span aria-hidden="true" style="flex:none;display:block;width:14px;height:14px;background:var(--tl-success);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-check.svg) center/contain no-repeat"></span>Evaluated</span></sc-if>
                   <sc-if value="{{ hdrProc }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:var(--tl-radius-pill);background:var(--tl-surface);box-shadow:var(--tl-shadow-1);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);color:var(--tl-ink)"><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:var(--tl-accent-graphic);animation:tl-pulse var(--tl-dur-pulse) ease-in-out infinite"></span>Processing</span></sc-if>
                   <sc-if value="{{ hdrFail }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 8px;border-radius:var(--tl-radius-pill);background:var(--tl-error-tint);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);color:var(--tl-error)"><span aria-hidden="true" style="flex:none;display:block;width:14px;height:14px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg) center/contain no-repeat"></span>Failed</span></sc-if>
-                  <sc-if value="{{ showHdrScore }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 8px;border-radius:var(--tl-radius-pill);background:{{ ev.fitBg }};color:{{ ev.fitFg }};font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);font-variant-numeric:var(--tl-numeric);white-space:nowrap"><span aria-hidden="true" style="width:14px;height:14px;background:currentColor;mask:{{ ev.fitIcon }};-webkit-mask:{{ ev.fitIcon }}"></span>{{ score }} · {{ ev.fitLabel }}</span></sc-if>
+                  <sc-if value="{{ showHdrScore }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 8px;border-radius:var(--tl-radius-pill);background:{{ scoreTrack }};color:{{ scoreText }};font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight);font-variant-numeric:var(--tl-numeric);white-space:nowrap"><span aria-hidden="true" style="width:14px;height:14px;background:currentColor;mask:{{ ev.fitIcon }};-webkit-mask:{{ ev.fitIcon }}"></span>{{ score }} · {{ ev.fitLabel }}</span></sc-if>
                   <span>Senior Backend Engineer</span>
                   <span aria-hidden="true" style="width:3px;height:3px;border-radius:50%;background:var(--tl-marker-neutral)"></span>
                   <span style="font-variant-numeric:var(--tl-numeric)">Applied 20 Oct 2026 at 14:32</span>
@@ -150,7 +150,7 @@ a:hover{color:var(--tl-accent-hover)}
                   <sc-if value="{{ ringScore }}" hint-placeholder-val="{{ true }}">
                     <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">
                       <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Fit score</span>
-                      <span style="font-size:{{ numSize }};line-height:1;font-weight:400;letter-spacing:-0.03em;color:var(--tl-ink-warm);font-variant-numeric:var(--tl-numeric)">{{ score }}</span>
+                      <span style="font-size:{{ numSize }};line-height:1;font-weight:400;letter-spacing:-0.03em;color:{{ scoreText }};font-variant-numeric:var(--tl-numeric)">{{ score }}</span>
                       <span style="font-size:11px;line-height:14px;letter-spacing:0.04em;color:var(--tl-ink-muted);font-variant-numeric:var(--tl-numeric)">/ 100</span>
                     </div>
                   </sc-if>
@@ -588,12 +588,14 @@ const ringGeo = (px) => {
   const room = Math.ceil(Math.max((rl + fs * 0.55 - 100) * s, (rl - 100) * s + 8)) + 2;
   return { s, fs, t0, t1, rl, room };
 };
+const scoreTone = (s) => s >= 75 ? 'strong' : (s >= 50 ? 'possible' : 'weak');
 const ringSvg = (score, key, at, px) => {
   const h = React.createElement, { C, R, SW } = RING, g = ringGeo(px);
   const pt = (p, r) => { const a = (p / 100) * 2 * Math.PI - Math.PI / 2; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
-  const kids = [h('circle', { key: 'track', cx: C, cy: C, r: R, fill: 'none', stroke: 'var(--tl-accent-track)', strokeWidth: SW })];
+  const tone = score == null ? null : scoreTone(score);
+  const kids = [h('circle', { key: 'track', cx: C, cy: C, r: R, fill: 'none', stroke: tone ? `var(--tl-score-${tone}-track)` : 'var(--tl-accent-track)', strokeWidth: SW })];
   const shown = score == null ? 0 : (at == null ? score : score * at);
-  if (shown > 0) kids.push(h('circle', { key: 'fill-' + key, cx: C, cy: C, r: R, fill: 'none', stroke: 'var(--tl-accent-graphic)', strokeWidth: SW, strokeLinecap: 'round', pathLength: 100, strokeDasharray: '100 100', strokeDashoffset: 100 - shown, transform: `rotate(-90 ${C} ${C})`, style: { animation: at == null ? 'tl-ring-fill var(--tl-dur-ring) var(--tl-ease-out) both' : 'none' } }));
+  if (shown > 0) kids.push(h('circle', { key: 'fill-' + key, cx: C, cy: C, r: R, fill: 'none', stroke: `var(--tl-score-${tone}-arc)`, strokeWidth: SW, strokeLinecap: 'round', pathLength: 100, strokeDasharray: '100 100', strokeDashoffset: 100 - shown, transform: `rotate(-90 ${C} ${C})`, style: { animation: at == null ? 'tl-ring-fill var(--tl-dur-ring) var(--tl-ease-ring) both' : 'none' } }));
   [].forEach(p => {
     const [x1, y1] = pt(p, g.t0), [x2, y2] = pt(p, g.t1), [lx, ly] = pt(p, g.rl);
     kids.push(h('line', { key: 'tick' + p, x1, y1, x2, y2, stroke: 'var(--tl-ink-muted)', strokeWidth: 1.25, strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' }));
@@ -824,7 +826,8 @@ class Component extends DCLogic {
       skelCards: [sk('Years of experience', 'years', [{ h: 'auto', flex: '1 0 48px', rad: 'var(--tl-radius-xl)' }]), sk('AI summary', 'summary', [{ h: 'auto', flex: '1 0 96px', rad: 'var(--tl-radius-xl)' }]), sk('Strengths', 'strengths', bar('48px', 3)), sk('Gaps', 'gaps', bar('48px', 3)), sk('Interview focus areas', 'focus', bar('48px', 3))],
       ringSz: ringPx + 'px', ringRoom: '0', ringPull: '0', skelRingBd: Math.round(ringPx * 0.07) + 'px', numSize: mobile ? '34px' : '38px',
       ringSvg: ringSvg(ringMode === 'score' ? S.score : null, S.evalId || 'none', at, ringPx),
-      ringScore: ringMode === 'score', ringProc: ringMode === 'proc', ringFail: ringMode === 'fail', score: S.score,
+      scoreText: `var(--tl-score-${scoreTone(S.score || 0)}-text)`, scoreTrack: `var(--tl-score-${scoreTone(S.score || 0)}-track)`,
+      ringScore: ringMode === 'score', ringProc: ringMode === 'proc', ringFail: ringMode === 'fail', score: (at == null || S.score == null) ? S.score : Math.round(S.score * at),
       titleSize: mobile ? '22px' : '26px', fitIconSz: mobile ? '18px' : '22px',
       scPad: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)', scCols: 'auto minmax(0, max-content)', smCols: mobile ? 'auto minmax(0, 1fr)' : 'auto minmax(0, 1fr) auto', smAreas: mobile ? "'chip action' 'reason reason' 'notes notes' 'text text'" : "'chip reason action' 'notes notes notes' 'text text text'", reasonMt: mobile ? 'var(--tl-space-1)' : '0',
       scAreas: mobile ? "'ring head' 'info info'" : "'ring text'", textDisp: mobile ? 'contents' : 'flex',

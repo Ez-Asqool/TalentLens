@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <title>TalentLens — Role</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3.8">
 <style>
 html,body{margin:0;height:100%;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -201,7 +201,7 @@ class Component extends DCLogic {
   renderVals() {
     const S = this.state, P = this.props, dev = P.device || 'desktop', mobile = dev === 'mobile', desktop = dev === 'desktop';
     const full = S.count >= ROLE.max, status = !S.enabled ? 'paused' : (full ? 'full' : 'accepting');
-    const ST = { accepting: ['Accepting', 'inbox', 'var(--tl-success-tint)', 'var(--tl-success)'], paused: ['Paused', 'circle-pause', 'var(--tl-stone-tint)', 'var(--tl-fit-weak-fg)'], full: ['Full', 'users', 'var(--tl-brass-tint)', 'var(--tl-brass-text)'] }[status];
+    const ST = { accepting: ['Accepting', 'inbox', 'var(--tl-success-tint)', 'var(--tl-success)'], paused: ['Paused', 'circle-pause', 'var(--tl-stone-tint)', 'var(--tl-paused-fg)'], full: ['Full', 'users', 'var(--tl-brass-tint)', 'var(--tl-brass-text)'] }[status];
     const statusText = { accepting: 'Candidates can apply with this link.', paused: full ? 'Applications are turned off, and the maximum of 50 is reached. The link shows the closed page.' : 'Applications are turned off. The link shows the closed page.', full: 'The maximum of 50 applications is reached. The link shows the closed page. To accept more, raise the maximum in Edit.' }[status];
     const pct = S.count / ROLE.max, nearly = pct >= 0.9;
     const n = S.count, cand = n === 1 ? '1 candidate' : `${n} candidates`;

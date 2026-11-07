@@ -10,7 +10,7 @@
 <helmet>
 <meta name="design_doc_mode" content="canvas">
 <title>TalentLens — Candidates, details redesign (Peach &amp; Orange)</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3.8">
 <style>
 html,body{margin:0;background:var(--tl-surface-alt);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -142,7 +142,7 @@ class Component extends DCLogic {
           D('E7', 'Older criteria', 'Quiet note in the summary card', { ev: 'older', devices: DM }),
           D('E8', 'Truncated CV', 'Quiet note in the summary card', { ev: 'truncated', devices: DM }),
           D('E11', 'No gaps', 'Gaps card shows “No gaps identified”', { ev: 'noGaps', devices: DM }),
-          D('E1·ring', 'Ring fill · frame sequence', 'Same ring at 0 ms, about 250 ms and 900 ms. The number is the final value from the first frame.', { cells: [{ d: 'desktop', ringAt: 'zero', caption: '0 ms', h: '520px' }, { d: 'desktop', ringAt: 'half', caption: '~250 ms', h: '520px' }, { d: 'desktop', ringAt: 'final', caption: '900 ms', h: '520px' }] })
+          D('E1·ring', 'Ring fill · frame sequence', 'Same ring at 0 ms, about 500 ms and 2400 ms (--tl-dur-ring, --tl-ease-ring). The number counts up from 0 to the score with the arc, same duration and easing; the final value is announced once to assistive technology. Reduced motion: final value at once.', { cells: [{ d: 'desktop', ringAt: 'zero', caption: '0 ms', h: '520px' }, { d: 'desktop', ringAt: 'half', caption: '~500 ms', h: '520px' }, { d: 'desktop', ringAt: 'final', caption: '2400 ms', h: '520px' }] })
         ] },
       { anchor: 'cv', over: 'A · Tab 2 of 4', title: 'CV tab', desc: 'Desktop and tablet: one white card with the PDF | Extracted text pill switch, the file name, Open in new tab and Download, and the PDF on the peach well. Mobile: the file card with Open PDF, then the extracted text card.',
         rows: [

@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <title>TalentLens — Roles</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3.8">
 <style>
 html,body{margin:0;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -49,7 +49,7 @@ a:hover{color:var(--tl-accent-hover)}
     </div>
 
     <sc-if value="{{ showStats }}" hint-placeholder-val="{{ true }}">
-      <ul aria-label="Summary" style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:{{ statGap }}">
+      <ul aria-label="Summary" style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:{{ statCols }};gap:{{ statGap }}">
         <sc-for list="{{ stats }}" as="st" hint-placeholder-count="3">
           <li style="display:flex;flex-direction:{{ statDir }};align-items:{{ statAlign }};gap:{{ statInnerGap }};min-width:0;padding:{{ statPad }};background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:var(--tl-radius-card);box-shadow:var(--tl-shadow-card);opacity:{{ st.op }};transform:{{ st.tf }};transition:{{ st.tr }}">
             <sc-if value="{{ isLoaded }}" hint-placeholder-val="{{ true }}">
@@ -227,7 +227,7 @@ class Component extends DCLogic {
     const enter = (d) => ({ op: s ? 1 : 0, tf: s ? 'translateY(0)' : 'translateY(var(--tl-rise))', tr: s ? `opacity 280ms var(--tl-ease-out) ${d}ms, transform 280ms var(--tl-ease-out) ${d}ms` : 'none' });
     const ST = {
       accepting: { word: 'Accepting', icon: 'inbox', bg: 'var(--tl-success-tint)', fg: 'var(--tl-success)' },
-      disabled: { word: 'Paused', icon: 'circle-pause', bg: 'var(--tl-stone-tint)', fg: 'var(--tl-fit-weak-fg)' },
+      disabled: { word: 'Paused', icon: 'circle-pause', bg: 'var(--tl-stone-tint)', fg: 'var(--tl-paused-fg)' },
       full: { word: 'Full', icon: 'users', bg: 'var(--tl-brass-tint)', fg: 'var(--tl-brass-text)' }
     };
     const mono = t => t.replace(/[^A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
@@ -251,8 +251,9 @@ class Component extends DCLogic {
     const totalApps = roles.reduce((a, r) => a + r.count, 0);
     const stats = [
       { label: 'Accepting roles', value: String(accepting.length), suffix: '', icon: ICON('inbox'), bg: 'var(--tl-success-tint)', fg: 'var(--tl-success)' },
-      { label: 'Paused roles', value: String(paused.length), suffix: '', icon: ICON('circle-pause'), bg: 'var(--tl-stone-tint)', fg: 'var(--tl-fit-weak-fg)' },
-      { label: 'Candidates', value: String(totalApps), suffix: '', icon: ICON('users'), bg: 'var(--tl-accent-tint)', fg: 'var(--tl-accent)' }
+      { label: 'Paused roles', value: String(paused.length), suffix: '', icon: ICON('circle-pause'), bg: 'var(--tl-stone-tint)', fg: 'var(--tl-paused-fg)' },
+      { label: 'Full roles', value: String(roles.filter(r => r.status === 'full').length), suffix: '', icon: ICON('users'), bg: 'var(--tl-brass-tint)', fg: 'var(--tl-brass-text)' },
+      { label: 'Candidates', value: String(totalApps), suffix: '', icon: ICON('file-user'), bg: 'var(--tl-accent-tint)', fg: 'var(--tl-accent)' }
     ].map((x, i) => ({ ...x, ...enter(i * 35) }));
     const steps = [['1', 'Create a role', 'briefcase', 'var(--tl-accent-tint)', 'var(--tl-accent)'], ['2', 'Share the link', 'link', 'var(--tl-brass-tint)', 'var(--tl-brass-text)'], ['3', 'Get AI evaluations', 'sparkles', 'var(--tl-success-tint)', 'var(--tl-success)']]
       .map(([n, label, ic, bg, fg], i) => ({ n, label, icon: ICON(ic), bg, fg, ...enter(120 + i * 60) }));
@@ -279,8 +280,9 @@ class Component extends DCLogic {
       usageTicks: Array.from({ length: MAX }, (_, i) => ({ bg: i < used ? 'var(--tl-accent-graphic)' : 'var(--tl-seg-track)' })),
       isLoaded: view === 'loaded' || view === 'max', isLoading: view === 'loading', isEmpty: view === 'empty', isError: view === 'error',
       showStats: view === 'loaded' || view === 'max' || view === 'loading', stats,
+      statCols: isDesktop ? 'repeat(4,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))',
       statGap: isMobile ? '8px' : (isDesktop ? '20px' : '16px'), statDir: isMobile ? 'column' : 'row', statAlign: isMobile ? 'flex-start' : 'center',
-      statInnerGap: isMobile ? '10px' : '16px', statPad: isMobile ? '14px 12px' : (isDesktop ? '20px 24px' : '18px 18px'),
+      statInnerGap: isMobile ? '10px' : '16px', statPad: isMobile ? '14px 12px' : (isDesktop ? '20px' : '18px 18px'),
       tileS: isMobile ? '32px' : '44px', statNumSize: isMobile ? '24px' : '32px', statNumLh: isMobile ? '28px' : '36px',
       statLabelSize: isMobile ? '12px' : 'var(--tl-small-size)', statLabelLh: isMobile ? '16px' : 'var(--tl-small-lh)',
       showTable: !isMobile && (view === 'loaded' || view === 'max' || view === 'loading'),
@@ -296,7 +298,7 @@ class Component extends DCLogic {
       retry: () => { this.setView('loading'); clearTimeout(this.retryT); this.retryT = setTimeout(() => this.setView('loaded'), 1400); },
       toastL: isMobile ? '20px' : 'auto',
       toast: { title: T ? T.title : '', body: T ? T.body : '',
-        bg: ok ? 'var(--tl-success-tint)' : (T && T.kind === 'full' ? 'var(--tl-brass-tint)' : (T && T.kind === 'paused' ? 'var(--tl-stone-tint)' : 'var(--tl-surface-alt)')), fg: ok ? 'var(--tl-success)' : (T && T.kind === 'full' ? 'var(--tl-brass-text)' : (T && T.kind === 'paused' ? 'var(--tl-fit-weak-fg)' : 'var(--tl-ink-muted)')), icon: ICON(ok ? 'check' : (T && T.kind === 'full' ? 'users' : (T && T.kind === 'paused' ? 'circle-pause' : 'arrow-right'))),
+        bg: ok ? 'var(--tl-success-tint)' : (T && T.kind === 'full' ? 'var(--tl-brass-tint)' : (T && T.kind === 'paused' ? 'var(--tl-stone-tint)' : 'var(--tl-surface-alt)')), fg: ok ? 'var(--tl-success)' : (T && T.kind === 'full' ? 'var(--tl-brass-text)' : (T && T.kind === 'paused' ? 'var(--tl-paused-fg)' : 'var(--tl-ink-muted)')), icon: ICON(ok ? 'check' : (T && T.kind === 'full' ? 'users' : (T && T.kind === 'paused' ? 'circle-pause' : 'arrow-right'))),
         font: T && (T.kind === 'paused' || T.kind === 'full') ? 'var(--tl-font-sans)' : 'var(--tl-font-mono)', size: T && (T.kind === 'paused' || T.kind === 'full') ? 'var(--tl-small-size)' : 'var(--tl-caption-size)',
         op: S.toastShown ? 1 : 0, tf: S.toastShown ? 'translateY(0)' : 'translateY(var(--tl-rise))',
         tr: S.toastShown ? 'opacity 280ms var(--tl-ease-out), transform 280ms var(--tl-ease-out)' : 'opacity 200ms var(--tl-ease-snappy), transform 200ms var(--tl-ease-snappy)' }

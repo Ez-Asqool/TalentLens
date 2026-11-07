@@ -40,7 +40,9 @@
 /* Processing pulse — the only one */
 .tl-pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tl-accent); animation: tl-pulse var(--tl-dur-pulse, 1600ms) var(--tl-ease-snappy) infinite; }
 /* Score ring fill: key the fill circle by evaluation id so it plays once per evaluation */
-.tl-ring-fill { animation: tl-ring-fill var(--tl-dur-ring, 2400ms) var(--tl-ease-out) both; }
+.tl-ring-fill { animation: tl-ring-fill var(--tl-dur-ring, 2400ms) var(--tl-ease-ring, cubic-bezier(0.33, 1, 0.68, 1)) both; }
+/* The number inside the ring counts up 0 → score over the same duration and easing (JS, rounded integers, tabular figures).
+   The final value is announced once to assistive tech; the counting digits are aria-hidden. Reduced motion: final value at once. */
 /* Tab panel entrance (only after the user switches tabs) */
 .tl-panel-in { animation: tl-panel-in var(--tl-dur-dropdown, 200ms) var(--tl-ease-out) both; }
 
