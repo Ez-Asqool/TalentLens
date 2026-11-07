@@ -228,8 +228,18 @@ describe("the comparison popup from the version page (S7-B5 to S7-B12)", () => {
     expect(compareApi.getComparison).toHaveBeenCalledWith("role-1", 2, picked.map((row) => row.candidateId));
     const region = await within(dialog).findByRole("region", { name: "Comparison" });
     const headings = within(region).getAllByRole("heading", { level: 3 });
+    // Equal sample scores: the selection order stays (S7-B21).
     expect(headings.map((heading) => heading.textContent)).toEqual(picked.map((row) => row.name));
-    expect(within(dialog).getByText("Senior Backend Engineer · Criteria version 2")).toBeTruthy();
+    expect(within(dialog).getByText("Senior Backend Engineer · Criteria version 2 · Highest score first")).toBeTruthy();
+  });
+
+  it("compares the years with the minimum of the version the page shows (S7-B22)", async () => {
+    const { dialog } = await openWith(rows.slice(0, MIN_COMPARE_CANDIDATES));
+    await within(dialog).findByRole("region", { name: "Comparison" });
+
+    const minimum = versionDetail().minimumYears;
+    expect(minimum).not.toBeNull();
+    expect(within(dialog).getAllByText(`, min ${minimum}`)).toHaveLength(MIN_COMPARE_CANDIDATES);
   });
 
   it("closes with Escape, returns focus to Compare, and keeps the selection (S7-AC11)", async () => {

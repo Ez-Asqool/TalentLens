@@ -1,4 +1,5 @@
 import { MAX_COMPARE_CANDIDATES, MIN_COMPARE_CANDIDATES } from "@/lib/constants";
+import { yearsText } from "@/lib/countText";
 
 // The copy of Spec 7 (docs/design/Compare Screens.dc.html, "Copy"). Every number comes from the
 // constants, never typed in.
@@ -39,16 +40,93 @@ export function openEvaluationLabel(name: string, email: string): string {
   return `Open evaluation of ${name} (${email}), opens in a new tab`;
 }
 
+// The order of the cards, said in the subtitle, the caption, the announcement, and the strip
+// (S7-B21, D-78).
+export const SCORE_ORDER_TEXT = "Highest score first";
+export const STRIP_LABEL = "Candidates by score, highest first";
+export const TOP_MATCH = "Top match";
+export const NO_STRENGTHS = "No strengths identified";
+export const NO_SUMMARY = "No summary";
+export const NO_INTERVIEW_FOCUS = "No interview focus areas";
+export const SHOW_FEWER = "Show fewer";
+
 export function comparisonCaption(count: number, versionNumber: number): string {
-  return `Evaluations of ${count} candidates with criteria version ${versionNumber}, in the order they were selected`;
+  return `Evaluations of ${count} candidates with criteria version ${versionNumber}, ordered by score, highest first`;
 }
 
-// The name of a phone candidate button (S7-B20): the first name; when two selected candidates
-// share it, "First L." with the last name's initial; when that is still shared, the part of the
-// email before "@" as well, shown muted in the button.
-export type CandidateButtonName = { first: string; emailName: string | null };
-
 type NamedCandidate = { name: string; email: string };
+
+// A candidate's name for screen readers: the card, its Details button, and its strip item. The
+// email is added when another compared candidate has the same name (S7-E7).
+export function candidateLabel(candidate: NamedCandidate, candidates: NamedCandidate[]): string {
+  const isNameShared = candidates.filter((other) => other.name === candidate.name).length > 1;
+  return isNameShared ? `${candidate.name} (${candidate.email})` : candidate.name;
+}
+
+// A card's description for screen readers (S7-B21).
+export function rankText(rank: number, count: number, isTopMatch: boolean): string {
+  return `Rank ${rank} of ${count}${isTopMatch ? ", top match" : ""}`;
+}
+
+// A strip item's name (S7-B23): the ring's own name after the candidate's.
+export function stripItemLabel(name: string, ringName: string, isTopMatch: boolean): string {
+  return `${name}: ${ringName}${isTopMatch ? ", top match" : ""}`;
+}
+
+export function showAllText(count: number): string {
+  return `Show all ${count}`;
+}
+
+export function detailsButtonText(isOpen: boolean): string {
+  return isOpen ? "Hide details" : "Show details";
+}
+
+// The button's name keeps its visible words and adds the candidate (S7-B22).
+export function detailsButtonLabel(isOpen: boolean, name: string): string {
+  return `${detailsButtonText(isOpen)} for ${name}`;
+}
+
+// The Experience row (S7-B22, S7-AC25): the estimate against the version's minimum. "noMinimum"
+// has no icon; the other states each have their own.
+export type ExperienceStatus = "met" | "notMet" | "notEstimated" | "noMinimum";
+
+export type ExperienceText = {
+  status: ExperienceStatus;
+  // "8 yrs" or "Not estimated".
+  value: string;
+  // ", min 5" or " · no minimum", shown muted after the value.
+  minimum: string;
+  // The whole row for screen readers; the visible parts are hidden from them.
+  spoken: string;
+};
+
+function experienceStatus(years: number | null, minimumYears: number | null): ExperienceStatus {
+  if (minimumYears === null) return "noMinimum";
+  if (years === null) return "notEstimated";
+  return years >= minimumYears ? "met" : "notMet";
+}
+
+function spokenExperience(years: number | null, minimumYears: number | null, status: ExperienceStatus): string {
+  const estimate = years === null ? "not estimated" : `${yearsText(years)}, AI estimate`;
+  if (minimumYears === null) return `Experience: ${estimate}, no minimum`;
+  const minimum = `role minimum ${yearsText(minimumYears)}`;
+  if (status === "notEstimated") return `Experience: ${estimate}, ${minimum}`;
+  return `Experience: ${estimate}, ${minimum}, ${status === "met" ? "meets the minimum" : "below the minimum"}`;
+}
+
+export function experienceText(years: number | null, minimumYears: number | null): ExperienceText {
+  const status = experienceStatus(years, minimumYears);
+  return {
+    status,
+    value: years === null ? NOT_ESTIMATED : `${years} yrs`,
+    minimum: minimumYears === null ? " · no minimum" : `, min ${minimumYears}`,
+    spoken: spokenExperience(years, minimumYears, status),
+  };
+}
+
+// The visible name of a score strip item (S7-B20): the first name; when two selected candidates
+// share it, "First L." with the last name's initial; when that is still shared, the part of the
+// email before "@" as well.
 
 function words(name: string): string[] {
   return name.trim().split(/\s+/).filter((word) => word !== "");
@@ -64,7 +142,7 @@ function withLastInitial(name: string): string {
   return initial === "" ? firstName(name) : `${firstName(name)} ${initial.toUpperCase()}.`;
 }
 
-export function candidateButtonNames(candidates: NamedCandidate[]): CandidateButtonName[] {
+export function stripNames(candidates: NamedCandidate[]): string[] {
   const shortNames = candidates.map((candidate) => {
     const first = firstName(candidate.name);
     const isShared = candidates.filter((other) => firstName(other.name) === first).length > 1;
@@ -72,10 +150,10 @@ export function candidateButtonNames(candidates: NamedCandidate[]): CandidateBut
   });
   return candidates.map((candidate, index) => {
     const isStillShared = shortNames.filter((name) => name === shortNames[index]).length > 1;
-    return { first: shortNames[index], emailName: isStillShared ? candidate.email.split("@")[0] : null };
+    return isStillShared ? `${shortNames[index]} · ${candidate.email.split("@")[0]}` : shortNames[index];
   });
 }
 
 export function loadedAnnouncement(count: number): string {
-  return `Comparison of ${count} candidates loaded.`;
+  return `Comparison of ${count} candidates loaded, highest score first.`;
 }

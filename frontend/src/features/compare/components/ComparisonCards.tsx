@@ -1,115 +1,199 @@
+"use client";
+
 import {
+  Award,
   Briefcase,
   CalendarClock,
   Check,
+  ChevronDown,
+  CircleCheck,
   CircleMinus,
   CirclePlus,
+  CircleQuestionMark,
+  CircleX,
   ExternalLink,
-  Gauge,
+  List,
   MessageCircleQuestionMark,
   RotateCcwClock,
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { FitLabel } from "@/components/FitLabel";
 import { ScoreRing } from "@/components/ScoreRing";
-import { yearsText } from "@/lib/countText";
+import { COMPARE_STRENGTHS_VISIBLE } from "@/lib/constants";
 import { formatDateTime } from "@/lib/dates";
-import { initialsOf } from "@/lib/initials";
-import { NOT_ESTIMATED, NO_GAPS, newerEvaluationText, openEvaluationLabel } from "../copy";
+import {
+  NO_GAPS,
+  NO_INTERVIEW_FOCUS,
+  NO_STRENGTHS,
+  NO_SUMMARY,
+  SHOW_FEWER,
+  TOP_MATCH,
+  candidateLabel,
+  detailsButtonLabel,
+  detailsButtonText,
+  experienceText,
+  newerEvaluationText,
+  openEvaluationLabel,
+  rankText,
+  showAllText,
+  type ExperienceStatus,
+} from "../copy";
+import { gapParts } from "../gapParts";
+import type { RankedColumn } from "../ordering";
 import type { ComparisonColumn } from "../types";
 import styles from "./Comparison.module.css";
 
+// The ids a card's parts are found by: the strip scrolls to the card and focuses its name (S7-B23).
+export function cardElementId(idPrefix: string, candidateId: string): string {
+  return `${idPrefix}-card-${candidateId}`;
+}
+
+export function cardNameId(idPrefix: string, candidateId: string): string {
+  return `${idPrefix}-name-${candidateId}`;
+}
+
+// The row-label column of the desktop grid, in the rows' order (S7-B19).
+const ROW_LABELS: { label: string; icon: LucideIcon }[] = [
+  { label: "Experience", icon: Briefcase },
+  { label: "Gaps", icon: CircleMinus },
+  { label: "Strengths", icon: CirclePlus },
+  { label: "Details", icon: List },
+];
+
 type ComparisonCardsProps = {
-  // The cards to show, in selection order (S7-B6): all of them, or the chosen one on phone (S7-B20).
-  columns: ComparisonColumn[];
-  // Every column of the comparison, so two cards with the same name are told apart (S7-E7).
-  allColumns: ComparisonColumn[];
+  // The cards in score order (S7-B21).
+  rankedColumns: RankedColumn[];
+  // The version's minimum years, null when it has none (S7-B22).
+  minimumYears: number | null;
+  idPrefix: string;
   evaluationHref: (candidateId: string, evaluationId: string) => string;
 };
 
-// One card per candidate on one shared row grid, so the same part of every card lines up (S7-B19,
-// D-76). Every card has the same styles, with no rank, sort, or highlight, and every ring the same
-// colour (S7-B8, S7-AC23). Every text is React text, never HTML (S7-AC15).
-export function ComparisonCards({ columns, allColumns, evaluationHref }: ComparisonCardsProps) {
-  // The grid's columns and minimum width depend on the number of cards (Comparison.module.css).
-  const columnCount = { "--compare-columns": columns.length } as CSSProperties;
+// One card per candidate on one shared row grid with a sticky row-label column on desktop, so the
+// same part of every card lines up; on tablet and phone the cards stack, each with its own labels
+// (S7-B12, S7-B19). Every text is React text, never HTML (S7-AC15).
+export function ComparisonCards({ rankedColumns, minimumYears, idPrefix, evaluationHref }: ComparisonCardsProps) {
+  const columns = rankedColumns.map((ranked) => ranked.column);
   return (
-    <div className={styles.cards} style={columnCount}>
-      {columns.map((column) => (
+    <div className={styles.cards}>
+      <RowLabels />
+      {rankedColumns.map((ranked, index) => (
         <CandidateCard
-          key={column.candidateId}
-          column={column}
-          groupLabel={groupLabel(column, allColumns)}
-          href={evaluationHref(column.candidateId, column.evaluationId)}
+          key={ranked.column.candidateId}
+          ranked={ranked}
+          count={rankedColumns.length}
+          staggerIndex={index}
+          label={candidateLabel(ranked.column, columns)}
+          minimumYears={minimumYears}
+          idPrefix={idPrefix}
+          href={evaluationHref(ranked.column.candidateId, ranked.column.evaluationId)}
         />
       ))}
     </div>
   );
 }
 
-// The card's name for screen readers; the email is added when another card has the same name.
-function groupLabel(column: ComparisonColumn, allColumns: ComparisonColumn[]): string {
-  const isNameShared = allColumns.filter((other) => other.name === column.name).length > 1;
-  return isNameShared ? `${column.name} (${column.email})` : column.name;
+// Hidden from screen readers: every row names itself inside the card.
+function RowLabels() {
+  return (
+    <div aria-hidden="true" className={styles.rowLabels}>
+      <span className={styles.rowLabelsCorner} />
+      {ROW_LABELS.map(({ label, icon: Icon }) => (
+        <span key={label} className={styles.rowLabelCell}>
+          <Icon size={14} className={styles.labelIcon} />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
 }
 
-type CandidateCardProps = { column: ComparisonColumn; groupLabel: string; href: string };
+type CandidateCardProps = {
+  ranked: RankedColumn;
+  count: number;
+  staggerIndex: number;
+  label: string;
+  minimumYears: number | null;
+  idPrefix: string;
+  href: string;
+};
 
-// The parts in the order of S7-B19; each is one row of the shared grid.
-function CandidateCard({ column, groupLabel, href }: CandidateCardProps) {
+// The top cards have the accent edge and the badge; the badge is hidden from screen readers,
+// because the description says "top match" (S7-B19, S7-B21).
+function CandidateCard({ ranked, count, staggerIndex, label, minimumYears, idPrefix, href }: CandidateCardProps) {
+  const { column, rank, isTopMatch } = ranked;
+  const descriptionId = `${cardElementId(idPrefix, column.candidateId)}-rank`;
   return (
-    <article role="group" aria-label={groupLabel} className={styles.card}>
-      <CardHead column={column} href={href} />
-      <FitScore column={column} />
-      <Part label="Years of experience" icon={Briefcase}>
-        <Years years={column.estimatedYears} />
-      </Part>
-      <Part label="Evaluated" icon={CalendarClock}>
-        <span className={styles.date}>{formatDateTime(column.evaluatedAt)}</span>
-      </Part>
-      <Part label="Summary" icon={Sparkles} isIconAccent>
-        <p className={styles.summary}>{column.summary}</p>
-      </Part>
-      <Part label="Strengths" icon={CirclePlus} isList>
-        <ItemList items={column.strengths} marker="strength" />
-      </Part>
-      <Part label="Gaps" icon={CircleMinus} isList>
+    <article
+      id={cardElementId(idPrefix, column.candidateId)}
+      role="group"
+      aria-label={label}
+      aria-describedby={descriptionId}
+      className={`${styles.card} ${isTopMatch ? styles.topMatch : ""}`}
+    >
+      {isTopMatch && (
+        <span aria-hidden="true" className={styles.topBadge}>
+          <Award size={12} />
+          {TOP_MATCH}
+        </span>
+      )}
+      <span id={descriptionId} className="visually-hidden">
+        {rankText(rank, count, isTopMatch)}
+      </span>
+      <CardHead column={column} nameId={cardNameId(idPrefix, column.candidateId)} staggerIndex={staggerIndex} href={href} />
+      <Row label="Experience">
+        <Experience years={column.estimatedYears} minimumYears={minimumYears} />
+      </Row>
+      <Row label="Gaps">
         <Gaps gaps={column.gaps} />
-      </Part>
-      <Part label="Interview focus areas" icon={MessageCircleQuestionMark} isList isLast>
-        <ItemList items={column.interviewFocus} marker="focus" />
-      </Part>
+      </Row>
+      <Row label="Strengths">
+        <Strengths strengths={column.strengths} listId={`${cardElementId(idPrefix, column.candidateId)}-strengths`} />
+      </Row>
+      <Details column={column} label={label} panelId={`${cardElementId(idPrefix, column.candidateId)}-details`} />
     </article>
   );
 }
 
-// Name and email tell two candidates with the same name apart (S7-E7). The link opens the full
-// evaluation in a new tab, so the popup, the list, and the selection stay (S7-B14). The head stays
-// in view while the cards scroll down (design).
-function CardHead({ column, href }: { column: ComparisonColumn; href: string }) {
+type CardHeadProps = { column: ComparisonColumn; nameId: string; staggerIndex: number; href: string };
+
+// The ring, the name, and the email sit at the same place in every card (S7-B19). The ring plays
+// on every open, one column after the other (S7-B24). The name can take focus for the strip
+// (S7-B23). The link opens the full evaluation in a new tab (S7-B14).
+function CardHead({ column, nameId, staggerIndex, href }: CardHeadProps) {
   return (
     <div className={styles.cardHead}>
       <div className={styles.who}>
-        <span aria-hidden="true" className={styles.monogram}>
-          {initialsOf(column.name)}
-        </span>
+        <ScoreRing
+          score={column.score}
+          fit={column.fitLabel}
+          evaluationId={column.evaluationId}
+          size="small"
+          replay
+          staggerIndex={staggerIndex}
+        />
         <span className={styles.identity}>
-          <h3 className={styles.name}>{column.name}</h3>
+          <h3 id={nameId} tabIndex={-1} className={styles.name}>
+            {column.name}
+          </h3>
           <span className={styles.email}>{column.email}</span>
         </span>
       </div>
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={openEvaluationLabel(column.name, column.email)}
-        className={styles.openLink}
-      >
-        Open evaluation
-        <ExternalLink aria-hidden="true" size={12} />
-      </a>
+      <div className={styles.headActions}>
+        <FitLabel fit={column.fitLabel} />
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={openEvaluationLabel(column.name, column.email)}
+          className={styles.openLink}
+        >
+          Open evaluation
+          <ExternalLink aria-hidden="true" size={12} />
+        </a>
+      </div>
       {column.newerVersion !== null && (
         <span className={styles.newerNote}>
           <RotateCcwClock aria-hidden="true" size={12} className={styles.noteIcon} />
@@ -120,82 +204,191 @@ function CardHead({ column, href }: { column: ComparisonColumn; href: string }) 
   );
 }
 
-// The ring already reads "Score N out of 100, fit label", so the visible label is hidden from
-// screen readers and the score is read once.
-function FitScore({ column }: { column: ComparisonColumn }) {
+// The label is shown inside the card on tablet and phone; on desktop the row-label column shows it.
+function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className={styles.scoreRow}>
-      <ScoreRing score={column.score} fit={column.fitLabel} evaluationId={column.evaluationId} size="small" />
-      <div className={styles.scoreSide}>
-        <span aria-hidden="true" className={styles.partLabel}>
-          <Gauge size={14} className={styles.labelIcon} />
-          Fit score
-        </span>
-        <FitLabel fit={column.fitLabel} />
-      </div>
-    </div>
-  );
-}
-
-type PartProps = {
-  label: string;
-  icon: LucideIcon;
-  isIconAccent?: boolean;
-  isList?: boolean;
-  isLast?: boolean;
-  children: ReactNode;
-};
-
-function Part({ label, icon: Icon, isIconAccent = false, isList = false, isLast = false, children }: PartProps) {
-  const className = [styles.part, isList ? styles.listPart : "", isLast ? styles.lastPart : ""].join(" ");
-  return (
-    <div className={className}>
-      <span className={styles.partLabel}>
-        <Icon aria-hidden="true" size={14} className={isIconAccent ? styles.accent : styles.labelIcon} />
+    <div className={styles.row}>
+      <span aria-hidden="true" className={styles.rowLabel}>
         {label}
       </span>
-      {children}
+      <div className={styles.rowBody}>{children}</div>
     </div>
   );
 }
 
-// Years are an AI estimate wherever shown (S7-B6); "Not estimated" when empty (S7-E10).
-function Years({ years }: { years: number | null }) {
-  if (years === null) return <span className={styles.notEstimated}>{NOT_ESTIMATED}</span>;
+const EXPERIENCE_ICONS: Record<ExperienceStatus, LucideIcon | null> = {
+  met: CircleCheck,
+  notMet: CircleX,
+  notEstimated: CircleQuestionMark,
+  noMinimum: null,
+};
+
+// The estimate against the version's minimum (S7-B22): the icon and the text differ by state, so
+// the state never rests on colour alone (NFR-24). Screen readers hear one sentence.
+function Experience({ years, minimumYears }: { years: number | null; minimumYears: number | null }) {
+  const text = experienceText(years, minimumYears);
+  const Icon = EXPERIENCE_ICONS[text.status];
   return (
-    <span className={styles.years}>
-      <span className={styles.yearsValue}>{yearsText(years)}</span>
-      <span className={styles.aiTag}>
-        <Sparkles aria-hidden="true" size={11} />
-        AI estimate
+    <div className={styles.experience}>
+      <span className="visually-hidden">{text.spoken}</span>
+      {Icon && <Icon aria-hidden="true" size={16} className={`${styles.experienceIcon} ${styles[text.status]}`} />}
+      <span aria-hidden="true" className={styles.experienceText}>
+        <span className={years === null ? styles.notEstimated : styles.experienceValue}>{text.value}</span>
+        <span className={styles.experienceMinimum}>{text.minimum}</span>
       </span>
-    </span>
+      {years !== null && (
+        <span aria-hidden="true" className={styles.aiTag}>
+          <Sparkles size={11} />
+          AI estimate
+        </span>
+      )}
+    </div>
   );
 }
 
-// "No gaps identified" when the list is empty (S7-E9).
+// A short subject becomes a chip with the rest below it; the hidden ": " lets screen readers read
+// the gap whole (S7-B22). "No gaps identified" when the list is empty (S7-E9).
 function Gaps({ gaps }: { gaps: string[] }) {
   if (gaps.length === 0) {
     return (
-      <p className={styles.noGaps}>
+      <p className={styles.emptyText}>
         <Check aria-hidden="true" size={14} />
         {NO_GAPS}
       </p>
     );
   }
-  return <ItemList items={gaps} marker="gap" />;
+  return (
+    <ul aria-label="Gaps" className={styles.gaps}>
+      {gaps.map((gap, index) => {
+        const { subject, detail } = gapParts(gap);
+        return (
+          <li key={index} className={styles.gap}>
+            {subject === null ? (
+              <span className={styles.item}>
+                <Marker kind="gapMarker" />
+                <span className={styles.itemText}>{detail}</span>
+              </span>
+            ) : (
+              <>
+                <span className={styles.subjectChip}>
+                  {subject}
+                  <span className="visually-hidden">: </span>
+                </span>
+                <span className={styles.gapDetail}>{detail}</span>
+              </>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
-type Marker = "strength" | "gap" | "focus";
-
-function ItemList({ items, marker }: { items: string[]; marker: Marker }) {
+// The first COMPARE_STRENGTHS_VISIBLE strengths, then "Show all N" and "Show fewer" (S7-B22).
+function Strengths({ strengths, listId }: { strengths: string[]; listId: string }) {
+  const [isShowingAll, setIsShowingAll] = useState(false);
+  if (strengths.length === 0) return <p className={styles.emptyText}>{NO_STRENGTHS}</p>;
+  const hasMore = strengths.length > COMPARE_STRENGTHS_VISIBLE;
+  const shown = isShowingAll ? strengths : strengths.slice(0, COMPARE_STRENGTHS_VISIBLE);
   return (
-    <ul className={styles.items}>
+    <div className={styles.strengths}>
+      <ItemList id={listId} label="Strengths" items={shown} marker="strengthMarker" />
+      {hasMore && (
+        <button
+          type="button"
+          aria-expanded={isShowingAll}
+          aria-controls={listId}
+          onClick={() => setIsShowingAll((current) => !current)}
+          className={styles.moreButton}
+        >
+          {isShowingAll ? SHOW_FEWER : showAllText(strengths.length)}
+          <ChevronDown aria-hidden="true" size={14} className={`${styles.chevron} ${isShowingAll ? styles.chevronOpen : ""}`} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+type DetailsProps = { column: ComparisonColumn; label: string; panelId: string };
+
+// Closed by default, one per card (S7-B22). The panel's height opens as grid-template-rows, a
+// named motion exception (NFR-28) that reduced motion makes instant (tokens.css); closed, it is
+// hidden from screen readers and from Tab by its visibility.
+function Details({ column, label, panelId }: DetailsProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <div className={styles.details}>
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        aria-label={detailsButtonLabel(isOpen, label)}
+        onClick={() => setIsOpen((current) => !current)}
+        className={styles.detailsButton}
+      >
+        {detailsButtonText(isOpen)}
+        <ChevronDown aria-hidden="true" size={16} className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`} />
+      </button>
+      <div id={panelId} data-open={isOpen || undefined} className={styles.detailsPanel}>
+        <div className={styles.detailsClip}>
+          <div className={styles.detailsBody}>
+            <DetailsPart title="Summary" icon={Sparkles} isIconAccent>
+              {column.summary === "" ? (
+                <p className={styles.emptyText}>{NO_SUMMARY}</p>
+              ) : (
+                <p className={styles.summary}>{column.summary}</p>
+              )}
+            </DetailsPart>
+            <DetailsPart title="Interview focus areas" icon={MessageCircleQuestionMark}>
+              {column.interviewFocus.length === 0 ? (
+                <p className={styles.emptyText}>{NO_INTERVIEW_FOCUS}</p>
+              ) : (
+                <ItemList items={column.interviewFocus} marker="focusMarker" />
+              )}
+            </DetailsPart>
+            <DetailsPart title="Evaluated" icon={CalendarClock}>
+              <p className={styles.date}>{formatDateTime(column.evaluatedAt)}</p>
+            </DetailsPart>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type DetailsPartProps = { title: string; icon: LucideIcon; isIconAccent?: boolean; children: ReactNode };
+
+function DetailsPart({ title, icon: Icon, isIconAccent = false, children }: DetailsPartProps) {
+  return (
+    <div className={styles.detailsPart}>
+      <h4 className={styles.detailsTitle}>
+        <Icon aria-hidden="true" size={14} className={isIconAccent ? styles.accent : styles.labelIcon} />
+        {title}
+      </h4>
+      {children}
+    </div>
+  );
+}
+
+type MarkerKind = "strengthMarker" | "gapMarker" | "focusMarker";
+
+// The markers differ by shape as well as colour (NFR-24).
+function Marker({ kind }: { kind: MarkerKind }) {
+  return (
+    <span aria-hidden="true" className={styles.markerBox}>
+      <span className={`${styles.marker} ${styles[kind]}`} />
+    </span>
+  );
+}
+
+type ItemListProps = { id?: string; label?: string; items: string[]; marker: MarkerKind };
+
+function ItemList({ id, label, items, marker }: ItemListProps) {
+  return (
+    <ul id={id} aria-label={label} className={styles.items}>
       {items.map((item, index) => (
         <li key={index} className={styles.item}>
-          <span aria-hidden="true" className={styles.markerBox}>
-            <span className={`${styles.marker} ${styles[marker]}`} />
-          </span>
+          <Marker kind={marker} />
           <span className={styles.itemText}>{item}</span>
         </li>
       ))}

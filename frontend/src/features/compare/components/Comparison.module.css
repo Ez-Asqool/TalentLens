@@ -1,17 +1,13 @@
-/* The comparison popup as column cards (docs/design/Comparison Dialog.dc.html, D-76). Desktop
-   from 960px, tablet from 600px, mobile below (full screen, components/Dialog wide). The cards
-   keep --tl-compare-card-min, so four scroll sideways at 834; on phone one card is shown. */
+/* The comparison popup (docs/design/Comparison Dialog.dc.html, D-78). Desktop from 960px: the cards
+   side by side on one row grid with a sticky row-label column. Tablet from 600px and mobile below
+   (full screen, components/Dialog wide): the score strip, then the cards stacked, with no
+   horizontal scroll (S7-B12). */
 
 .header,
 .removed,
-.candidateButtons,
 .aiNotice,
-.scrollArea {
+.body {
   --compare-pad-x: var(--tl-space-3);
-}
-
-.scrollArea {
-  --compare-body-pad-x: var(--tl-space-3);
 }
 
 /* ── Header ─────────────────────────────────── */
@@ -71,62 +67,8 @@
   color: var(--tl-ink-muted);
 }
 
-/* ── Phone candidate buttons (S7-B20) ───────── */
-.candidateButtons {
-  flex: none;
-  display: flex;
-  gap: var(--tl-space-1);
-  overflow-x: auto;
-  padding: var(--tl-space-1_5) var(--compare-pad-x);
-  background: var(--tl-surface);
-  border-bottom: 1px solid var(--tl-card-edge);
-}
-
-.candidateButton {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--tl-space-1);
-  min-height: var(--tl-control-h-md);
-  padding: 0 var(--tl-space-1_75) 0 var(--tl-space-1);
-  border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-pill);
-  background: var(--tl-surface);
-  color: var(--tl-ink);
-  font-family: var(--tl-font-sans);
-  font-size: var(--tl-small-size);
-  font-weight: var(--tl-h4-weight);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.candidateButton[aria-pressed="true"] {
-  border-color: var(--tl-accent);
-  background: var(--tl-accent-tint);
-}
-
-.buttonMonogram {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--tl-chip-remove-w);
-  height: var(--tl-chip-remove-w);
-  border-radius: var(--tl-radius-lg);
-  background: var(--tl-accent);
-  color: var(--tl-text-on-accent);
-  font-size: var(--tl-overline-size);
-  font-weight: var(--tl-h4-weight);
-  letter-spacing: var(--tl-monogram-track);
-}
-
-.buttonEmailName {
-  font-weight: var(--tl-body-weight);
-  color: var(--tl-ink-muted);
-}
-
-/* ── Scroll area and the card grid ──────────── */
-/* The only part that scrolls, in both directions; long content is shown in full (S7-E6). */
+/* ── Scroll area ────────────────────────────── */
+/* The only part that scrolls; long content is shown in full (S7-E6). */
 .scrollArea {
   flex: 1 1 auto;
   min-height: 0;
@@ -135,24 +77,147 @@
   background: var(--tl-canvas);
 }
 
-/* --compare-columns is set on the grid itself (ComparisonCards and the skeleton). The rows are
-   shared through subgrid, so every part lines up across the cards (S7-B19). */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(var(--compare-columns, 1), minmax(var(--tl-compare-card-min), 1fr));
-  grid-template-rows: repeat(8, auto);
-  column-gap: var(--tl-space-2);
+/* --compare-columns is set here (ComparisonDialog). On desktop it is as wide as the label column
+   and the narrowest cards, so the cards scroll sideways rather than shrink below it. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-2);
   min-width: calc(
-    var(--compare-columns, 1) * var(--tl-compare-card-min) + (var(--compare-columns, 1) - 1) * var(--tl-space-2) +
-      2 * var(--compare-body-pad-x)
+    var(--tl-compare-label-w) + var(--compare-columns, 1) * (var(--tl-compare-card-min) + var(--tl-space-2)) +
+      2 * var(--compare-pad-x)
   );
-  padding: var(--tl-space-2_5) var(--compare-body-pad-x) var(--tl-space-3);
+  padding: var(--tl-space-2_5) var(--compare-pad-x) var(--tl-space-3);
 }
 
-/* Every card has the same styles: no highlight (S7-B8, S7-AC23). */
-.card,
-.skeletonCard {
-  grid-row: 1 / span 8;
+/* ── Score strip, tablet and phone (S7-B20, S7-B23) ── */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(var(--compare-columns, 1), minmax(0, 1fr));
+  gap: var(--tl-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stripItem {
+  display: flex;
+  min-width: 0;
+}
+
+/* No pressed state: it moves to a card instead of choosing one. */
+.stripButton {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tl-space-0_75);
+  min-width: 0;
+  min-height: var(--tl-control-h-md);
+  padding: var(--tl-space-1_25) var(--tl-space-0_75) var(--tl-space-1);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-surface);
+  color: var(--tl-ink);
+  font-family: var(--tl-font-sans);
+  cursor: pointer;
+  transition: transform var(--tl-dur-press) var(--tl-ease-snappy);
+}
+
+.stripButton:active {
+  transform: scale(var(--tl-press-scale));
+}
+
+.stripTopMatch {
+  border-color: var(--tl-accent);
+  box-shadow: 0 0 0 1px var(--tl-accent);
+}
+
+.stripMarker {
+  position: absolute;
+  top: var(--tl-space-0_75);
+  right: var(--tl-space-0_75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-2_25);
+  height: var(--tl-space-2_25);
+  border-radius: 50%;
+  background: var(--tl-accent);
+  color: var(--tl-text-on-accent);
+}
+
+.stripName {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--tl-caption-size);
+  line-height: var(--tl-caption-lh);
+  font-weight: var(--tl-h4-weight);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── The card grid ──────────────────────────── */
+/* Desktop: the row-label column, then one column per card; the five rows are shared through
+   subgrid, so every part lines up across the cards (S7-B19). The top padding keeps room for the
+   "Top match" badge, which sits half above the card. */
+.cards {
+  display: grid;
+  grid-template-columns: var(--tl-compare-label-w) repeat(var(--compare-columns, 1), minmax(var(--tl-compare-card-min), 1fr));
+  grid-template-rows: repeat(5, auto);
+  column-gap: var(--tl-space-2);
+  padding-top: var(--tl-space-1_5);
+}
+
+/* Hidden from screen readers (each row names itself in the card); it stays in view when the cards
+   scroll sideways. */
+.rowLabels {
+  grid-column: 1;
+  grid-row: 1 / span 5;
+  display: grid;
+  grid-template-rows: subgrid;
+  position: sticky;
+  left: 0;
+  z-index: calc(var(--tl-z-sticky) + 1);
+  background: var(--tl-canvas);
+}
+
+.rowLabelsCorner {
+  position: sticky;
+  top: 0;
+  background: var(--tl-canvas);
+}
+
+.rowLabelCell {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tl-space-0_75);
+  padding: var(--tl-space-2) var(--tl-space-1_5) var(--tl-space-1_75) 0;
+  border-top: 1px solid var(--tl-seg-track);
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+  font-weight: var(--tl-overline-weight);
+  letter-spacing: var(--tl-overline-track);
+  text-transform: uppercase;
+  color: var(--tl-ink-muted);
+}
+
+.labelIcon {
+  flex: none;
+}
+
+.accent {
+  flex: none;
+  color: var(--tl-accent);
+}
+
+/* ── A card ─────────────────────────────────── */
+/* All cards are white; a top card adds the accent edge (2px in all: the border and a 1px ring
+   outside it, so nothing inside moves) and the badge (S7-B19). */
+.card {
+  position: relative;
+  grid-row: 1 / span 5;
   display: grid;
   grid-template-rows: subgrid;
   min-width: 0;
@@ -160,17 +225,46 @@
   border: 1px solid var(--tl-card-edge);
   border-radius: var(--tl-radius-card);
   box-shadow: var(--tl-shadow-card);
+  scroll-margin-top: var(--tl-space-3);
 }
 
-/* The head stays in view while the cards scroll down (design). */
+.topMatch {
+  border-color: var(--tl-accent);
+  box-shadow:
+    0 0 0 1px var(--tl-accent),
+    var(--tl-shadow-card);
+}
+
+.topBadge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: calc(var(--tl-z-sticky) + 2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  height: var(--tl-label-h-sm);
+  padding: 0 var(--tl-space-1_25) 0 var(--tl-space-1);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-accent);
+  color: var(--tl-text-on-accent);
+  font-size: var(--tl-caption-size);
+  font-weight: var(--tl-h4-weight);
+  white-space: nowrap;
+  box-shadow: 0 0 0 3px var(--tl-canvas);
+  transform: translate(-50%, -50%);
+}
+
+/* The head stays in view while the cards scroll down (desktop). */
 .cardHead {
   position: sticky;
   top: 0;
   z-index: var(--tl-z-sticky);
   display: flex;
   flex-direction: column;
-  gap: var(--tl-space-1);
-  padding: var(--tl-space-2_25) var(--tl-space-2_25) var(--tl-space-1_5);
+  gap: var(--tl-space-1_25);
+  min-width: 0;
+  padding: var(--tl-space-2);
   background: var(--tl-surface);
   border-radius: var(--tl-radius-card) var(--tl-radius-card) 0 0;
 }
@@ -180,23 +274,6 @@
   align-items: center;
   gap: var(--tl-space-1_5);
   min-width: 0;
-}
-
-.monogram {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--tl-control-h-md);
-  height: var(--tl-control-h-md);
-  border-radius: var(--tl-radius-xl);
-  background: var(--tl-accent);
-  color: var(--tl-text-on-accent);
-  font-size: var(--tl-body-size);
-  line-height: 1;
-  font-weight: var(--tl-h4-weight);
-  letter-spacing: var(--tl-monogram-track);
-  box-shadow: var(--tl-shadow-pill);
 }
 
 .identity {
@@ -221,9 +298,15 @@
   word-break: break-all;
 }
 
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-space-0_75) var(--tl-space-1_5);
+}
+
 .openLink,
 .openLink:hover {
-  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: var(--tl-space-0_5);
@@ -257,42 +340,20 @@
   margin-top: var(--tl-space-0_25);
 }
 
-.scoreRow {
-  display: flex;
-  align-items: center;
-  gap: var(--tl-space-1_75);
-  padding: var(--tl-space-0_5) var(--tl-space-2_25) var(--tl-space-2_25);
-}
-
-.scoreSide {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--tl-space-0_75);
+/* ── Rows: Experience, Gaps, Strengths ──────── */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tl-space-0_75) var(--tl-space-2);
+  align-content: start;
   min-width: 0;
-}
-
-.part {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tl-space-0_75);
-  min-width: 0;
-  padding: var(--tl-space-1_75) var(--tl-space-2_25);
+  padding: var(--tl-space-1_75) var(--tl-space-2);
   border-top: 1px solid var(--tl-stone-tint);
 }
 
-.listPart {
-  gap: var(--tl-space-1);
-}
-
-.lastPart {
-  padding-bottom: var(--tl-space-2_5);
-}
-
-.partLabel {
-  display: flex;
-  align-items: center;
-  gap: var(--tl-space-0_75);
+/* Desktop shows the labels in the row-label column instead. */
+.rowLabel {
+  display: none;
   font-size: var(--tl-overline-size);
   line-height: var(--tl-overline-lh);
   font-weight: var(--tl-overline-weight);
@@ -301,28 +362,49 @@
   color: var(--tl-ink-muted);
 }
 
-.labelIcon {
-  flex: none;
+.rowBody {
+  min-width: 0;
 }
 
-.accent {
-  flex: none;
-  color: var(--tl-accent);
-}
-
-.years {
+.experience {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--tl-space-0_5) var(--tl-space-1);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-row-title-lh);
+  font-variant-numeric: var(--tl-numeric);
 }
 
-.yearsValue {
-  font-size: var(--tl-body-size);
-  line-height: var(--tl-body-lh);
+.experienceIcon {
+  flex: none;
+  margin-top: var(--tl-space-0_375);
+}
+
+/* The state is in the icon's shape and in the text, never in its colour alone (NFR-24). */
+.met {
+  color: var(--tl-success);
+}
+
+.notMet {
+  color: var(--tl-score-weak-text);
+}
+
+.notEstimated {
+  color: var(--tl-ink-muted);
+}
+
+.experienceText {
+  min-width: 0;
+}
+
+.experienceValue {
   font-weight: var(--tl-h4-weight);
-  font-variant-numeric: var(--tl-numeric);
-  white-space: nowrap;
+  color: var(--tl-ink);
+}
+
+.experienceMinimum {
+  color: var(--tl-ink-muted);
 }
 
 .aiTag {
@@ -340,17 +422,170 @@
   white-space: nowrap;
 }
 
-.notEstimated,
-.noGaps {
+.gaps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tl-space-0_5);
+  min-width: 0;
+}
+
+.subjectChip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--tl-space-3);
+  padding: var(--tl-space-0_25) var(--tl-space-1_25);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-surface);
+  font-size: var(--tl-caption-size);
+  line-height: var(--tl-caption-lh);
+  font-weight: var(--tl-h4-weight);
+  color: var(--tl-ink);
+  overflow-wrap: anywhere;
+}
+
+.gapDetail {
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.strengths {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tl-space-0_75);
+}
+
+.moreButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-0_5);
+  min-height: var(--tl-space-3);
+  margin-left: calc(-1 * var(--tl-space-0_5));
+  padding: 0 var(--tl-space-0_5);
+  border: none;
+  border-radius: var(--tl-radius-xs);
+  background: transparent;
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-small-size);
+  font-weight: var(--tl-h4-weight);
+  color: var(--tl-accent);
+  cursor: pointer;
+}
+
+.moreButton:hover {
+  color: var(--tl-accent-hover);
+}
+
+.chevron {
+  flex: none;
+  transition: transform var(--tl-dur-micro) var(--tl-ease-out);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* ── Details (S7-B22) ───────────────────────── */
+.details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--tl-space-0_75) var(--tl-space-2) var(--tl-space-1_25);
+  border-top: 1px solid var(--tl-stone-tint);
+}
+
+.detailsButton {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tl-space-1);
+  min-height: var(--tl-control-h);
+  margin: 0 calc(-1 * var(--tl-space-1));
+  padding: 0 var(--tl-space-1);
+  border: none;
+  border-radius: var(--tl-radius-xl);
+  background: transparent;
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-small-size);
+  font-weight: var(--tl-h4-weight);
+  color: var(--tl-ink);
+  cursor: pointer;
+  transition: background-color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.detailsButton:hover {
+  background: var(--tl-surface-alt);
+}
+
+.detailsButton .chevron {
   color: var(--tl-ink-muted);
 }
 
-.date {
-  font-size: var(--tl-small-size);
-  line-height: var(--tl-small-lh);
-  font-variant-numeric: var(--tl-numeric);
+/* Named motion exception (NFR-28, D-78): the height opens as grid-template-rows over the filter
+   container's durations (S4-B32). Closed, visibility hides it from screen readers and from Tab once
+   it has closed. Reduced motion keeps only colour and opacity transitions (tokens.css), so it is
+   instant there. */
+.detailsPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--tl-dur-panel-exit) var(--tl-ease-snappy),
+    visibility 0s linear var(--tl-dur-panel-exit);
+}
+
+.detailsPanel[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--tl-dur-panel) var(--tl-ease-out),
+    visibility 0s;
+}
+
+.detailsClip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.detailsBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1_75);
+  padding: var(--tl-space-1) 0 var(--tl-space-0_5);
+}
+
+.detailsPart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_75);
+}
+
+.detailsTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-0_75);
+  margin: 0;
+  font-size: var(--tl-overline-size);
+  line-height: var(--tl-overline-lh);
+  font-weight: var(--tl-overline-weight);
+  letter-spacing: var(--tl-overline-track);
+  text-transform: uppercase;
+  color: var(--tl-ink-muted);
 }
 
 /* Paragraph breaks as stored, wrapped, never cut (S7-E6). */
@@ -363,6 +598,25 @@
   text-wrap: pretty;
 }
 
+.date {
+  margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-variant-numeric: var(--tl-numeric);
+}
+
+/* "No gaps identified" and the other empty rows. */
+.emptyText {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-ink-muted);
+}
+
+/* ── Item lists ─────────────────────────────── */
 .items {
   display: flex;
   flex-direction: column;
@@ -394,20 +648,20 @@
 }
 
 /* The markers differ by shape as well as colour (NFR-24). */
-.strength {
+.strengthMarker {
   width: var(--tl-space-1);
   height: var(--tl-space-1);
   background: var(--tl-success);
 }
 
-.gap {
+.gapMarker {
   width: var(--tl-space-1_25);
   height: 2px;
   border-radius: 1px;
   background: var(--tl-marker-neutral);
 }
 
-.focus {
+.focusMarker {
   width: var(--tl-space-0_75);
   height: var(--tl-space-0_75);
   background: var(--tl-ink-muted);
@@ -415,13 +669,6 @@
 
 .itemText {
   min-width: 0;
-}
-
-.noGaps {
-  display: flex;
-  align-items: center;
-  gap: var(--tl-space-1);
-  margin: 0;
 }
 
 /* ── AI notice (S7-B8) ──────────────────────── */
@@ -440,11 +687,28 @@
 }
 
 /* ── Loading, error, too few left ───────────── */
+.skeletonLabels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-4_5);
+  padding-top: calc(var(--tl-space-12) + var(--tl-space-3));
+}
+
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--tl-surface);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
+}
+
 .skeletonHead {
   display: flex;
   align-items: center;
   gap: var(--tl-space-1_5);
-  padding: var(--tl-space-2_25);
+  padding: var(--tl-space-2);
 }
 
 .skeletonLines {
@@ -454,13 +718,37 @@
   gap: var(--tl-space-1);
 }
 
-/* The empty ring: the same size as the small score ring, with no fill. */
+.skeletonRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  padding: var(--tl-space-1_75) var(--tl-space-2);
+  border-top: 1px solid var(--tl-stone-tint);
+}
+
+/* The empty ring: the size of the card's score ring, with no fill. */
 .skeletonRing {
   flex: none;
   width: var(--tl-ring-size-xs);
   height: var(--tl-ring-size-xs);
-  border: var(--tl-space-0_75) solid var(--tl-accent-track);
+  border: var(--tl-space-0_5) solid var(--tl-accent-track);
   border-radius: 50%;
+}
+
+.skeletonStripRing {
+  width: var(--tl-ring-size-xxs);
+  height: var(--tl-ring-size-xxs);
+}
+
+.skeletonStripItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tl-space-1);
+  padding: var(--tl-space-1_25) var(--tl-space-0_75);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-surface);
 }
 
 .stateArea {
@@ -470,20 +758,64 @@
   padding: var(--tl-space-8) var(--tl-space-4);
 }
 
-/* ── Tablet and mobile ──────────────────────── */
+/* ── Tablet and phone: the strip, then the cards stacked (S7-B12) ── */
 @media (max-width: 959px) {
-  .scrollArea {
-    --compare-body-pad-x: var(--tl-space-2_5);
+  .body {
+    --compare-pad-x: var(--tl-space-2_5);
+    min-width: 0;
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: var(--tl-space-2);
+  }
+
+  .rowLabels,
+  .skeletonLabels {
+    display: none;
+  }
+
+  .card {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+
+  .cardHead {
+    position: static;
+  }
+
+  .row {
+    grid-template-columns: var(--tl-compare-label-w) minmax(0, 1fr);
+  }
+
+  .rowLabel {
+    display: block;
+    padding-top: var(--tl-space-0_375);
+  }
+
+  /* Touch targets on tablet and phone. */
+  .openLink,
+  .openLink:hover,
+  .moreButton {
+    min-height: var(--tl-space-6);
+  }
+
+  .detailsButton {
+    min-height: var(--tl-control-h-md);
   }
 }
 
 @media (max-width: 599px) {
   .header,
   .removed,
-  .candidateButtons,
-  .aiNotice,
-  .scrollArea {
+  .aiNotice {
     --compare-pad-x: var(--tl-page-margin-sm);
+  }
+
+  .body {
+    --compare-pad-x: var(--tl-space-2);
+    padding: var(--tl-space-2) var(--compare-pad-x) var(--tl-space-2_5);
   }
 
   .header {
@@ -495,11 +827,13 @@
     line-height: var(--tl-h3-lh);
   }
 
-  /* One card at a time, as wide as the screen (S7-B12). */
-  .cards {
+  .row {
     grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-    padding: var(--tl-space-2) var(--compare-body-pad-x) var(--tl-space-2_5);
+    padding: var(--tl-space-1_5) var(--tl-space-2);
+  }
+
+  .rowLabel {
+    padding-top: 0;
   }
 
   .stateArea {

@@ -31,7 +31,8 @@ export type Comparison = {
   roleTitle: string;
   versionNumber: number;
   status: ComparisonStatus;
-  // In selection order, never ranked (S7-B6, S7-B8); empty when too few are left.
+  // In the order the candidates were named, the selection order; the popup orders them by score
+  // for display (S7-B17, S7-B21). Empty when too few are left.
   columns: ComparisonColumn[];
   // The ids that are none of the user's candidates any more, in selection order (S7-B10).
   removedCandidateIds: string[];

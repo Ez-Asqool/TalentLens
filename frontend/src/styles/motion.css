@@ -1,9 +1,10 @@
 /* Motion recipes (NFR-28, D-65): only transform and opacity animate, and all timing comes from the
    motion tokens or the constants. Hover feedback may also change background, colour, border, or
-   shadow over --tl-dur-micro. The three named exceptions are not here: the score ring stroke lives
+   shadow over --tl-dur-micro. The four named exceptions are not here: the score ring stroke lives
    only in components/ScoreRing, the shell content offset only in components/AppShell, and the
-   collapsible filter container's height (grid-template-rows, over --tl-dur-panel opening and
-   --tl-dur-panel-exit closing) only in components/FilterPanel.
+   height of two collapsible containers (grid-template-rows, over --tl-dur-panel opening and
+   --tl-dur-panel-exit closing) only in components/FilterPanel and in the Details part of a
+   comparison card (features/compare/components/Comparison.module.css, D-78).
    Reduced motion is handled once, in tokens.css (as in the design file): it stops every animation,
    keeps only opacity and colour transitions, and zeroes the rise, lift, press, and stagger tokens.
 

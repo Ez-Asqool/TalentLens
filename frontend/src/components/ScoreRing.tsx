@@ -11,9 +11,9 @@ import styles from "./ScoreRing.module.css";
 const CENTRE = 100;
 const RADIUS = 88;
 const STROKE_WIDTH = 12;
-// The small ring of the comparison cards has a thicker stroke, so it reads at 68px (Comparison
-// Dialog.dc.html).
-const STROKE_WIDTH_SMALL = 14;
+// The small rings of the comparison cards and score strip have a thicker stroke, so they read at
+// 52px and 44px (Comparison Dialog.dc.html).
+const STROKE_WIDTH_SMALL = 20;
 // pathLength makes the dash run from 0 to 100, so the offset is "100 minus the score" whatever
 // the real circumference is.
 const PATH_LENGTH = 100;
@@ -29,9 +29,9 @@ type ScoreRingProps = {
   fit: FitLabelCode;
   // The evaluation the score belongs to: a new evaluation plays the fill again.
   evaluationId: string;
-  // "small" is the comparison ring (D-76, D-78); "default" is Candidate details and the evaluation
-  // page.
-  size?: "default" | "small";
+  // "small" is the ring of a comparison card and "extraSmall" the ring of the comparison's score
+  // strip (D-78); "default" is Candidate details and the evaluation page.
+  size?: "default" | "small" | "extraSmall";
   // The comparison plays the fill every time it opens, ignoring the played record (S7-B24).
   replay?: boolean;
   // The fill and the count-up start --tl-stagger × staggerIndex late (S7-B24).
@@ -52,7 +52,7 @@ export function scoreRingName(score: number, fit: FitLabelCode): string {
 // (NFR-28); it lives only in ScoreRing.module.css and is off under reduced motion (tokens.css).
 export function ScoreRing({ score, fit, evaluationId, size = "default", replay = false, staggerIndex = 0 }: ScoreRingProps) {
   const shownScore = clampScore(score);
-  const isSmall = size === "small";
+  const isSmall = size !== "default";
   const strokeWidth = isSmall ? STROKE_WIDTH_SMALL : STROKE_WIDTH;
   // The filled part of the dash, from 0 to PATH_LENGTH. Multiplied before dividing, so a whole
   // score gives a whole offset.
@@ -73,7 +73,8 @@ export function ScoreRing({ score, fit, evaluationId, size = "default", replay =
     if (!replay) playedEvaluationIds.add(evaluationId);
   }, [replay, evaluationId]);
 
-  const ringClassName = [styles.ring, styles[fit], isSmall ? styles.small : ""].join(" ").trim();
+  const sizeClassNames = { default: "", small: styles.small, extraSmall: `${styles.small} ${styles.extraSmall}` };
+  const ringClassName = [styles.ring, styles[fit], sizeClassNames[size]].join(" ").trim();
   const staggerStyle = { "--ring-stagger-index": staggerIndex } as CSSProperties;
 
   return (

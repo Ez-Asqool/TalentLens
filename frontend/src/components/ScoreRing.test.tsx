@@ -145,8 +145,16 @@ describe("ScoreRing geometry", () => {
     const { container } = render(<ScoreRing score={86} fit="strong" evaluationId="size-small" size="small" />);
 
     expect(container.firstElementChild?.className).toBe(`${styles.ring} ${styles.strong} ${styles.small}`);
-    expect(fill(container)?.getAttribute("stroke-width")).toBe("14");
+    expect(fill(container)?.getAttribute("stroke-width")).toBe("20");
     expect(fill(container)?.getAttribute("stroke-dashoffset")).toBe("14");
+  });
+
+  it("draws the extra small ring of the score strip like the small one, with its own size class", () => {
+    const { container } = render(<ScoreRing score={86} fit="weak" evaluationId="size-extra-small" size="extraSmall" />);
+
+    expect(container.firstElementChild?.className).toBe(`${styles.ring} ${styles.weak} ${styles.small} ${styles.extraSmall}`);
+    expect(fill(container)?.getAttribute("stroke-width")).toBe("20");
+    expect(container.textContent).not.toContain(`/ ${MAX_SCORE}`);
   });
 });
 

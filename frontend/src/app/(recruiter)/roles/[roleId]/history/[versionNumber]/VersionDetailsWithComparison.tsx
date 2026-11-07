@@ -28,6 +28,7 @@ export function VersionDetailsWithComparison({ roleId, versionParam }: Props) {
         roleId={roleId}
         roleTitle={context.version.roleTitle}
         versionNumber={context.version.versionNumber}
+        minimumYears={context.version.minimumYears}
         comparisonSelection={comparisonSelection}
         shownIds={context.shownIds}
         versionCandidateCount={context.versionCandidateCount}

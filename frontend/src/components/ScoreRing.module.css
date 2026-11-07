@@ -112,11 +112,17 @@
   }
 }
 
-/* The small ring of the comparison cards (D-76): 68px at every width, so it comes after the
-   phone rule above. It shows the number only, without "/ 100" (D-78). */
+/* The small rings of the comparison (D-78): the card ring and, smaller, the score strip ring, the
+   same at every width, so they come after the phone rule above. They show the number only,
+   without "/ 100", in the design's semibold. */
 .ring.small {
   width: var(--tl-ring-size-xs);
   height: var(--tl-ring-size-xs);
+}
+
+.ring.extraSmall {
+  width: var(--tl-ring-size-xxs);
+  height: var(--tl-ring-size-xxs);
 }
 
 .small .text {
@@ -125,5 +131,11 @@
 
 .small .number {
   font-size: var(--tl-ring-number-xs);
-  line-height: var(--tl-space-3);
+  line-height: 1;
+  font-weight: var(--tl-h4-weight);
+  letter-spacing: 0;
+}
+
+.extraSmall .number {
+  font-size: var(--tl-ring-number-xxs);
 }

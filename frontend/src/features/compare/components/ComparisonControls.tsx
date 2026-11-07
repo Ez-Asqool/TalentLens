@@ -12,6 +12,8 @@ type ComparisonControlsProps = {
   roleId: string;
   roleTitle: string;
   versionNumber: number;
+  // The version's minimum years for the comparison's Experience row (S7-B22).
+  minimumYears: number | null;
   comparisonSelection: ComparisonSelection;
   // The candidates in the rows on screen.
   shownIds: ReadonlySet<string>;
@@ -28,6 +30,7 @@ export function ComparisonControls({
   roleId,
   roleTitle,
   versionNumber,
+  minimumYears,
   comparisonSelection,
   shownIds,
   versionCandidateCount,
@@ -70,6 +73,7 @@ export function ComparisonControls({
           roleId={roleId}
           roleTitle={roleTitle}
           versionNumber={versionNumber}
+          minimumYears={minimumYears}
           candidates={compared}
           evaluationHref={evaluationHref}
           onClose={closeComparison}

@@ -305,11 +305,14 @@
   --tl-dur-panel: 360ms;        /* the filter container opening */
   --tl-dur-panel-exit: 300ms;   /* the filter container closing, a little quicker */
 
-  /* Comparison cards (Day 18, Stage B step 11b, D-76, Comparison Dialog.dc.html): design values
+  /* Comparison cards and score strip (Day 18, D-78, Comparison Dialog.dc.html v3.7): design values
      with no design token of the same value */
-  --tl-ring-size-xs: 68px;      /* the small score ring of a comparison card, every width */
-  --tl-ring-number-xs: 22px;    /* the score inside the small ring */
-  --tl-compare-card-min: 220px; /* narrowest comparison card; four scroll sideways below it */
+  --tl-ring-size-xs: 52px;      /* the score ring of a comparison card, every width */
+  --tl-ring-number-xs: 17px;    /* the score inside the card ring */
+  --tl-ring-size-xxs: 44px;     /* the score ring of a score strip item, tablet and phone */
+  --tl-ring-number-xxs: 15px;   /* the score inside the strip ring */
+  --tl-compare-label-w: 112px;  /* the row-label column on desktop; the label beside a row on tablet */
+  --tl-compare-card-min: 200px; /* narrowest comparison card on desktop */
 
   /* Z-index, bottom to top (UI-B8, D-70): toasts sit under the shell, the drawer, and a dialog's backdrop */
   --tl-z-sticky: 10;
