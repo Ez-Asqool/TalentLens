@@ -2,8 +2,11 @@
 section 8). Role brief and CV text in, a validated result or a failure category out.
 
 One request per attempt, at most EVALUATION_MAX_ATTEMPTS attempts with
-AI_RETRY_DELAY_SECONDS between them. The SDK's own retries are off and its timeout is
-AI_CALL_TIMEOUT_SECONDS, so the only retry logic is here (S5-B6, D-35). Each request
+AI_RETRY_DELAY_SECONDS between them. The SDK's own retries are off, so the only retry
+logic is here (S5-B6, D-35). The SDK's timeout limits each network step of a request
+(connect, each write, each read), not the whole request, so every attempt also runs
+under a total limit of AI_CALL_TIMEOUT_SECONDS; an evaluation then always ends before
+the worker's claim lease expires (architecture.md section 3, code review CR-5). Each request
 asks OpenAI not to store it (`store=False`; the default is to store) and has no tools
 (S5-B4).
 
@@ -99,6 +102,8 @@ class OpenAiEvaluator:
         retry_delay_seconds: float,
         prompt_template: PromptTemplate = CURRENT_PROMPT,
         today: Callable[[], date] = utc_today,
+        # Tests pass a fraction of a second; production keeps the constant.
+        attempt_limit_seconds: float = AI_CALL_TIMEOUT_SECONDS,
     ) -> None:
         self.client = client
         self.model = model
@@ -106,6 +111,7 @@ class OpenAiEvaluator:
         self.retry_delay_seconds = retry_delay_seconds
         self.prompt_template = prompt_template
         self.today = today
+        self.attempt_limit_seconds = attempt_limit_seconds
 
     @property
     def prompt_version(self) -> str:
@@ -137,14 +143,21 @@ class OpenAiEvaluator:
         self, prompt: PromptInput, trace_id: str, attempt: int
     ) -> AttemptOutcome:
         try:
-            response = await self.client.responses.create(
-                model=self.model,
-                instructions=prompt.instructions,
-                input=prompt.data,
-                reasoning={"effort": self.reasoning_effort},
-                text=RESPONSE_FORMAT,
-                store=False,
-            )
+            async with asyncio.timeout(self.attempt_limit_seconds):
+                response = await self.client.responses.create(
+                    model=self.model,
+                    instructions=prompt.instructions,
+                    input=prompt.data,
+                    reasoning={"effort": self.reasoning_effort},
+                    text=RESPONSE_FORMAT,
+                    store=False,
+                )
+        except TimeoutError:
+            # The total limit of the attempt passed: the same outcome as the SDK's own
+            # timeout, retried, "AI service unavailable" if it was the last (section 8).
+            outcome = unavailable("timeout", retry=True)
+            log_attempt(trace_id, attempt, outcome, None, None)
+            return outcome
         except openai.APIError as error:
             outcome = outcome_for_error(error)
             log_attempt(trace_id, attempt, outcome, request_id_of_error(error), None)

@@ -2,12 +2,13 @@
 
 Each template is one fixed text with its own version label; `eval-v2` also ends with
 today's date so the years can be computed from the CV's dates (D-60). The role and the
-CV go into the request as two delimited data blocks; the marker strings are removed
-from the CV text so a CV cannot close its own block (S5-B4). The CV is cut to
+CV go into the request as two delimited data blocks; the marker strings, and near
+copies of them, are removed from the CV text so a CV cannot close its own block (S5-B4). The CV is cut to
 MAX_CV_TEXT_CHARS_FOR_AI for the request only (S5-B10). Nothing else is sent: no email,
 no consent data, no file (S5-AC11).
 """
 
+import unicodedata
 from dataclasses import dataclass
 from datetime import date
 
@@ -29,6 +30,8 @@ ROLE_END = "<<<END_ROLE_DATA>>>"
 CV_START = "<<<CV_TEXT>>>"
 CV_END = "<<<END_CV_TEXT>>>"
 MARKERS = (ROLE_START, ROLE_END, CV_START, CV_END)
+# Unicode's category of invisible format characters (zero-width space, joiners, ...).
+FORMAT_CATEGORY = "Cf"
 NOT_SPECIFIED = "Not specified"
 
 EVAL_V1_INSTRUCTIONS = f"""\
@@ -271,13 +274,78 @@ def instructions_for(template: PromptTemplate, today: date) -> str:
     return f"{template.instructions}\nToday's date: {today.isoformat()}\n"
 
 
+def is_marker_filler(character: str) -> bool:
+    """Characters a near copy of a marker may hold without looking different to a
+    reader: whitespace, the underscore, and invisible format characters such as a
+    zero-width space (Unicode category Cf). CR-21."""
+    return (
+        character.isspace()
+        or character == "_"
+        or unicodedata.category(character) == FORMAT_CATEGORY
+    )
+
+
+def marker_key(text: str) -> list[str]:
+    """What is compared: the text without filler characters, case-folded."""
+    return [
+        folded
+        for character in text
+        if not is_marker_filler(character)
+        for folded in character.casefold()
+    ]
+
+
+MARKER_KEYS = tuple(marker_key(marker) for marker in MARKERS)
+
+
 def without_markers(text: str) -> str:
-    """Repeated until none is left: removing one marker can join the pieces of
-    another."""
-    while any(marker in text for marker in MARKERS):
-        for marker in MARKERS:
-            text = text.replace(marker, "")
-    return text
+    """The CV text with every marker removed, also a near copy of one (other letter
+    case, spaces, underscores, or invisible characters inside it), so a CV cannot close
+    its own block (S5-B4, CR-21). Every other character is kept exactly as it was: a CV
+    with no marker is sent unchanged."""
+    spans = marker_spans(text)
+    if not spans:
+        return text
+    kept: list[str] = []
+    position = 0
+    for start, end in spans:
+        kept.append(text[position:start])
+        position = end
+    kept.append(text[position:])
+    return "".join(kept)
+
+
+def marker_spans(text: str) -> list[tuple[int, int]]:
+    """The places of the markers, merged and in order. One pass with a stack of the
+    compared characters: when the top of the stack ends with a marker, it is removed,
+    so a marker whose pieces join once an inner one is gone is found too."""
+    stack: list[str] = []
+    positions: list[int] = []
+    spans: list[tuple[int, int]] = []
+    for position, character in enumerate(text):
+        if is_marker_filler(character):
+            continue
+        for folded in character.casefold():
+            stack.append(folded)
+            positions.append(position)
+            for key in MARKER_KEYS:
+                if stack[-len(key) :] == key:
+                    spans.append((positions[-len(key)], position + 1))
+                    del stack[-len(key) :]
+                    del positions[-len(key) :]
+                    break
+    return merged(spans)
+
+
+def merged(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """An outer marker's span holds the spans removed inside it."""
+    result: list[tuple[int, int]] = []
+    for start, end in sorted(spans):
+        if result and start <= result[-1][1]:
+            result[-1] = (result[-1][0], max(result[-1][1], end))
+        else:
+            result.append((start, end))
+    return result
 
 
 def role_block(role: RoleBrief) -> str:

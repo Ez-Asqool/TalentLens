@@ -6,6 +6,7 @@ import logging
 
 import pytest
 
+from app.core.config import Settings
 from app.core.constants import (
     AI_CALL_TIMEOUT_SECONDS,
     EVALUATION_MAX_ATTEMPTS,
@@ -23,6 +24,7 @@ from tests.integrations.scripted_openai import (
     Step,
     answer,
     incomplete,
+    never_answers,
     refusal,
     status_error,
     timeout,
@@ -32,13 +34,18 @@ from tests.integrations.scripted_openai import (
 pytestmark = pytest.mark.anyio
 
 CV_TEXT = "Jane Doe. Backend engineer with eight years of Python and PostgreSQL."
+# A total limit per attempt short enough for a test that waits for it in real time.
+TINY_ATTEMPT_LIMIT_SECONDS = 0.05
 
 
 async def evaluate(
-    *steps: Step, cv_text: str = CV_TEXT
+    *steps: Step,
+    cv_text: str = CV_TEXT,
+    attempt_limit_seconds: float = AI_CALL_TIMEOUT_SECONDS,
 ) -> tuple[object, ScriptedOpenAi]:
     scripted = ScriptedOpenAi(*steps)
-    result = await scripted.evaluator().evaluate(ROLE, cv_text, "candidate test")
+    evaluator = scripted.evaluator(attempt_limit_seconds=attempt_limit_seconds)
+    result = await evaluator.evaluate(ROLE, cv_text, "candidate test")
     return result, scripted
 
 
@@ -131,11 +138,55 @@ async def test_a_cv_of_exactly_the_limit_is_not_truncated() -> None:
 
 
 def test_sdk_retries_are_off_and_the_timeout_is_the_constant() -> None:
-    # S5-B6, S5-AC7: one request is limited to AI_CALL_TIMEOUT_SECONDS; our loop is
-    # the only retry.
+    # S5-B6, S5-AC7: our loop is the only retry. The SDK's timeout limits each network
+    # step only; the total limit of an attempt is the evaluator's (next tests).
     client = create_openai_client("test-openai-key")
     assert client.max_retries == 0
     assert client.timeout == AI_CALL_TIMEOUT_SECONDS
+    assert ScriptedOpenAi().evaluator().attempt_limit_seconds == AI_CALL_TIMEOUT_SECONDS
+
+
+async def test_an_attempt_that_never_answers_times_out_and_is_retried_once() -> None:
+    # S5-B6, S5-AC7, CR-5: the server never answers and the mock transport has no
+    # network timeout, so only the attempt's total limit ends it; the retry succeeds.
+    result, scripted = await evaluate(
+        never_answers(),
+        answer(valid_answer()),
+        attempt_limit_seconds=TINY_ATTEMPT_LIMIT_SECONDS,
+    )
+    assert isinstance(result, AiEvaluation)
+    assert len(scripted.requests) == EVALUATION_MAX_ATTEMPTS
+
+
+async def test_attempts_that_never_answer_end_as_the_timeout_failure(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # The same outcome as the SDK's own timeout: retried, then "AI service
+    # unavailable" (S5-E1), logged with the category "timeout" for each attempt.
+    with caplog.at_level(logging.INFO, logger="app.integrations.ai.client"):
+        result, scripted = await evaluate(
+            *[never_answers()] * EVALUATION_MAX_ATTEMPTS,
+            attempt_limit_seconds=TINY_ATTEMPT_LIMIT_SECONDS,
+        )
+    assert result == AiFailure("ai_unavailable")
+    assert len(scripted.requests) == EVALUATION_MAX_ATTEMPTS
+    logged = [record.getMessage() for record in caplog.records]
+    for attempt in range(1, EVALUATION_MAX_ATTEMPTS + 1):
+        assert any(f"attempt {attempt} timeout" in line for line in logged), logged
+
+
+def test_the_longest_evaluation_ends_before_the_claim_lease() -> None:
+    # CR-5, architecture.md section 3 (Lease): every attempt at its total limit, with
+    # the pause between attempts, must end before another claim of the same candidate
+    # is possible. Read from the constants and the setting defaults, not copied.
+    defaults = Settings.model_fields
+    retry_delay = defaults["ai_retry_delay_seconds"].default
+    lease = defaults["claim_lease_seconds"].default
+    longest = (
+        EVALUATION_MAX_ATTEMPTS * AI_CALL_TIMEOUT_SECONDS
+        + (EVALUATION_MAX_ATTEMPTS - 1) * retry_delay
+    )
+    assert longest < lease
 
 
 # --- Attempts and reasons (architecture.md section 8) ----------------------------

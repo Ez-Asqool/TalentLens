@@ -2,18 +2,21 @@
 transport. No test needs the network, and the SDK's own error types are what the AI
 layer maps (architecture.md section 8)."""
 
+import asyncio
+import inspect
 import json
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import date
 from typing import Any
 
 import httpx2
 
+from app.core.constants import AI_CALL_TIMEOUT_SECONDS
 from app.integrations.ai.client import OpenAiEvaluator, create_openai_client
 from app.integrations.ai.prompt import CURRENT_PROMPT, PromptTemplate
 from app.integrations.ai.results import CustomCriterionBrief, RoleBrief
 
-Step = Callable[[httpx2.Request], httpx2.Response]
+Step = Callable[[httpx2.Request], httpx2.Response | Awaitable[httpx2.Response]]
 TEST_MODEL = "test-model"
 TEST_EFFORT = "low"
 TEST_TODAY = date(2026, 10, 27)
@@ -112,6 +115,17 @@ def timeout() -> Step:
     return raise_timeout
 
 
+def never_answers() -> Step:
+    """A server that accepts the request and sends nothing back. The mock transport has
+    no network timeouts, so only the attempt's own total limit can end it (CR-5)."""
+
+    async def wait_forever(request: httpx2.Request) -> httpx2.Response:
+        await asyncio.Event().wait()
+        raise AssertionError("unreachable: the event is never set")
+
+    return wait_forever
+
+
 def json_response(status_code: int, body: dict[str, Any]) -> httpx2.Response:
     return httpx2.Response(status_code, json=body, headers={"x-request-id": REQUEST_ID})
 
@@ -123,12 +137,15 @@ class ScriptedOpenAi:
         self.steps = list(steps)
         self.requests: list[dict[str, Any]] = []
 
-    def handle(self, request: httpx2.Request) -> httpx2.Response:
+    async def handle(self, request: httpx2.Request) -> httpx2.Response:
         self.requests.append(json.loads(request.content))
-        return self.steps.pop(0)(request)
+        response = self.steps.pop(0)(request)
+        return await response if inspect.isawaitable(response) else response
 
     def evaluator(
-        self, prompt_template: PromptTemplate = CURRENT_PROMPT
+        self,
+        prompt_template: PromptTemplate = CURRENT_PROMPT,
+        attempt_limit_seconds: float = AI_CALL_TIMEOUT_SECONDS,
     ) -> OpenAiEvaluator:
         http_client = httpx2.AsyncClient(transport=httpx2.MockTransport(self.handle))
         return OpenAiEvaluator(
@@ -138,4 +155,5 @@ class ScriptedOpenAi:
             retry_delay_seconds=0,
             prompt_template=prompt_template,
             today=lambda: TEST_TODAY,
+            attempt_limit_seconds=attempt_limit_seconds,
         )
