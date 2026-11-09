@@ -39,7 +39,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-36 | GPT-5.6 Terra with low reasoning effort | Yes |
 | D-37 | Per-IP application limit counted in server memory | Yes |
 | D-38 | One repository; backend organized by feature with `core/` and `integrations/` | Yes |
-| D-39 | SQLAlchemy ORM for ordinary access, explicit SQL for exact statements | Yes |
+| D-39 | SQLAlchemy ORM for ordinary access, explicit SQL for exact statements (amendment 1: the submission's role lock is an ORM `with_for_update`) | Yes |
 | D-40 | Frontend organized by feature, thin routes, one API layer | Yes |
 | D-41 | Day 5 setup: pip with exact pins, pytest, httpx, ruff, anyio | No |
 | D-42 | Visual direction: Ivory & Emerald, serif headings, calm motion | Yes |
@@ -84,6 +84,8 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-81 | Read-only criteria in two columns with a custom-criteria grid (differs from the design) | No |
 | D-82 | Success and closed states of the public page are cards (differs from the design) | No |
 | D-83 | The public form card uses `--tl-shadow-card` only (differs from the design file) | No |
+| D-84 | The hardened marker removal keeps the prompt label `eval-v2` (byte-identical for a normal CV) | Maybe (fold into D-60) |
+| D-85 | One Copied feedback duration, 2400 ms, for every Copy link button | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -406,11 +408,12 @@ A running record of the key product and technical decisions for TalentLens: what
 
 ## D-39: The backend uses the SQLAlchemy ORM for ordinary data access and explicit SQL for exact statements
 - Day: 4
-- Status: Decided
-- Decision: The backend uses the SQLAlchemy ORM (async, `asyncpg`) for ordinary create, read, update, delete and for the filtered lists, and explicit SQL for the queue claim, the guarded evaluation writes, the conditional re-evaluate update, the stuck-candidate update, the submission transaction with the role-row lock, and the file cleanup copy. Both run in the same session and transaction. Each feature has a `models.py`. Migrations use Alembic, generated from the models and reviewed by hand, with SQL in the migration for what models cannot express (the update-blocking trigger, RLS, partial indexes). Recruiter-side reads always filter by user id and never use a lookup by id alone.
+- Status: Decided (amended 2026-11-09: the submission transaction uses the ORM row lock, see Amendment 1)
+- Decision: The backend uses the SQLAlchemy ORM (async, `asyncpg`) for ordinary create, read, update, delete and for the filtered lists, and explicit SQL for the queue claim, the guarded evaluation writes, the conditional re-evaluate update, the stuck-candidate update, the submission transaction with the role-row lock (ORM since Amendment 1), and the file cleanup copy. Both run in the same session and transaction. Each feature has a `models.py`. Migrations use Alembic, generated from the models and reviewed by hand, with SQL in the migration for what models cannot express (the update-blocking trigger, RLS, partial indexes). Recruiter-side reads always filter by user id and never use a lookup by id alone.
 - Alternatives: SQLAlchemy Core with hand-written SQL only (considered first, not chosen); the driver alone (psycopg 3 or asyncpg).
 - Why: The ORM keeps simple operations short and gives Alembic model classes to generate migrations from, which is also the style the project owner already knows. The statements whose exact behavior is the requirement stay readable SQL.
 - Trade-off: Two styles in one codebase, so the architecture document says which to use where. Async code cannot lazy-load, so related rows are loaded explicitly. Generated migrations must be reviewed because the generator does not know about triggers or RLS. The pooler's transaction mode needs the prepared-statement cache turned off, to verify at setup. Details in `architecture.md`, section 10.
+- Amendment 1 (2026-11-09, owner decision, found in the Day 20 code review, CR-16): the submission transaction with the role lock is written with the ORM, not as explicit SQL. In one transaction (`applications/service.py`, `insert_candidate`), `roles.service.lock_accepting_role` locks the role row with `select(Role).where(id, public_token).with_for_update()` (`roles/queries.py`, `lock_role_by_token`), counts the role's candidates in any status with a Core count, checks that the link still accepts applications (S3-B8, S2-B16), checks the email, and adds the candidate with `session.add`; the unique key on role and email backs the email check. The other five statements of the list stay explicit SQL. Why: the reason for explicit SQL, that a statement whose exact behaviour is the requirement stays readable, is still met. The lock is one short query whose SQL is exactly `SELECT … FOR UPDATE`, the lock, count, check, and insert sit together in one function and one transaction, and the race for the last slot is tested against the real database (`test_simultaneous_submissions_for_the_last_slot_create_one_candidate`, `test_simultaneous_submissions_with_one_email_create_one_candidate`). Rewriting it as raw SQL would add no guarantee. Trade-off: a reader looking for every lock in explicit SQL will not find this one there; `architecture.md` section 10 names it.
 
 ## D-40: The frontend is organized by feature, with thin routes and one API layer
 - Day: 4
@@ -770,6 +773,22 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: Copy the design's effective `--tl-shadow-1`.
 - Why: Owner decision at the Stage B review of the public page. Every other white card on the peach page uses `--tl-shadow-card` (D-64, `docs/design/readme.md`), and the design's other public-page cards do too.
 - Trade-off: The built card does not match what the design file renders until Claude Design removes the second declaration.
+
+## D-84: The hardened marker removal keeps the prompt label `eval-v2`
+- Day: 20 (code review fixes, recorded 2026-11-09)
+- Status: Decided (owner decision)
+- Decision: `without_markers` in `integrations/ai/prompt.py` now also removes near copies of the four data-block markers: other letter case, and whitespace, underscores, or invisible format characters (Unicode category Cf, such as a zero-width space) inside a marker (code review CR-21, commit `3bf9a22`). The prompt label stays `eval-v2` and no `eval-v3` is added, because the text sent for a CV without a near copy is byte for byte the same as before: every other character is kept exactly as it was. Two kinds of test guard this: `test_a_cv_without_a_marker_is_sent_exactly_as_it_was`, and the full-request SHA-256 fingerprints of each template, which did not change. `architecture.md` section 8, "How to add a prompt version", step 1 now says that a change to the marker removal needs a new label only when it changes the text sent for a normal CV.
+- Alternatives: A new label `eval-v3` for the change, as the code review suggested and step 1 then required for any change to the marker removal.
+- Why: A label names the text behind the stored evaluations (D-60, D-62). For every CV without a near copy that text is unchanged, so a new label would name the same prompt twice and split the history of identical requests. The fingerprint tests would show any change to a normal request.
+- Trade-off: A CV that does hold a near copy is sent differently from before under the same label: the near copy is now removed. Such a CV was an injection attempt, and the change makes its evaluation safer, so the two evaluations of that CV under `eval-v2` may differ for this reason too. Lookalike characters from other scripts (full-width forms, Cyrillic letters) are still not covered (`docs/backlog.md`).
+
+## D-85: One Copied feedback duration for every Copy link button
+- Day: 20 (code review fixes, recorded 2026-11-09)
+- Status: Decided (owner decision)
+- Decision: A Copy link button shows its copied text ("Link copied" on the role page, "Copied" in the empty state of the candidate list) for `COPIED_FEEDBACK_MILLISECONDS`, 2400 ms, then says "Copy link" again. The constant is in the Constants table of `specs.md` and in `frontend/src/lib/constants.ts`, and both buttons use it (code review CR-10). It replaces two values written in feature code: 2400 ms from the Spec 2 design and 2000 ms from the Spec 4 design. This overrides the Spec 4 design's 2000 ms (`docs/design/Candidate List.dc.html`; the copy demos of `TalentLens Design System.dc.html` use 2000 ms too); the Spec 2 design (`docs/design/Role Page.dc.html`) already uses 2400 ms.
+- Alternatives: 2000 ms for both, as the Spec 4 design; keep the two values; a motion token instead of a constant.
+- Why: The same feedback should last the same time on every screen, and a number from the specs is defined once (CLAUDE.md section 3, NFR-28). The owner chose 2400 ms.
+- Trade-off: The empty candidate list keeps "Copied" 400 ms longer than its design file shows.
 
 ---
 

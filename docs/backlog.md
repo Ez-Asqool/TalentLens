@@ -25,15 +25,17 @@ Related: `specs.md` (IDs), `decisions.md` (D-xx), `architecture.md` (the pre-dep
 - [ ] **Yellow mark** seen once in the invalid-address state of the candidate list; check again in a clean browser profile (it may come from an extension).
 - [ ] **Full backend suite before deployment** (about 55 to 60 minutes; the last full run, at `622fd15` on 2026-10-29, was 535 passed in 58 min 49 s without the two real OpenAI tests).
 - [ ] **Load-error states still use `role="alert"`** (found in the CR-2 batch, not changed): `ListLoadError`, `RolePageError`, `RolesStates`, `HistoryStateCard isAlert` (two users), `CandidateEvaluations`, the public page's role error. They replace a loading state, so an alert may be right; decide in the Narrator pass, with CR-8.
-- [ ] **CR-14, rest:** no `app/error.tsx` (NFR-26 generic message with Retry) yet; decide whether it is wanted. Architecture section 10 lists `not-found.tsx` only; add `NotFoundPage.tsx` and the rule that a `/roles` address gets the shell and any other address gets none.
-- [ ] **Session check design:** the build now has the design's hidden h1 "Checking your session" (UI-AC11) but not the static lockup of `System Pages.dc.html`.
-- [ ] **UI-AC1 and UI-AC11:** the Not found and session-check one-h1 tests now exist (`NotFoundPage.test.tsx`, `RecruiterSession.test.tsx`); the owner decides whether to tick UI-AC11. UI-AC1 still needs the error states.
+- [ ] **Missing `app/error.tsx` (CR-14, rest):** an exception thrown while a page renders falls through to Next.js's own error screen, outside the shell. Decide whether an `error.tsx` with the generic message and Retry is wanted (NFR-26, `System Pages.dc.html` "Something went wrong"); UI-AC1 needs the error states either way. (The `NotFoundPage.tsx` part of this item is done: architecture v1.24, section 10.)
+- [ ] **UI-AC1 and UI-AC11:** the Not found and session-check one-h1 tests now exist (`NotFoundPage.test.tsx`, `RecruiterSession.test.tsx`). UI-AC11 stays on hold: the h1 of the Not found pages (`PageNotFound`, `RoleNotFound`, `CandidateNotFound`, through `StateBlock`) is in the h2 style, not the page-title style (specs v2.18). UI-AC1 still needs the error states.
+- [ ] **Not found h1 in the page-title style (code):** give `StateBlock`'s page-heading variant (`isPageHeading`) the page-title style (`--tl-font-title` at the `--tl-title-*` sizes, as `PageHeader`), so the h1 of `PageNotFound`, `RoleNotFound`, and `CandidateNotFound` matches `docs/design/System Pages.dc.html`; add a test of the style, then tick UI-AC11.
+- [ ] **S4-AC29 test (code):** a backend test that combines the fit label filter and the score filter with a score sort (`score_desc` and `score_asc`) in `backend/tests/candidates/test_candidates_api.py`, then tick S4-AC29 (specs v2.18 hold note).
+- [ ] **Lookalike characters in the CV markers:** the marker removal (D-84, CR-21) covers letter case, whitespace, underscores, and invisible format characters, but not lookalikes from other forms or scripts, such as full-width `＜＜＜` or a Cyrillic letter in place of a Latin one (`<<<СV_TEXT>>>`). Decide whether to fold them (Unicode NFKC and a confusables map) and whether that needs a new prompt label (step 1 of "How to add a prompt version").
 
 ## Day 22: cleanup
 
 Frontend code that works but is duplicated or stale. Nothing here changes behaviour; each step keeps the tests green.
 
-- [ ] **Duplicate state-card components:** `ListStateCard`, `RolePageStates`, `DetailsStateCard`, the state card inside `EvaluationPage`, `HistoryStateCard`, and the public `OutcomeBlock`. The shared `StateBlock` and `NotFoundStates` still use the old serif alias.
+- [ ] **Duplicate state-card components:** `ListStateCard`, `RolePageStates`, `DetailsStateCard`, the state card inside `EvaluationPage`, `HistoryStateCard`, and the public `OutcomeBlock`. The shared `StateBlock` and `NotFoundStates` still use the old serif alias (now part of the `Dialog.module.css` item below).
 - [ ] `RoleStates.tsx` versus `RolePageStates.tsx` (both have "This role couldn’t be loaded"); `RoleNotFound` exists twice.
 - [ ] `RolePage.module.css` is used only by Edit role.
 - [ ] The bar colour rule is written twice, in `RoleRow` and in `PublicLinkCard`.
@@ -43,15 +45,21 @@ Frontend code that works but is duplicated or stale. Nothing here changes behavi
 - [ ] The `.inlineClear` styles.
 - [ ] `initialsOf` copies (`DetailsHeader.tsx`, `EvaluationPage.tsx`): move to `lib/initials.ts`.
 - [ ] `EvaluationResult.tsx`: move its type into `EvaluationCards`, remove `SCORE_TICKS` and its test.
-- [ ] Unused `History.module.css` classes (`.notes`, `.note`, `.noteIconBox`) and `dateAtTime` in `labels.ts`.
+- [ ] Unused `History.module.css` classes (`.notes`, `.note`, `.noteIconBox`). (Corrected 2026-11-09, CR-20: `dateAtTime` in `labels.ts` was listed here by mistake; it is used by `VersionsListPage.tsx` and `VersionDetailsPage.tsx` and stays.)
 - [ ] The deprecated icon alias `History` (now `RotateCcwClock` in lucide-react) in `VersionCandidateRows`, `HistoryMarker`, `EvaluationPage`, `EvaluationPanel`, and `RoleDetails`.
 - [ ] The AI-estimate chip styles are written in three places.
-- [ ] `Dialog.module.css` still uses `--tl-font-serif`, and its radius and border differ from the design (10px against 22px, `--tl-border` against `--tl-card-edge`).
+- [ ] `Dialog.module.css` still uses `--tl-font-serif`, and its radius and border differ from the design (10px against 22px, `--tl-border` against `--tl-card-edge`). The retired serif alias goes with this item in `StateBlock.module.css` too (its `.title`, for the headings that are not the page h1; the page h1 is the Day 21 item); then remove `--tl-font-serif` from `tokens.css` once no file uses it (added 2026-11-09).
 - [ ] `--tl-page-margin-sm` is used only by the comparison.
 - [ ] The public form's local Choose PDF and Remove pills, local inputs, and `FieldMessage` duplicate the shared `Button` and `FormField`.
 - [ ] The summary and notice styles of the public form duplicate those of `RoleForm`.
 - [ ] Comments in `copy.ts` and `labels.ts` still name old design boards.
+- [ ] **Session check design:** the session check has the design's hidden h1 "Checking your session" (UI-B10) but still lacks the design's static lockup (`docs/design/System Pages.dc.html`, D-77).
 - [ ] **Frontend refactors F1 to F4** from the Day 17 audit: F1 `isNotFound()` in `lib/api/errors.ts` (the same check is written about ten times), F2 the list views reuse `LoadState`, F3 the list-address code copied between the candidate list and the version candidates (decide on the three-times rule), F4 a `useRoleSave` hook out of `RoleForm`. Not F5 (the refresh timers, S4-B6, S4-B19, S4-B27, S4-E24, D-56). Measure the frontend functions again first, because the redesign changed the screens.
+
+## Day 24: deployment
+
+- [ ] **Start-up check of the AI time limit against the lease:** add a check in `core/config.py` that `EVALUATION_MAX_ATTEMPTS × AI_CALL_TIMEOUT_SECONDS + (EVALUATION_MAX_ATTEMPTS − 1) × AI_RETRY_DELAY_SECONDS` (122 s today) stays below `CLAIM_LEASE_SECONDS` (150 s), and that the app refuses to start otherwise. It matters if Render overrides `CLAIM_LEASE_SECONDS` or `AI_RETRY_DELAY_SECONDS` (architecture section 8, step 6 of "Request"; CR-5). Add it to the deployment checklist.
+- [ ] **OpenAI billing of a cancelled request:** check whether OpenAI bills a request that we cancel on our side (the per-attempt `asyncio.timeout`, CR-5, or a worker stop). The code review could not tell.
 
 ## Other open items
 

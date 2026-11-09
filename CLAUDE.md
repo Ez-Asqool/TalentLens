@@ -68,11 +68,11 @@ The owner reviews every change. Write code that is easy to review: small functio
 - Criteria versions are immutable. An edit creates a new `role_versions` row. An evaluation always points to the `role_version_id` it used (D-09, D-31).
 - The fit label (Strong match, Possible match, Weak match) is **derived** from the score using the thresholds in the constants. Never store it.
 - A failed attempt is not an evaluation record. Only the status on the candidate changes.
-- One writer per table. Only the owning feature's `service.py` and `queries.py` write to its table. The one exception is the queue columns, written only by `evaluations/queue.py`.
+- Each table has one owner module; only its `service.py` and `queries.py` write to the table. The exceptions are listed in `architecture.md` section 10 ("Exceptions (the writers of `candidates`)"): `applications` creates candidate rows at submission, `candidates` deletes them, and `evaluations/queue.py` writes the queue columns. Add no other exception without recording it there.
 - Migrations are written and reviewed by hand with Alembic. Never rely on auto-generate without reading the output.
 
 **Constants**
-- Every number that comes from the specs (limits, thresholds, timeouts, page sizes) is defined **once** in the specs Constants table and **once** in code (`backend/app/core/constants.py` and `frontend/src/lib/constants.ts`). Never hard-code a number in feature code. Never invent a new number without recording it.
+- Every number that comes from the specs (limits, thresholds, timeouts, page sizes) is defined **once** in the specs Constants table and defined once in the code that uses it (`core/constants.py`, `lib/constants.ts`, or both), and each file is tested against the table. Never hard-code a number in feature code. Never invent a new number without recording it.
 - Tuning values defined in `architecture.md` (worker poll interval, lease, pool size, and similar) are settings in `core/config.py`, not constants.
 - Values marked "Proposed default" in the specs may be changed, but only by changing the one definition and telling the owner.
 
@@ -106,7 +106,7 @@ backend/     FastAPI
 - Import rules: a feature may import only `core/`, `integrations/`, and the **public service functions** of earlier features. Never import another feature's `queries.py` or `models.py` to write to its tables.
 - Routers are thin: parse the request, call a service function, return a schema. No business logic in routers.
 - Services own the transaction. One request, one transaction, committed by the service.
-- Database access: SQLAlchemy ORM (async, asyncpg) for ordinary reads and writes. Explicit SQL for exactly these cases: the queue claim, the guarded evaluation write, the conditional re-evaluate update, the stuck-evaluation update, the submission transaction with the role lock, and the `file_cleanup` copy. No lazy loading; load what you need explicitly.
+- Database access: SQLAlchemy ORM (async, asyncpg) for ordinary reads and writes. Explicit SQL for exactly these cases: the queue claim, the guarded evaluation write, the conditional re-evaluate update, the stuck-evaluation update, and the `file_cleanup` copy. The submission transaction locks the role row with the ORM (`with_for_update()`, D-39 Amendment 1). No lazy loading; load what you need explicitly.
 
 **Frontend** (`frontend/src/`)
 - Route files in `app/` are thin. Route groups: `(auth)`, `(public)`, `(recruiter)`.
