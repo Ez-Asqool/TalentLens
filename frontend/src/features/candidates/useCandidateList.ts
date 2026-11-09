@@ -85,6 +85,15 @@ export function useCandidateList(
     onPageCorrectedRef.current = onPageCorrected;
   }, [onPageCorrected]);
 
+  // Leaving the page makes every answer still on its way a stale one, so it neither shows a list
+  // nor corrects the address of a page the user has left (CR-1, as useCandidateRefresh).
+  useEffect(() => {
+    const requests = latestRequestRef;
+    return () => {
+      requests.current += 1;
+    };
+  }, []);
+
   const showPage = useCallback(
     (result: CandidatePage, askedQuery: ListQuery) => {
       const shownSearch = listQueryToSearch({ ...askedQuery, page: result.page });
@@ -145,15 +154,19 @@ export function useCandidateList(
     }
   }, [roleId, query, showPage]);
 
+  const loadedData = view.kind === "loaded" ? view.data : null;
+  const isUpdating = loadedData !== null && loadedData.search !== search;
+
+  // While a new address loads, its answer is the refresh: a second request would replace it, and
+  // a failure of that request would leave the old list dimmed (CR-3).
   const refreshByHand = useCallback(async (): Promise<boolean> => {
+    if (isUpdating) return false;
     setIsRefreshing(true);
     const isUpdated = await refresh();
     setIsRefreshing(false);
     return isUpdated;
-  }, [refresh]);
+  }, [refresh, isUpdating]);
 
-  const loadedData = view.kind === "loaded" ? view.data : null;
-  const isUpdating = loadedData !== null && loadedData.search !== search;
   const hasProcessingRow = loadedData?.result?.candidates.some((row) => row.status === "processing") ?? false;
   const isTabVisible = useTabVisible();
   // No list is asked for while the filters in the address are invalid (S4-B17), so none is

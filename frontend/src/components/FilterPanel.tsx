@@ -20,6 +20,7 @@ import {
   type RangeField,
   type SortOrder,
 } from "@/lib/listQuery";
+import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
 import styles from "./FilterPanel.module.css";
 
 type FilterPanelProps = {
@@ -61,6 +62,7 @@ export function FilterPanel({ applied, addressErrors, statusWords, sortWords, on
   const [showErrors, setShowErrors] = useState(Object.keys(addressErrors).length > 0);
   // The backend's errors stay until the recruiter changes a value.
   const [backendErrors, setBackendErrors] = useState<FilterErrors>(addressErrors);
+  const [announcement, announce] = usePoliteAnnouncement();
 
   const errors: FilterErrors = showErrors ? { ...backendErrors, ...validateFilters(draft) } : {};
   const errorCount = Object.keys(errors).length;
@@ -70,12 +72,15 @@ export function FilterPanel({ applied, addressErrors, statusWords, sortWords, on
     setBackendErrors({});
   }
 
+  // NFR-21, as S2-B23 and S3-B15: after an Apply with errors, focus goes to the first invalid
+  // field and the summary is said once in the polite region, never as an alert (CR-18).
   function apply() {
     const found = validateFilters(draft);
     const firstInvalid = FIELD_ORDER.find((field) => found[field]);
     if (firstInvalid) {
       setShowErrors(true);
       document.getElementById(fieldId(firstInvalid))?.focus();
+      announce(filterErrorSummary(Object.keys({ ...backendErrors, ...found }).length));
       return;
     }
     onApply(draft, sort);
@@ -171,8 +176,11 @@ export function FilterPanel({ applied, addressErrors, statusWords, sortWords, on
             <button type="button" onClick={onClear} className={`tl-press ${styles.clearButton}`}>
               Clear filters
             </button>
+            <span aria-live="polite" className="visually-hidden">
+              {announcement}
+            </span>
             {errorCount > 0 && (
-              <span role="alert" className={styles.summary}>
+              <span className={styles.summary}>
                 <CircleAlert aria-hidden="true" size={16} />
                 {filterErrorSummary(errorCount)}
               </span>

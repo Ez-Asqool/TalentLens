@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastStackProvider } from "@/components/ToastStack";
 import { ApiError } from "@/lib/api/errors";
+import { STATUS_REFRESH_INTERVAL_SECONDS } from "@/lib/constants";
 import { formatTime } from "@/lib/dates";
 import { candidateDetail, resetScreenWidth, setScreenWidth } from "@/test/candidates";
 import type { CandidateDetail } from "../../types";
@@ -340,7 +341,9 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
     await renderDetails(candidateDetail(), CV_TAB);
 
     expect(await screen.findByText("PDF · not available")).toBeTruthy();
-    expect(screen.getByRole("alert").textContent).toContain("File unavailable.");
+    // A state of the page, said politely, not an alert (CR-2).
+    expect(screen.getByRole("status").textContent).toContain("File unavailable.");
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
     expect(screen.queryByRole("button", { name: "Open PDF" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Download CV" })).toBeNull();
   });
@@ -743,5 +746,85 @@ describe("Delete candidate (S4-B8 to S4-B10, S4-E3, S4-E6, NFR-22)", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Delete candidate" }));
     await waitFor(() => expect(navigation.router.push).toHaveBeenCalledTimes(1));
     expect(api.deleteCandidate).toHaveBeenCalledTimes(2);
+  });
+
+  describe("deleting a candidate that is still being evaluated (CR-4, S4-AC12)", () => {
+    const INTERVAL = STATUS_REFRESH_INTERVAL_SECONDS * 1000;
+
+    async function renderProcessing() {
+      render(
+        <ToastStackProvider>
+          <Details candidateId="cand-1" />
+        </ToastStackProvider>,
+      );
+      await act(() => vi.advanceTimersByTimeAsync(0));
+    }
+
+    async function deleteFromDialog() {
+      fireEvent.click(screen.getByRole("button", { name: "Delete candidate" }));
+      const dialog = screen.getByRole("alertdialog", { name: "Delete this candidate?" });
+      fireEvent.click(within(dialog).getByRole("button", { name: "Delete candidate" }));
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(navigation.router.push).toHaveBeenCalledWith("/roles/role-1/candidates");
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      api.deleteCandidate.mockResolvedValue(undefined);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("ignores a refresh read that was on its way when the delete succeeded", async () => {
+      let answerRead: (error: unknown) => void = () => {};
+      api.getCandidate
+        .mockResolvedValueOnce(candidateDetail({ status: "processing", evaluation: null }))
+        .mockReturnValueOnce(new Promise((_resolve, reject) => (answerRead = reject)));
+      await renderProcessing();
+      await act(() => vi.advanceTimersByTimeAsync(INTERVAL));
+      expect(api.getCandidate).toHaveBeenCalledTimes(2);
+
+      await deleteFromDialog();
+      // The list has not opened yet (the router is a stand-in) when the read answers "not found".
+      await act(async () => answerRead(new ApiError("not_found")));
+
+      expect(screen.queryByRole("heading", { name: "Candidate not found" })).toBeNull();
+    });
+
+    it("starts no refresh read after the delete succeeded", async () => {
+      api.getCandidate
+        .mockResolvedValueOnce(candidateDetail({ status: "processing", evaluation: null }))
+        .mockRejectedValue(new ApiError("not_found"));
+      await renderProcessing();
+
+      await deleteFromDialog();
+      await act(() => vi.advanceTimersByTimeAsync(INTERVAL * 2));
+
+      expect(api.getCandidate).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole("heading", { name: "Candidate not found" })).toBeNull();
+    });
+  });
+});
+
+describe("CV states already there are not alerts (CR-2)", () => {
+  it("shows File unavailable with its heading and says its text politely, not as an alert", async () => {
+    api.createCvLink.mockRejectedValue(new ApiError("unexpected", [], "cv_unavailable"));
+    await renderDetails(candidateDetail(), CV_TAB);
+
+    expect(await screen.findByRole("heading", { level: 2, name: "File unavailable" })).toBeTruthy();
+    expect(within(viewer()).getByRole("status").textContent).toContain("The CV file can’t be shown or downloaded right now.");
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
+  });
+
+  it("says The CV couldn’t be loaded politely, not as an alert", async () => {
+    api.createCvLink.mockRejectedValueOnce(new ApiError("service_unavailable"));
+    await renderDetails(candidateDetail(), CV_TAB);
+
+    await waitFor(() =>
+      expect(within(viewer()).getByRole("status").textContent).toBe("The CV couldn’t be loaded right now."),
+    );
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
   });
 });

@@ -17,7 +17,8 @@ const TEXT_HEADING_ID = "mobile-cv-text";
 
 // Mobile has no embedded viewer (S4-B25, S4-AC36): a file card with "Open PDF", which opens the
 // file as "Open in new tab" does, then the extracted text. A missing file shows its message in
-// place of the button (S4-B26). The card shows "PDF" only: no page count or size (owner brief).
+// place of the button (S4-B26), said politely once when it appears, not as an alert (CR-2). The
+// card shows "PDF" only: no page count or size (owner brief).
 export function MobileFileCard({ fileName, cvText, availability, isOpenBusy, onOpenPdf }: MobileFileCardProps) {
   const isUnavailable = availability === "unavailable";
   const Icon = isUnavailable ? FileX : FileText;
@@ -36,7 +37,7 @@ export function MobileFileCard({ fileName, cvText, availability, isOpenBusy, onO
           </span>
         </div>
         {isUnavailable ? (
-          <p role="alert" className={styles.inlineAlert}>
+          <p role="status" className={styles.inlineAlert}>
             <span className={styles.alertIconBox}>
               <CircleAlert aria-hidden="true" size={16} />
             </span>

@@ -17,6 +17,7 @@ import { LoadingTitle } from "@/components/PageHeader";
 import { useHideShellPlace } from "@/components/ShellContext";
 import { Skeleton } from "@/components/Skeleton";
 import { useShowToast } from "@/components/ToastStack";
+import { COPIED_FEEDBACK_MILLISECONDS } from "@/lib/constants";
 import { candidatesText } from "@/lib/countText";
 import { publicLinkFor } from "@/lib/publicLink";
 import type { ScreenLayout } from "@/lib/useScreenLayout";
@@ -27,8 +28,6 @@ import styles from "./CandidateList.module.css";
 // The list's states (docs/design/Candidate List.dc.html). Each page state has exactly one h1
 // (UI-B10): the Page Header's, the hidden busy h1 while loading, or the Not found card's.
 
-// How long the button says "Copied", from the Spec 4 design. A value of this component only.
-const COPIED_VISIBLE_MILLISECONDS = 2000;
 const SKELETON_ROWS = 6;
 const PUBLIC_LINK_ID = "candidates-public-link";
 
@@ -198,7 +197,7 @@ function PublicLinkCopy({ token }: { token: string }) {
 
   useEffect(() => {
     if (!isCopied) return;
-    const timer = setTimeout(() => setIsCopied(false), COPIED_VISIBLE_MILLISECONDS);
+    const timer = setTimeout(() => setIsCopied(false), COPIED_FEEDBACK_MILLISECONDS);
     return () => clearTimeout(timer);
   }, [isCopied]);
 

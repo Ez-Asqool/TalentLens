@@ -4,15 +4,12 @@ import { Check, Copy, Inbox, Link as LinkIcon, RefreshCw } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Button } from "@/components/Button";
 import { Switch } from "@/components/Switch";
-import { ROLE_NEARLY_FULL_REMAINING } from "@/lib/constants";
+import { COPIED_FEEDBACK_MILLISECONDS, ROLE_NEARLY_FULL_REMAINING } from "@/lib/constants";
 import { publicLinkFor } from "@/lib/publicLink";
 import { applicationsFillRatio, isAtMaximum } from "../../roleStatus";
 import type { RoleDetail } from "../../types";
 import { RoleStatusLabel } from "../RoleStatusLabel";
 import styles from "./RolePageView.module.css";
-
-// How long the button says "Link copied", from the Spec 2 design. A value of this component only.
-const COPIED_VISIBLE_MILLISECONDS = 2400;
 
 const LINK_HEADING_ID = "role-link-heading";
 const APPLICATIONS_HEADING_ID = "role-applications-heading";
@@ -66,7 +63,7 @@ export function PublicLinkCard({ role, className, onCopy, onRegenerate }: Public
 
   useEffect(() => {
     if (copiedToken === null) return;
-    const timer = setTimeout(() => setCopiedToken(null), COPIED_VISIBLE_MILLISECONDS);
+    const timer = setTimeout(() => setCopiedToken(null), COPIED_FEEDBACK_MILLISECONDS);
     return () => clearTimeout(timer);
   }, [copiedToken]);
 

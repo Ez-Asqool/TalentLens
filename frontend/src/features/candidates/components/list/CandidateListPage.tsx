@@ -63,9 +63,16 @@ export function CandidateListPage({ roleId }: { roleId: string }) {
     announce(announcementFor(pending, loadedData));
   }, [loadedData, search, announce]);
 
-  function goTo(query: ListQuery, pending: PendingAnnouncement) {
+  function goTo(query: ListQuery, pending: Exclude<PendingAnnouncement, null>) {
+    const nextSearch = listQueryToSearch(query);
+    // The same address loads nothing new, so the effect above would not run: the list shown is
+    // already the answer (CR-19). A pending text would otherwise wait for the next refresh.
+    if (nextSearch === search && loadedData?.search === search) {
+      announce(announcementFor(pending, loadedData));
+      return;
+    }
     pendingAnnouncementRef.current = pending;
-    router.push(addressFor(listQueryToSearch(query)), { scroll: false });
+    router.push(addressFor(nextSearch), { scroll: false });
   }
 
   // Applying, clearing, and changing the sort return to page 1 (S4-B18, S4-B22).
@@ -197,6 +204,7 @@ function LoadedList({
           filtersButtonRef={filtersButtonRef}
           isAutoUpdating={isAutoRefreshing}
           isRefreshing={isRefreshing}
+          isUpdating={isUpdating}
           hasRefreshFailed={hasRefreshFailed}
           onRefresh={onRefresh}
           isMobile={layout === "mobile"}

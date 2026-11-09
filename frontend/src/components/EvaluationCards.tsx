@@ -34,16 +34,14 @@ type EvaluationCardProps = {
   order: number;
   labelledBy?: string;
   label?: string;
-  role?: "alert";
   className?: string;
   children: ReactNode;
 };
 
 // One white card in a grid area. Exported for the panel's own cards (the failed "What happened").
-export function EvaluationCard({ area, order, labelledBy, label, role, className = "", children }: EvaluationCardProps) {
+export function EvaluationCard({ area, order, labelledBy, label, className = "", children }: EvaluationCardProps) {
   return (
     <section
-      role={role}
       aria-labelledby={labelledBy}
       aria-label={label}
       style={enterStyle(order)}

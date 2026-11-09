@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { LoadingTitle } from "@/components/PageHeader";
 import { endSession, takeSessionEndReason } from "@/lib/supabase/session";
 import { LOGIN_PATH, currentPathWithQuery, loginPathFor } from "../redirects";
 import { useAuthSession } from "../useAuthSession";
@@ -42,12 +43,9 @@ export function RecruiterSession({ children }: { children: (account: RecruiterAc
   }, [session, router]);
 
   if (session.status !== "signedIn") {
-    // No recruiter content is shown before the session is known (architecture section 10).
-    return (
-      <p role="status" className="visually-hidden">
-        Loading…
-      </p>
-    );
+    // No recruiter content is shown before the session is known (architecture section 10). Like
+    // every loading state, it has one visually hidden busy h1 (UI-B10, System Pages.dc.html).
+    return <LoadingTitle>Checking your session</LoadingTitle>;
   }
 
   return children({ email: session.email, fullName: session.fullName, logOut });

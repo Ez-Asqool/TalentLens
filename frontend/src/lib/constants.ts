@@ -71,6 +71,9 @@ export const TOAST_ENTER_MILLISECONDS = 280;
 export const TOAST_LIFETIME_SECONDS = 10;
 export const MAX_VISIBLE_TOASTS = 3;
 
+// Shared interface rules. How long a Copy link button says it copied (owner decision, CR-10).
+export const COPIED_FEEDBACK_MILLISECONDS = 2400;
+
 // Shared interface rules. The app shell's sidebar (UI-B2, UI-B3, D-71).
 export const SIDEBAR_PEEK_OPEN_DELAY_MILLISECONDS = 120;
 export const SIDEBAR_PEEK_CLOSE_DELAY_MILLISECONDS = 250;

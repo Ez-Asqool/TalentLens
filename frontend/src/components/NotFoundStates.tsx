@@ -1,7 +1,26 @@
-import { ArrowLeft, SearchX } from "lucide-react";
+import { ArrowLeft, MapPinOff, SearchX } from "lucide-react";
 import { Button } from "./Button";
 import { StateBlock } from "./StateBlock";
 import { useHideShellPlace } from "./ShellContext";
+
+// "Page not found": an address that matches no page (screen 14, CR-14; copy from
+// docs/design/System Pages.dc.html). Its title is the page's one h1 (UI-B10).
+export function PageNotFound() {
+  useHideShellPlace();
+  return (
+    <StateBlock
+      icon={MapPinOff}
+      tone="accent"
+      title="Page not found"
+      description="There’s no page at this address. The link may be incomplete, or the page may have been removed."
+      isPageHeading
+    >
+      <Button variant="primary" href="/roles" hasTabletTouchTarget>
+        Go to Roles
+      </Button>
+    </StateBlock>
+  );
+}
 
 // The Not found pages of the screens under a role (Specs 4 and 6). A missing resource and someone
 // else's look the same (S1-B6, S4-B11, S6-B15).

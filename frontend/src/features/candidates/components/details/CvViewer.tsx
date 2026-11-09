@@ -142,15 +142,18 @@ type PdfFrameProps = {
 
 // "PDF loading": the page is ready, the viewer shows "Loading PDF…" over a page skeleton (S4 UI
 // states). A storage error shows a generic error with a retry, not "File unavailable" (S4-E22,
-// design frame C10).
+// design frame C10). The message replaces "Loading PDF…", so it is said politely, the same way;
+// not an alert, because it is part of what the tab shows when it opens (CR-2).
 function PdfFrame({ fileName, viewerLink, isLoading, onLoaded, onReload }: PdfFrameProps) {
   if (viewerLink.kind === "failed") {
     return (
-      <div role="alert" className={styles.viewerMessage}>
+      <div className={styles.viewerMessage}>
         <span className={`${styles.messageIcon} ${styles.errorIcon}`}>
           <CloudOff aria-hidden="true" size={22} />
         </span>
-        <p className={styles.messageLead}>The CV couldn’t be loaded right now.</p>
+        <p role="status" className={styles.messageLead}>
+          The CV couldn’t be loaded right now.
+        </p>
         <Button variant="secondary" icon={RefreshCw} onClick={onReload} isSmall hasTabletTouchTarget>
           Retry
         </Button>
@@ -190,15 +193,17 @@ function PdfFrame({ fileName, viewerLink, isLoading, onLoaded, onReload }: PdfFr
   );
 }
 
-// S4-B26, S4-AC37: the file is missing from storage; the text is still there.
+// S4-B26, S4-AC37: the file is missing from storage; the text is still there. A state of the page,
+// not an alert (CR-2): the heading is found in place, and the text is said politely once when the
+// state appears (the page learns it after opening, or when Open or Download finds the file gone).
 function FileUnavailable({ onShowText }: { onShowText: () => void }) {
   return (
-    <div role="alert" className={styles.viewerMessage}>
+    <div className={styles.viewerMessage}>
       <span className={`${styles.messageIcon} ${styles.errorIcon}`}>
         <FileX aria-hidden="true" size={22} />
       </span>
       <h2 className={styles.messageTitle}>File unavailable</h2>
-      <p className={styles.messageText}>
+      <p role="status" className={styles.messageText}>
         The CV file can’t be shown or downloaded right now. The extracted text is still available, and the rest of this
         page works as usual.
       </p>

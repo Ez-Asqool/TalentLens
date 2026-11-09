@@ -685,3 +685,30 @@ describe("VersionDetailsPage: collapsible filters (S6-B21, S6-AC25, S4-AC47, S4-
     expect(screen.queryByRole("group", { name: "Years of experience · AI estimate" })).toBeNull();
   });
 });
+
+describe("VersionDetailsPage: Day 20 review fixes (CR-1, CR-19)", () => {
+  it("ignores a list that answers after the page was left: no correction of the address (CR-1, S6-E10)", async () => {
+    let answer: (page: unknown) => void = () => {};
+    api.listVersionCandidates.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { unmount } = await renderVersion("page=9");
+    expect(api.listVersionCandidates).toHaveBeenCalledTimes(1);
+
+    unmount();
+    await act(async () => answer(versionCandidatePage(twoRows, { page: 2, pageCount: 2, totalCount: 12, matchingCount: 12 })));
+
+    expect(navigation.router.replace).not.toHaveBeenCalled();
+  });
+
+  it("announces the list at once after an Apply that changes nothing, and asks for no new address (CR-19)", async () => {
+    await renderWithRows("fit=strong");
+    openFilters();
+
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(navigation.router.push).not.toHaveBeenCalled();
+    const liveRegion = screen
+      .getByRole("region", { name: "Candidates evaluated with this version" })
+      .querySelector("[aria-live='polite']") as HTMLElement;
+    await waitFor(() => expect(liveRegion.textContent).toMatch(/^\d+ candidates? shown\.$/));
+  });
+});

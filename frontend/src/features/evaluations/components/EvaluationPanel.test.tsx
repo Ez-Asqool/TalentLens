@@ -187,13 +187,13 @@ describe("EvaluationPanel: failed with no result (S5-E1, S5-E14, S5-AC24, design
     ["openai.APIConnectionError: Connection refused", "Unexpected error", "No result was saved. Try again."],
   ])("shows the text of %s and a primary Re-evaluate", (reason, title, explanation) => {
     renderPanel({ ...STATES.failed, lastFailure: { reason, failedAt: "2026-10-22T07:14:00Z" } });
-    const alert = within(panel()).getByRole("alert", { name: "What happened" });
+    const card = within(panel()).getByRole("region", { name: "What happened" });
 
     expect(within(panel()).getByText("Evaluation failed")).toBeTruthy();
     expect(within(panel()).getByRole("heading", { name: title })).toBeTruthy();
     expect(within(panel()).getByText("No score")).toBeTruthy();
-    expect(within(alert).getByText(explanation)).toBeTruthy();
-    expect(within(alert).getByRole("button", { name: "Re-evaluate" })).toBeTruthy();
+    expect(within(card).getByText(explanation)).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Re-evaluate" })).toBeTruthy();
     expect(panel().textContent).not.toContain("openai");
     expect(panel().textContent).not.toContain("Connection refused");
     expect(within(panel()).getAllByRole("button")).toHaveLength(1);
@@ -210,7 +210,7 @@ describe("EvaluationPanel: notes (S5-B10, S5-B12, S5-AC15, S5-AC21, design frame
     renderPanel(STATES.reEvaluationFailed);
     const localTime = formatTime("2026-10-22T07:14:00Z");
 
-    expect(within(panel()).getByRole("alert").textContent).toBe(
+    expect(within(panel()).getByText(/^Re-evaluation failed:/).textContent).toBe(
       `Re-evaluation failed: Timed out · 22 Oct 2026 at ${localTime}. The previous result is shown below.`,
     );
     expect(within(panel()).getByText("86")).toBeTruthy();
@@ -219,7 +219,7 @@ describe("EvaluationPanel: notes (S5-B10, S5-B12, S5-AC15, S5-AC21, design frame
 
   it("names an unknown reason with the generic text in the note", () => {
     renderPanel({ lastFailure: { reason: "something_new", failedAt: "2026-10-22T07:14:00Z" } });
-    expect(within(panel()).getByRole("alert").textContent).toContain("Re-evaluation failed: Unexpected error · ");
+    expect(within(panel()).getByText(/^Re-evaluation failed:/).textContent).toContain("Re-evaluation failed: Unexpected error · ");
   });
 
   it("shows the older-criteria note and the version used in the meta line", () => {
@@ -359,6 +359,52 @@ describe("EvaluationPanel: Re-evaluate (S5-B11, S5-AC13, S5-AC17, design frames 
     rerender(<EvaluationPanel {...panelProps({ evaluation: evaluation({ score: 91, evaluatedAt: "2026-10-24T09:00:00Z" }) })} />);
     await waitFor(() => expect(liveRegion().textContent).toBe("Evaluation updated."));
     expect(within(panel()).getByText("91")).toBeTruthy();
+  });
+});
+
+describe("EvaluationPanel: failures already there are not alerts (CR-2)", () => {
+  it.each([
+    ["failed with no result", STATES.failed],
+    ["a re-evaluation failure note", STATES.reEvaluationFailed],
+  ])("shows %s with no alert and announces nothing when the tab opens", (_name, state) => {
+    renderPanel(state);
+    expect(within(panel()).queryAllByRole("alert")).toHaveLength(0);
+    expect(liveRegion().textContent).toBe("");
+  });
+
+  it("keeps What happened as a region with its heading, found in place", () => {
+    renderPanel(STATES.failed);
+    const card = within(panel()).getByRole("region", { name: "What happened" });
+    expect(within(card).getByRole("heading", { level: 2, name: "What happened" })).toBeTruthy();
+  });
+
+  it("says once, politely, a first evaluation that fails while the page is open", async () => {
+    const { rerender } = renderPanel(STATES.processing);
+
+    rerender(<EvaluationPanel {...panelProps(STATES.failed)} />);
+
+    await waitFor(() => expect(liveRegion().textContent).toBe("Evaluation failed: AI service unavailable."));
+    expect(within(panel()).queryAllByRole("alert")).toHaveLength(0);
+  });
+
+  it("says once, politely, a re-evaluation that fails while the page is open", async () => {
+    const { rerender } = renderPanel(STATES.reEvaluating);
+
+    rerender(<EvaluationPanel {...panelProps(STATES.reEvaluationFailed)} />);
+
+    await waitFor(() => expect(liveRegion().textContent).toBe("Re-evaluation failed: Timed out."));
+    expect(within(panel()).queryAllByRole("alert")).toHaveLength(0);
+  });
+
+  it("keeps the start error as the one alert, also inside What happened, because it answers the user's press", async () => {
+    api.reEvaluate.mockRejectedValueOnce(new ApiError("network"));
+    renderPanel(STATES.failed);
+
+    fireEvent.click(within(panel()).getByRole("button", { name: "Re-evaluate" }));
+
+    const alert = await within(panel()).findByRole("alert");
+    expect(alert.textContent).toContain("The re-evaluation couldn’t be started because the connection failed.");
+    expect(within(panel()).getAllByRole("alert")).toHaveLength(1);
   });
 });
 

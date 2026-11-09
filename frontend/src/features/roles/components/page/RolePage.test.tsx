@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastStackProvider } from "@/components/ToastStack";
 import { ApiError } from "@/lib/api/errors";
+import { COPIED_FEEDBACK_MILLISECONDS } from "@/lib/constants";
 import { roleDetail } from "@/test/roleDetail";
 import type { RoleDetail } from "../../types";
 import { RolePage } from "./RolePage";
@@ -90,6 +91,31 @@ describe("RolePage states", () => {
     await screen.findByRole("button", { name: "Link copied" });
     expect(clipboard.writeText).toHaveBeenCalledWith(link);
     expect(screen.getByText("The link is on your clipboard.")).toBeTruthy();
+  });
+
+  it("keeps Link copied for COPIED_FEEDBACK_MILLISECONDS, then shows Copy link again (CR-10)", async () => {
+    vi.useFakeTimers();
+    try {
+      clipboard.writeText.mockResolvedValue(undefined);
+      api.getRole.mockResolvedValue(roleDetail());
+      render(
+        <ToastStackProvider>
+          <RolePage roleId="role-1" />
+        </ToastStackProvider>,
+      );
+      await act(() => vi.advanceTimersByTimeAsync(0));
+
+      fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(screen.getByRole("button", { name: "Link copied" })).toBeTruthy();
+
+      await act(() => vi.advanceTimersByTimeAsync(COPIED_FEEDBACK_MILLISECONDS - 1));
+      expect(screen.getByRole("button", { name: "Link copied" })).toBeTruthy();
+      await act(() => vi.advanceTimersByTimeAsync(1));
+      expect(screen.getByRole("button", { name: "Copy link" })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("tells the user when the browser blocks copying", async () => {

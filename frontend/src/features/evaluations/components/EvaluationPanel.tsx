@@ -101,7 +101,7 @@ export function EvaluationPanel(props: EvaluationPanelProps) {
 // the 202 the page reads the candidate again, so the panel turns to "Evaluating…" or
 // "Re-evaluation in progress" (design frames E11, E1, E4). A "running" or "limit" answer means
 // the page is out of date: it is read again and shows the disabled button with its reason.
-function useReEvaluateStart({ roleId, candidateId, evaluation, onRefresh, onCandidateMissing }: EvaluationPanelProps) {
+function useReEvaluateStart({ roleId, candidateId, evaluation, lastFailure, onRefresh, onCandidateMissing }: EvaluationPanelProps) {
   const [isStarting, setIsStarting] = useState(false);
   const [failure, setFailure] = useState<StartFailure | null>(null);
   const [announcement, announce] = usePoliteAnnouncement();
@@ -109,6 +109,7 @@ function useReEvaluateStart({ roleId, candidateId, evaluation, onRefresh, onCand
   const hasResult = evaluation !== null;
 
   useAnnounceNewResult(evaluation?.evaluatedAt ?? null, announce);
+  useAnnounceNewFailure(lastFailure, hasResult, announce);
 
   async function send() {
     isSendingRef.current = true;
@@ -155,6 +156,22 @@ function useAnnounceNewResult(evaluatedAt: string | null, announce: (text: strin
     if (evaluatedAt !== null && evaluatedAt !== shownRef.current) announce("Evaluation updated.");
     shownRef.current = evaluatedAt;
   }, [evaluatedAt, announce]);
+}
+
+// A failure that arrives while the page is open is said once, politely (CR-2). The failure card
+// and note carry no alert role, so a failure that was already there when the page or the tab
+// opened is read in place with the rest of the panel, not announced.
+function useAnnounceNewFailure(lastFailure: LastFailure | null, hasResult: boolean, announce: (text: string) => void) {
+  const failedAt = lastFailure?.failedAt ?? null;
+  const reason = lastFailure?.reason ?? null;
+  const shownRef = useRef(failedAt);
+  useEffect(() => {
+    if (failedAt !== null && failedAt !== shownRef.current) {
+      const title = failureText(reason).title;
+      announce(hasResult ? `Re-evaluation failed: ${title}.` : `Evaluation failed: ${title}.`);
+    }
+    shownRef.current = failedAt;
+  }, [failedAt, reason, hasResult, announce]);
 }
 
 type ReEvaluateActionProps = {
@@ -228,7 +245,7 @@ function Notes({ evaluation, isRunning, lastFailure, startError }: NotesProps) {
         </Note>
       )}
       {lastFailure && failure && (
-        <Note role="alert" tone="error" icon={TriangleAlert}>
+        <Note tone="error" icon={TriangleAlert}>
           Re-evaluation failed: {failure.title} · {formatDate(lastFailure.failedAt)} at {formatTime(lastFailure.failedAt)}.
           The previous result is shown below.
         </Note>
@@ -249,7 +266,7 @@ function Notes({ evaluation, isRunning, lastFailure, startError }: NotesProps) {
 }
 
 type NoteProps = {
-  role?: "status" | "alert";
+  role?: "status";
   tone: "quiet" | "progress" | "error";
   icon: LucideIcon;
   isSpinning?: boolean;
@@ -281,7 +298,7 @@ function FailedWithoutResult({ reason, isStarting, startError, onPress }: Failed
   return (
     <EvaluationGrid>
       <FailedScoreCard reasonTitle={text.title} />
-      <EvaluationCard area="reason" order={1} role="alert" label="What happened" className={styles.whatHappened}>
+      <EvaluationCard area="reason" order={1} label="What happened" className={styles.whatHappened}>
         <h2 className={styles.whatHappenedTitle}>What happened</h2>
         <p className={styles.failedExplanation}>{text.explanation}</p>
         {startError}

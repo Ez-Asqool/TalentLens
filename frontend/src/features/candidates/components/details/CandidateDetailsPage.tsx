@@ -53,7 +53,17 @@ export function CandidateDetailsPage({ roleId, candidateId, renderEvaluation, re
   const [tab, selectTab] = useDetailsTab(`/roles/${roleId}/candidates/${candidateId}`);
   const loadCandidate = useCallback(() => getCandidate(roleId, candidateId), [roleId, candidateId]);
   const { state, retry, replaceData, markNotFound } = useLoader(loadCandidate);
-  const refresh = useCandidateRefresh(loadCandidate, state.kind === "loaded" ? state.data : null, replaceData, markNotFound);
+  // Once this page has deleted the candidate the list is opening: the refresh stops, so a "not
+  // found" answer cannot flash Not found under the toast (CR-4).
+  const [isDeleted, setIsDeleted] = useState(false);
+  const markDeleted = useCallback(() => setIsDeleted(true), []);
+  const refresh = useCandidateRefresh(
+    loadCandidate,
+    state.kind === "loaded" ? state.data : null,
+    replaceData,
+    markNotFound,
+    isDeleted,
+  );
 
   return (
     <div className={styles.page}>
@@ -68,6 +78,7 @@ export function CandidateDetailsPage({ roleId, candidateId, renderEvaluation, re
           tab={tab}
           onSelectTab={selectTab}
           onCandidateMissing={markNotFound}
+          onDeleted={markDeleted}
           evaluationArea={renderEvaluation({ candidate: state.data, refresh, markCandidateMissing: markNotFound })}
           evaluationsArea={renderEvaluations(state.data, tab === "evaluations")}
         />
@@ -111,6 +122,8 @@ type LoadedCandidateProps = {
   tab: DetailsTab;
   onSelectTab: (tab: DetailsTab) => void;
   onCandidateMissing: () => void;
+  // The delete succeeded; the list is opening.
+  onDeleted: () => void;
   evaluationArea: ReactNode;
   evaluationsArea: ReactNode;
 };
@@ -126,6 +139,7 @@ function LoadedCandidate({
   tab,
   onSelectTab,
   onCandidateMissing,
+  onDeleted,
   evaluationArea,
   evaluationsArea,
 }: LoadedCandidateProps) {
@@ -134,6 +148,7 @@ function LoadedCandidate({
     roleId,
     candidate,
     listHref,
+    onDeleted,
   );
   const isUnavailable = cv.availability === "unavailable";
   const panels: Record<Exclude<DetailsTab, KeptTab>, ReactNode> = {
@@ -231,7 +246,7 @@ function CvActionError({ failure, onRetry }: { failure: CvActionFailure; onRetry
 // Delete with confirmation (S4-B8 to S4-B10). One request however often Delete is pressed
 // (S4-E3). An answer of "not found" means it was already deleted (another tab, or the first of
 // two requests): the same success as a delete. On success the list opens with a toast.
-function useCandidateDelete(roleId: string, candidate: CandidateDetail, listHref: string) {
+function useCandidateDelete(roleId: string, candidate: CandidateDetail, listHref: string, onDeleted: () => void) {
   const router = useRouter();
   const showToast = useShowToast();
   // One candidate fewer can lift the role out of Full (UI-B2).
@@ -262,6 +277,7 @@ function useCandidateDelete(roleId: string, candidate: CandidateDetail, listHref
         return;
       }
     }
+    onDeleted();
     refreshSidebar();
     showToast({ kind: "success", title: "Candidate deleted", body: `${candidate.name}’s CV file and all evaluations were deleted.` });
     // The page stays busy until the list opens. A page beyond the last is brought back by the

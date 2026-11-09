@@ -1,8 +1,12 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastStackProvider } from "@/components/ToastStack";
 import { ApiError } from "@/lib/api/errors";
-import { LIST_REFRESH_INTERVAL_SECONDS, STATUS_REFRESH_INTERVAL_SECONDS } from "@/lib/constants";
+import {
+  COPIED_FEEDBACK_MILLISECONDS,
+  LIST_REFRESH_INTERVAL_SECONDS,
+  STATUS_REFRESH_INTERVAL_SECONDS,
+} from "@/lib/constants";
 import {
   candidatePage,
   candidateRow,
@@ -317,7 +321,7 @@ describe("filter validation in the panel (S4-B17, S4-AC22)", () => {
     expect(document.getElementById(scoreMin.getAttribute("aria-describedby")!)?.textContent).toBe("Min: Enter a whole number.");
     expect(document.getElementById(scoreMax.getAttribute("aria-describedby")!)?.textContent).toBe("Max: Enter a score from 0 to 100.");
     expect(document.getElementById(yearsMin.getAttribute("aria-describedby")!)?.textContent).toBe("Min: Enter years from 0 to 60.");
-    expect(screen.getByRole("alert").textContent).toBe("3 filters need a fix before they can be applied.");
+    expect(screen.getByText("3 filters need a fix before they can be applied.")).toBeTruthy();
     expect(api.listCandidates).toHaveBeenCalledTimes(1);
   });
 
@@ -334,7 +338,7 @@ describe("filter validation in the panel (S4-B17, S4-AC22)", () => {
     expect(screen.queryByText(/Minimum must not be more than maximum/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(screen.getByText("Min: Minimum must not be more than maximum.")).toBeTruthy();
-    expect(screen.getByRole("alert").textContent).toBe("1 filter needs a fix before it can be applied.");
+    expect(screen.getByText("1 filter needs a fix before it can be applied.")).toBeTruthy();
 
     fireEvent.change(scoreMax, { target: { value: "90" } });
     expect(screen.queryByText(/Minimum must not be more than maximum/)).toBeNull();
@@ -895,5 +899,131 @@ describe("rows open the candidate through one stretched link (design: the whole 
       expect(row.getAttribute("onclick")).toBeNull();
     }
     expect(screen.getAllByRole("row")[1].querySelectorAll("a")[0].textContent).toBe("Mei Tanaka");
+  });
+});
+
+describe("Day 20 review fixes (CR-1, CR-3, CR-10, CR-18, CR-19)", () => {
+  // The page's own polite region: the first one in the page, before the filter panel's.
+  function pageLiveRegion(container: HTMLElement): HTMLElement {
+    return container.querySelector("[aria-live='polite']") as HTMLElement;
+  }
+
+  function filterLiveRegion(): HTMLElement {
+    return screen.getByRole("region", { name: "Filters" }).querySelector("[aria-live='polite']") as HTMLElement;
+  }
+
+  it("ignores an answer that arrives after the page was left: no correction of the address (CR-1, S4-E15)", async () => {
+    let answer: (page: unknown) => void = () => {};
+    api.listCandidates.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { unmount } = renderList("fit=weak&page=9");
+
+    unmount();
+    await act(async () => answer(candidatePage([candidateRow()], { page: 2, pageCount: 2 })));
+
+    expect(navigation.router.replace).not.toHaveBeenCalled();
+  });
+
+  it("ignores an automatic refresh that answers after the page was left (CR-1)", async () => {
+    vi.useFakeTimers();
+    let answer: (page: unknown) => void = () => {};
+    api.listCandidates
+      .mockResolvedValueOnce(candidatePage([candidateRow()], { page: 3, pageCount: 3 }))
+      .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const { unmount } = renderList("page=3");
+    await flushWithFakeTimers();
+    await act(() => vi.advanceTimersByTimeAsync(SLOW));
+    expect(api.listCandidates).toHaveBeenCalledTimes(2);
+
+    unmount();
+    await act(async () => answer(candidatePage([candidateRow()], { page: 1, pageCount: 1 })));
+
+    expect(navigation.router.replace).not.toHaveBeenCalled();
+  });
+
+  it("starts no second request when Refresh is pressed while a new address loads (CR-3)", async () => {
+    api.listCandidates
+      .mockResolvedValueOnce(candidatePage([candidateRow()]))
+      .mockReturnValue(new Promise(() => {}));
+    const { rerender } = renderList();
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+
+    navigateTo(rerender, `${LIST_PATH}?status=failed`);
+    const refresh = screen.getByRole("button", { name: "Refresh" }) as HTMLButtonElement;
+    fireEvent.click(refresh);
+
+    expect(refresh.disabled).toBe(true);
+    expect(api.listCandidates).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("button", { name: "Refreshing…" })).toBeNull();
+  });
+
+  it("shows the filter summary without an alert and says it once in the panel's polite region (CR-18, NFR-21)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    openFilters();
+    const [scoreMin] = screen.getAllByLabelText("Min");
+
+    fireEvent.change(scoreMin, { target: { value: "abc" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
+    expect(document.activeElement).toBe(scoreMin);
+    await waitFor(() => expect(filterLiveRegion().textContent).toBe("1 filter needs a fix before it can be applied."));
+  });
+
+  it("announces nothing and shows no alert for invalid filters already in the address (CR-18)", async () => {
+    renderList("score_min=abc");
+
+    expect(await screen.findByText("1 filter needs a fix before it can be applied.")).toBeTruthy();
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
+    expect(filterLiveRegion().textContent).toBe("");
+  });
+
+  it("announces the list at once after an Apply that changes nothing, and asks for no new address (CR-19)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    const { container } = renderList("fit=strong");
+    await flushWithFakeTimers();
+    openFilters();
+
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await act(() => vi.advanceTimersByTimeAsync(50));
+
+    expect(navigation.router.push).not.toHaveBeenCalled();
+    expect(pageLiveRegion(container).textContent).toBe("1 candidate shown.");
+  });
+
+  it("leaves no announcement waiting after an Apply that changes nothing: a later refresh says nothing (CR-19, S4-B28)", async () => {
+    vi.useFakeTimers();
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    const { container } = renderList("fit=strong");
+    await flushWithFakeTimers();
+    openFilters();
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await act(() => vi.advanceTimersByTimeAsync(50));
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow(), candidateRow({ id: "c-2", name: "Ada Brooks" })]));
+
+    await act(() => vi.advanceTimersByTimeAsync(SLOW + 50));
+
+    // A text left waiting would now say "2 candidates shown."; the Apply's own text stays.
+    expect(screen.getByText("Ada Brooks")).toBeTruthy();
+    expect(pageLiveRegion(container).textContent).toBe("1 candidate shown.");
+  });
+
+  it("keeps Copied for COPIED_FEEDBACK_MILLISECONDS, then shows Copy link again (CR-10)", async () => {
+    vi.useFakeTimers();
+    clipboard.writeText.mockResolvedValue(undefined);
+    api.listCandidates.mockResolvedValue(candidatePage([]));
+    renderList();
+    await flushWithFakeTimers();
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    await flushWithFakeTimers();
+    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+
+    await act(() => vi.advanceTimersByTimeAsync(COPIED_FEEDBACK_MILLISECONDS - 1));
+    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeTruthy();
   });
 });

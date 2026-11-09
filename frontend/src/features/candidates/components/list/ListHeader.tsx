@@ -35,6 +35,8 @@ type CountRowProps = {
   // The list refreshes by itself: it is loaded and the tab is visible (S4-B6, S4-B29).
   isAutoUpdating: boolean;
   isRefreshing: boolean;
+  // A new address (filters, sort, page) is loading: Refresh waits for it (CR-3).
+  isUpdating: boolean;
   hasRefreshFailed: boolean;
   onRefresh: () => void;
   // On a phone the "Updating automatically" note gets its own line under the row (design).
@@ -50,6 +52,7 @@ export function CountRow({
   filtersButtonRef,
   isAutoUpdating,
   isRefreshing,
+  isUpdating,
   hasRefreshFailed,
   onRefresh,
   isMobile,
@@ -86,7 +89,7 @@ export function CountRow({
                   <Divider />
                 </>
               )}
-              <button type="button" onClick={onRefresh} disabled={isRefreshing} className={`tl-press ${styles.refreshButton}`}>
+              <button type="button" onClick={onRefresh} disabled={isRefreshing || isUpdating} className={`tl-press ${styles.refreshButton}`}>
                 <RefreshCw aria-hidden="true" size={16} className={isRefreshing ? "tl-spin" : undefined} />
                 {isRefreshing ? "Refreshing…" : "Refresh"}
               </button>

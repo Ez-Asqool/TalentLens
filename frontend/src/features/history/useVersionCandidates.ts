@@ -60,6 +60,15 @@ export function useVersionCandidates(
     onPageCorrectedRef.current = onPageCorrected;
   }, [onPageCorrected]);
 
+  // Leaving the page makes every answer still on its way a stale one, so it neither shows a list
+  // nor corrects the address of a page the user has left (CR-1, as useCandidateRefresh).
+  useEffect(() => {
+    const requests = latestRequestRef;
+    return () => {
+      requests.current += 1;
+    };
+  }, []);
+
   useEffect(() => {
     if (alreadyLoadedSearchRef.current === search) {
       alreadyLoadedSearchRef.current = null;

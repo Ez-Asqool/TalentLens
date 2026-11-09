@@ -117,6 +117,7 @@ Related documents: `product-brief.md` (why the product exists), `v1-scope.md` (w
 | `TOAST_ENTER_MILLISECONDS` | 280 | Shared interface | Time a toast takes to appear (UI-B9, D-70) |
 | `TOAST_LIFETIME_SECONDS` | 10 | Shared interface | How long a toast stays while not hovered or focused. The single source of truth: the app reads it and sets the progress bar duration from it; the design token `--tl-dur-toast` is only the design's reference (UI-B9, D-70) |
 | `MAX_VISIBLE_TOASTS` | 3 | Shared interface | Most toasts shown at once; a newer one makes the oldest leave (UI-B9, D-70) |
+| `COPIED_FEEDBACK_MILLISECONDS` | 2400 | Specs 2, 4 | How long a Copy link button shows "Link copied" (role page) or "Copied" (empty candidate list) before it says "Copy link" again. Owner decision, 2026-11-09 (CR-10): one value for both, replacing 2400 and 2000 from the two designs |
 | `COMPARE_STRENGTHS_VISIBLE` | 3 | Spec 7 | Strengths shown in a comparison card before "Show all N" (S7-B22, D-78). Owner decision, v2.16 |
 | `GAP_SUBJECT_MAX_LENGTH` | 40 | Spec 7 | Longest text before the first ": " that the comparison shows as a gap's subject chip (S7-B22, D-78). Owner decision, v2.16 |
 

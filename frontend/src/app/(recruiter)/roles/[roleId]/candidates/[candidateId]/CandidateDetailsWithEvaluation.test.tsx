@@ -151,7 +151,9 @@ describe("details page refresh while the evaluation runs (architecture.md sectio
     await renderPage();
 
     await settle(INTERVAL);
-    expect(within(panel()).getByRole("alert").textContent).toContain("Re-evaluation failed: AI service unavailable");
+    // The note (with its time), not the live region's announcement of the same failure.
+    expect(within(panel()).getByText(/^Re-evaluation failed: .* · /).textContent).toContain("Re-evaluation failed: AI service unavailable");
+    expect(within(panel()).queryAllByRole("alert")).toHaveLength(0);
     expect(within(panel()).getByText("86")).toBeTruthy();
     expect(within(header()).getByText("Evaluated")).toBeTruthy();
 

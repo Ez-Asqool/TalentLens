@@ -43,12 +43,15 @@ describe("RecruiterSession", () => {
     expect(screen.queryByText("Protected content")).toBeNull();
   });
 
-  it("shows nothing protected while the session is being read", () => {
+  it("shows nothing protected while the session is being read, with one hidden busy h1 (UI-AC11)", () => {
     installFakeSupabase(fakeSession());
     renderProtectedPage();
 
     expect(screen.queryByText("Protected content")).toBeNull();
-    expect(screen.getByRole("status").textContent).toBe("Loading…");
+    const headings = screen.getAllByRole("heading", { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(headings[0].textContent).toBe("Checking your session");
+    expect(headings[0].getAttribute("aria-busy")).toBe("true");
   });
 
   it("shows the page with the signed-in user's email (S1-AC2)", async () => {

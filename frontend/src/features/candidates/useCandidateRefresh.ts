@@ -12,12 +12,15 @@ const REFRESH_INTERVAL_MILLISECONDS = STATUS_REFRESH_INTERVAL_SECONDS * 1000;
 // while the status is `processing` or a re-evaluation runs, and the reading stops when neither is
 // true. A failed read keeps the page as it is and the next interval tries again; a "not found"
 // answer shows Not found (the candidate was deleted meanwhile, S4-E2). Only the candidate is read:
-// the CV link is not asked for again. Returns a refresh to run now (after Re-evaluate).
+// the CV link is not asked for again. Returns a refresh to run now (after Re-evaluate). Once
+// `isStopped` (the page deleted the candidate), no read starts and an answer still on its way is
+// ignored, so its "not found" cannot show Not found while the list opens (CR-4).
 export function useCandidateRefresh(
   load: () => Promise<CandidateDetail>,
   candidate: CandidateDetail | null,
   replaceData: (candidate: CandidateDetail) => void,
   markNotFound: () => void,
+  isStopped: boolean,
 ): () => Promise<void> {
   // Counts finished reads, so the timer is set again after each one, also after a failed one.
   const [finishedReads, setFinishedReads] = useState(0);
@@ -30,6 +33,10 @@ export function useCandidateRefresh(
       reads.current += 1;
     };
   }, []);
+
+  useEffect(() => {
+    if (isStopped) latestReadRef.current += 1;
+  }, [isStopped]);
 
   const refresh = useCallback(async () => {
     const readId = ++latestReadRef.current;
@@ -45,7 +52,7 @@ export function useCandidateRefresh(
   }, [load, replaceData, markNotFound]);
 
   const isEvaluationRunning =
-    candidate !== null && (candidate.status === "processing" || candidate.reEvaluationRunning);
+    !isStopped && candidate !== null && (candidate.status === "processing" || candidate.reEvaluationRunning);
 
   useEffect(() => {
     if (!isEvaluationRunning) return;

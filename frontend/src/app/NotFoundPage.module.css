@@ -1,0 +1,22 @@
+/* The Not found page: the card centred at the system-page width (UI-B11), with the page gutters. */
+.page {
+  display: flex;
+  justify-content: center;
+  padding: var(--tl-space-8) var(--tl-gutter-lg);
+}
+
+.card {
+  width: min(var(--tl-width-form), 100%);
+}
+
+@media (max-width: 959px) {
+  .page {
+    padding-inline: var(--tl-gutter-md);
+  }
+}
+
+@media (max-width: 599px) {
+  .page {
+    padding: var(--tl-space-5) var(--tl-gutter-sm);
+  }
+}

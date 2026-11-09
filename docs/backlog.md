@@ -24,6 +24,10 @@ Related: `specs.md` (IDs), `decisions.md` (D-xx), `architecture.md` (the pre-dep
 - [ ] **NFR-27 request id:** decide (architecture checklist item 18): add a request id to the error handler and the log lines, or accept the gap and change NFR-27.
 - [ ] **Yellow mark** seen once in the invalid-address state of the candidate list; check again in a clean browser profile (it may come from an extension).
 - [ ] **Full backend suite before deployment** (about 55 to 60 minutes; the last full run, at `622fd15` on 2026-10-29, was 535 passed in 58 min 49 s without the two real OpenAI tests).
+- [ ] **Load-error states still use `role="alert"`** (found in the CR-2 batch, not changed): `ListLoadError`, `RolePageError`, `RolesStates`, `HistoryStateCard isAlert` (two users), `CandidateEvaluations`, the public page's role error. They replace a loading state, so an alert may be right; decide in the Narrator pass, with CR-8.
+- [ ] **CR-14, rest:** no `app/error.tsx` (NFR-26 generic message with Retry) yet; decide whether it is wanted. Architecture section 10 lists `not-found.tsx` only; add `NotFoundPage.tsx` and the rule that a `/roles` address gets the shell and any other address gets none.
+- [ ] **Session check design:** the build now has the design's hidden h1 "Checking your session" (UI-AC11) but not the static lockup of `System Pages.dc.html`.
+- [ ] **UI-AC1 and UI-AC11:** the Not found and session-check one-h1 tests now exist (`NotFoundPage.test.tsx`, `RecruiterSession.test.tsx`); the owner decides whether to tick UI-AC11. UI-AC1 still needs the error states.
 
 ## Day 22: cleanup
 
