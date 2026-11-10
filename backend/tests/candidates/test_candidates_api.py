@@ -297,6 +297,35 @@ async def test_filters_combine_with_every_sort(
     assert listed_ids(ascending) == list(reversed(expected))
 
 
+async def test_fit_and_score_filters_combine_with_both_score_sorts(
+    database_client: AsyncClient, auth_headers: Headers, database_engine: AsyncEngine
+) -> None:
+    """S4-AC29: the fit label and score filters together, under each score order."""
+    role = await create_role(database_client, auth_headers)
+    ids = await seed_filter_set(database_engine, role["id"])
+    # Each query with its expected rows, highest score first.
+    cases: list[tuple[dict[str, str], list[str]]] = [
+        ({"fit": "strong", "score_max": "89"}, ["latest_80", "strong_75"]),
+        ({"fit": "strong", "score_min": "76"}, ["strong_90", "latest_80"]),
+        (
+            {"fit": "possible", "score_min": "50", "score_max": "74"},
+            ["possible_74", "possible_50"],
+        ),
+    ]
+    for query, highest_first in cases:
+        expected = [ids[name] for name in highest_first]
+        descending = await list_page(
+            database_client, auth_headers, role["id"], sort="score_desc", **query
+        )
+        ascending = await list_page(
+            database_client, auth_headers, role["id"], sort="score_asc", **query
+        )
+        assert listed_ids(descending) == expected, query
+        assert listed_ids(ascending) == list(reversed(expected)), query
+        assert descending["matching_count"] == len(expected), query
+        assert ascending["matching_count"] == len(expected), query
+
+
 async def test_invalid_filters_are_rejected_with_their_rules(
     database_client: AsyncClient, auth_headers: Headers
 ) -> None:

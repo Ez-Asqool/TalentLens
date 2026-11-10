@@ -3,7 +3,7 @@
 import { Funnel } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FILTER_APPLY_ID, FilterPanel } from "@/components/FilterPanel";
+import { FILTER_APPLY_ID, FILTER_CLEAR_ID, FilterPanel } from "@/components/FilterPanel";
 import { candidatesText } from "@/lib/countText";
 import {
   DEFAULT_FILTERS,
@@ -162,26 +162,38 @@ function LoadedList({
   const detailsHref = (candidateId: string) =>
     `/roles/${roleId}/candidates/${candidateId}${search ? `?${search}` : ""}`;
 
+  // New applied values remount the panel (panelKey), which drops the focus: the effect below
+  // gives it to the button with this id in the new panel.
+  const focusAfterRemountRef = useRef<string | null>(null);
+  function remountFocus(filters: ListFilters, sort: SortOrder, buttonId: string): string | null {
+    return listQueryToSearch({ filters, sort, page: FIRST_PAGE }) !== panelKey ? buttonId : null;
+  }
+
   // Apply keeps the container open with focus on Apply (product owner decision, replacing the
   // design's close on Apply). It also stays open after an Apply from invalid address values,
   // which had opened it by themselves.
-  const keepApplyFocusRef = useRef(false);
   function applyKeepingOpen(filters: ListFilters, sort: SortOrder) {
     setIsPanelOpen(true);
-    // New applied values remount the panel (panelKey), which drops the focus: the effect below
-    // gives it back to the new Apply button.
-    keepApplyFocusRef.current = listQueryToSearch({ filters, sort, page: FIRST_PAGE }) !== panelKey;
+    focusAfterRemountRef.current = remountFocus(filters, sort, FILTER_APPLY_ID);
     onApply(filters, sort);
   }
 
+  // The container's Clear filters keeps focus on itself, as Apply does (NFR-22, Day 21).
+  function clearFromPanel() {
+    focusAfterRemountRef.current = remountFocus(DEFAULT_FILTERS, query.sort, FILTER_CLEAR_ID);
+    onClear();
+  }
+
   useEffect(() => {
-    if (!keepApplyFocusRef.current) return;
-    keepApplyFocusRef.current = false;
-    document.getElementById(FILTER_APPLY_ID)?.focus();
+    const buttonId = focusAfterRemountRef.current;
+    if (buttonId === null) return;
+    focusAfterRemountRef.current = null;
+    document.getElementById(buttonId)?.focus();
   }, [panelKey]);
 
-  // The inline "Clear filters" disappears once the filters are cleared, so focus moves to Filters.
-  function clearFromCountRow() {
+  // The inline "Clear filters" and the one of No candidates match disappear once the filters are
+  // cleared, so focus moves to Filters.
+  function clearToFiltersButton() {
     filtersButtonRef.current?.focus();
     onClear();
   }
@@ -197,7 +209,7 @@ function LoadedList({
                   isOpen: isPanelOpen,
                   activeCount,
                   onToggle: () => setIsPanelOpen((current) => !current),
-                  onClear: clearFromCountRow,
+                  onClear: clearToFiltersButton,
                 }
               : null
           }
@@ -218,14 +230,14 @@ function LoadedList({
           statusWords={STATUS_WORDS}
           sortWords={SORT_WORDS}
           onApply={applyKeepingOpen}
-          onClear={onClear}
+          onClear={clearFromPanel}
           isOpen={isPanelShown}
         />
       )}
       <div aria-busy={isUpdating} className={isUpdating ? styles.updating : undefined}>
         {result === null && <FixFiltersLine />}
         {result !== null && result.totalCount === 0 && <EmptyList role={role} />}
-        {hasCandidates && !hasRows && <NoMatches totalCount={result.totalCount} onClear={onClear} />}
+        {hasCandidates && !hasRows && <NoMatches totalCount={result.totalCount} onClear={clearToFiltersButton} />}
         {hasRows && (
           <div className={layout === "mobile" ? rowStyles.mobileList : rowStyles.tableCard}>
             <CandidateRows

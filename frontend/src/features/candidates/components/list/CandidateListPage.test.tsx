@@ -851,6 +851,39 @@ describe("collapsible filters (S4-B32, S4-B33, S4-AC47 to S4-AC49, D-74)", () =>
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Apply" }));
   });
 
+  it("keeps focus on the container's Clear filters once the new address remounts the panel (S4-B32, NFR-22)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    const { rerender } = renderList("status=failed&sort=score_asc");
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    openFilters();
+
+    const clear = within(screen.getByRole("region", { name: "Filters" })).getByRole("button", { name: "Clear filters" });
+    clear.focus();
+    fireEvent.click(clear);
+    expect(navigation.router.push).toHaveBeenCalledWith(`${LIST_PATH}?sort=score_asc`, { scroll: false });
+
+    navigateTo(rerender, `${LIST_PATH}?sort=score_asc`);
+    await screen.findByRole("button", { name: "Filters" });
+    const region = screen.getByRole("region", { name: "Filters" });
+    expect(document.activeElement).toBe(within(region).getByRole("button", { name: "Clear filters" }));
+  });
+
+  it("moves focus to Filters after the Clear filters of No candidates match, whose card goes away (NFR-22)", async () => {
+    api.listCandidates.mockResolvedValueOnce(candidatePage([], { totalCount: 12, matchingCount: 0 }));
+    const { rerender } = renderList("fit=strong&sort=score_desc");
+    const card = (await screen.findByRole("heading", { name: "No candidates match" })).parentElement!;
+
+    const clear = within(card).getByRole("button", { name: "Clear filters" });
+    clear.focus();
+    fireEvent.click(clear);
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    navigateTo(rerender, `${LIST_PATH}?sort=score_desc`);
+
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    expect(screen.queryByRole("heading", { name: "No candidates match" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Filters" }));
+  });
+
   it("stays open with an invalid value on Apply", async () => {
     api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
     renderList();

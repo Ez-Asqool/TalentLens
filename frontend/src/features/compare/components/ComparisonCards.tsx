@@ -157,7 +157,20 @@ function CandidateCard({ ranked, count, staggerIndex, label, minimumYears, idPre
   );
 }
 
-type CardHeadProps = { column: ComparisonColumn; nameId: string; staggerIndex: number; href: string };
+// A long email wraps before the "@", so the address never splits mid-word (Day 21).
+function EmailWithBreak({ email }: { email: string }) {
+  const at = email.lastIndexOf("@");
+  if (at <= 0) return email;
+  return (
+    <>
+      {email.slice(0, at)}
+      <wbr />
+      {email.slice(at)}
+    </>
+  );
+}
+
+type CardHeadProps ={ column: ComparisonColumn; nameId: string; staggerIndex: number; href: string };
 
 // The ring, the name, and the email sit at the same place in every card (S7-B19). The ring plays
 // on every open, one column after the other (S7-B24). The name can take focus for the strip
@@ -178,7 +191,9 @@ function CardHead({ column, nameId, staggerIndex, href }: CardHeadProps) {
           <h3 id={nameId} tabIndex={-1} className={styles.name}>
             {column.name}
           </h3>
-          <span className={styles.email}>{column.email}</span>
+          <span className={styles.email}>
+            <EmailWithBreak email={column.email} />
+          </span>
         </span>
       </div>
       <div className={styles.headActions}>

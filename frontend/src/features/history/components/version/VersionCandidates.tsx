@@ -4,7 +4,7 @@ import { Funnel, Inbox, SearchX, TriangleAlert } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { Button } from "@/components/Button";
-import { FILTER_APPLY_ID, FILTER_PANEL_ID, FilterPanel } from "@/components/FilterPanel";
+import { FILTER_APPLY_ID, FILTER_CLEAR_ID, FILTER_PANEL_ID, FilterPanel } from "@/components/FilterPanel";
 import { FiltersButton } from "@/components/FiltersButton";
 import { Pagination } from "@/components/Pagination";
 import { Skeleton } from "@/components/Skeleton";
@@ -185,24 +185,37 @@ function LoadedCandidates({
   const isPanelShown = result === null || isPanelOpen;
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
 
+  // New applied values remount the panel (panelKey), which drops the focus: the effect below
+  // gives it to the button with this id in the new panel (as on the candidate list).
+  const focusAfterRemountRef = useRef<string | null>(null);
+  function remountFocus(filters: ListFilters, sort: SortOrder, buttonId: string): string | null {
+    return listQueryToSearch({ filters, sort, page: FIRST_PAGE }) !== panelKey ? buttonId : null;
+  }
+
   // Apply keeps the container open with focus on Apply (product owner decision, as on the
-  // candidate list). New applied values remount the panel (panelKey), which drops the focus: the
-  // effect below gives it back to the new Apply button.
-  const keepApplyFocusRef = useRef(false);
+  // candidate list).
   function applyKeepingOpen(filters: ListFilters, sort: SortOrder) {
     setIsPanelOpen(true);
-    keepApplyFocusRef.current = listQueryToSearch({ filters, sort, page: FIRST_PAGE }) !== panelKey;
+    focusAfterRemountRef.current = remountFocus(filters, sort, FILTER_APPLY_ID);
     onApply(filters, sort);
   }
 
+  // The container's Clear filters keeps focus on itself, as Apply does (NFR-22, Day 21).
+  function clearFromPanel() {
+    focusAfterRemountRef.current = remountFocus(DEFAULT_FILTERS, query.sort, FILTER_CLEAR_ID);
+    onClear();
+  }
+
   useEffect(() => {
-    if (!keepApplyFocusRef.current) return;
-    keepApplyFocusRef.current = false;
-    document.getElementById(FILTER_APPLY_ID)?.focus();
+    const buttonId = focusAfterRemountRef.current;
+    if (buttonId === null) return;
+    focusAfterRemountRef.current = null;
+    document.getElementById(buttonId)?.focus();
   }, [panelKey]);
 
-  // The inline "Clear filters" disappears once the filters are cleared, so focus moves to Filters.
-  function clearFromFilterRow() {
+  // The inline "Clear filters" and the one of No candidates match disappear once the filters are
+  // cleared, so focus moves to Filters.
+  function clearToFiltersButton() {
     filtersButtonRef.current?.focus();
     onClear();
   }
@@ -215,7 +228,7 @@ function LoadedCandidates({
           activeCount={activeCount}
           buttonRef={filtersButtonRef}
           onToggle={() => setIsPanelOpen((current) => !current)}
-          onClear={clearFromFilterRow}
+          onClear={clearToFiltersButton}
         />
       )}
       {(result === null || hasCandidates) && (
@@ -225,7 +238,7 @@ function LoadedCandidates({
           addressErrors={data.filterErrors}
           sortWords={SORT_WORDS}
           onApply={applyKeepingOpen}
-          onClear={onClear}
+          onClear={clearFromPanel}
           isOpen={isPanelShown}
         />
       )}
@@ -261,7 +274,7 @@ function LoadedCandidates({
             description={`None of the ${candidatesText(result.totalCount)} match these filters. Try wider ranges, or clear the filters.`}
             headingLevel={3}
           >
-            <Button variant="secondary" onClick={onClear} hasTabletTouchTarget>
+            <Button variant="secondary" onClick={clearToFiltersButton} hasTabletTouchTarget>
               Clear filters
             </Button>
           </HistoryStateCard>

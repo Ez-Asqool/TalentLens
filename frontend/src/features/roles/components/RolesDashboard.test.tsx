@@ -180,6 +180,19 @@ describe("RolesDashboard summary cards (S2-B19)", () => {
     expect(api.listRoles).toHaveBeenCalledTimes(1);
   });
 
+  it("shows Paused, not Full, in the row of a role that is paused and full (S2-AC10)", async () => {
+    // The backend derives the status: paused wins over full (S2-B1).
+    api.listRoles.mockResolvedValue([summary({ ...PAUSED, candidateCount: 40, maxApplications: 40 })]);
+
+    renderDashboard();
+
+    const link = await screen.findByRole("link", { name: /^Support Lead/ });
+    expect(link.getAttribute("aria-label")).toContain("Support Lead. Paused. 40 of 40 applications.");
+    const row = link.closest("li") as HTMLElement;
+    expect(within(row).getByText("Paused")).toBeTruthy();
+    expect(within(row).queryByText("Full")).toBeNull();
+  });
+
   it("says Paused for a disabled role in its row (S2-B18, S2-AC31)", async () => {
     api.listRoles.mockResolvedValue([PAUSED]);
 

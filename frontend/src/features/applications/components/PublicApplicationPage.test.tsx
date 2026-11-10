@@ -596,6 +596,35 @@ describe("Page frame and states", () => {
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 
+  // The cause of the flaky "closed" test (Day 21): focus was moved in a passive effect, which
+  // React runs in a later task, so a test that read the focus as soon as the heading appeared
+  // could run first. Read the focus in the same turn as the heading's insertion: the commit must
+  // already have moved it.
+  it.each([
+    ["closed", CLOSED_TITLE, () => fetchMock.mockResolvedValueOnce(errorResponse(404, "role_closed"))],
+    ["success", "Application received", () => fetchMock.mockResolvedValueOnce(RECEIVED())],
+  ])("%s: focus is on the h1 as soon as it is in the page", async (kind, title, answer) => {
+    const focusedOnInsert: (Element | null)[] = [];
+    const observer = new MutationObserver(() => {
+      const heading = screen.queryByRole("heading", { level: 1, name: title });
+      if (heading) focusedOnInsert.push(document.activeElement === heading ? heading : document.activeElement);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    if (kind === "closed") {
+      answer();
+      render(<PublicApplicationPage token={TOKEN} />);
+    } else {
+      await renderOpenRole();
+      fillValidForm();
+      answer();
+      fireEvent.click(submitButton());
+    }
+
+    const heading = await screen.findByRole("heading", { level: 1, name: title });
+    observer.disconnect();
+    expect(focusedOnInsert[0]).toBe(heading);
+  });
+
   it("closed while filling the form: one h1 and no links", async () => {
     await renderOpenRole();
     fillValidForm();

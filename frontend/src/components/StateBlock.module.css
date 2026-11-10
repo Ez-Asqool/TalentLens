@@ -54,6 +54,19 @@
   letter-spacing: var(--tl-h2-track);
 }
 
+/* The page's one h1 (the Not found pages): the page-title style (UI-B10, D-73) at the state size of
+   System Pages.dc.html and the other state h1s, 30 px at every width (its 26 px phone size is not a token). */
+.pageTitle {
+  font-family: var(--tl-font-title);
+  font-size: var(--tl-title-size-sm);
+  line-height: var(--tl-title-lh-sm);
+  font-weight: 600;
+  letter-spacing: var(--tl-h2-track);
+  color: var(--tl-accent);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
 .description {
   max-width: 44ch;
   color: var(--tl-text-secondary);

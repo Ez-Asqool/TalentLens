@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Link2Off } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { COPY, successText } from "../messages";
 import styles from "./ApplicationPage.module.css";
 
@@ -15,7 +15,9 @@ export function OutcomeBlock(props: OutcomeBlockProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isSuccess = props.kind === "success";
 
-  useEffect(() => {
+  // In the commit that shows the heading, not in a later task: nothing can read the focus while
+  // it is still on the body (the flaky public-page test, Day 21).
+  useLayoutEffect(() => {
     headingRef.current?.focus();
   }, []);
 

@@ -669,6 +669,38 @@ describe("VersionDetailsPage: collapsible filters (S6-B21, S6-AC25, S4-AC47, S4-
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Apply" }));
   });
 
+  it("keeps focus on the container's Clear filters once the new address remounts the panel (S6-B21, NFR-22)", async () => {
+    const { rerender } = await renderWithRows("fit=strong&sort=score_asc");
+    openFilters();
+
+    const clear = within(screen.getByRole("region", { name: "Filters" })).getByRole("button", { name: "Clear filters" });
+    clear.focus();
+    fireEvent.click(clear);
+    expect(navigation.router.push).toHaveBeenCalledWith(`${VERSION_PATH}?sort=score_asc`, { scroll: false });
+
+    navigation.search = "sort=score_asc";
+    rerender(page());
+    await screen.findByRole("button", { name: "Filters" });
+    const region = screen.getByRole("region", { name: "Filters" });
+    expect(document.activeElement).toBe(within(region).getByRole("button", { name: "Clear filters" }));
+  });
+
+  it("moves focus to Filters after the Clear filters of No candidates match, whose card goes away (NFR-22)", async () => {
+    api.listVersionCandidates.mockResolvedValueOnce(versionCandidatePage([], { matchingCount: 0, totalCount: 6 }));
+    const { rerender } = await renderVersion("fit=strong&sort=score_desc");
+    const card = (await screen.findByRole("heading", { level: 3, name: "No candidates match" })).parentElement!;
+
+    const clear = within(card).getByRole("button", { name: "Clear filters" });
+    clear.focus();
+    fireEvent.click(clear);
+    navigation.search = "sort=score_desc";
+    rerender(page());
+
+    await screen.findByText("Tomás Herrera");
+    expect(screen.queryByRole("heading", { name: "No candidates match" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Filters" }));
+  });
+
   it("stays open with an invalid value on Apply", async () => {
     await renderWithRows();
     openFilters();

@@ -62,6 +62,17 @@ describe("RecruiterShell (UI-B1, UI-B2)", () => {
     expect(api.listVersions).not.toHaveBeenCalled();
   });
 
+  it("shows Paused, not Full, in the sidebar for a role that is paused and full (S2-AC10)", async () => {
+    // The backend derives the status: paused wins over full (S2-B1).
+    const pausedAndFull = { ...summary("r3", "Support Lead", "disabled"), candidateCount: 10, maxApplications: 10 };
+    api.listRoles.mockResolvedValue([pausedAndFull]);
+    render(<RecruiterArea>{<p>Dashboard</p>}</RecruiterArea>);
+
+    const link = await sidebar().findByRole("link", { name: /^Support Lead\s*, Paused$/ });
+    expect(link.textContent).not.toContain("Full");
+    expect(sidebar().queryByText(/Full/)).toBeNull();
+  });
+
   it("loads the versions of the role in the address", async () => {
     navigation.pathname = "/roles/r1/history";
     render(<RecruiterArea>{<p>History</p>}</RecruiterArea>);

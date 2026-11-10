@@ -42,6 +42,8 @@ type FilterPanelProps = {
 export const FILTER_PANEL_ID = "candidate-filters";
 // The Apply button's id, so the page can keep focus on it when Apply remounts the panel.
 export const FILTER_APPLY_ID = "filter-apply";
+// The Clear filters button's id, so the page can keep focus on it when clearing remounts the panel.
+export const FILTER_CLEAR_ID = "filter-clear";
 const FIELD_ORDER: readonly RangeField[] = ["score_min", "score_max", "years_min", "years_max"];
 
 function fieldId(field: RangeField): string {
@@ -173,7 +175,7 @@ export function FilterPanel({ applied, addressErrors, statusWords, sortWords, on
             <button id={FILTER_APPLY_ID} type="button" onClick={apply} className={`tl-press ${styles.applyButton}`}>
               Apply
             </button>
-            <button type="button" onClick={onClear} className={`tl-press ${styles.clearButton}`}>
+            <button id={FILTER_CLEAR_ID} type="button" onClick={onClear} className={`tl-press ${styles.clearButton}`}>
               Clear filters
             </button>
             <span aria-live="polite" className="visually-hidden">

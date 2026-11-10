@@ -42,7 +42,8 @@ export function StateBlock({
         <Icon aria-hidden="true" size={22} />
       </span>
       {showRule && <span aria-hidden="true" className={styles.rule} />}
-      <Heading className={styles.title}>{title}</Heading>
+      {/* The page's one h1 is in the page-title style; a state inside a page keeps its own (UI-B10). */}
+      <Heading className={isPageHeading ? styles.pageTitle : styles.title}>{title}</Heading>
       {description && <p className={styles.description}>{description}</p>}
       {children && <div className={styles.actions}>{children}</div>}
     </section>

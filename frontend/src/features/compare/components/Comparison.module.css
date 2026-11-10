@@ -295,7 +295,8 @@
   font-size: var(--tl-small-size);
   line-height: var(--tl-small-lh);
   color: var(--tl-ink-muted);
-  word-break: break-all;
+  /* Breaks at the <wbr> before the "@" first; inside a part only when that part is wider than the card. */
+  overflow-wrap: anywhere;
 }
 
 .headActions {

@@ -270,6 +270,23 @@ describe("ComparisonDialog: the cards on desktop (S7-B19, S7-AC21, S7-AC23)", ()
     ]);
   });
 
+  it("lets a long email break before the @, not in the middle of the address", async () => {
+    const [first, second] = selectedCandidates(MIN_COMPARE_CANDIDATES);
+    const long = { ...first, email: "maximilian.alexander-worthington@a-very-long-company-domain.example.com" };
+    await renderLoaded([long, second], [comparisonColumn(long), comparisonColumn(second)]);
+
+    const email = within(cards()[0]).getByText(long.email);
+    expect(email.className).toBe(styles.email);
+    const breakPoint = email.querySelector("wbr");
+    expect(breakPoint?.previousSibling?.textContent).toBe("maximilian.alexander-worthington");
+    expect(breakPoint?.nextSibling?.textContent).toBe("@a-very-long-company-domain.example.com");
+    // Only a part longer than the column may break inside itself.
+    const moduleCss = readFileSync(resolve(process.cwd(), "src/features/compare/components/Comparison.module.css"), "utf8");
+    const emailRule = /\.email \{([^}]*)\}/.exec(moduleCss)?.[1] ?? "";
+    expect(emailRule).not.toContain("break-all");
+    expect(emailRule).toContain("overflow-wrap: anywhere");
+  });
+
   it("shows the newer-evaluation note only in that candidate's card (S7-AC9)", async () => {
     const [first, second] = selectedCandidates(MIN_COMPARE_CANDIDATES);
     await renderLoaded([first, second], [comparisonColumn(first), comparisonColumn(second, { newerVersion: 4 })]);
