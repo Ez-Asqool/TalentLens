@@ -4,6 +4,7 @@ import { ApiError } from "@/lib/api/errors";
 import { formatDateTime, formatTime } from "@/lib/dates";
 import { DEFAULT_FILTERS } from "@/lib/listQuery";
 import { resetScreenWidth, setScreenWidth } from "@/test/candidates";
+import { chooseOption, optionNames, selectTrigger, selectedText } from "@/test/select";
 import {
   fourVersions,
   versionCandidatePage,
@@ -133,24 +134,21 @@ describe("VersionDetailsPage: the version (S6-B2 to S6-B4)", () => {
   it("shows the Current label on the latest version", async () => {
     api.getVersion.mockResolvedValue(versionDetail({ versionNumber: 4, isCurrent: true }));
     await renderVersion("", "4");
-    expect(screen.getByText("Current")).toBeTruthy();
-    expect((screen.getByLabelText("Version") as HTMLSelectElement).value).toBe("4");
+    // The marker beside the title, and the badge of the version shown in the Version field.
+    expect(screen.getAllByText("Current")).toHaveLength(2);
+    expect(selectedText("Version")).toBe("Version 4 Current");
   });
 
-  it("switches version with a labelled native select, newest first, Current on the latest (S6-B4, S6-AC7)", async () => {
+  it("switches version with the shared Select, newest first, Current on the latest (S6-B4, S6-AC7, UI-B12)", async () => {
     await renderVersion("fit=strong");
 
-    const select = screen.getByLabelText("Version") as HTMLSelectElement;
-    expect(select.tagName).toBe("SELECT");
-    expect(select.value).toBe("2");
-    expect(Array.from(select.options).map((option) => option.textContent)).toEqual([
-      "Version 4 (Current)",
-      "Version 3",
-      "Version 2",
-      "Version 1",
-    ]);
+    expect(selectedText("Version")).toBe("Version 2");
+    fireEvent.click(selectTrigger("Version"));
+    expect(screen.getByRole("listbox", { name: "Version" })).toBeTruthy();
+    expect(optionNames()).toEqual(["Version 4 Current", "Version 3", "Version 2", "Version 1"]);
+    expect(screen.getByRole("option", { name: "Version 2" }).getAttribute("aria-selected")).toBe("true");
 
-    fireEvent.change(select, { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("option", { name: "Version 3" }));
     expect(navigation.router.push).toHaveBeenCalledWith("/roles/role-1/history/3");
   });
 
@@ -257,13 +255,13 @@ describe("VersionDetailsPage: the candidates of the version (S6-B5 to S6-B10)", 
     await renderWithRows();
     openFilters();
     const panel = within(screen.getByRole("region", { name: "Filter and sort" }));
-    expect(panel.queryByLabelText("Status")).toBeNull();
+    expect(panel.queryByRole("button", { name: /^Status / })).toBeNull();
     expect(panel.getByRole("group", { name: "Fit" })).toBeTruthy();
-    expect(panel.getByLabelText("Fit label")).toBeTruthy();
+    expect(selectTrigger("Fit label", panel)).toBeTruthy();
     expect(panel.getByRole("group", { name: "Score" })).toBeTruthy();
     expect(panel.getByRole("group", { name: "Years · AI estimate" })).toBeTruthy();
-    const sort = panel.getByLabelText("Sort") as HTMLSelectElement;
-    expect(Array.from(sort.options).map((option) => option.textContent)).toEqual([
+    fireEvent.click(selectTrigger("Sort order", panel));
+    expect(optionNames()).toEqual([
       "Newest evaluation first",
       "Highest score first",
       "Lowest score first",
@@ -273,9 +271,9 @@ describe("VersionDetailsPage: the candidates of the version (S6-B5 to S6-B10)", 
   it("applies filters and sort to page 1 in the address (S6-B9, S6-AC13)", async () => {
     await renderWithRows("page=3");
     openFilters();
-    fireEvent.change(screen.getByLabelText("Fit label"), { target: { value: "strong" } });
+    chooseOption("Fit label", "Strong match");
     fireEvent.change(screen.getAllByLabelText("Min")[0], { target: { value: "60" } });
-    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "score_desc" } });
+    chooseOption("Sort order", "Highest score first");
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(navigation.router.push).toHaveBeenCalledWith(`${VERSION_PATH}?fit=strong&score_min=60&sort=score_desc`, {
       scroll: false,
@@ -292,7 +290,7 @@ describe("VersionDetailsPage: the candidates of the version (S6-B5 to S6-B10)", 
       sort: "score_asc",
       page: 2,
     });
-    expect((screen.getByLabelText("Fit label") as HTMLSelectElement).value).toBe("possible");
+    expect(selectedText("Fit label")).toBe("Possible match");
     expect(screen.getByRole("navigation", { name: "Pagination" }).textContent).toContain(
       "Showing page 2 of 2 · 11 of 30 candidates match",
     );
@@ -598,7 +596,7 @@ describe("VersionDetailsPage: collapsible filters (S6-B21, S6-AC25, S4-AC47, S4-
     expect(button.getAttribute("aria-expanded")).toBe("true");
     const region = screen.getByRole("region", { name: "Filters" });
     expect(button.getAttribute("aria-controls")).toBe(region.id);
-    expect((within(region).getByLabelText("Sort") as HTMLSelectElement).value).toBe("score_desc");
+    expect(selectedText("Sort order", within(region))).toBe("Highest score first");
 
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("false");
@@ -654,7 +652,7 @@ describe("VersionDetailsPage: collapsible filters (S6-B21, S6-AC25, S4-AC47, S4-
     const { rerender } = await renderWithRows();
     openFilters();
 
-    fireEvent.change(screen.getByLabelText("Fit label"), { target: { value: "strong" } });
+    chooseOption("Fit label", "Strong match");
     const apply = screen.getByRole("button", { name: "Apply" });
     apply.focus();
     fireEvent.click(apply);

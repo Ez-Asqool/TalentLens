@@ -73,6 +73,9 @@ Frontend code that works but is duplicated or stale. Nothing here changes behavi
 
 ## Other open items
 
+- [ ] **Select, manual checks** (added 2026-12-03, D-86, UI-B12): the shared Select is tested in jsdom only. Check by eye in a browser at 1280, 834, and 360: the panel's look against `docs/design/Select.dc.html`, the flip near the bottom, the right-edge alignment, following a scroll, the bottom sheet with the safe area on a phone, and `select-open` with and without reduced motion. Check it with a screen reader (NVDA and VoiceOver): the trigger is read as "Fit label Strong match", the Order field as "Sort order", and the reached option through `aria-activedescendant`.
+- [ ] **Select, parts of the design not built** (added 2026-12-03, D-86): not used by any field yet, so left out: the placeholder ("Choose…"), the note under the field, and the 0.55 opacity of a disabled option's pill (a disabled option shows disabled text instead). The panel's height is not reduced to the room on the side it opens to (as in the design); a very short viewport can cut it. The page behind the bottom sheet is not locked against scrolling.
+
 - [ ] **`docs/drafts/`** (`day18-ai-log-draft.md`, `day18-design-brief.md`, `day18-prompts-this-chat.md`): commit or delete. The ai-log draft has `[fill]` and `[check]` markers.
 - [ ] **Extra design files** not in git: `docs/design/Canvas.dc.html`, `Comparison Options.dc.html`, `Title Font Options.dc.html`, `docs/design/screenshots/`, `docs/design/uploads/`: commit or delete.
 - [ ] **Stale design texts, to regenerate in Claude Design** (not edited by hand, `architecture.md` section 10, "Stale design-file texts"): the header of `tokens/talentlens-tokens.css` still says "v3.1"; `readme.md` is partly stale (title "v3.1", no Page Header in the index, fonts, the logo section, the `--tl-border-control` value); the Version Details and Public Application Form boards differ from the build where D-80 to D-83 decided so.

@@ -86,6 +86,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-83 | The public form card uses `--tl-shadow-card` only (differs from the design file) | No |
 | D-84 | The hardened marker removal keeps the prompt label `eval-v2` (byte-identical for a normal CV) | Maybe (fold into D-60) |
 | D-85 | One Copied feedback duration, 2400 ms, for every Copy link button | No |
+| D-86 | A shared custom Select replaces the native select | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -789,6 +790,14 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: 2000 ms for both, as the Spec 4 design; keep the two values; a motion token instead of a constant.
 - Why: The same feedback should last the same time on every screen, and a number from the specs is defined once (CLAUDE.md section 3, NFR-28). The owner chose 2400 ms.
 - Trade-off: The empty candidate list keeps "Copied" 400 ms longer than its design file shows.
+
+## D-86: A shared custom Select replaces the native select
+- Day: after Day 21 (design v3.9, recorded 2026-12-03)
+- Status: Decided (owner decision)
+- Decision: Every native `<select>` (Status, Fit label, Order in the candidate filters; Version on a version's page) is replaced by one shared component, `frontend/src/components/Select.tsx`, built from `docs/design/Select.dc.html` and the `--tl-select-*` tokens (UI-B12). It is a button that opens a listbox. The anchored panel is rendered into the body with fixed positioning, because the filter container clips its content (`overflow: hidden` for its height animation, S4-B32); the panel therefore follows the trigger on scroll and resize, closes when the trigger leaves the viewport, and closes when the filter container closes. Below 600 px it is a bottom sheet that keeps focus inside. Opening is the NFR-28 exception `select-open`. Values the design writes as literals become a token or a constant: the panel's widest size is the app-only token `--tl-select-max-w` (360 px); the flip and edge margins use `--tl-space-1_5` and `--tl-space-1`; the typeahead window is `SELECT_TYPEAHEAD_RESET_MILLISECONDS` (500 ms, a proposed default). Fit label and Status options reuse the list labels (`FitLabel`, `CandidateStatusLabel`), not the design's own pills. The Order field is named "Sort order" for screen readers (Label in Name). Inside the bottom sheet Tab moves between Close and the list instead of closing it, because the sheet traps focus; in the anchored panel Tab closes it.
+- Alternatives: keep the native select (its open list cannot be styled to the design); a headless library (a new dependency for four fields); an anchored panel inside the page (cut off by the filter container).
+- Why: The design asks for the same look, icons, and states on every browser, and the existing labels must show inside the options.
+- Trade-off: More code to own than a native select, and the panel's position is computed in script.
 
 ---
 

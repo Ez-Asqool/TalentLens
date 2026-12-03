@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronDown, EyeOff, Lock } from "lucide-react";
+import { EyeOff, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useState, type ChangeEvent } from "react";
+import { useCallback, useState } from "react";
 import { CriteriaList } from "@/components/CriteriaList";
 import { LoadingTitle, PageHeader } from "@/components/PageHeader";
+import { Select } from "@/components/Select";
 import { Skeleton } from "@/components/Skeleton";
 import { ApiError } from "@/lib/api/errors";
 import { useLoader } from "@/lib/useLoader";
@@ -139,9 +140,9 @@ type VersionHeaderProps = {
 function VersionHeader({ roleId, version, versions }: VersionHeaderProps) {
   const router = useRouter();
 
-  function chooseVersion(event: ChangeEvent<HTMLSelectElement>) {
-    const chosen = Number(event.target.value);
-    if (chosen !== version.versionNumber) router.push(versionHref(roleId, chosen));
+  // The Select calls this only when another version is chosen.
+  function chooseVersion(value: string) {
+    router.push(versionHref(roleId, Number(value)));
   }
 
   return (
@@ -156,22 +157,18 @@ function VersionHeader({ roleId, version, versions }: VersionHeaderProps) {
             Created {dateAtTime(version.createdAt)} · {evaluatedCountText(version.evaluatedCandidateCount)}
           </span>
         </div>
-        <div className={styles.selectField}>
-          <label htmlFor="version-select" className={styles.selectLabel}>
-            Version
-          </label>
-          <div className={styles.selectBox}>
-            <select id="version-select" value={version.versionNumber} onChange={chooseVersion} className={styles.select}>
-              {versions.map((option) => (
-                <option key={option.versionNumber} value={option.versionNumber}>
-                  {versionTitle(option.versionNumber)}
-                  {option.isCurrent ? " (Current)" : ""}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden="true" size={16} className={styles.selectChevron} />
-          </div>
-        </div>
+        <Select
+          id="version-select"
+          label="Version"
+          value={String(version.versionNumber)}
+          options={versions.map((option) => ({
+            value: String(option.versionNumber),
+            label: versionTitle(option.versionNumber),
+            badge: option.isCurrent ? "Current" : undefined,
+          }))}
+          onChange={chooseVersion}
+          className={styles.selectField}
+        />
       </div>
     </div>
   );

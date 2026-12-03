@@ -1,0 +1,366 @@
+/* The shared Select (UI-B12, D-86, docs/design/Select.dc.html v3.9). The trigger matches the
+   inputs: 40px on desktop, 48px from tablet down. Option rows are --tl-select-row-h (40px), 48px
+   below 960 (touch), and 52px in the phone bottom sheet. Selected: accent tint, 600, and a check.
+   Reached with the keyboard: a 2px inset accent ring. Disabled: disabled text and its reason.
+
+   Motion: "select-open", a named NFR-28 exception. On open only, the panel fades in and scales from
+   --tl-select-scale (the sheet fades in and rises by --tl-rise) and the chevron turns, over
+   --tl-select-dur with --tl-ease-out. Closing is instant: the panel unmounts and the chevron has no
+   transition back. With reduced motion tokens.css stops the animations and sets the duration to 0. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-0_5);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  font-weight: var(--tl-caption-weight);
+  color: var(--tl-ink);
+}
+
+/* ── Trigger ───────────────────────────────── */
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-1_25);
+  width: 100%;
+  min-width: 0;
+  height: var(--tl-control-h);
+  padding: 0 var(--tl-space-1_5);
+  border: 1px solid var(--tl-border-control);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-surface);
+  color: var(--tl-ink);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    box-shadow var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+/* A fit or status label as the value sits a little closer to the edge. */
+.trigger[data-display="label"] {
+  padding-left: var(--tl-space-1_25);
+}
+
+.trigger:hover:not(:disabled, [aria-expanded="true"]) {
+  border-color: var(--tl-ink-muted);
+  background: var(--tl-surface-hover);
+}
+
+/* Fields show focus with an accent border and a tint halo instead of the outline. */
+.trigger:focus-visible,
+.trigger[aria-expanded="true"] {
+  outline: none;
+  border-color: var(--tl-accent);
+  box-shadow: var(--tl-focus-halo);
+}
+
+.trigger[data-invalid] {
+  border-color: var(--tl-error);
+}
+
+.trigger[data-invalid]:focus-visible,
+.trigger[data-invalid][aria-expanded="true"] {
+  border-color: var(--tl-error);
+  box-shadow: var(--tl-focus-halo-error);
+}
+
+.trigger:disabled {
+  border-color: var(--tl-border);
+  background: var(--tl-surface-alt);
+  color: var(--tl-ink-disabled);
+  cursor: not-allowed;
+}
+
+.value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--tl-space-1);
+  min-width: 0;
+}
+
+.value .text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex: none;
+  color: var(--tl-ink-muted);
+}
+
+.trigger[aria-expanded="true"] .chevron {
+  color: var(--tl-accent);
+  transform: rotate(180deg);
+  transition: transform var(--tl-select-dur) var(--tl-ease-out);
+}
+
+.trigger:disabled .chevron {
+  color: var(--tl-ink-disabled);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--tl-space-2_5);
+  padding: 0 var(--tl-space-0_75);
+  border-radius: var(--tl-radius-xs);
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent);
+  font-size: var(--tl-caption-size);
+  font-weight: var(--tl-h4-weight);
+}
+
+.error {
+  display: flex;
+  gap: var(--tl-space-1);
+  margin: 0;
+  font-size: var(--tl-small-size);
+  line-height: var(--tl-small-lh);
+  color: var(--tl-error);
+  text-wrap: pretty;
+}
+
+.errorIconBox {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--tl-small-lh);
+}
+
+/* ── Floating panel (placed by Select.tsx, fixed to the viewport) ── */
+.panel {
+  position: fixed;
+  z-index: var(--tl-z-dropdown);
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: min(var(--tl-select-max-w), calc(100vw - 2 * var(--tl-space-1)));
+  max-height: var(--tl-select-max-h);
+  padding: var(--tl-select-inset);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-xl);
+  background: var(--tl-surface);
+  box-shadow: var(--tl-select-shadow);
+  transform-origin: top left;
+  animation: select-open-panel var(--tl-select-dur) var(--tl-ease-out);
+}
+
+.panel[data-up] {
+  transform-origin: bottom left;
+}
+
+.panel[data-end] {
+  transform-origin: top right;
+}
+
+.panel[data-up][data-end] {
+  transform-origin: bottom right;
+}
+
+.list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--tl-space-0_25);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.option {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tl-space-1_25);
+  min-height: var(--tl-select-row-h);
+  padding: var(--tl-space-0_5) var(--tl-space-1_25);
+  border-radius: var(--tl-select-row-radius);
+  color: var(--tl-ink);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  cursor: pointer;
+  user-select: none;
+}
+
+.option:hover {
+  background: var(--tl-surface-hover);
+}
+
+.option[data-active] {
+  background: var(--tl-surface-alt);
+  box-shadow: inset 0 0 0 2px var(--tl-accent);
+}
+
+.option[aria-selected="true"] {
+  background: var(--tl-accent-tint);
+  color: var(--tl-accent-hover);
+  font-weight: var(--tl-h4-weight);
+}
+
+.option[aria-disabled="true"] {
+  background: transparent;
+  color: var(--tl-ink-disabled);
+  cursor: not-allowed;
+}
+
+.option .badge {
+  border: 1px solid var(--tl-accent-tint);
+  background: var(--tl-surface);
+}
+
+.reason {
+  flex: none;
+  font-size: var(--tl-caption-size);
+  line-height: var(--tl-caption-lh);
+  font-weight: 400;
+  color: var(--tl-ink-muted);
+}
+
+.check {
+  flex: none;
+  margin-left: auto;
+  color: var(--tl-accent);
+  opacity: 0;
+}
+
+.option[aria-selected="true"] .check {
+  opacity: 1;
+}
+
+/* ── Phone bottom sheet ────────────────────── */
+.sheetLayer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--tl-z-dropdown);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--tl-scrim);
+  animation: select-open-fade var(--tl-select-dur) var(--tl-ease-out);
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+  max-height: var(--tl-select-sheet-max-h);
+  padding: var(--tl-space-1) var(--tl-space-1_5) calc(var(--tl-space-2) + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card) var(--tl-radius-card) 0 0;
+  background: var(--tl-surface);
+  box-shadow: var(--tl-shadow-3);
+  animation: select-open-sheet var(--tl-select-dur) var(--tl-ease-out);
+}
+
+.grabber {
+  flex: none;
+  align-self: center;
+  width: var(--tl-space-4_5);
+  height: var(--tl-space-0_5);
+  border-radius: var(--tl-radius-pill);
+  background: var(--tl-border);
+}
+
+.sheetHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tl-space-1);
+  padding-left: var(--tl-space-1);
+}
+
+.sheetTitle {
+  margin: 0;
+  font-size: var(--tl-h4-size);
+  line-height: var(--tl-h4-lh);
+  font-weight: var(--tl-h4-weight);
+  color: var(--tl-ink);
+}
+
+.close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-space-6);
+  height: var(--tl-space-6);
+  border: none;
+  border-radius: var(--tl-radius-pill);
+  background: transparent;
+  color: var(--tl-ink-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--tl-dur-micro) var(--tl-ease-snappy),
+    color var(--tl-dur-micro) var(--tl-ease-snappy);
+}
+
+.close:hover {
+  background: var(--tl-surface-alt);
+  color: var(--tl-ink);
+}
+
+.sheet .option {
+  min-height: var(--tl-select-row-h-sheet);
+}
+
+@keyframes select-open-panel {
+  from {
+    opacity: 0;
+    transform: scale(var(--tl-select-scale));
+  }
+}
+
+@keyframes select-open-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(var(--tl-rise));
+  }
+}
+
+@keyframes select-open-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Tablet and phone: touch sizes ─────────── */
+@media (max-width: 959px) {
+  .trigger {
+    height: var(--tl-control-h-lg);
+    font-size: var(--tl-body-lg-size);
+  }
+
+  .option {
+    min-height: var(--tl-select-row-h-touch);
+    font-size: var(--tl-body-lg-size);
+  }
+}

@@ -55,54 +55,8 @@
 }
 
 .selectField {
-  display: flex;
   flex: none;
-  flex-direction: column;
-  gap: var(--tl-space-0_5);
   width: calc(var(--tl-width-form) / 2);
-}
-
-.selectLabel {
-  font-size: var(--tl-small-size);
-  line-height: var(--tl-small-lh);
-  font-weight: var(--tl-caption-weight);
-}
-
-.selectBox {
-  position: relative;
-}
-
-/* Styled like the filter selects of the collapsible panel. */
-.select {
-  width: 100%;
-  height: var(--tl-control-h);
-  padding: 0 var(--tl-space-4) 0 var(--tl-space-1_5);
-  border: 1px solid var(--tl-border-control);
-  border-radius: var(--tl-radius-xl);
-  background: var(--tl-surface);
-  color: var(--tl-ink);
-  font-family: var(--tl-font-sans);
-  font-size: var(--tl-body-size);
-  appearance: none;
-  cursor: pointer;
-  transition:
-    border-color var(--tl-dur-micro) var(--tl-ease-snappy),
-    box-shadow var(--tl-dur-micro) var(--tl-ease-snappy);
-}
-
-.select:focus-visible {
-  outline: none;
-  border-color: var(--tl-accent);
-  box-shadow: var(--tl-focus-halo);
-}
-
-.selectChevron {
-  position: absolute;
-  top: 50%;
-  right: var(--tl-space-1_5);
-  transform: translateY(-50%);
-  color: var(--tl-ink-muted);
-  pointer-events: none;
 }
 
 .readOnlyLine {
@@ -371,11 +325,6 @@ td.candidateColumn {
 @media (max-width: 959px) {
   .page {
     padding: var(--tl-space-3_5) var(--tl-gutter-md) var(--tl-space-8);
-  }
-
-  .select {
-    height: var(--tl-control-h-lg);
-    font-size: var(--tl-body-lg-size);
   }
 
   .inlineClear {

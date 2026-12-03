@@ -15,7 +15,8 @@ import {
   type ListQuery,
 } from "@/lib/listQuery";
 import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
-import { SORT_WORDS, STATUS_WORDS } from "../../labels";
+import { SORT_WORDS } from "../../labels";
+import { STATUS_OPTIONS } from "../CandidateStatusLabel";
 import type { SortOrder } from "../../types";
 import { useCandidateList, type ListData } from "../../useCandidateList";
 import { useScreenLayout } from "@/lib/useScreenLayout";
@@ -227,7 +228,7 @@ function LoadedList({
           key={panelKey}
           applied={query}
           addressErrors={data.filterErrors}
-          statusWords={STATUS_WORDS}
+          statusOptions={STATUS_OPTIONS}
           sortWords={SORT_WORDS}
           onApply={applyKeepingOpen}
           onClear={clearFromPanel}

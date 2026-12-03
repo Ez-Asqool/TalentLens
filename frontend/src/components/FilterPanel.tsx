@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronDown, CircleAlert } from "lucide-react";
-import { useState, type ChangeEvent } from "react";
-import { FIT_WORDS, type FitLabelCode } from "@/components/FitLabel";
+import { CircleAlert } from "lucide-react";
+import { useState } from "react";
+import { FIT_WORDS, FitLabel, type FitLabelCode } from "@/components/FitLabel";
+import { Select, type SelectOption } from "@/components/Select";
 import { MAX_EXPERIENCE_YEARS, MAX_SCORE, MIN_SCORE } from "@/lib/constants";
 import {
   ALL,
@@ -27,8 +28,9 @@ type FilterPanelProps = {
   applied: ListQuery;
   // Errors of the filters in the address (an edited address, or a backend that disagreed).
   addressErrors: FilterErrors;
-  // The words of the status select; a list without a status filter (Spec 6, S6-B7) leaves it out.
-  statusWords?: Record<CandidateStatus, string>;
+  // The Status options, each with its status label (UI-B12); a list without a status filter
+  // (Spec 6, S6-B7) leaves it out.
+  statusOptions?: SelectOption[];
   sortWords: Record<SortOrder, string>;
   onApply: (filters: ListFilters, sort: SortOrder) => void;
   onClear: () => void;
@@ -58,7 +60,7 @@ function errorId(field: RangeField): string {
 // S6-B7, S6-B8). Nothing changes the list until Apply. Errors appear on Apply, then follow the
 // typing (design assumption), and focus moves to the first invalid field. The parent remounts the
 // panel when the address changes, so it always starts from the applied values.
-export function FilterPanel({ applied, addressErrors, statusWords, sortWords, onApply, onClear, isOpen }: FilterPanelProps) {
+export function FilterPanel({ applied, addressErrors, statusOptions, sortWords, onApply, onClear, isOpen }: FilterPanelProps) {
   const [draft, setDraft] = useState<ListFilters>(applied.filters);
   const [sort, setSort] = useState<SortOrder>(applied.sort);
   const [showErrors, setShowErrors] = useState(Object.keys(addressErrors).length > 0);
@@ -89,12 +91,14 @@ export function FilterPanel({ applied, addressErrors, statusWords, sortWords, on
   }
 
   const fitSelect = (
-    <SelectField
+    <Select
       id="filter-fit"
       label="Fit label"
       value={draft.fit}
-      options={[[ALL, "All"], ...entries(FIT_WORDS)]}
+      options={[ALL_OPTION, ...FIT_OPTIONS]}
       onChange={(value) => changeDraft({ ...draft, fit: value as FitLabelCode | typeof ALL })}
+      isHidden={!isOpen}
+      className={styles.field}
     />
   );
 
@@ -112,19 +116,21 @@ export function FilterPanel({ applied, addressErrors, statusWords, sortWords, on
           product owner decision, FilterPanel.module.css). */}
       <div className={styles.clip}>
         <div id={FILTER_PANEL_ID} role="region" aria-label="Filters" className={styles.panel}>
-          <div className={`${styles.groups} ${statusWords ? "" : styles.groupsWithoutStatus}`}>
-            {statusWords ? (
+          <div className={`${styles.groups} ${statusOptions ? "" : styles.groupsWithoutStatus}`}>
+            {statusOptions ? (
               <div role="group" aria-labelledby="filter-group-status" className={`${styles.group} ${styles.statusGroup}`}>
                 <span id="filter-group-status" className={styles.groupLabel}>
                   Status and fit
                 </span>
                 <div className={styles.selectPair}>
-                  <SelectField
+                  <Select
                     id="filter-status"
                     label="Status"
                     value={draft.status}
-                    options={[[ALL, "All"], ...entries(statusWords)]}
+                    options={[ALL_OPTION, ...statusOptions]}
                     onChange={(value) => changeDraft({ ...draft, status: value as CandidateStatus | typeof ALL })}
+                    isHidden={!isOpen}
+                    className={styles.field}
                   />
                   {fitSelect}
                 </div>
@@ -158,16 +164,17 @@ export function FilterPanel({ applied, addressErrors, statusWords, sortWords, on
               className={styles.yearsGroup}
             />
             <div className={`${styles.group} ${styles.sortGroup}`}>
-              <label htmlFor="filter-sort" className={styles.groupLabel}>
-                Sort
-              </label>
-              <SelectField
+              <span className={styles.groupLabel}>Sort</span>
+              {/* Named "Sort order", so the name contains the visible label "Order" (Label in Name). */}
+              <Select
                 id="filter-sort"
                 label="Order"
-                labelIsDecoration
+                accessibleLabel="Sort order"
                 value={sort}
-                options={SORT_ORDERS.map((order) => [order, sortWords[order]])}
+                options={SORT_ORDERS.map((order) => ({ value: order, label: sortWords[order] }))}
                 onChange={(value) => setSort(value as SortOrder)}
+                isHidden={!isOpen}
+                className={styles.field}
               />
             </div>
           </div>
@@ -194,50 +201,14 @@ export function FilterPanel({ applied, addressErrors, statusWords, sortWords, on
   );
 }
 
-function entries(words: Record<string, string>): [string, string][] {
-  return Object.entries(words);
-}
+const ALL_OPTION: SelectOption = { value: ALL, label: "All" };
 
-type SelectFieldProps = {
-  id: string;
-  label: string;
-  value: string;
-  options: [string, string][];
-  onChange: (value: string) => void;
-  // The Sort group's own heading is the label; "Order" only lines the field up with the others.
-  labelIsDecoration?: boolean;
-};
-
-function SelectField({ id, label, value, options, onChange, labelIsDecoration = false }: SelectFieldProps) {
-  return (
-    <div className={styles.field}>
-      {labelIsDecoration ? (
-        <span aria-hidden="true" className={styles.fieldLabel}>
-          {label}
-        </span>
-      ) : (
-        <label htmlFor={id} className={styles.fieldLabel}>
-          {label}
-        </label>
-      )}
-      <div className={styles.selectBox}>
-        <select
-          id={id}
-          value={value}
-          onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange(event.target.value)}
-          className={styles.select}
-        >
-          {options.map(([optionValue, optionLabel]) => (
-            <option key={optionValue} value={optionValue}>
-              {optionLabel}
-            </option>
-          ))}
-        </select>
-        <ChevronDown aria-hidden="true" size={16} className={styles.selectChevron} />
-      </div>
-    </div>
-  );
-}
+// The Fit label options show the same labels as the lists (UI-B12).
+const FIT_OPTIONS: SelectOption[] = (Object.keys(FIT_WORDS) as FitLabelCode[]).map((fit) => ({
+  value: fit,
+  label: FIT_WORDS[fit],
+  display: <FitLabel fit={fit} />,
+}));
 
 type RangeGroupProps = {
   name: string;

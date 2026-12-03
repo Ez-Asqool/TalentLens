@@ -15,6 +15,7 @@ import {
   roleContext,
   setScreenWidth,
 } from "@/test/candidates";
+import { chooseOption, selectTrigger, selectedText } from "@/test/select";
 import { CandidateListPage } from "./CandidateListPage";
 
 const LIST_PATH = "/roles/role-1/candidates";
@@ -243,8 +244,8 @@ describe("filters, sort, and page in the address (S4-B18, S4-B22, S4-AC21, S4-AC
       page: 2,
     });
     expect(link.getAttribute("href")).toBe(`${LIST_PATH}/cand-1?status=evaluated&score_min=60&sort=score_desc&page=2`);
-    expect((screen.getByLabelText("Status") as HTMLSelectElement).value).toBe("evaluated");
-    expect((screen.getByLabelText("Sort") as HTMLSelectElement).value).toBe("score_desc");
+    expect(selectedText("Status")).toBe("Evaluated");
+    expect(selectedText("Sort order")).toBe("Highest score first");
     expect(screen.getByRole("navigation", { name: "Pagination" }).textContent).toContain("Showing page 2 of 2 · 11 of 30 candidates match");
   });
 
@@ -254,10 +255,10 @@ describe("filters, sort, and page in the address (S4-B18, S4-B22, S4-AC21, S4-AC
     await screen.findByRole("link", { name: "Mei Tanaka" });
     openFilters();
 
-    fireEvent.change(screen.getByLabelText("Fit label"), { target: { value: "possible" } });
+    chooseOption("Fit label", "Possible match");
     fireEvent.change(screen.getAllByLabelText("Min")[0], { target: { value: "50" } });
     fireEvent.change(screen.getAllByLabelText("Max")[1], { target: { value: "8" } });
-    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "score_asc" } });
+    chooseOption("Sort order", "Lowest score first");
     expect(navigation.router.push).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
@@ -760,7 +761,7 @@ describe("collapsible filters (S4-B32, S4-B33, S4-AC47 to S4-AC49, D-74)", () =>
     expect(button.getAttribute("aria-controls")).toBe(region.id);
     expect(within(region).getByRole("button", { name: "Apply" })).toBeTruthy();
     // The sort stays reachable inside the container.
-    expect((within(region).getByLabelText("Sort") as HTMLSelectElement).value).toBe("score_desc");
+    expect(selectedText("Sort order", within(region))).toBe("Highest score first");
 
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("false");
@@ -770,6 +771,35 @@ describe("collapsible filters (S4-B32, S4-B33, S4-AC47 to S4-AC49, D-74)", () =>
     const section = document.getElementById(region.id)!.closest("section")!;
     expect(section.hasAttribute("inert")).toBe(true);
     expect(section.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("closes an open Status list when the container closes, because the list is outside it (UI-B12)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    openFilters();
+
+    fireEvent.click(selectTrigger("Status"));
+    expect(screen.getByRole("listbox", { name: "Status" })).toBeTruthy();
+    openFilters();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    openFilters();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(selectTrigger("Status").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("keeps a chosen value and a typed value after the container is closed and opened again (S4-B28)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
+    renderList();
+    await screen.findByRole("link", { name: "Mei Tanaka" });
+    openFilters();
+
+    chooseOption("Status", "Processing");
+    openFilters();
+    openFilters();
+    expect(selectedText("Status")).toBe("Processing");
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(navigation.router.push).toHaveBeenCalledWith(`${LIST_PATH}?status=processing`, { scroll: false });
   });
 
   it("keeps a value typed in the container after it is closed and opened again (S4-B28)", async () => {
@@ -836,7 +866,7 @@ describe("collapsible filters (S4-B32, S4-B33, S4-AC47 to S4-AC49, D-74)", () =>
     await screen.findByRole("link", { name: "Mei Tanaka" });
     openFilters();
 
-    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "failed" } });
+    chooseOption("Status", "Failed");
     const apply = screen.getByRole("button", { name: "Apply" });
     apply.focus();
     fireEvent.click(apply);

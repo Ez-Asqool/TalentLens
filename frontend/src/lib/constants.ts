@@ -78,3 +78,6 @@ export const COPIED_FEEDBACK_MILLISECONDS = 2400;
 export const SIDEBAR_PEEK_OPEN_DELAY_MILLISECONDS = 120;
 export const SIDEBAR_PEEK_CLOSE_DELAY_MILLISECONDS = 250;
 export const SIDEBAR_MAX_VERSIONS = 5;
+
+// Shared interface rules. The shared Select: letters typed within this time form one search (D-86).
+export const SELECT_TYPEAHEAD_RESET_MILLISECONDS = 500;

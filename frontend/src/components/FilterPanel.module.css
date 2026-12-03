@@ -160,11 +160,6 @@
   color: var(--tl-text);
 }
 
-.selectBox {
-  position: relative;
-}
-
-.select,
 .input {
   width: 100%;
   min-width: 0;
@@ -175,15 +170,6 @@
   color: var(--tl-text);
   font-family: var(--tl-font-sans);
   font-size: var(--tl-body-size);
-}
-
-.select {
-  padding: 0 var(--tl-space-4) 0 var(--tl-space-1_5);
-  appearance: none;
-  cursor: pointer;
-}
-
-.input {
   padding: 0 var(--tl-space-1_5);
   font-variant-numeric: var(--tl-numeric);
 }
@@ -193,7 +179,6 @@
 }
 
 /* Fields show focus with an accent border and a tint halo instead of the outline. */
-.select:focus-visible,
 .input:focus,
 .input:focus-visible {
   outline: none;
@@ -204,15 +189,6 @@
 .input[aria-invalid="true"]:focus {
   border-color: var(--tl-error);
   box-shadow: var(--tl-focus-halo-error);
-}
-
-.selectChevron {
-  position: absolute;
-  top: 50%;
-  right: var(--tl-space-1_5);
-  transform: translateY(-50%);
-  color: var(--tl-text-secondary);
-  pointer-events: none;
 }
 
 .error {
@@ -291,14 +267,12 @@
 
 /* ── Tablet ─────────────────────────────────── */
 @media (max-width: 959px) {
-  .select,
   .input,
   .applyButton,
   .clearButton {
     height: var(--tl-control-h-lg);
   }
 
-  .select,
   .input {
     font-size: var(--tl-body-lg-size);
   }
