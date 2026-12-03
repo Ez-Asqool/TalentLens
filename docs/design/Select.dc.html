@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="stylesheet" href="styles.css?v=3.9"></helmet>
+<div ref="{{ rootRef }}" style="position:{{ rootPos }};display:flex;flex-direction:column;gap:var(--tl-space-0_5);min-width:0;font-family:var(--tl-font-sans)">
+  <sc-if value="{{ hasLabel }}" hint-placeholder-val="{{ true }}"><span id="{{ labelId }}" onClick="{{ focusTrig }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink);cursor:default">{{ label }}</span></sc-if>
+  <div style="position:{{ wrapPos }};min-width:0">
+    <button ref="{{ trigRef }}" id="{{ trigId }}" type="button" disabled="{{ disabled }}" aria-haspopup="listbox" aria-expanded="{{ ariaExp }}" aria-controls="{{ listId }}" aria-labelledby="{{ labelledBy }}" aria-invalid="{{ ariaInv }}" aria-describedby="{{ describedBy }}" onClick="{{ onTrigClick }}" onKeyDown="{{ onTrigKey }}" onFocus="{{ onTrigFocus }}" onBlur="{{ onTrigBlur }}" onMouseEnter="{{ onTrigEnter }}" onMouseLeave="{{ onTrigLeave }}" style="width:100%;height:{{ trigH }};display:flex;align-items:center;gap:10px;padding:0 var(--tl-space-1_5) 0 {{ trigPadL }};border:1px solid {{ trBd }};border-radius:var(--tl-radius-xl);background:{{ trBg }};box-shadow:{{ trSh }};color:{{ trFg }};font-family:var(--tl-font-sans);font-size:{{ fs }};line-height:var(--tl-body-lh);text-align:left;cursor:{{ trCur }};outline:none;transition:border-color var(--tl-dur-micro) var(--tl-ease-snappy),background-color var(--tl-dur-micro) var(--tl-ease-snappy),box-shadow var(--tl-dur-micro) var(--tl-ease-snappy)">
+      <span id="{{ valueId }}" style="flex:1;min-width:0;display:flex;align-items:center;gap:var(--tl-space-1);opacity:{{ valOp }}">
+        <sc-if value="{{ c.isPill }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;border-radius:var(--tl-radius-pill);border:1px solid {{ c.pBd }};background:{{ c.pBg }};color:{{ c.pFg }};font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);white-space:nowrap"><sc-if value="{{ c.pHasIcon }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex:none;width:14px;height:14px;background:{{ c.pIc }};mask:{{ c.pIcon }};-webkit-mask:{{ c.pIcon }}"></span></sc-if><sc-if value="{{ c.pDot }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;width:7px;height:7px;border-radius:50%;background:var(--tl-accent-graphic)"></span></sc-if>{{ c.l }}</span></sc-if>
+        <sc-if value="{{ c.hasIcon }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;width:var(--tl-space-2);height:var(--tl-space-2);background:{{ c.iconFg }};mask:{{ c.icon }};-webkit-mask:{{ c.icon }}"></span></sc-if>
+        <sc-if value="{{ c.isText }}" hint-placeholder-val="{{ true }}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:{{ valFg }}">{{ display }}</span></sc-if>
+        <sc-if value="{{ c.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="flex:none;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--tl-radius-xs);background:var(--tl-accent-tint);color:var(--tl-accent);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight)">{{ c.badge }}</span></sc-if>
+      </span>
+      <span aria-hidden="true" style="flex:none;width:var(--tl-space-2);height:var(--tl-space-2);background:{{ chevFg }};transform:{{ chevTf }};transition:{{ chevTr }};mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat"></span>
+    </button>
+
+    <sc-if value="{{ isOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position:{{ posPos }};top:{{ posTop }};bottom:{{ posBottom }};left:{{ posLeft }};right:{{ posRight }};z-index:{{ posZ }};width:{{ posW }};min-width:{{ posMinW }};max-width:{{ posMaxW }};display:flex;flex-direction:column;justify-content:flex-end;visibility:{{ pVis }}">
+        <sc-if value="{{ isSheet }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" onClick="{{ onScrim }}" style="position:absolute;inset:0;background:var(--tl-scrim);opacity:{{ pOp }};transition:{{ pTr }}"></div></sc-if>
+        <div ref="{{ panRef }}" role="{{ panRole }}" aria-modal="{{ panModal }}" aria-labelledby="{{ panLabelled }}" style="position:relative;display:flex;flex-direction:column;gap:var(--tl-space-1);max-height:{{ panMaxH }};padding:{{ panPad }};background:var(--tl-surface);border:1px solid var(--tl-card-edge);border-radius:{{ panRad }};box-shadow:{{ panSh }};opacity:{{ pOp }};transform:{{ pTf }};transform-origin:{{ pOrigin }};transition:{{ pTr }}">
+          <sc-if value="{{ isSheet }}" hint-placeholder-val="{{ false }}">
+            <span aria-hidden="true" style="align-self:center;flex:none;width:36px;height:4px;border-radius:var(--tl-radius-pill);background:var(--tl-border)"></span>
+            <div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:var(--tl-space-1);padding:0 0 0 var(--tl-space-1)">
+              <h2 id="{{ sheetTitleId }}" style="margin:0;font-size:var(--tl-h4-size);line-height:var(--tl-h4-lh);font-weight:var(--tl-h4-weight);color:var(--tl-ink)">{{ label }}</h2>
+              <button type="button" aria-label="Close" onClick="{{ onCloseBtn }}" style="flex:none;width:var(--tl-space-6);height:var(--tl-space-6);display:flex;align-items:center;justify-content:center;border:none;border-radius:var(--tl-radius-pill);background:transparent;color:var(--tl-ink-muted);cursor:pointer" style-hover="background:var(--tl-surface-alt);color:var(--tl-ink)"><span aria-hidden="true" style="width:20px;height:20px;background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/x.svg) center/contain no-repeat"></span></button>
+            </div>
+          </sc-if>
+          <ul ref="{{ listRef }}" id="{{ listId }}" role="listbox" tabIndex="-1" aria-labelledby="{{ labelId }}" aria-activedescendant="{{ activeId }}" onKeyDown="{{ onListKey }}" style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto;outline:none">
+            <sc-for list="{{ rows }}" as="o" hint-placeholder-count="4">
+              <li id="{{ o.id }}" role="option" aria-selected="{{ o.ariaSel }}" aria-disabled="{{ o.ariaDis }}" onClick="{{ o.pick }}" onMouseEnter="{{ o.enter }}" onMouseLeave="{{ o.leave }}" style="flex:none;display:flex;align-items:center;gap:10px;min-height:{{ rowH }};padding:var(--tl-space-0_5) 10px;border-radius:var(--tl-select-row-radius);background:{{ o.bg }};box-shadow:{{ o.ring }};color:{{ o.fg }};font-size:{{ fs }};line-height:var(--tl-body-lh);font-weight:{{ o.fw }};cursor:{{ o.cur }};user-select:none">
+                <sc-if value="{{ o.isPill }}" hint-placeholder-val="{{ false }}"><span style="flex:none;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 8px;border-radius:var(--tl-radius-pill);border:1px solid {{ o.pBd }};background:{{ o.pBg }};color:{{ o.pFg }};font-size:var(--tl-small-size);font-weight:var(--tl-h4-weight);white-space:nowrap;opacity:{{ o.pOp }}"><sc-if value="{{ o.pHasIcon }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex:none;width:14px;height:14px;background:{{ o.pIc }};mask:{{ o.pIcon }};-webkit-mask:{{ o.pIcon }}"></span></sc-if><sc-if value="{{ o.pDot }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;width:7px;height:7px;border-radius:50%;background:var(--tl-accent-graphic)"></span></sc-if>{{ o.l }}</span><span style="flex:1"></span></sc-if>
+                <sc-if value="{{ o.hasIcon }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;width:var(--tl-space-2);height:var(--tl-space-2);background:{{ o.iconFg }};mask:{{ o.icon }};-webkit-mask:{{ o.icon }}"></span></sc-if>
+                <sc-if value="{{ o.isText }}" hint-placeholder-val="{{ true }}"><span style="flex:1;min-width:0">{{ o.l }}</span></sc-if>
+                <sc-if value="{{ o.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="flex:none;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--tl-radius-xs);background:var(--tl-surface);border:1px solid var(--tl-accent-tint);color:var(--tl-accent);font-size:var(--tl-caption-size);font-weight:var(--tl-h4-weight)">{{ o.badge }}</span></sc-if>
+                <sc-if value="{{ o.hasNote }}" hint-placeholder-val="{{ false }}"><span style="flex:none;font-size:var(--tl-caption-size);line-height:var(--tl-caption-lh);font-weight:400;color:var(--tl-ink-muted)">{{ o.note }}</span></sc-if>
+                <span aria-hidden="true" style="flex:none;width:var(--tl-space-2);height:var(--tl-space-2);background:var(--tl-accent);opacity:{{ o.checkOp }};mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/check.svg) center/contain no-repeat"></span>
+              </li>
+            </sc-for>
+          </ul>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+  <sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}"><span id="{{ errId }}" style="display:flex;gap:var(--tl-space-1);font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-error);text-wrap:pretty"><span style="flex:none;height:var(--tl-small-lh);display:flex;align-items:center"><span aria-hidden="true" style="display:block;width:var(--tl-space-2);height:var(--tl-space-2);background:currentColor;mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/circle-alert.svg) center/contain no-repeat"></span></span><span>{{ error }}</span></span></sc-if>
+  <sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}"><span id="{{ noteId }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);text-wrap:pretty">{{ note }}</span></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:320,&quot;height&quot;:420},&quot;label&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Fit label&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;value&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;strong&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;options&quot;:{&quot;editor&quot;:null,&quot;default&quot;:[{&quot;v&quot;:&quot;all&quot;,&quot;l&quot;:&quot;All&quot;},{&quot;v&quot;:&quot;strong&quot;,&quot;l&quot;:&quot;Strong match&quot;,&quot;tone&quot;:&quot;strong&quot;},{&quot;v&quot;:&quot;possible&quot;,&quot;l&quot;:&quot;Possible match&quot;,&quot;tone&quot;:&quot;possible&quot;},{&quot;v&quot;:&quot;weak&quot;,&quot;l&quot;:&quot;Weak match&quot;,&quot;tone&quot;:&quot;weak&quot;}],&quot;tsType&quot;:&quot;{v:string,l:string,tone?:'strong'|'possible'|'weak'|'evaluated'|'processing'|'failed',icon?:string,badge?:string,note?:string,disabled?:boolean}[]&quot;},&quot;onChange&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(e:{target:{value:string}})=&gt;void&quot;},&quot;placeholder&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;disabled&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;error&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;note&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;touch&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;sheet&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;sheetPos&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;fixed&quot;,&quot;absolute&quot;],&quot;default&quot;:&quot;fixed&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;demo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;hover&quot;,&quot;focus&quot;,&quot;open&quot;,&quot;openUp&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;demoActive&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:null,&quot;tsType&quot;:&quot;number&quot;},&quot;demoHover&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:null,&quot;tsType&quot;:&quot;number&quot;},&quot;uid&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const ICON = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
+const TONES = {
+  strong: { bg: 'var(--tl-fit-strong-bg)', fg: 'var(--tl-fit-strong-fg)', bd: 'var(--tl-fit-strong-bg)', icon: 'circle-check', ic: 'currentColor' },
+  possible: { bg: 'var(--tl-fit-possible-bg)', fg: 'var(--tl-fit-possible-fg)', bd: 'var(--tl-fit-possible-bg)', icon: 'circle-dot', ic: 'currentColor' },
+  weak: { bg: 'var(--tl-fit-weak-bg)', fg: 'var(--tl-fit-weak-fg)', bd: 'var(--tl-fit-weak-bg)', icon: 'circle-minus', ic: 'currentColor' },
+  evaluated: { bg: 'var(--tl-surface)', fg: 'var(--tl-ink)', bd: 'var(--tl-border)', icon: 'check', ic: 'var(--tl-success)' },
+  processing: { bg: 'var(--tl-surface)', fg: 'var(--tl-ink)', bd: 'var(--tl-border)', dot: true },
+  failed: { bg: 'var(--tl-status-failed-bg)', fg: 'var(--tl-status-failed-fg)', bd: 'var(--tl-status-failed-bg)', icon: 'triangle-alert', ic: 'currentColor' }
+};
+let SEQ = 0;
+
+class Component extends DCLogic {
+  rootRef = React.createRef(); trigRef = React.createRef(); panRef = React.createRef(); listRef = React.createRef();
+  seq = ++SEQ;
+  state = { ...this.init(), dk: this.demoKey() };
+  init() {
+    const P = this.props, pin = P.demo === 'open' || P.demo === 'openUp';
+    const cur = this.cur();
+    return { open: pin, pinned: pin, placed: pin, entered: true, up: P.demo === 'openUp', end: false,
+      active: P.demoActive != null ? +P.demoActive : (cur >= 0 ? cur : this.step(-1, 1)),
+      hover: P.demoHover != null ? +P.demoHover : -1, kb: P.demoActive != null, focused: false, hoverTrig: false };
+  }
+  opts() { return this.props.options || []; }
+  en(i) { const o = this.opts()[i]; return !!o && !o.disabled; }
+  step(from, dir) { const n = this.opts().length; for (let i = from + dir; i >= 0 && i < n; i += dir) if (this.en(i)) return i; return from; }
+  val() { return this.props.onChange || !this.state || this.state.val === undefined ? this.props.value : this.state.val; }
+  cur() { const v = this.val(); return this.opts().findIndex(o => o.v === v); }
+  uid() { return this.props.uid || `tl-select-${this.seq}`; }
+  oid(i) { return `${this.uid()}-opt-${i}`; }
+  reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  demoKey() { const P = this.props; return `${P.demo || ''}|${P.demoActive == null ? '' : P.demoActive}|${P.demoHover == null ? '' : P.demoHover}`; }
+  componentDidUpdate() {
+    const k = this.demoKey();
+    if (this.state.dk !== k) { this.setState({ ...this.init(), dk: k }); return; }
+    const S = this.state;
+    if (S.open && !S.placed && !this.placing) { this.placing = true; setTimeout(() => { this.placing = false; if (this.state.open && !this.state.placed) this.place(); }, 0); }
+    const listen = S.open && !S.pinned;
+    if (listen !== !!this.listening) { this.listening = listen; document[listen ? 'addEventListener' : 'removeEventListener']('mousedown', this.onDoc, true); }
+    if (S.open && S.placed && this.lastActive !== S.active) { this.lastActive = S.active; this.reveal(); }
+  }
+  componentWillUnmount() { document.removeEventListener('mousedown', this.onDoc, true); clearTimeout(this.tabT); }
+  onDoc = (e) => { const r = this.rootRef.current; if (r && !r.contains(e.target)) this.close(false); };
+  openList(active, kb) {
+    if (this.props.disabled) return;
+    this.lastActive = null;
+    this.setState({ open: true, pinned: false, placed: false, entered: this.reduced(), active, hover: -1, kb: !!kb });
+  }
+  place() {
+    const trig = this.trigRef.current, pan = this.panRef.current, root = this.rootRef.current;
+    let up = false, end = false;
+    if (!this.props.sheet && trig && pan && root) {
+      const r = trig.getBoundingClientRect(), ph = pan.offsetHeight, pw = pan.offsetWidth;
+      let top = 0, bottom = window.innerHeight, left = 0, right = window.innerWidth;
+      for (let el = root.parentElement; el && el !== document.body; el = el.parentElement) {
+        const cs = getComputedStyle(el);
+        if (/(auto|scroll|hidden|clip)/.test(cs.overflowY + ' ' + cs.overflowX)) { const b = el.getBoundingClientRect(); top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom); left = Math.max(left, b.left); right = Math.min(right, b.right); }
+      }
+      const below = bottom - r.bottom, above = r.top - top;
+      up = below < ph + 12 && above > below;
+      end = r.left + pw > right - 8 && r.right - pw >= left;
+    }
+    this.setState({ placed: true, up, end }, () => {
+      const l = this.listRef.current; l && l.focus({ preventScroll: true });
+      this.reveal();
+      if (!this.state.entered) setTimeout(() => this.setState({ entered: true }), 16);
+    });
+  }
+  reveal() {
+    const l = this.listRef.current; if (!l) return;
+    const el = l.querySelector('#' + CSS.escape(this.oid(this.state.active))); if (!el) return;
+    const lr = l.getBoundingClientRect(), er = el.getBoundingClientRect();
+    if (er.top < lr.top) l.scrollTop -= lr.top - er.top + 4;
+    else if (er.bottom > lr.bottom) l.scrollTop += er.bottom - lr.bottom + 4;
+  }
+  close(focus) {
+    this.setState({ open: false, pinned: false, hover: -1 });
+    if (focus) setTimeout(() => this.trigRef.current && this.trigRef.current.focus(), 0);
+  }
+  pick(i) {
+    if (!this.en(i)) return;
+    const o = this.opts()[i];
+    if (o.v !== this.val()) { if (this.props.onChange) this.props.onChange({ target: { value: o.v }, value: o.v }); else this.setState({ val: o.v }); }
+    this.close(true);
+  }
+  typeahead(ch, base) {
+    const now = Date.now();
+    this.buf = (now - (this.bt || 0) < 500 ? (this.buf || '') : '') + ch.toLowerCase(); this.bt = now;
+    const q = /^(.)\1+$/.test(this.buf) ? this.buf[0] : this.buf;
+    const O = this.opts(), n = O.length, start = q.length === 1 ? base + 1 : base;
+    for (let k = 0; k < n; k++) { const i = (((start + k) % n) + n) % n; if (this.en(i) && String(O[i].l).toLowerCase().startsWith(q)) return i; }
+    return -1;
+  }
+  printable(e) { return e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey; }
+  onTrigKey = (e) => {
+    if (this.props.disabled) return;
+    const k = e.key, c = this.cur(), n = this.opts().length;
+    const map = { ArrowDown: c >= 0 ? c : this.step(-1, 1), Enter: c >= 0 ? c : this.step(-1, 1), ' ': c >= 0 ? c : this.step(-1, 1), ArrowUp: c >= 0 ? c : this.step(n, -1), Home: this.step(-1, 1), End: this.step(n, -1) };
+    if (k in map) { e.preventDefault(); this.openList(map[k], true); return; }
+    if (this.printable(e)) { e.preventDefault(); const i = this.typeahead(e.key, Math.max(c, 0)); this.openList(i >= 0 ? i : map.ArrowDown, true); }
+  };
+  onListKey = (e) => {
+    const k = e.key, a = this.state.active, n = this.opts().length;
+    let next = null;
+    if (k === 'ArrowDown') next = this.step(a, 1);
+    else if (k === 'ArrowUp') next = this.step(a, -1);
+    else if (k === 'Home') next = this.step(-1, 1);
+    else if (k === 'End') next = this.step(n, -1);
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); this.pick(a); return; }
+    else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); this.close(true); return; }
+    else if (k === 'Tab') { if (this.props.sheet) { e.preventDefault(); this.close(true); } else { clearTimeout(this.tabT); this.tabT = setTimeout(() => this.close(false), 0); } return; }
+    else if (this.printable(e)) { e.preventDefault(); const i = this.typeahead(k, a); if (i >= 0) this.setState({ active: i, kb: true }); return; }
+    if (next != null) { e.preventDefault(); this.setState({ active: next, kb: true }); }
+  };
+  pillOf(o) {
+    const t = TONES[o.tone]; if (!t) return null;
+    return { pBg: t.bg, pFg: t.fg, pBd: t.bd, pHasIcon: !!t.icon, pIcon: t.icon ? ICON(t.icon) : 'none', pIc: t.ic || 'currentColor', pDot: !!t.dot };
+  }
+  renderVals() {
+    const P = this.props, S = this.state, O = this.opts(), uid = this.uid();
+    const touch = !!P.touch, sheet = !!P.sheet, dis = !!P.disabled, err = !!P.error;
+    const open = S.open && !dis, reduced = this.reduced();
+    const ci = this.cur(), co = O[ci];
+    const hoverTrig = (S.hoverTrig || P.demo === 'hover') && !dis && !open;
+    const focused = (S.focused || P.demo === 'focus') && !dis;
+    const ring = err ? '0 0 0 3px var(--tl-error-tint)' : 'var(--tl-focus-halo)';
+    let trBd = 'var(--tl-border-control)', trBg = 'var(--tl-surface)', trSh = 'none';
+    if (dis) { trBd = 'var(--tl-border)'; trBg = 'var(--tl-surface-alt)'; }
+    else if (open || focused) { trBd = err ? 'var(--tl-error)' : 'var(--tl-accent)'; trSh = ring; }
+    else if (err) trBd = 'var(--tl-error)';
+    else if (hoverTrig) { trBd = 'var(--tl-ink-muted)'; trBg = 'var(--tl-surface-hover)'; }
+    const pill = co ? this.pillOf(co) : null;
+    const c = { isPill: !!pill, ...(pill || { pBg: 'none', pFg: 'inherit', pBd: 'transparent', pHasIcon: false, pIcon: 'none', pIc: 'none', pDot: false }), l: co ? co.l : '',
+      hasIcon: !!(co && co.icon && !pill), icon: co && co.icon ? ICON(co.icon) : 'none', iconFg: dis ? 'var(--tl-ink-disabled)' : 'var(--tl-ink-muted)',
+      isText: !pill, hasBadge: !!(co && co.badge), badge: co ? co.badge || '' : '' };
+    const showPh = !co;
+    const kbShow = S.kb;
+    const rows = O.map((o, i) => {
+      const sel = i === ci, act = open && kbShow && i === S.active, hov = i === S.hover && !o.disabled, p = this.pillOf(o);
+      let bg = 'transparent';
+      if (o.disabled) bg = 'transparent'; else if (sel) bg = 'var(--tl-accent-tint)'; else if (act) bg = 'var(--tl-surface-alt)'; else if (hov) bg = 'var(--tl-surface-hover)';
+      return { id: this.oid(i), l: o.l, ariaSel: sel ? 'true' : 'false', ariaDis: o.disabled ? 'true' : undefined,
+        bg, ring: act ? 'inset 0 0 0 2px var(--tl-accent)' : 'none',
+        fg: o.disabled ? 'var(--tl-ink-disabled)' : (sel ? 'var(--tl-accent-hover)' : 'var(--tl-ink)'),
+        fw: sel ? 'var(--tl-h4-weight)' : '400', cur: o.disabled ? 'not-allowed' : 'pointer',
+        isPill: !!p, ...(p || { pBg: 'none', pFg: 'inherit', pBd: 'transparent', pHasIcon: false, pIcon: 'none', pIc: 'none', pDot: false }), pOp: o.disabled ? 0.55 : 1,
+        hasIcon: !!(o.icon && !p), icon: o.icon ? ICON(o.icon) : 'none', iconFg: o.disabled ? 'var(--tl-ink-disabled)' : (sel ? 'var(--tl-accent)' : 'var(--tl-ink-muted)'),
+        isText: !p, hasBadge: !!o.badge, badge: o.badge || '', hasNote: !!o.note, note: o.note || '', checkOp: sel ? 1 : 0,
+        pick: (e) => { e.stopPropagation(); this.pick(i); }, enter: () => this.setState({ hover: i }), leave: () => this.setState({ hover: -1 }) };
+    });
+    const entered = S.entered || reduced, placed = S.placed;
+    const tr = reduced ? 'none' : 'opacity var(--tl-select-dur) var(--tl-ease-out), transform var(--tl-select-dur) var(--tl-ease-out)';
+    const errId = `${uid}-err`, noteId = `${uid}-note`;
+    const desc = [err ? errId : null, P.note ? noteId : null].filter(Boolean).join(' ') || undefined;
+    return {
+      rootRef: this.rootRef, trigRef: this.trigRef, panRef: this.panRef, listRef: this.listRef,
+      rootPos: sheet ? 'static' : 'relative', wrapPos: sheet ? 'static' : 'relative',
+      hasLabel: !!P.label, label: P.label || '', labelId: `${uid}-label`, trigId: uid, valueId: `${uid}-value`, listId: `${uid}-list`, sheetTitleId: `${uid}-sheet-title`,
+      labelledBy: `${P.label ? uid + '-label ' : ''}${uid}-value`,
+      focusTrig: () => this.trigRef.current && !dis && this.trigRef.current.focus(),
+      disabled: dis, ariaExp: open ? 'true' : 'false', ariaInv: err ? 'true' : undefined, describedBy: desc,
+      trigH: touch ? 'var(--tl-space-6)' : 'var(--tl-space-5)', trigPadL: c.isPill ? '10px' : 'var(--tl-space-1_5)', fs: touch ? 'var(--tl-body-lg-size)' : 'var(--tl-body-size)',
+      trBd, trBg, trSh, trFg: dis ? 'var(--tl-ink-disabled)' : 'var(--tl-ink)', trCur: dis ? 'not-allowed' : 'pointer',
+      c, display: showPh ? (P.placeholder || 'Choose…') : (co ? co.l : ''), valFg: dis ? 'var(--tl-ink-disabled)' : (showPh ? 'var(--tl-ink-muted)' : 'var(--tl-ink)'), valOp: dis && c.isPill ? 0.55 : 1,
+      chevFg: dis ? 'var(--tl-ink-disabled)' : (open ? 'var(--tl-accent)' : 'var(--tl-ink-muted)'), chevTf: open ? 'rotate(180deg)' : 'rotate(0deg)', chevTr: reduced ? 'none' : 'transform var(--tl-select-dur) var(--tl-ease-out)',
+      onTrigClick: () => { if (dis) return; if (S.open) this.close(false); else { const cc = this.cur(); this.openList(cc >= 0 ? cc : this.step(-1, 1), false); } },
+      onTrigKey: this.onTrigKey, onTrigFocus: () => this.setState({ focused: true }), onTrigBlur: () => this.setState({ focused: false }),
+      onTrigEnter: () => this.setState({ hoverTrig: true }), onTrigLeave: () => this.setState({ hoverTrig: false }),
+      isOpen: open, isSheet: sheet,
+      posPos: sheet ? (P.sheetPos || 'fixed') : 'absolute',
+      posTop: sheet ? '0' : (S.up ? 'auto' : 'calc(100% + var(--tl-select-offset))'), posBottom: sheet ? '0' : (S.up ? 'calc(100% + var(--tl-select-offset))' : 'auto'),
+      posLeft: sheet ? '0' : (S.end ? 'auto' : '0'), posRight: sheet ? '0' : (S.end ? '0' : 'auto'),
+      posZ: sheet ? 60 : 30, posW: sheet ? 'auto' : 'max-content', posMinW: sheet ? '0' : '100%', posMaxW: sheet ? 'none' : 'min(360px, 92vw)',
+      pVis: placed ? 'visible' : 'hidden',
+      pOp: entered ? 1 : 0, pTf: entered ? 'none' : (sheet ? 'translateY(var(--tl-rise))' : 'scale(var(--tl-select-scale))'), pTr: entered && !reduced ? tr : 'none',
+      pOrigin: `${S.up ? 'bottom' : 'top'} ${S.end ? 'right' : 'left'}`,
+      panRole: sheet ? 'dialog' : undefined, panModal: sheet ? 'true' : undefined, panLabelled: sheet ? `${uid}-sheet-title` : undefined,
+      panMaxH: sheet ? 'var(--tl-select-sheet-max-h)' : 'var(--tl-select-max-h)',
+      panPad: sheet ? 'var(--tl-space-1) var(--tl-space-1_5) calc(var(--tl-space-2) + env(safe-area-inset-bottom, 0px))' : 'var(--tl-select-inset)',
+      panRad: sheet ? 'var(--tl-radius-card) var(--tl-radius-card) 0 0' : 'var(--tl-radius-xl)',
+      panSh: sheet ? 'var(--tl-shadow-3)' : 'var(--tl-select-shadow)',
+      onScrim: () => this.close(true), onCloseBtn: () => this.close(true),
+      activeId: open && S.active >= 0 ? this.oid(S.active) : undefined, onListKey: this.onListKey,
+      rows, rowH: sheet ? 'var(--tl-select-row-h-sheet)' : (touch ? 'var(--tl-select-row-h-touch)' : 'var(--tl-select-row-h)'),
+      hasError: err, error: P.error || '', errId, hasNote: !!P.note, note: P.note || '', noteId
+    };
+  }
+}
+</script>
+</body>
+</html>

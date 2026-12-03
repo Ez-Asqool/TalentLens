@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <title>TalentLens — Candidates</title>
-<link rel="stylesheet" href="styles.css?v=3.8">
+<link rel="stylesheet" href="styles.css?v=3.9">
 <style>
 html,body{margin:0;background:var(--tl-canvas);color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -69,15 +69,7 @@ select:focus-visible,input:focus-visible{outline:none}
                 <span id="{{ ids.gSF }}" style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted);white-space:nowrap">Status and fit</span>
                 <div style="display:flex;flex-wrap:wrap;gap:var(--tl-space-1_5)">
                   <sc-for list="{{ selA }}" as="s" hint-placeholder-count="2">
-                    <div style="flex:{{ s.flex }};display:flex;flex-direction:column;gap:var(--tl-space-0_5);min-width:0">
-                      <label for="{{ s.id }}" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-caption-weight);color:var(--tl-ink)">{{ s.label }}</label>
-                      <div style="position:relative">
-                        <select id="{{ s.id }}" value="{{ s.value }}" onChange="{{ s.onChange }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-4) 0 var(--tl-space-1_5);border:1px solid var(--tl-border-control);border-radius:var(--tl-radius-xl);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};appearance:none;-webkit-appearance:none;cursor:pointer;outline:none;transition:border-color var(--tl-dur-micro) var(--tl-ease-snappy),box-shadow var(--tl-dur-micro) var(--tl-ease-snappy)" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
-                          <sc-for list="{{ s.options }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
-                        </select>
-                        <span aria-hidden="true" style="position:absolute;right:var(--tl-space-1_5);top:50%;margin-top:calc(-1 * var(--tl-space-1));width:var(--tl-space-2);height:var(--tl-space-2);pointer-events:none;background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat"></span>
-                      </div>
-                    </div>
+                    <div style="flex:{{ s.flex }};min-width:0"><dc-import name="Select" uid="{{ s.id }}" label="{{ s.label }}" value="{{ s.value }}" options="{{ s.options }}" on-change="{{ s.onChange }}" disabled="{{ s.disabled }}" note="{{ s.note }}" touch="{{ selTouch }}" sheet="{{ isMobile }}" sheet-pos="{{ sheetPos }}" demo="{{ s.demo }}" demo-active="{{ s.demoActive }}" demo-hover="{{ s.demoHover }}" hint-size="100%,64px"></dc-import></div>
                   </sc-for>
                 </div>
               </div>
@@ -100,17 +92,9 @@ select:focus-visible,input:focus-visible{outline:none}
                 </div>
               </sc-for>
 
-              <div style="flex:{{ sortFlex }};display:flex;flex-direction:column;gap:var(--tl-space-1_5);min-width:0;padding-left:{{ divPadL }};border-left:{{ divL }};padding-top:{{ divPadT }};border-top:{{ divT }}">
-                <label for="{{ ids.sort }}" style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Sort</label>
-                <div style="display:flex;flex-direction:column;gap:var(--tl-space-0_5)">
-                  <span aria-hidden="true" style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);font-weight:var(--tl-caption-weight)">Order</span>
-                  <div style="position:relative">
-                    <select id="{{ ids.sort }}" value="{{ sortVal }}" onChange="{{ onSort }}" style="width:100%;height:{{ ctrlH }};padding:0 var(--tl-space-4) 0 var(--tl-space-1_5);border:1px solid var(--tl-border-control);border-radius:var(--tl-radius-xl);background:var(--tl-surface);color:var(--tl-ink);font-family:var(--tl-font-sans);font-size:{{ ctrlFs }};appearance:none;-webkit-appearance:none;cursor:pointer;outline:none;transition:border-color var(--tl-dur-micro) var(--tl-ease-snappy),box-shadow var(--tl-dur-micro) var(--tl-ease-snappy)" style-focus="border-color:var(--tl-accent);box-shadow:var(--tl-focus-halo)">
-                      <sc-for list="{{ sorts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
-                    </select>
-                    <span aria-hidden="true" style="position:absolute;right:var(--tl-space-1_5);top:50%;margin-top:calc(-1 * var(--tl-space-1));width:var(--tl-space-2);height:var(--tl-space-2);pointer-events:none;background:var(--tl-ink-muted);mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat;-webkit-mask:url(https://unpkg.com/lucide-static@0.460.0/icons/chevron-down.svg) center/contain no-repeat"></span>
-                  </div>
-                </div>
+              <div role="group" aria-labelledby="{{ ids.sortG }}" style="flex:{{ sortFlex }};display:flex;flex-direction:column;gap:var(--tl-space-1_5);min-width:0;padding-left:{{ divPadL }};border-left:{{ divL }};padding-top:{{ divPadT }};border-top:{{ divT }}">
+                <span id="{{ ids.sortG }}" style="font-size:var(--tl-overline-size);line-height:var(--tl-overline-lh);font-weight:var(--tl-overline-weight);letter-spacing:var(--tl-overline-track);text-transform:uppercase;color:var(--tl-ink-muted)">Sort</span>
+                <dc-import name="Select" uid="{{ ids.sort }}" label="Order" value="{{ sortVal }}" options="{{ sorts }}" on-change="{{ onSort }}" touch="{{ selTouch }}" sheet="{{ isMobile }}" sheet-pos="{{ sheetPos }}" demo="{{ sortDemo }}" demo-active="{{ sortDemoActive }}" hint-size="100%,64px"></dc-import>
               </div>
             </div>
             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--tl-space-1);padding:var(--tl-space-1_5) {{ barPadX }};border-top:1px solid var(--tl-border)">
@@ -296,7 +280,7 @@ select:focus-visible,input:focus-visible{outline:none}
 <dc-import name="Toast Stack" shell="{{ shellOn }}" item="{{ toastItem }}" device="{{ toastDev }}" closable="{{ true }}" hint-size="0px,0px" style="position:absolute;inset:0;pointer-events:none;z-index:40"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;empty&quot;,&quot;emptyDisabled&quot;,&quot;noMatch&quot;,&quot;error&quot;,&quot;notFound&quot;,&quot;refreshFailed&quot;,&quot;filterErrors&quot;,&quot;filterErrorsRange&quot;,&quot;filtersOpen&quot;,&quot;reevaluating&quot;,&quot;urlInvalid&quot;,&quot;filtered&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;empty&quot;,&quot;emptyDisabled&quot;,&quot;noMatch&quot;,&quot;error&quot;,&quot;notFound&quot;,&quot;refreshFailed&quot;,&quot;filterErrors&quot;,&quot;filterErrorsRange&quot;,&quot;filtersOpen&quot;,&quot;selectOpen&quot;,&quot;selectFitOpen&quot;,&quot;reevaluating&quot;,&quot;urlInvalid&quot;,&quot;filtered&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
 const ICON = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
 const DATA = [
   { id: 'c12', name: 'Jonah Whitfield', email: 'jonah.whitfield@mail.com', date: '2026-10-21', status: 'processing' },
@@ -316,14 +300,14 @@ const DEF = { status: 'all', fit: 'all', sMin: '', sMax: '', yMin: '', yMax: '',
 const PAGE = 10;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fmt = (iso) => { const [y, m, d] = iso.split('-'); return `${+d} ${MON[+m - 1]} ${y}`; };
-const SORTS = [{ v: 'newest', l: 'Newest first' }, { v: 'high', l: 'Highest score first' }, { v: 'low', l: 'Lowest score first' }];
+const SORTS = [{ v: 'newest', l: 'Newest first', icon: 'calendar' }, { v: 'high', l: 'Highest score first', icon: 'arrow-down-wide-narrow' }, { v: 'low', l: 'Lowest score first', icon: 'arrow-up-narrow-wide' }];
 
 class Component extends DCLogic {
   rootRef = React.createRef();
   state = { ...this.preset(this.props.state), autoMode: 'desktop', toast: null, toastShown: false, announce: '' };
   preset(st) {
     st = st || 'loaded';
-    const p = { view: 'list', data: DATA, disabled: false, draft: { ...DEF }, applied: { ...DEF }, showErr: false, page: 1, panelOpen: false, refreshing: false, refreshErr: false, copied: false, urlInvalid: false };
+    const p = { demo: null, view: 'list', data: DATA, disabled: false, draft: { ...DEF }, applied: { ...DEF }, showErr: false, page: 1, panelOpen: false, refreshing: false, refreshErr: false, copied: false, urlInvalid: false };
     if (st === 'reevaluating') p.data = DATA.map(c => c.id === 'c11' ? { ...c, status: 'processing', reeval: true, score: null, fit: null, years: null, prev: { score: c.score, fit: c.fit, years: c.years } } : c);
     if (st === 'urlInvalid') { p.draft = { ...DEF, sMin: 'high', yMax: '80' }; p.showErr = true; p.panelOpen = true; p.urlInvalid = true; }
     if (st === 'loading' || st === 'error' || st === 'notFound') p.view = st;
@@ -335,6 +319,8 @@ class Component extends DCLogic {
     if (st === 'filterErrorsRange') { p.draft = { ...DEF, sMin: '80', sMax: '60', yMin: '10', yMax: '5' }; p.showErr = true; p.panelOpen = true; }
     if (st === 'filtersOpen') { p.draft = { ...DEF, status: 'evaluated', sMin: '60' }; p.panelOpen = true; }
     if (st === 'filtered') { p.draft = { ...DEF, status: 'evaluated', sMin: '60' }; p.applied = { ...p.draft }; }
+    if (st === 'selectOpen') { p.draft = { ...DEF, status: 'failed' }; p.panelOpen = true; p.demo = { sort: 'open', fitDisabled: true }; }
+    if (st === 'selectFitOpen') { p.draft = { ...DEF, status: 'evaluated', fit: 'strong' }; p.panelOpen = true; p.demo = { fit: 'open', fitActive: 2, fitHover: 3 }; }
     return p;
   }
   reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
@@ -405,7 +391,8 @@ class Component extends DCLogic {
         strong: ev && c.fit === 'strong', possible: ev && c.fit === 'possible', weak: ev && c.fit === 'weak',
         hasYears: ev && c.years != null, noYears: ev && c.years == null, years: c.years === 1 ? '1 year' : `${c.years} years` };
     });
-    const opt = (pairs) => pairs.map(([v, l]) => ({ v, l }));
+    const opt = (pairs) => pairs.map(([v, l, tone]) => ({ v, l, tone }));
+    const dm = S.demo || {};
     const range = (key, legend, minPh, maxPh) => {
       const mn = key + 'Min', mx = key + 'Max';
       return { legend, legendId: `${uid}-${key}-l`, minId: `${uid}-${mn}`, maxId: `${uid}-${mx}`, minMsgId: `${uid}-${mn}-m`, maxMsgId: `${uid}-${mx}-m`,
@@ -435,7 +422,7 @@ class Component extends DCLogic {
       mainGap: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
       h1Size: mobile ? 'var(--tl-h2-size)' : 'var(--tl-h1-size)', h1Lh: mobile ? 'var(--tl-h2-lh)' : 'var(--tl-h1-lh)',
       refErrAlign: mobile ? 'stretch' : 'flex-end',
-      ids: { panel: uid + '-panel', url: uid + '-url', gSF: uid + '-gsf', sort: uid + '-sort' },
+      ids: { panel: uid + '-panel', url: uid + '-url', gSF: uid + '-gsf', sort: uid + '-sort', sortG: uid + '-sortg' },
       isLoading: S.view === 'loading', isError: S.view === 'error', isNotFound: S.view === 'notFound', headDisp: S.view === 'notFound' ? 'none' : 'flex', backRoles: (e) => { e && e.preventDefault && e.preventDefault(); },
       hasCount: S.view === 'list', countText: plural(total),
       showRefresh: isList && total > 0 && !S.urlInvalid, refreshing: S.refreshing, refreshErr: S.refreshErr && !S.refreshing,
@@ -454,9 +441,10 @@ class Component extends DCLogic {
       barPad: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)', barPadX: mobile ? 'var(--tl-space-2)' : 'var(--tl-space-3)',
       btnFlex: mobile ? '1' : 'none',
       selA: [
-        { id: uid + '-status', flex: '1 1 120px', label: 'Status', value: D.status, onChange: setD('status'), options: opt([['all', 'All'], ['processing', 'Processing'], ['evaluated', 'Evaluated'], ['failed', 'Failed']]) },
-        { id: uid + '-fit', flex: '1.15 1 156px', label: 'Fit label', value: D.fit, onChange: setD('fit'), options: opt([['all', 'All'], ['strong', 'Strong match'], ['possible', 'Possible match'], ['weak', 'Weak match']]) }
+        { id: uid + '-status', flex: '1 1 140px', label: 'Status', value: D.status, onChange: setD('status'), options: opt([['all', 'All'], ['processing', 'Processing', 'processing'], ['evaluated', 'Evaluated', 'evaluated'], ['failed', 'Failed', 'failed']]), disabled: false, note: '', demo: dm.status || '', demoActive: undefined, demoHover: undefined },
+        { id: uid + '-fit', flex: '1.15 1 176px', label: 'Fit label', value: D.fit, onChange: setD('fit'), options: opt([['all', 'All'], ['strong', 'Strong match', 'strong'], ['possible', 'Possible match', 'possible'], ['weak', 'Weak match', 'weak']]), disabled: !!dm.fitDisabled, note: '', demo: dm.fit || '', demoActive: dm.fitActive, demoHover: dm.fitHover }
       ],
+      selTouch: !desktop, sheetPos: P.frame === 'page' || !P.frame ? 'fixed' : 'absolute', sortDemo: dm.sort || '', sortDemoActive: dm.sortActive,
       ranges: [{ ...range('s', 'Score', '0', '100'), flex: mobile ? '1 1 100%' : '1 1 128px' }, { ...range('y', 'Years · AI estimate', '0', '60'), flex: mobile ? '1 1 100%' : '1.2 1 160px' }],
       sorts: SORTS, sortVal: D.sort, onSort: setD('sort'),
       errCountHas: nErr > 0, errCountText: nErr === 1 ? '1 filter needs a fix before it can be applied.' : `${nErr} filters need a fix before they can be applied.`,

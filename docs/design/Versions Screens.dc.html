@@ -10,7 +10,7 @@
 <helmet>
 <meta name="design_doc_mode" content="canvas">
 <title>TalentLens — Versions</title>
-<link rel="stylesheet" href="styles.css?v=3.8">
+<link rel="stylesheet" href="styles.css?v=3.9">
 <style>
 html,body{margin:0;background:#EDE3DA;color:var(--tl-ink);font-family:var(--tl-font-sans);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -59,7 +59,7 @@ class Component extends DCLogic {
       ['list', 'loading', 'Versions list · Loading', 'top'], ['list', 'error', 'Versions list · Error · Try again', 'top'], ['list', 'notFound', 'Versions list · Role not found', 'top'], ['list', 'loaded', 'Versions list · Loaded', 'top'],
       ['ver', 'loading', 'Version details · Loading', 'top'], ['ver', 'pageError', 'Version details · Error · Try again', 'top'], ['ver', 'notFound', 'Version details · Version not found', 'top'],
       ['ver', 'loaded', 'Version details · Criteria card', 'top'],
-      ['ver', 'loaded', 'Candidates · Filters closed · no filters', 'candidates'], ['ver', 'filtersOpen', 'Candidates · Filters open', 'candidates'], ['ver', 'filtered', 'Candidates · Filters closed · 2 active', 'candidates'], ['ver', 'listLoading', 'Candidates · Loading', 'candidates'], ['ver', 'error', 'Candidates · Error', 'candidates'], ['ver', 'empty', 'Candidates · Empty', 'candidates'], ['ver', 'noMatch', 'Candidates · No matches · filters closed', 'candidates'],
+      ['ver', 'loaded', 'Candidates · Filters closed · no filters', 'candidates'], ['ver', 'filtersOpen', 'Candidates · Filters open', 'candidates'], ['ver', 'selectOpen', 'Candidates · Select · Fit label list open', 'candidates'], ['ver', 'versionOpen', 'Version details · Select · Version list open', 'top'], ['ver', 'filtered', 'Candidates · Filters closed · 2 active', 'candidates'], ['ver', 'listLoading', 'Candidates · Loading', 'candidates'], ['ver', 'error', 'Candidates · Error', 'candidates'], ['ver', 'empty', 'Candidates · Empty', 'candidates'], ['ver', 'noMatch', 'Candidates · No matches · filters closed', 'candidates'],
       ['ver', 'sel3', 'Selection · 3 selected · Compare', 'candidates'], ['ver', 'selLimit', 'Selection · limit reached', 'candidates'], ['ver', 'selHidden', 'Selection · “not shown on this page” note', 'candidates']
     ];
     return { rows: shellRows(def.map(([kind, state, title, scroll], i) => { const num = String(i + 1).padStart(2, '0'); return { num, title, cells: ['desktop', 'tablet', 'mobile'].map(d => ({ isList: kind === 'list', isVer: kind === 'ver', state, scroll, device: d, w: D[d][0], h: D[d][1], caption: D[d][2] + (scroll === 'candidates' ? ' · candidates' : ''), label: `${num} ${title.split(' · ')[0]} · ${D[d][2]}` })) }; }), c => c.isList ? { page: c.state === 'notFound' ? 'notFound' : 'history', kind: 'history' } : { page: c.state === 'notFound' ? 'history' : 'version', version: 2, kind: 'version' }) };
