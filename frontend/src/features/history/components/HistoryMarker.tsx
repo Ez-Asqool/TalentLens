@@ -1,4 +1,4 @@
-import { BadgeCheck, History } from "lucide-react";
+import { BadgeCheck, RotateCcwClock } from "lucide-react";
 import styles from "./History.module.css";
 
 type HistoryMarkerProps = {
@@ -21,7 +21,7 @@ export function HistoryMarker({ kind, isShort = false }: HistoryMarkerProps) {
   if (kind === "notLatest") {
     return (
       <span className={styles.quietMarker}>
-        <History aria-hidden="true" size={14} className={styles.markerIcon} />
+        <RotateCcwClock aria-hidden="true" size={14} className={styles.markerIcon} />
         {WORDS.notLatest}
       </span>
     );

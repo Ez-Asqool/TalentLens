@@ -6,7 +6,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useShellRefresh } from "@/components/ShellContext";
 import { Tabs } from "@/components/Tabs";
 import { useShowToast } from "@/components/ToastStack";
-import { ApiError, SessionExpiredError } from "@/lib/api/errors";
+import { SessionExpiredError, isNotFound } from "@/lib/api/errors";
 import { listQueryToSearch, parseListQuery } from "@/lib/listQuery";
 import { useLoader } from "@/lib/useLoader";
 import { useScreenLayout } from "@/lib/useScreenLayout";
@@ -269,7 +269,7 @@ function useCandidateDelete(roleId: string, candidate: CandidateDetail, listHref
     try {
       await deleteCandidate(roleId, candidate.id);
     } catch (error) {
-      const isAlreadyDeleted = error instanceof ApiError && error.kind === "not_found";
+      const isAlreadyDeleted = isNotFound(error);
       if (!isAlreadyDeleted) {
         isSendingRef.current = false;
         setIsDeleting(false);

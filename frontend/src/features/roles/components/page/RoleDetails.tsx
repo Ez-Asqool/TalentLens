@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Briefcase, EyeOff, FileText, Globe, History, ListChecks, Pencil, Trash2, Users, type LucideIcon } from "lucide-react";
+import { Briefcase, EyeOff, FileText, Globe, RotateCcwClock, ListChecks, Pencil, Trash2, Users, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
@@ -126,7 +126,7 @@ export function CriteriaCard({ role, className }: { role: RoleDetail; className:
           below={<span className={styles.smallMuted}>Version {role.currentVersion}</span>}
         />
         <Link href={`/roles/${role.id}/history`} className={styles.historyLink}>
-          <History aria-hidden="true" size={16} />
+          <RotateCcwClock aria-hidden="true" size={16} />
           History <span className={styles.historyCount}>{countWord(role.currentVersion, "version", "versions")}</span>
         </Link>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, SessionExpiredError } from "@/lib/api/errors";
+import { SessionExpiredError, isNotFound } from "@/lib/api/errors";
 
 export type LoadState<Data> =
   | { kind: "loading" }
@@ -35,8 +35,7 @@ export function useLoader<Data>(load: () => Promise<Data>): Loader<Data> {
       },
       (error: unknown) => {
         if (!isCurrent || error instanceof SessionExpiredError) return;
-        const isNotFound = error instanceof ApiError && error.kind === "not_found";
-        setState({ kind: isNotFound ? "notFound" : "error" });
+        setState({ kind: isNotFound(error) ? "notFound" : "error" });
       },
     );
     return () => {

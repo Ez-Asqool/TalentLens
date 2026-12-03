@@ -1,8 +1,9 @@
 import { MAX_COMPARE_CANDIDATES, MIN_COMPARE_CANDIDATES } from "@/lib/constants";
 import { yearsText } from "@/lib/countText";
 
-// The copy of Spec 7 (docs/design/Compare Screens.dc.html, "Copy"). Every number comes from the
-// constants, never typed in.
+// The copy of Spec 7: the selection texts of docs/design/Version Details.dc.html and the dialog
+// texts of docs/design/Comparison Dialog.dc.html. Every number comes from the constants, never
+// typed in.
 
 export const SELECT_RANGE_HINT = `Select ${MIN_COMPARE_CANDIDATES} to ${MAX_COMPARE_CANDIDATES} candidates to compare.`;
 export const LIMIT_MESSAGE = `You can compare up to ${MAX_COMPARE_CANDIDATES} candidates.`;

@@ -1,9 +1,26 @@
 import { Check, Sparkles } from "lucide-react";
 import { useId, type CSSProperties, type ReactNode } from "react";
-import type { Evaluation } from "./EvaluationResult";
-import { FIT_ICONS, FIT_WORDS } from "./FitLabel";
+import { FIT_ICONS, FIT_WORDS, type FitLabelCode } from "./FitLabel";
 import { ScoreRing } from "./ScoreRing";
 import styles from "./EvaluationCards.module.css";
+
+// One stored evaluation as the screens show it (Spec 5 Output table). It has no model and no
+// prompt version: the backend never sends them (S5-AC25).
+export type Evaluation = {
+  score: number;
+  // Derived by the backend from the score (D-22).
+  fitLabel: FitLabelCode;
+  summary: string;
+  strengths: string[];
+  gaps: string[];
+  interviewFocus: string[];
+  // Null when the AI could not estimate it (S4-E17).
+  estimatedYears: number | null;
+  criteriaVersion: number;
+  evaluatedAt: string;
+  textTruncated: boolean;
+  criteriaOutdated: boolean;
+};
 
 // The evaluation as cards on the peach page (docs/design/Candidate Details.dc.html, Evaluation
 // tab): Score card with the ring (D-65, S5-B25), Years card, AI summary card, Strengths and Gaps,

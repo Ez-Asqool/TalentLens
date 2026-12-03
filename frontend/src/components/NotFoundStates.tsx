@@ -44,7 +44,8 @@ export function RoleNotFound() {
   );
 }
 
-// Also for one deleted in another tab (S4-E2, S4-E23) and a missing evaluation (S6-B15).
+// Also for one deleted in another tab (S4-E2, S4-E23). A missing evaluation has its own
+// "Evaluation not found" on the evaluation page (S6-B15).
 export function CandidateNotFound({ listHref }: { listHref: string }) {
   useHideShellPlace();
   return (

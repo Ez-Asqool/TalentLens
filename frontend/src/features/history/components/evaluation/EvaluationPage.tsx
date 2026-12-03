@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, FileMinus, History, ListChecks, RefreshCw, SearchX, TriangleAlert, User, type LucideIcon } from "lucide-react";
+import { ArrowLeft, FileMinus, RotateCcwClock, ListChecks, RefreshCw, SearchX, TriangleAlert, User, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, type ReactNode } from "react";
 import { Button } from "@/components/Button";
@@ -9,6 +9,7 @@ import { LoadingTitle, PageHeader } from "@/components/PageHeader";
 import { useHideShellPlace } from "@/components/ShellContext";
 import { Skeleton } from "@/components/Skeleton";
 import { formatDate } from "@/lib/dates";
+import { initialsOf } from "@/lib/initials";
 import { useLoader } from "@/lib/useLoader";
 import { candidateHref, versionHref } from "../../addresses";
 import { getEvaluation } from "../../api";
@@ -74,17 +75,6 @@ function LoadedEvaluation({ roleId, evaluation, backHref }: LoadedEvaluationProp
   );
 }
 
-// The first letters of the first and last words of the name; empty when the name has no letter.
-// A copy of the Candidate details header's helper (a feature never imports another feature).
-function initialsOf(name: string): string {
-  const letters = name
-    .split(/\s+/)
-    .map((word) => /\p{L}/u.exec(word)?.[0] ?? "")
-    .filter((letter) => letter !== "");
-  if (letters.length === 0) return "";
-  return (letters.length > 1 ? letters[0] + letters[letters.length - 1] : letters[0]).toUpperCase();
-}
-
 // "Back to evaluations" (S6-B19, UI-B6), then the initials tile beside the Page Header: the
 // context "Evaluation", the candidate's name as the h1 and a link to the candidate (S6-B12), and
 // under it the latest marker (S6-B13) and the link to the criteria version (S6-B12).
@@ -125,7 +115,7 @@ function Notes({ evaluation }: { evaluation: EvaluationDetail }) {
   if (!evaluation.criteriaOutdated && !evaluation.textTruncated) return null;
   return (
     <>
-      {evaluation.criteriaOutdated && <Note icon={History}>Based on an older version of the criteria</Note>}
+      {evaluation.criteriaOutdated && <Note icon={RotateCcwClock}>Based on an older version of the criteria</Note>}
       {evaluation.textTruncated && <Note icon={FileMinus}>Only part of this CV was assessed because it is very long.</Note>}
     </>
   );

@@ -57,6 +57,12 @@ export class SessionExpiredError extends Error {
   }
 }
 
+// A missing resource and someone else's give the same answer (S1-B6); a closed public link
+// is one too (Spec 3).
+export function isNotFound(error: unknown): boolean {
+  return error instanceof ApiError && error.kind === "not_found";
+}
+
 const KIND_BY_CODE: Record<string, ApiErrorKind> = {
   not_found: "not_found",
   // The public application page's closed link (Spec 3) is shown like a missing page.

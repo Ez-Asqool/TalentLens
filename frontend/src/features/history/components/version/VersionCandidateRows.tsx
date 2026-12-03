@@ -1,4 +1,4 @@
-import { History } from "lucide-react";
+import { RotateCcwClock } from "lucide-react";
 import Link from "next/link";
 import { FitLabel } from "@/components/FitLabel";
 import table from "@/components/CandidateTable.module.css";
@@ -146,7 +146,7 @@ function NewerNote({ row }: { row: VersionCandidateRow }) {
   if (row.newerVersion === null) return null;
   return (
     <span className={styles.newerNote}>
-      <History aria-hidden="true" size={12} className={styles.newerIcon} />
+      <RotateCcwClock aria-hidden="true" size={12} className={styles.newerIcon} />
       Newer evaluation exists (version {row.newerVersion})
     </span>
   );

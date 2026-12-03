@@ -1,7 +1,6 @@
-/* The footer of a version's candidate list (docs/design/Version Details.dc.html), in the same look
-   as the candidate list's own copy (features/candidates/components/list/ListPagination.module.css,
-   Day 22 cleanup list): inside the rows card on desktop and tablet, with no band of its own; under
-   the cards, with a top rule, on mobile. */
+/* The footer of the candidate list and of a version's candidate list (docs/design/Candidate
+   List.dc.html, Version Details.dc.html): inside the rows card on desktop and tablet, with no band
+   of its own; under the cards, with a top rule, on mobile. */
 
 .pagination {
   display: flex;

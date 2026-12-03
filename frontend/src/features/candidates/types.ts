@@ -1,4 +1,4 @@
-import type { Evaluation } from "@/components/EvaluationResult";
+import type { Evaluation } from "@/components/EvaluationCards";
 import type { FitLabelCode } from "@/components/FitLabel";
 import type { CandidateStatus, SortOrder } from "@/lib/listQuery";
 

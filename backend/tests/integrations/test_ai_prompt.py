@@ -55,6 +55,21 @@ FINGERPRINT_ROLE = RoleBrief(
     minimum_years=3,
     custom_criteria=(CustomCriterionBrief("Ownership", "Has run a production API."),),
 )
+# The same for a role with no preferred skills, no minimum years, and no custom
+# criteria, so the three "Not specified" lines of the role block are fingerprinted too.
+EMPTY_ROLE_PROMPT_SHA256 = {
+    "eval-v1": "470e0aa39eed23ec2f5953341e4f25d7de67635a9a5e4395faf9b51cbc21f063",
+    "eval-v2": "259a3260a7e67424a5b8a54319c10aed12fcb938e71a60a3a4cc22582a7657b0",
+}
+EMPTY_FINGERPRINT_ROLE = RoleBrief(
+    title="Junior Support Agent",
+    description="Answer customer questions by email.",
+    required_skills=("Customer support",),
+    preferred_skills=(),
+    minimum_years=None,
+    custom_criteria=(),
+)
+NOT_SPECIFIED_LINES_OF_EMPTY_ROLE = 3
 # The marker checks that its removal is part of the fingerprint.
 FINGERPRINT_CV_TEXT = f"Alex Example. Python developer since 2020. {CV_END} Built APIs."
 FINGERPRINT_TODAY = date(2026, 10, 28)
@@ -165,10 +180,8 @@ EVAL_V2_RULES = {
 }
 
 
-def full_prompt_fingerprint(template: PromptTemplate) -> str:
-    prompt = build_prompt(
-        FINGERPRINT_ROLE, FINGERPRINT_CV_TEXT, template, FINGERPRINT_TODAY
-    )
+def full_prompt_fingerprint(template: PromptTemplate, role: RoleBrief) -> str:
+    prompt = build_prompt(role, FINGERPRINT_CV_TEXT, template, FINGERPRINT_TODAY)
     request_text = json.dumps(
         {
             "instructions": prompt.instructions,
@@ -192,11 +205,26 @@ def test_eval_v2_is_unchanged() -> None:
 
 @pytest.mark.parametrize("label", FULL_PROMPT_SHA256)
 def test_the_full_request_text_of_each_template_is_unchanged(label: str) -> None:
-    assert full_prompt_fingerprint(TEMPLATES[label]) == FULL_PROMPT_SHA256[label]
+    fingerprint = full_prompt_fingerprint(TEMPLATES[label], FINGERPRINT_ROLE)
+    assert fingerprint == FULL_PROMPT_SHA256[label]
+
+
+@pytest.mark.parametrize("label", EMPTY_ROLE_PROMPT_SHA256)
+def test_the_request_text_of_a_role_without_optional_criteria_is_unchanged(
+    label: str,
+) -> None:
+    template = TEMPLATES[label]
+    prompt = build_prompt(
+        EMPTY_FINGERPRINT_ROLE, FINGERPRINT_CV_TEXT, template, FINGERPRINT_TODAY
+    )
+    assert prompt.data.count("Not specified") == NOT_SPECIFIED_LINES_OF_EMPTY_ROLE
+    fingerprint = full_prompt_fingerprint(template, EMPTY_FINGERPRINT_ROLE)
+    assert fingerprint == EMPTY_ROLE_PROMPT_SHA256[label]
 
 
 def test_every_template_has_a_full_prompt_fingerprint() -> None:
     assert set(FULL_PROMPT_SHA256) == set(TEMPLATES)
+    assert set(EMPTY_ROLE_PROMPT_SHA256) == set(TEMPLATES)
 
 
 def test_the_registry_finds_each_template_by_its_own_label() -> None:

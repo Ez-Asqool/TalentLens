@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Criteria } from "@/components/CriteriaList";
-import type { Evaluation } from "@/components/EvaluationResult";
+import type { Evaluation } from "@/components/EvaluationCards";
 import type { FitLabelCode } from "@/components/FitLabel";
 
 // The History API (Spec 6), in the app's naming. api.ts maps the backend's snake_case fields and

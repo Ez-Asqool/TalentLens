@@ -4,6 +4,7 @@ import { Button } from "@/components/Button";
 import { FIT_ICONS, FIT_WORDS, type FitLabelCode } from "@/components/FitLabel";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDate, formatTime } from "@/lib/dates";
+import { initialsOf } from "@/lib/initials";
 import type { CandidateDetail } from "../../types";
 import { CandidateStatusLabel } from "../CandidateStatusLabel";
 import styles from "./CandidateDetails.module.css";
@@ -19,16 +20,6 @@ type DetailsHeaderProps = {
   onDownload: () => void;
   onDelete: () => void;
 };
-
-// The first letters of the first and last words of the name; empty when the name has no letter.
-function initialsOf(name: string): string {
-  const letters = name
-    .split(/\s+/)
-    .map((word) => /\p{L}/u.exec(word)?.[0] ?? "")
-    .filter((letter) => letter !== "");
-  if (letters.length === 0) return "";
-  return (letters.length > 1 ? letters[0] + letters[letters.length - 1] : letters[0]).toUpperCase();
-}
 
 // "Back to candidates" with the list's filters, sort, and page (S4-B34, UI-B6), then the initials
 // tile beside the Page Header: the role title as the context line, the name as the page's one h1

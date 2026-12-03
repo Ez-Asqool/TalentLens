@@ -7,7 +7,7 @@ import { Button } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
 import { useShellRefresh } from "@/components/ShellContext";
 import { useShowToast } from "@/components/ToastStack";
-import { ApiError, SessionExpiredError, UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
+import { ApiError, SessionExpiredError, isNotFound, UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
 import { MAX_ROLES_PER_USER } from "@/lib/constants";
 import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
 import { useScreenLayout } from "@/lib/useScreenLayout";
@@ -179,7 +179,7 @@ export function RoleForm(props: RoleFormProps) {
       setPhase("idle");
       showToast({ kind: "notice", title: "Role reloaded", body: "You’re now editing the latest version." });
     } catch (error) {
-      if (error instanceof ApiError && error.kind === "not_found" && props.mode === "edit") {
+      if (isNotFound(error) && props.mode === "edit") {
         props.onRoleMissing();
         return;
       }

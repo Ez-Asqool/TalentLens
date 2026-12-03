@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShowToast } from "@/components/ToastStack";
-import { ApiError, SessionExpiredError } from "@/lib/api/errors";
+import { ApiError, SessionExpiredError, isNotFound } from "@/lib/api/errors";
 import { CV_LINK_EXPIRY_MINUTES } from "@/lib/constants";
 import { createCvLink } from "./api";
 import { openBlankTab, showInTab, startDownload } from "./browserTabs";
@@ -55,7 +55,7 @@ type LinkFailure = "unavailable" | "missing" | "sessionExpired" | "failed";
 function linkFailure(error: unknown): LinkFailure {
   if (error instanceof SessionExpiredError) return "sessionExpired";
   if (error instanceof ApiError && error.code === "cv_unavailable") return "unavailable";
-  if (error instanceof ApiError && error.kind === "not_found") return "missing";
+  if (isNotFound(error)) return "missing";
   return "failed";
 }
 

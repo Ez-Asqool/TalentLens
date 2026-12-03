@@ -3,10 +3,9 @@
 Constants are added together with the spec that first uses them.
 """
 
-# Spec 1. Sign up and log in go straight to Supabase Auth (S1-B1), so the backend
-# does not check these yet; Spec 3 uses EMAIL_MAX_LENGTH for the application form.
+# Spec 1. Sign up and log in go straight to Supabase Auth (S1-B1), so the password
+# rules live in the frontend only; Spec 3 uses EMAIL_MAX_LENGTH for the application form.
 EMAIL_MAX_LENGTH = 254
-PASSWORD_MIN_LENGTH = 8
 
 # Spec 2. Roles and criteria.
 DEFAULT_MAX_APPLICATIONS = 50

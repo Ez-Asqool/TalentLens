@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { useShellRefresh } from "@/components/ShellContext";
 import { useShowToast, type ToastRequest } from "@/components/ToastStack";
-import { ApiError, SessionExpiredError } from "@/lib/api/errors";
+import { SessionExpiredError, isNotFound } from "@/lib/api/errors";
 import { useLoader } from "@/lib/useLoader";
 import { deleteRole, getRole, regeneratePublicToken, setAcceptingApplications } from "../../api";
 import { isAtMaximum } from "../../roleStatus";
@@ -66,7 +66,7 @@ function LoadedRolePage({ role, onRoleChanged, onRoleMissing }: LoadedRolePagePr
     try {
       if ((await change()) === "leaving") return;
     } catch (error) {
-      if (error instanceof ApiError && error.kind === "not_found") onRoleMissing();
+      if (isNotFound(error)) onRoleMissing();
       else if (!(error instanceof SessionExpiredError)) onFailure();
     }
     isSendingRef.current = false;

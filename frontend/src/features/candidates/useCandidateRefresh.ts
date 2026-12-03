@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, SessionExpiredError } from "@/lib/api/errors";
+import { SessionExpiredError, isNotFound } from "@/lib/api/errors";
 import { STATUS_REFRESH_INTERVAL_SECONDS } from "@/lib/constants";
 import type { CandidateDetail } from "./types";
 
@@ -45,7 +45,7 @@ export function useCandidateRefresh(
       if (readId === latestReadRef.current) replaceData(fresh);
     } catch (error) {
       if (readId !== latestReadRef.current || error instanceof SessionExpiredError) return;
-      if (error instanceof ApiError && error.kind === "not_found") markNotFound();
+      if (isNotFound(error)) markNotFound();
     } finally {
       if (readId === latestReadRef.current) setFinishedReads((count) => count + 1);
     }

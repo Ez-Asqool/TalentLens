@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ApiError, SessionExpiredError } from "@/lib/api/errors";
+import { ApiError, SessionExpiredError, isNotFound } from "@/lib/api/errors";
 import { LIST_REFRESH_INTERVAL_SECONDS, STATUS_REFRESH_INTERVAL_SECONDS } from "@/lib/constants";
 import { getRoleContext, listCandidates } from "./api";
 import {
@@ -248,8 +248,4 @@ async function listOrFilterErrors(
     }
     throw error;
   }
-}
-
-function isNotFound(error: unknown): boolean {
-  return error instanceof ApiError && error.kind === "not_found";
 }

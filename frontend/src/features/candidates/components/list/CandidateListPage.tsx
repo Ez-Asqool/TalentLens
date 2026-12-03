@@ -4,6 +4,7 @@ import { Funnel } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FILTER_APPLY_ID, FILTER_CLEAR_ID, FilterPanel } from "@/components/FilterPanel";
+import { Pagination } from "@/components/Pagination";
 import { candidatesText } from "@/lib/countText";
 import {
   DEFAULT_FILTERS,
@@ -22,7 +23,6 @@ import { useCandidateList, type ListData } from "../../useCandidateList";
 import { useScreenLayout } from "@/lib/useScreenLayout";
 import { CandidateRows } from "./CandidateRows";
 import { CountRow, ListHeader } from "./ListHeader";
-import { ListPagination } from "./ListPagination";
 import { EmptyList, ListLoadError, ListRoleNotFound, ListSkeleton, NoMatches } from "./ListStates";
 import rowStyles from "./CandidateRows.module.css";
 import styles from "./CandidateList.module.css";
@@ -247,7 +247,7 @@ function LoadedList({
               caption={`Candidates for ${role.title}, ${SORT_WORDS[query.sort].toLowerCase()}`}
               detailsHref={detailsHref}
             />
-            <ListPagination
+            <Pagination
               page={result.page}
               pageCount={result.pageCount}
               matchingCount={result.matchingCount}

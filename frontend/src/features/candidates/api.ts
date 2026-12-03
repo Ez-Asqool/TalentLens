@@ -1,4 +1,4 @@
-import type { Evaluation } from "@/components/EvaluationResult";
+import type { Evaluation } from "@/components/EvaluationCards";
 import { apiRequest } from "@/lib/api/request";
 import { listQueryToSearch, type ListQuery } from "@/lib/listQuery";
 import type {

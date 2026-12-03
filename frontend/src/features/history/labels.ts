@@ -1,7 +1,8 @@
 import { formatDate, formatTime } from "@/lib/dates";
 import type { SortOrder } from "@/lib/listQuery";
 
-// Screen words of History (design copy, docs/design/History Screens.dc.html).
+// Screen words of History (design copy, docs/design/History Versions.dc.html and Version
+// Details.dc.html).
 
 export const SORT_WORDS: Record<SortOrder, string> = {
   newest: "Newest evaluation first",

@@ -265,7 +265,7 @@ async def test_unsigned_token_is_rejected(
 
 
 async def test_token_without_key_id_is_rejected(
-    client: AsyncClient, make_token: TokenFactory, signing_key: SigningKey
+    client: AsyncClient, signing_key: SigningKey
 ) -> None:
     token = jwt.encode(
         {"sub": "11111111-1111-4111-8111-111111111111"},

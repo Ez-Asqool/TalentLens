@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, SessionExpiredError } from "@/lib/api/errors";
+import { ApiError, SessionExpiredError, isNotFound } from "@/lib/api/errors";
 import {
   filterErrorsFromApi,
   hasFilterErrors,
@@ -87,8 +87,7 @@ export function useVersionCandidates(
       },
       (error: unknown) => {
         if (latestRequestRef.current !== requestId || error instanceof SessionExpiredError) return;
-        const isNotFound = error instanceof ApiError && error.kind === "not_found";
-        setView({ kind: isNotFound ? "notFound" : "error" });
+        setView({ kind: isNotFound(error) ? "notFound" : "error" });
       },
     );
   }, [roleId, versionNumber, query, search, attempt]);

@@ -1,4 +1,4 @@
-import type { Evaluation } from "@/components/EvaluationResult";
+import type { Evaluation } from "@/components/EvaluationCards";
 import type { CandidateDetail, CandidatePage, CandidateRow, RoleContext } from "@/features/candidates/types";
 
 // Sample data of the candidate screens (invented, like the design's sample data).

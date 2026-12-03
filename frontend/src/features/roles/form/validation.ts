@@ -13,7 +13,7 @@ import {
   SKILL_MAX_LENGTH,
 } from "@/lib/constants";
 import { containsNonLatinLetter } from "@/lib/latinScript";
-import { parseWholeNumber, type RoleFormValues, type SkillListName } from "./formValues";
+import { parseWholeNumber, type RoleFormValues } from "./formValues";
 
 // The Spec 2 validation table, checked before sending. It gives the same field paths and rule
 // codes as the backend (backend/app/roles/validation.py), so client and server errors are shown
@@ -30,11 +30,6 @@ export type Rule =
   | "english_only"
   | "out_of_range"
   | "invalid";
-
-export const SKILL_LIST_FIELDS: Record<SkillListName, string> = {
-  requiredSkills: "required_skills",
-  preferredSkills: "preferred_skills",
-};
 
 const MIN_REQUIRED_SKILLS = 1;
 const MIN_PREFERRED_SKILLS = 0;

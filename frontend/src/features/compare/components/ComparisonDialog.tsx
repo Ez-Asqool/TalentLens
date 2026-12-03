@@ -6,7 +6,7 @@ import { Button } from "@/components/Button";
 import { Dialog } from "@/components/Dialog";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
-import { ApiError, SessionExpiredError } from "@/lib/api/errors";
+import { SessionExpiredError, isNotFound } from "@/lib/api/errors";
 import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
 import { useScreenLayout } from "@/lib/useScreenLayout";
 import { getComparison } from "../api";
@@ -88,7 +88,7 @@ export function ComparisonDialog({
       (error: unknown) => {
         // A session that ended is already on its way to the login page (S7-E11).
         if (latestRequestRef.current !== requestId || error instanceof SessionExpiredError) return;
-        if (error instanceof ApiError && error.kind === "not_found") onVersionMissingRef.current();
+        if (isNotFound(error)) onVersionMissingRef.current();
         // Anything else, including a refused list of ids, can be tried again (S7-E5).
         else setView({ kind: "error" });
       },

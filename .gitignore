@@ -53,3 +53,9 @@ backend/scripts/**/*.pdf
 # ---- Design tool output ----
 # Preview image the design tool writes next to the exported design files.
 docs/design/.thumbnail
+# Working files of the design project that are not part of the build's design (Day 22).
+docs/design/screenshots/
+docs/design/uploads/
+docs/design/Canvas.dc.html
+docs/design/Comparison Options.dc.html
+docs/design/Title Font Options.dc.html

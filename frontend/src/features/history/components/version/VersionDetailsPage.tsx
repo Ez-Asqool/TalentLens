@@ -7,7 +7,7 @@ import { CriteriaList } from "@/components/CriteriaList";
 import { LoadingTitle, PageHeader } from "@/components/PageHeader";
 import { Select } from "@/components/Select";
 import { Skeleton } from "@/components/Skeleton";
-import { ApiError } from "@/lib/api/errors";
+import { isNotFound } from "@/lib/api/errors";
 import { useLoader } from "@/lib/useLoader";
 import { parseVersionNumber, versionHref } from "../../addresses";
 import { getVersion, listVersions } from "../../api";
@@ -51,10 +51,6 @@ export function VersionDetailsPage({ roleId, versionParam, selection }: VersionD
       )}
     </div>
   );
-}
-
-function isNotFound(error: unknown): boolean {
-  return error instanceof ApiError && error.kind === "not_found";
 }
 
 // The versions list answers for the role and the version for itself, so a missing role (or

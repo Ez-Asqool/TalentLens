@@ -1,8 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SCORE_TICKS } from "@/components/EvaluationResult";
 import { ApiError, SessionExpiredError } from "@/lib/api/errors";
-import { FIT_POSSIBLE_MIN_SCORE, FIT_STRONG_MIN_SCORE, MAX_EVALUATIONS_PER_CANDIDATE, MAX_SCORE, MIN_SCORE } from "@/lib/constants";
+import { FIT_STRONG_MIN_SCORE, MAX_EVALUATIONS_PER_CANDIDATE, MAX_SCORE } from "@/lib/constants";
 import { formatTime } from "@/lib/dates";
 import { evaluation } from "@/test/candidates";
 import { EvaluationPanel, type EvaluationPanelProps } from "./EvaluationPanel";
@@ -133,12 +132,6 @@ describe("EvaluationPanel: score ring (S5-B25, D-65)", () => {
     expect(container.querySelectorAll("[data-tick]")).toHaveLength(0);
     expect(container.querySelector(".tl-grow-x")).toBeNull();
     expect(within(screen.getByRole("region", { name: "Fit score" })).queryByText(String(FIT_STRONG_MIN_SCORE))).toBeNull();
-  });
-
-  it("keeps the score bar's scale values of the specs Constants table for the evaluation page (0, 50, 75, 100)", () => {
-    // constants.test.ts compares every constant with docs/specs.md; the evaluation page's bar still uses these.
-    expect(SCORE_TICKS).toEqual([MIN_SCORE, FIT_POSSIBLE_MIN_SCORE, FIT_STRONG_MIN_SCORE, MAX_SCORE]);
-    expect(SCORE_TICKS).toEqual([0, 50, 75, 100]);
   });
 });
 

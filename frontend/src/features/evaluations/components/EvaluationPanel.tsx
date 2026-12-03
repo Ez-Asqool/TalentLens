@@ -1,6 +1,6 @@
 "use client";
 
-import { FileMinus, History, LoaderCircle, RefreshCw, TriangleAlert, WifiOff, type LucideIcon } from "lucide-react";
+import { FileMinus, RotateCcwClock, LoaderCircle, RefreshCw, TriangleAlert, WifiOff, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/Button";
 import {
@@ -10,9 +10,9 @@ import {
   FailedScoreCard,
   PendingScoreCard,
   PlaceholderCards,
+  type Evaluation,
 } from "@/components/EvaluationCards";
-import type { Evaluation } from "@/components/EvaluationResult";
-import { ApiError, SessionExpiredError, UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
+import { ApiError, SessionExpiredError, isNotFound, UNEXPECTED_ERROR_MESSAGE } from "@/lib/api/errors";
 import { MAX_EVALUATIONS_PER_CANDIDATE } from "@/lib/constants";
 import { formatDate, formatTime } from "@/lib/dates";
 import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
@@ -130,7 +130,7 @@ function useReEvaluateStart({ roleId, candidateId, evaluation, lastFailure, onRe
 
   async function handleStartError(error: unknown) {
     if (error instanceof SessionExpiredError) return;
-    if (error instanceof ApiError && error.kind === "not_found") {
+    if (isNotFound(error)) {
       onCandidateMissing();
       return;
     }
@@ -251,7 +251,7 @@ function Notes({ evaluation, isRunning, lastFailure, startError }: NotesProps) {
         </Note>
       )}
       {evaluation.criteriaOutdated && (
-        <Note tone="quiet" icon={History}>
+        <Note tone="quiet" icon={RotateCcwClock}>
           Based on an older version of the criteria
         </Note>
       )}
