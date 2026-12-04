@@ -129,7 +129,7 @@ class Component extends DCLogic {
     const D = (num, title, note, o) => mk('details', num, title, note, o);
     const groups = [
       { anchor: 'page', over: 'A · /roles/[roleId]/candidates/[candidateId] · every tab', title: 'Page states', desc: 'Loading, load error and not found happen before the candidate arrives, so there is no header and no tab row yet: the frames are the same whichever tab the link opens. Cards are white on the peach page.',
-        rows: [D('A1', 'Loading skeleton', 'Tile, name, tab row, card with ring and lines', { state: 'loading' }), D('A2', 'Load error', 'Retry', { state: 'loadError' }), D('A3', 'Not found', 'Back to candidates', { state: 'notFound' })] },
+        rows: [D('A1', 'Loading skeleton', 'Tile, name, tab row, card with ring and lines', { state: 'loading' }), D('A2', 'Load error', 'Try again', { state: 'loadError' }), D('A3', 'Not found', 'Back to candidates', { state: 'notFound' })] },
       { anchor: 'evaluation', over: 'A · Tab 1 of 4 · default', title: 'Evaluation tab', desc: 'Row 1: Score card (ring with the verdict and source line, centred as one group) and Years card. Row 2: the AI summary card with Re-evaluate at its top right. Row 3: Strengths and Gaps, half each. Row 4: Interview focus areas. Tabs are four equal columns; the active pill and its orange segment sit in the same column.',
         rows: [
           D('E1', 'Evaluated', 'Loaded', {}),
@@ -152,18 +152,18 @@ class Component extends DCLogic {
           D('C7', 'No built-in PDF viewer · PDF selected', 'Short notice; Open in new tab and Download stay', { tab: 'cv', state: 'noPdfViewerCv', devices: ['desktop'] }),
           D('C2', 'Extracted text', 'Plain text, never HTML', { tab: 'cv', state: 'extractedText', devices: ['desktop'] }),
           D('C3', 'PDF loading', 'Toolbar actions disabled', { tab: 'cv', state: 'pdfLoading', devices: ['desktop'] }),
-          D('C4', 'Link failed', 'Retry', { tab: 'cv', state: 'storageError', devices: ['desktop'] }),
+          D('C4', 'Link failed', 'Try again', { tab: 'cv', state: 'storageError', devices: ['desktop'] }),
           D('C8', 'Download CV · preparing', 'Header button busy', { tab: 'cv', state: 'downloading', devices: DM }),
           D('C9', 'CV action error', 'Inline under the header', { tab: 'cv', state: 'actionError', devices: DM })
         ] },
       { anchor: 'evaluations', over: 'A · Tab 3 of 4', title: 'Evaluations tab', desc: 'One full-width card. Each evaluation is one soft row and one link: dot, date and time, Latest on the left; score, fit chip, criteria version and chevron in fixed columns on the right.',
-        rows: [D('V1', 'Loaded · two evaluations', 'Newest first', { tab: 'evaluations' }), D('V5', 'Five evaluations · at the limit', '', { tab: 'evaluations', evs: 'five', devices: ['desktop'] }), D('V2', 'Loading', 'Skeleton rows', { tab: 'evaluations', evs: 'loading' }), D('V3', 'Error', 'Retry', { tab: 'evaluations', evs: 'error' }), D('V4', 'Empty', 'No evaluations yet', { tab: 'evaluations', evs: 'none', ev: 'failed' })] },
+        rows: [D('V1', 'Loaded · two evaluations', 'Newest first', { tab: 'evaluations' }), D('V5', 'Five evaluations · at the limit', '', { tab: 'evaluations', evs: 'five', devices: ['desktop'] }), D('V2', 'Loading', 'Skeleton rows', { tab: 'evaluations', evs: 'loading' }), D('V3', 'Error', 'Try again', { tab: 'evaluations', evs: 'error' }), D('V4', 'Empty', 'No evaluations yet', { tab: 'evaluations', evs: 'none', ev: 'failed' })] },
       { anchor: 'candidate', over: 'A · Tab 4 of 4', title: 'Candidate tab', desc: 'Details card and Consent record card, equal height on desktop and tablet, stacked on mobile.',
         rows: [D('K1', 'Loaded', 'Name, email, applied · consent given, consent text version', { tab: 'candidate' })] },
       { anchor: 'dialog', over: 'Unchanged behaviour · focus trapped, Esc closes, focus returns to the trash button', title: 'Delete candidate dialog', desc: 'White rounded dialog over the peach page.',
         rows: [D('D1', 'Confirm', '', { state: 'deleteConfirm', devices: DM }), D('D2', 'Deleting', '', { state: 'deleting', devices: DM }), D('D3', 'Error', '', { state: 'deleteError', devices: DM })] },
       { anchor: 'evalpage', over: 'B · /roles/[roleId]/candidates/[candidateId]/evaluations/[evaluationId]', title: 'Past evaluation page', desc: 'A stored result: same header, Score card, Years card and the evaluation cards, with “Evaluated by criteria version 3, 20 Oct 2026” and Back to evaluations. No tab row and no Re-evaluate.',
-        rows: [mk('evalpage', 'P1', 'Loaded', '20 Oct 2026 · 62 · Possible match', { state: 'loaded', devices: DM }), mk('evalpage', 'P2', 'Loading', '', { state: 'loading', devices: DM }), mk('evalpage', 'P3', 'Error', 'Retry', { state: 'error', devices: DM }), mk('evalpage', 'P4', 'Not found', 'Back to evaluations', { state: 'notFound', devices: DM })] },
+        rows: [mk('evalpage', 'P1', 'Loaded', '20 Oct 2026 · 62 · Possible match', { state: 'loaded', devices: DM }), mk('evalpage', 'P2', 'Loading', '', { state: 'loading', devices: DM }), mk('evalpage', 'P3', 'Error', 'Try again', { state: 'error', devices: DM }), mk('evalpage', 'P4', 'Not found', 'Back to evaluations', { state: 'notFound', devices: DM })] },
       { anchor: 'pageref', over: 'C · Check every other page against this', title: 'Peach page reference', desc: 'White cards on the peach page: section, card, table with header band, pagination, sticky bottom bar, form field, dialog and toast.',
         rows: [mk('ref', 'W1', 'Reference', 'Desktop 1280', { cells: [{ d: 'desktop', natural: true }] })] },
       { anchor: 'list', over: '/roles/[roleId]/candidates', title: 'Candidate list', desc: 'Redesigned; every state is on the Candidate list board.',
@@ -183,7 +183,7 @@ class Component extends DCLogic {
       { title: 'Unchanged', items: [
         { el: 'Evaluation states', text: 'Evaluating… · The result appears here automatically. · Re-evaluation in progress · Re-evaluation failed: {reason} · {date} at {time}. The previous result is shown below. · Based on an older version of the criteria · Only part of this CV was assessed because it is very long. · A re-evaluation is already running. · This candidate has reached the limit of {MAX_EVALUATIONS_PER_CANDIDATE} evaluations.' },
         { el: 'Failure reasons', text: 'AI service unavailable · Could not produce a valid result · Timed out, each with its sentence' },
-        { el: 'CV states', text: 'Loading PDF… · File unavailable + View extracted text · This browser can’t show the PDF here. Use Open in new tab or Download CV. · The CV couldn’t be loaded right now. + Retry · The plain text the AI read from the PDF. Layout is not kept.' },
+        { el: 'CV states', text: 'Loading PDF… · File unavailable + View extracted text · This browser can’t show the PDF here. Use Open in new tab or Download CV. · The CV couldn’t be loaded right now. + Try again · The plain text the AI read from the PDF. Layout is not kept.' },
         { el: 'Page states', text: 'Candidate couldn’t be loaded · Candidate not found · Evaluations couldn’t be loaded. · No evaluations yet' },
         { el: 'Dialog and toasts', text: 'Delete this candidate? … · Download started · Opened in a new tab · Candidate deleted' },
         { el: 'Announcements', text: 'Starting re-evaluation. · Re-evaluation in progress. · Evaluation updated. · Preparing CV download.' } ] }

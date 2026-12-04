@@ -1,6 +1,12 @@
-/* TalentLens — "Peach & Orange" design tokens v3.9 (v3.9: custom Select, --tl-select-*)
-   Previously v3.1 (round 3: warm peach-cream page, white cards with soft shadow, pill shapes)
-   Fonts: Fira Sans 400/600 only (headings 600, UI and body 400/600), system mono (code only). Instrument Serif retired in v3. */
+/* TalentLens — "Peach & Orange" design tokens v3.9
+   v3.9 changelog:
+     · custom Select: --tl-select-shadow, -offset, -inset, -max-h, -row-h, -row-h-touch, -row-h-sheet, -row-radius, -sheet-max-h, -dur, -scale
+     · unified state blocks (Not found, load error, empty, no results): --tl-state-width 640px, --tl-state-pad 48px 24px,
+       --tl-state-pad-section 32px 20px, --tl-state-tile 48px, --tl-state-icon 22px, --tl-state-measure 44ch, --tl-state-btn-size 14px,
+       --tl-state-title-section 20px
+     · score ring: --tl-dur-ring 2400ms, --tl-ease-ring cubic-bezier(0.33, 1, 0.68, 1)
+   Base look since v3: warm peach-cream page, white cards with soft shadow, pill shapes.
+   Fonts: Fira Sans 400/600 (UI, body, headings), Bricolage Grotesque 600 for page and state-block titles (--tl-font-title), system mono (code only). */
 
 :root {
   /* ── Color: base ─────────────────────────────── */
@@ -190,6 +196,16 @@
   --tl-select-sheet-max-h: 72%;   /* phone bottom sheet max height */
   --tl-select-dur: 120ms;         /* NFR-28 exception "select-open": panel fade + scale (sheet: fade + rise), chevron turn. Opening only; closing is instant */
   --tl-select-scale: 0.98;        /* panel start scale for select-open */
+
+  /* ── State blocks (v3.9 addition) — Not found, load error, empty, no results ── */
+  --tl-state-width: 640px;        /* max width of every page- and area-level state block, centred */
+  --tl-state-pad: 48px 24px;      /* page- and area-level block padding, every width */
+  --tl-state-pad-section: 32px 20px; /* section-level block (inside a section with other content), every width */
+  --tl-state-tile: 48px;          /* icon tile, rounded square (--tl-radius-xl), never a circle */
+  --tl-state-icon: 22px;          /* glyph inside the tile */
+  --tl-state-measure: 44ch;       /* max width of the one sentence */
+  --tl-state-btn-size: 14px;      /* button label, same as the shared Button */
+  --tl-state-title-section: 20px; /* h3 of a section-level block (line height 28px), smaller than the section title; page and area blocks use --tl-h2-size */
 }
 
 @media (prefers-reduced-motion: reduce) {

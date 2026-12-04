@@ -125,7 +125,8 @@ class Component extends DCLogic {
           mk('versions', 'H2', 'Loading', 'Skeleton rows', 'loading'),
           mk('versions', 'H3', 'Only one version', 'Version 1 marked Current, nothing else', 'single'),
           mk('versions', 'H4', 'Many versions', '12 versions in one list, no pagination', 'many'),
-          mk('versions', 'H5', 'Error', 'Retry', 'error')
+          mk('versions', 'H5', 'Error', 'Try again', 'error'),
+          mk('versions', 'H6', 'Role not found', 'Same App Shell (sidebar, no role open) and the same block as the Role page', 'notFound')
         ] },
       { anchor: 'version', over: 'Screen 13 · /roles/[roleId]/history/[versionNumber]', title: 'Version details', desc: 'Header with title, Current label when it is the latest, created date and the count. A version selector switches to another version of the same role. Read-only criteria view like the Role page (description, required and preferred skills, minimum years, custom criteria); title, maximum applications and link settings are not shown. Below: the candidates evaluated with this version, with the Candidate List filter bar without Status. The selection checkbox now works as designed in the Compare Screens canvas (Spec 7).',
         rows: [
@@ -136,7 +137,7 @@ class Component extends DCLogic {
           mk('version', 'V5', 'No candidates yet', 'No candidates were evaluated with this version yet · no filter bar', 'empty'),
           mk('version', 'V6', 'No matches', 'Fit Strong match, score ≥ 90 · Clear filters', 'noMatch'),
           mk('version', 'V7', 'Invalid filters from the page address', 'Inline errors; no list, only “Fix the filters to see candidates.”', 'urlInvalid'),
-          mk('version', 'V8', 'Candidates error', 'Error block with Retry; no partial list', 'error'),
+          mk('version', 'V8', 'Candidates error', 'Error block with Try again; no partial list', 'error'),
           mk('version', 'V9', 'Very long description and custom criteria', 'Everything wraps and is shown in full', 'long')
         ] },
       { anchor: 'evaluation', over: 'Screen 11 · /roles/[roleId]/candidates/[candidateId]/evaluations/[evaluationId]', title: 'Evaluation page', desc: 'The candidate’s name is the title and a link to the candidate. Below it: evaluation date and time, then “Criteria version N” as a link to that version and a marker (word and icon) saying whether this is the latest evaluation. The full stored result uses the evaluation panel’s look from Candidate Details, without Re-evaluate or any other action. Notes sit quietly above the result.',
@@ -144,7 +145,7 @@ class Component extends DCLogic {
           mk('eval', 'P1', 'Loaded · latest evaluation', 'Priya Raman · Criteria version 4 · no notes', 'latest'),
           mk('eval', 'P2', 'Loaded · not the latest, older criteria, truncated', 'Daniel Okafor · Criteria version 2 · both notes stacked', 'notLatest'),
           mk('eval', 'P3', 'Loading', 'Skeleton', 'loading'),
-          mk('eval', 'P4', 'Error', 'Retry', 'error'),
+          mk('eval', 'P4', 'Error', 'Try again', 'error'),
           mk('details', 'P5', 'Not found', 'The existing Not found page, unchanged (reference)', 'notFound', { devices: ['desktop'] })
         ] },
       { anchor: 'evaluations', over: 'S6-B11 · Candidate details', title: 'Evaluations on Candidate Details', desc: 'Replaces the “All evaluations” placeholder. All of the candidate’s evaluations, newest first; each row is a link to the evaluation page and shows date and time, score, fit label, version and a Latest marker on the newest. No pagination (at most 5). Desktop: main column below the CV viewer; tablet and mobile: after the candidate card.',
@@ -153,7 +154,7 @@ class Component extends DCLogic {
           mk('details', 'S2', 'Five evaluations (the limit)', 'The panel shows the limit state', 'loaded', { evs: 'five', ev: 'limit' }),
           mk('details', 'S3', 'First evaluation still processing', 'No evaluations yet', 'loaded', { evs: 'none', ev: 'processing' }),
           mk('details', 'S4', 'Section loading', 'Skeleton rows inside the section', 'loaded', { evs: 'loading' }),
-          mk('details', 'S5', 'Section error', 'Retry inside the section; the rest of the page works', 'loaded', { evs: 'error' })
+          mk('details', 'S5', 'Section error', 'Try again inside the section; the rest of the page works', 'loaded', { evs: 'error' })
         ] },
       { anchor: 'rolepage', over: 'S6-B1 · check only', title: 'Role page', desc: 'The Role page already has the History link next to Candidates (n). No change made.',
         rows: [mk('role', 'R1', 'History link present', 'Candidates (38) · History', 'accepting', { devices: ['desktop'] })] }
@@ -162,8 +163,8 @@ class Component extends DCLogic {
       { title: 'Versions list (Screen 12)', items: [
         { el: 'Header', text: 'Context line: {role title} · Title: History · {n} versions / 1 version' },
         { el: 'Row', text: 'Version {n} · Current (newest only) · Created {date} at {time} · {n} candidates evaluated / 1 candidate evaluated' },
-        { el: 'Error', text: 'History couldn’t be loaded · The connection was interrupted before the versions arrived. Nothing has been lost. · Retry' },
-        { el: 'Screen reader', text: 'List name: Criteria versions, newest first · Loading versions · Announced after Retry: Versions loaded.' } ] },
+        { el: 'Error', text: 'History couldn’t be loaded · The connection was interrupted before the versions arrived. Nothing has been lost. · Try again' },
+        { el: 'Screen reader', text: 'List name: Criteria versions, newest first · Loading versions · Announced after Try again: Versions loaded.' } ] },
       { title: 'Version details (Screen 13)', items: [
         { el: 'Header', text: 'Context line: {role title} · Title: Version {n} · Current · Created {date} at {time} · {n} candidates evaluated' },
         { el: 'Version selector', text: 'Native select · Label: Version · Options: Version 4 (Current) · Version 3 · Version 2 · Version 1 (newest first; “(Current)” on the latest)' },
@@ -175,27 +176,27 @@ class Component extends DCLogic {
         { el: 'Row', text: '{name} (link to the evaluation) · {email} · {score} · fit label · {n} years + AI estimate / Not estimated (mobile: Years not estimated) · {date}, {time} · Checkbox (screen reader): Select {name} for comparison' },
         { el: 'Newer note', text: 'Newer evaluation exists (version {n})' },
         { el: 'Footer', text: 'Showing page {x} of {y} · {n} candidates (filtered: {m} of {n} candidates match) · Previous · Next (same as the Spec 4 Candidate List)' },
-        { el: 'Empty', text: 'No candidates were evaluated with this version yet' },
+        { el: 'Empty', text: 'No candidates were evaluated with this version yet · Candidates evaluated while this version is the current criteria are listed here.' },
         { el: 'No matches', text: 'No candidates match · None of the {n} candidates match these filters. Try wider ranges, or clear the filters. · Clear filters' },
         { el: 'Invalid filters', text: 'Fix the filters to see candidates. (field errors and summary as on the Candidate List)' },
-        { el: 'Error', text: 'Candidates couldn’t be loaded · The connection was interrupted before the list arrived. Nothing has been lost. · Retry' } ] },
+        { el: 'Error', text: 'Candidates couldn’t be loaded · The connection was interrupted before the list arrived. Nothing has been lost. · Try again' } ] },
       { title: 'Evaluation page (Screen 11)', items: [
         { el: 'Header', text: 'Label: Evaluation · {candidate name} (link) · Evaluated {date} at {time} · Back to candidate →' },
         { el: 'Metadata', text: 'Criteria version {n} (link) · Latest evaluation / Not the latest evaluation of this candidate' },
         { el: 'Notes', text: 'Based on an older version of the criteria · Only part of this CV was assessed because it is very long.' },
         { el: 'Result', text: 'Same as the Candidate Details panel: Fit score {n} / 100 · fit label · Summary · Strengths {n} · Gaps {n} / No gaps identified · Interview focus areas {n} · Years of experience {n} years + AI estimate / Not estimated · AI-generated assessment. The decision is yours.' },
-        { el: 'Error', text: 'Evaluation couldn’t be loaded · The connection was interrupted before the evaluation arrived. Nothing has been lost. · Retry' },
-        { el: 'Screen reader', text: 'Evaluation result (region) · Loading evaluation · Announced after Retry: Evaluation loaded.' } ] },
+        { el: 'Error', text: 'Evaluation couldn’t be loaded · The connection was interrupted before the evaluation arrived. Nothing has been lost. · Try again' },
+        { el: 'Screen reader', text: 'Evaluation result (region) · Loading evaluation · Announced after Try again: Evaluation loaded.' } ] },
       { title: 'Evaluations section on Candidate Details', items: [
         { el: 'Section', text: 'Evaluations · {n} evaluations / 1 evaluation' },
         { el: 'Row', text: '{date}, {time} · {score} · fit label · Version {n} · Latest (newest only; always the current version in the samples)' },
         { el: 'Empty', text: 'No evaluations yet' },
-        { el: 'Error', text: 'Evaluations couldn’t be loaded. · Retry' },
+        { el: 'Error', text: 'Evaluations couldn’t be loaded. · Try again' },
         { el: 'Screen reader', text: 'Loading evaluations' } ] },
       { title: 'Changes to earlier specs (this round)', items: [
         { el: 'Limit (Spec 5)', text: 'This candidate has reached the limit of {MAX_EVALUATIONS_PER_CANDIDATE} evaluations. (constant, currently 5; the second sentence is removed)' },
         { el: 'List indicator (Spec 4)', text: 'Updating automatically (shown whenever the list is open)' },
-        { el: 'Public page (Spec 3)', text: 'Role information couldn’t be loaded · The connection was interrupted before the role arrived. Nothing has been lost. · Retry · Form note: You can apply once the role information has loaded.' } ] }
+        { el: 'Public page (Spec 3)', text: 'Role information couldn’t be loaded · The connection was interrupted before the role arrived. Nothing has been lost. · Try again · Form note: You can apply once the role information has loaded.' } ] }
     ];
     const notes = [
       { title: 'Assumptions', items: [

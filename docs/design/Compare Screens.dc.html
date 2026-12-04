@@ -111,13 +111,13 @@ class Component extends DCLogic {
           mk('C5', 'Selected candidate hidden by a filter', 'The filter Fit label: Possible match hides Ruth Abernathy, so she is not shown on this page; she stays selected and counted · “3 selected · 1 not shown on this page” · The same text is used when a selected candidate is on another page after a page change · Clear selection resets all', 'selHidden'),
           mk('C6', 'Version with 1 candidate (S7-E1)', 'Product Designer, Version 1 · checkbox still shown · hint “At least 2 candidates are needed to compare.”', 'single')
         ] },
-      { anchor: 'dialog', over: 'Dialog on Screen 13 · S7-B5 to S7-B13', title: 'Comparison dialog', desc: 'Opens over the page from Compare; the shared dialog behaviour: focus moves into it and is trapped, Escape and the close button close it, focus returns to Compare, and the selection is unchanged. Desktop and tablet: a centred dialog up to the content width (1200px); mobile: full screen. One card per candidate in selection order (column cards, see the Comparison Screens board), all equal: same width, same styles, no ranking, sorting or highlight. Rows line up across cards; each card header stays in view while the body scrolls. Read only: the only actions are Open evaluation, Retry and Close. Open evaluation opens the evaluation page in a new tab (external-link icon), so the dialog, the list and the selection stay as they are; in the prototype a small note shows the address instead.',
+      { anchor: 'dialog', over: 'Dialog on Screen 13 · S7-B5 to S7-B13', title: 'Comparison dialog', desc: 'Opens over the page from Compare; the shared dialog behaviour: focus moves into it and is trapped, Escape and the close button close it, focus returns to Compare, and the selection is unchanged. Desktop and tablet: a centred dialog up to the content width (1200px); mobile: full screen. One card per candidate in selection order (column cards, see the Comparison Screens board), all equal: same width, same styles, no ranking, sorting or highlight. Rows line up across cards; each card header stays in view while the body scrolls. Read only: the only actions are Open evaluation, Try again and Close. Open evaluation opens the evaluation page in a new tab (external-link icon), so the dialog, the list and the selection stay as they are; in the prototype a small note shows the address instead.',
         rows: [
           mk('D1', 'Loading', 'Skeleton columns, one per selected candidate (3)', 'cmpLoading'),
           mk('D2', '2 candidates', 'Kwame Mensah (no gaps: “No gaps identified”) · Amélie Durand (years “Not estimated”)', 'cmp2'),
           mk('D3', '3 candidates', 'Tomás Herrera and Daniel Okafor carry “Newer evaluation exists (version N)” · Hannah Becker', 'cmp3'),
           mk('D4', '4 candidates (the limit)', 'Amélie, Tomás, Kwame, Hannah · tablet scrolls sideways; mobile shows one card with candidate buttons', 'cmp4'),
-          mk('D5', 'Error', 'Retry loads the comparison; the selection is kept', 'cmpError'),
+          mk('D5', 'Error', 'Try again loads the comparison; the selection is kept', 'cmpError'),
           mk('D6', 'A candidate removed', 'Hannah Becker was deleted after being selected · message above the table · comparison continues with Kwame and Tomás', 'cmpRemoved'),
           mk('D7', 'Too few left', 'Kwame + Hannah selected, Hannah deleted · message instead of a comparison · Close', 'cmpTooFew'),
           mk('D8', 'Very long content', 'Ruth Abernathy: three-paragraph summary, 5 strengths, 6 gaps, 5 focus areas · shown in full; the dialog content scrolls', 'cmpLong'),
@@ -144,7 +144,7 @@ class Component extends DCLogic {
         it('AI notice', 'AI-generated assessments. The decision is yours.', SP),
         it('Removed candidate', '{name} is no longer available and was removed from the comparison.', NA),
         it('Too few left', 'Fewer than {MIN_COMPARE_CANDIDATES} candidates are left, so there is nothing to compare. · Close', NA),
-        it('Error', 'Comparison couldn’t be loaded · The connection was interrupted before the comparison arrived. Nothing has been lost. · Retry', NA) ] },
+        it('Error', 'Comparison couldn’t be loaded · The connection was interrupted before the comparison arrived. Nothing has been lost. · Try again', NA) ] },
       { title: 'Screen reader only', items: [
         it('Selection announcements (polite)', '{n} selected. · on the limit: You can compare up to {MAX_COMPARE_CANDIDATES} candidates. · after Clear selection: 0 selected.', NA),
         it('Selection bar group', 'Selection for comparison', NA),

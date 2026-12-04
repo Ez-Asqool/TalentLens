@@ -108,7 +108,7 @@ class Component extends DCLogic {
             cell('A06', 'Long description', 'tablet', 'empty', { desc: 'long' }),
             cell('A06', 'Long description', 'mobile', 'empty', { desc: 'long' })
           ] },
-          R('A07', 'Role information could not be loaded', 'Error block with Retry where the title and description go; the form is locked and Submit is disabled', 'roleError')
+          R('A07', 'Role information could not be loaded', 'Error block with Try again where the title and description go; the form is locked and Submit is disabled', 'roleError')
         ] },
       { anchor: 'errors', kicker: '2 · Errors', title: 'Field and file errors', note: 'Errors appear after Submit, with a summary at the top of the form that takes focus (same pattern as the Role form), and then update as the candidate types. File type, size and count are checked as soon as a file is chosen; the other file errors come back after Submit and keep the file so the candidate sees which one was refused.',
         rows: [
@@ -170,7 +170,7 @@ class Component extends DCLogic {
       ['Errors', 'Unexpected error', 'Something went wrong · Your application wasn’t submitted, so trying again won’t send it twice. Everything you entered is still here. · Try again'],
       ['Outcome', 'Success', 'Application received · Thank you for applying for {role title}. You can close this page.'],
       ['Outcome', 'Closed (every case)', 'This role isn’t accepting applications · Applications can’t be submitted with this link. If someone invited you to apply, contact them directly.'],
-      ['Role', 'Role information error', 'Role information couldn’t be loaded · The connection was interrupted before the role arrived. Nothing has been lost. · Retry'],
+      ['Role', 'Role information error', 'Role information couldn’t be loaded · The connection was interrupted before the role arrived. Nothing has been lost. · Try again'],
       ['Form', 'Note while role information is missing', 'You can apply once the role information has loaded. (replaces “All fields are required.”)'],
       ['Page', 'Loading', 'Loading (screen reader)']
     ].map(([screen, el, text]) => ({ screen, el, text }));
