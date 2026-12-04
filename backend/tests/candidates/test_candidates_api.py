@@ -158,6 +158,8 @@ async def test_endpoints_need_a_session(database_client: AsyncClient) -> None:
 async def test_every_sort_pages_through_each_candidate_exactly_once(
     database_client: AsyncClient, auth_headers: Headers, database_engine: AsyncEngine
 ) -> None:
+    """S4-AC15, S4-AC25, S4-AC26, S4-AC27: full pages with no candidate missing or
+    repeated, both score orders, unscored candidates last, equal scores newest first."""
     role = await create_role(database_client, auth_headers)
     scores = [50, 50, 90, 10, 50, 75, 75, 30, 60, 50, 90, 20, 40, 75, 50]
     seeds = [evaluated(score) for score in scores]
@@ -228,6 +230,8 @@ async def seed_filter_set(engine: AsyncEngine, role_id: str) -> dict[str, UUID]:
 async def test_filters_use_the_latest_score_and_combine_with_and(
     database_client: AsyncClient, auth_headers: Headers, database_engine: AsyncEngine
 ) -> None:
+    """S4-AC16 to S4-AC19, S4-AC24, S4-AC30, S4-AC31: score, years, status, and fit
+    filters on the latest evaluation, combined with AND."""
     role = await create_role(database_client, auth_headers)
     ids = await seed_filter_set(database_engine, role["id"])
     cases: list[tuple[dict[str, str], set[str]]] = [
@@ -278,6 +282,7 @@ async def test_filters_use_the_latest_score_and_combine_with_and(
 async def test_filters_combine_with_every_sort(
     database_client: AsyncClient, auth_headers: Headers, database_engine: AsyncEngine
 ) -> None:
+    """S4-AC29: the status and years filters under every sort."""
     role = await create_role(database_client, auth_headers)
     ids = await seed_filter_set(database_engine, role["id"])
     query = {"status": "evaluated", "years_min": "5"}

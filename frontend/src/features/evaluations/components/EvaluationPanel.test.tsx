@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, SessionExpiredError } from "@/lib/api/errors";
-import { FIT_STRONG_MIN_SCORE, MAX_EVALUATIONS_PER_CANDIDATE, MAX_SCORE } from "@/lib/constants";
+import { MAX_EVALUATIONS_PER_CANDIDATE, MAX_SCORE } from "@/lib/constants";
 import { formatTime } from "@/lib/dates";
 import { evaluation } from "@/test/candidates";
 import { EvaluationPanel, type EvaluationPanelProps } from "./EvaluationPanel";
@@ -131,7 +131,10 @@ describe("EvaluationPanel: score ring (S5-B25, D-65)", () => {
     const { container } = renderPanel();
     expect(container.querySelectorAll("[data-tick]")).toHaveLength(0);
     expect(container.querySelector(".tl-grow-x")).toBeNull();
-    expect(within(screen.getByRole("region", { name: "Fit score" })).queryByText(String(FIT_STRONG_MIN_SCORE))).toBeNull();
+    // The retired score bar labelled the two fit thresholds of the specs (Possible 50, Strong 75).
+    for (const thresholdLabel of ["50", "75"]) {
+      expect(within(screen.getByRole("region", { name: "Fit score" })).queryByText(thresholdLabel)).toBeNull();
+    }
   });
 });
 

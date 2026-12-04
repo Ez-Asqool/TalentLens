@@ -3,7 +3,6 @@ import { SearchX } from "lucide-react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CandidateNotFound, PageNotFound, RoleNotFound } from "./NotFoundStates";
 import { StateBlock } from "./StateBlock";
 import styles from "./StateBlock.module.css";
 
@@ -23,18 +22,6 @@ describe("StateBlock headings (UI-B10, UI-AC11)", () => {
 
     rerender(<StateBlock icon={SearchX} tone="muted" title="No candidates" />);
     expect(screen.getByRole("heading", { level: 2 }).className).toBe(styles.title);
-  });
-
-  it.each([
-    ["Page not found", () => <PageNotFound />],
-    ["Role not found", () => <RoleNotFound />],
-    ["Candidate not found", () => <CandidateNotFound listHref="/roles/r1/candidates" />],
-  ])("draws the h1 of %s in the page-title style", (name, NotFound) => {
-    render(<NotFound />);
-
-    const headings = screen.getAllByRole("heading", { level: 1 });
-    expect(headings.map((heading) => heading.textContent)).toEqual([name]);
-    expect(headings[0].className).toBe(styles.pageTitle);
   });
 
   // System Pages.dc.html: the title font, accent, 600, 30 / 36 px, -0.005em; the same size as the

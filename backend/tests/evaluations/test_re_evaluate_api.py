@@ -17,7 +17,7 @@ from tests.candidates.candidate_requests import (
     evaluated,
     seed_candidates,
 )
-from tests.evaluations.evaluation_helpers import (
+from tests.evaluations.worker_setup import (
     FakeEvaluator,
     ai_result,
     queue_columns,

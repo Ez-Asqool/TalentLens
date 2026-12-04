@@ -721,7 +721,9 @@ describe("VersionDetailsPage: Day 20 review fixes (CR-1, CR-19)", () => {
     let answer: (page: unknown) => void = () => {};
     api.listVersionCandidates.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     const { unmount } = await renderVersion("page=9");
-    expect(api.listVersionCandidates).toHaveBeenCalledTimes(1);
+    // The list request starts in a passive effect after the commit that shows the h1, so wait for
+    // the request itself, not only for the heading (Day 22: the heading alone raced it under load).
+    await waitFor(() => expect(api.listVersionCandidates).toHaveBeenCalledTimes(1));
 
     unmount();
     await act(async () => answer(versionCandidatePage(twoRows, { page: 2, pageCount: 2, totalCount: 12, matchingCount: 12 })));

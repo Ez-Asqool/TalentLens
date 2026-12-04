@@ -160,6 +160,12 @@ npm test                               # Vitest, runs once (D-45)
 npm run build
 ```
 
+**Running tests (standing rule).**
+- Send the whole output of every test, lint, or check run to a log file, and read the log afterwards. Never cut the output with `tail` or `head` while the run is going: a failure above the cut is lost.
+- End each log with a line `TESTS FINISHED: <time>`, and name the log in the report.
+- Never estimate how long a run will take without measured data. Quote measured times only (for example the last full backend run), and record `pytest --durations=0` the first time a backend test file is run.
+- Run Vitest from `D:\IT\TalentLens\frontend` in PowerShell (uppercase drive letter). From Git Bash the path can become `d:/IT/...`; Vite then loads `vitest` twice under two spellings of the path, and every test file fails with "Vitest failed to find the current suite". The `RUN` line of the output shows which path was used.
+
 ---
 
 ## 7. When something is unclear or wrong

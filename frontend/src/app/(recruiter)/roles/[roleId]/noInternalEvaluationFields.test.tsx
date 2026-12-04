@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastStackProvider } from "@/components/ToastStack";
 import { EvaluationPage } from "@/features/history/components/evaluation/EvaluationPage";
 import { VersionsListPage } from "@/features/history/components/versions/VersionsListPage";
@@ -141,9 +141,12 @@ const ANSWERS: Record<string, unknown> = {
   "/roles/role-1/candidates/cand-1/cv-link": { url: "https://storage.test/view", expires_at: "2026-10-24T10:05:00Z" },
 };
 
-request.apiRequest.mockImplementation(async (path: string) => {
-  if (!(path in ANSWERS)) throw new Error(`Unexpected request ${path}`);
-  return ANSWERS[path];
+// Set before each test: the shared setup resets every mock after a test.
+beforeEach(() => {
+  request.apiRequest.mockImplementation(async (path: string) => {
+    if (!(path in ANSWERS)) throw new Error(`Unexpected request ${path}`);
+    return ANSWERS[path];
+  });
 });
 
 function expectNoInternalFields() {

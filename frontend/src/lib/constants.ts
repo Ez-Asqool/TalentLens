@@ -54,9 +54,7 @@ export const CV_LINK_EXPIRY_MINUTES = 5;
 export const MIN_SCORE = 0;
 export const MAX_SCORE = 100;
 
-// Spec 5. Evaluation. The backend sends the fit label; the thresholds place the score bar's ticks.
-export const FIT_STRONG_MIN_SCORE = 75;
-export const FIT_POSSIBLE_MIN_SCORE = 50;
+// Spec 5. Evaluation. The fit thresholds are backend only: the backend sends the fit label (D-22).
 export const MAX_EVALUATIONS_PER_CANDIDATE = 5;
 
 // Spec 7. Comparison.

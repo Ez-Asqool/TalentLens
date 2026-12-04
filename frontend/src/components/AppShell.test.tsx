@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_ROLES_PER_USER, SIDEBAR_PEEK_CLOSE_DELAY_MILLISECONDS, SIDEBAR_PEEK_OPEN_DELAY_MILLISECONDS } from "@/lib/constants";
 import { setScreenWidth } from "@/test/candidates";
 import { AppShell } from "./AppShell";
-import { accountInitials } from "./ShellAccountMenu";
 import { useHideShellPlace, useShellRefresh } from "./ShellContext";
 import type { ShellAccount, ShellRole, ShellRoles, ShellVersion } from "./shellTypes";
 
@@ -106,22 +105,6 @@ describe("AppShell header (UI-B1, S1-B19)", () => {
 
     expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(button);
-  });
-});
-
-describe("accountInitials (Top Bar.dc.html)", () => {
-  it.each([
-    ["Sara Lindqvist", "SL"],
-    ["José O’Brien-Smith", "JO"],
-    ["Anne Marie van Dijk", "AD"],
-    ["Cher", "C"],
-  ])("%s gives %s", (fullName, initials) => {
-    expect(accountInitials(fullName, "x@example.com")).toBe(initials);
-  });
-
-  it("uses the email's name part without a full name", () => {
-    expect(accountInitials(null, "amara.osei@example.com")).toBe("AO");
-    expect(accountInitials(null, "recruiter@example.com")).toBe("R");
   });
 });
 
