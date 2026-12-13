@@ -8,16 +8,14 @@ import { StateBlock } from "./StateBlock";
 export function UnexpectedErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <StateBlock
+      level="page"
       icon={TriangleAlert}
       tone="error"
       title="Something went wrong"
       description="This page couldn’t be loaded. Nothing you’ve saved has been lost."
       isAlert
-      isPageHeading
+      action={{ label: "Try again", icon: RefreshCw, onClick: onRetry }}
     >
-      <Button variant="primary" icon={RefreshCw} onClick={onRetry} hasTabletTouchTarget>
-        Try again
-      </Button>
       <Button variant="text" href="/roles" hasTabletTouchTarget>
         Go to Roles
       </Button>

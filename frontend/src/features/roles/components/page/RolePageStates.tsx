@@ -1,9 +1,8 @@
-import { ArrowLeft, RefreshCw, SearchX, TriangleAlert, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
-import { Button } from "@/components/Button";
+import { RefreshCw, TriangleAlert } from "lucide-react";
 import { LoadingTitle } from "@/components/PageHeader";
 import { useHideShellPlace } from "@/components/ShellContext";
 import { Skeleton } from "@/components/Skeleton";
+import { StateBlock } from "@/components/StateBlock";
 import styles from "./RolePageView.module.css";
 
 // The role page's loading, error, and Not found states (Role Page.dc.html). Each renders exactly
@@ -38,60 +37,19 @@ function SkeletonCard({ className, lines }: { className: string; lines: string[]
   );
 }
 
-type StateBlockProps = {
-  icon: LucideIcon;
-  tileClass: string;
-  title: string;
-  description: string;
-  isAlert?: boolean;
-  children: ReactNode;
-};
-
-// The design's page state: a card with the icon tile, the h1, the text, and one action.
-function RoleStateBlock({ icon: Icon, tileClass, title, description, isAlert = false, children }: StateBlockProps) {
-  return (
-    <section role={isAlert ? "alert" : undefined} className={`tl-enter ${styles.stateBlock}`}>
-      <span className={`${styles.stateTile} ${tileClass}`}>
-        <Icon aria-hidden="true" size={22} />
-      </span>
-      <h1 className={styles.stateTitle}>{title}</h1>
-      <p className={styles.stateDescription}>{description}</p>
-      <div className={styles.stateAction}>{children}</div>
-    </section>
-  );
-}
-
-// The error and not-found pages mark nothing in the sidebar (UI-B5).
+// The load error replaces the page: a page-level block, its title the page's h1 (D-87). The error
+// page marks nothing in the sidebar (UI-B5). "Role not found" is the shared RoleNotFound.
 export function RolePageError({ onRetry }: { onRetry: () => void }) {
   useHideShellPlace();
   return (
-    <RoleStateBlock
+    <StateBlock
+      level="page"
       icon={TriangleAlert}
-      tileClass={styles.stateError}
+      tone="error"
       title="This role couldn’t be loaded"
       description="The connection was interrupted before the role arrived. Nothing has been lost."
       isAlert
-    >
-      <Button variant="secondary" icon={RefreshCw} onClick={onRetry} isSmall>
-        Try again
-      </Button>
-    </RoleStateBlock>
-  );
-}
-
-// "Role not found": the same page for a missing role and someone else's (S1-B6, S2-B11).
-export function RolePageNotFound() {
-  useHideShellPlace();
-  return (
-    <RoleStateBlock
-      icon={SearchX}
-      tileClass={styles.tileAccent}
-      title="Role not found"
-      description="This role doesn’t exist, or you don’t have access to it."
-    >
-      <Button variant="secondary" icon={ArrowLeft} href="/roles" isSmall>
-        Back to roles
-      </Button>
-    </RoleStateBlock>
+      action={{ label: "Try again", icon: RefreshCw, onClick: onRetry }}
+    />
   );
 }

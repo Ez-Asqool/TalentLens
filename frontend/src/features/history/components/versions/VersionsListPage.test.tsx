@@ -76,7 +76,7 @@ describe("VersionsListPage (screen 12, S6-B1)", () => {
     expect(within(first).getAllByText("4 candidates evaluated")).toHaveLength(1);
   });
 
-  it("shows the error with Retry, and announces the versions after Retry (S6-E14)", async () => {
+  it("shows the error with Try again, and announces the versions after Try again (S6-E14)", async () => {
     api.listVersions.mockRejectedValueOnce(new ApiError("network")).mockResolvedValue(versionList(fourVersions()));
     render(<VersionsListPage roleId="role-1" />);
 
@@ -89,7 +89,7 @@ describe("VersionsListPage (screen 12, S6-B1)", () => {
       callback(0);
       return 0;
     });
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await screen.findByText("4 versions");
     await act(async () => {});
     expect(screen.getByText("Versions loaded.")).toBeTruthy();

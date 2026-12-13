@@ -268,12 +268,12 @@ describe("the comparison popup from the version page (S7-B5 to S7-B12)", () => {
     expect(bar().getByText(`${picked.length} selected`)).toBeTruthy();
   });
 
-  it("keeps the selection after an error, and Retry loads the comparison (S7-E5)", async () => {
+  it("keeps the selection after an error, and Try again loads the comparison (S7-E5)", async () => {
     const picked = rows.slice(0, MIN_COMPARE_CANDIDATES);
     compareApi.getComparison.mockRejectedValueOnce(new ApiError("network"));
     const { dialog } = await openWith(picked);
 
-    fireEvent.click(await within(dialog).findByRole("button", { name: "Retry" }));
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Try again" }));
 
     await within(dialog).findByRole("region", { name: "Comparison" });
     expect(bar().getByText(`${picked.length} selected`)).toBeTruthy();

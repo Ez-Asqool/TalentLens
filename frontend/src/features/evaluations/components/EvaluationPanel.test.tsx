@@ -316,16 +316,16 @@ describe("EvaluationPanel: Re-evaluate (S5-B11, S5-AC13, S5-AC17, design frames 
     expect(onRefresh).not.toHaveBeenCalled();
   });
 
-  it("shows the connection error with Retry, and Retry sends again (E12)", async () => {
+  it("shows the connection error with Try again, and Try again sends again (E12)", async () => {
     api.reEvaluate.mockRejectedValueOnce(new ApiError("network"));
     renderPanel();
 
     fireEvent.click(reEvaluateButton());
     const alert = await within(panel()).findByRole("alert");
-    expect(alert.textContent).toBe("The re-evaluation couldn’t be started because the connection failed.Retry");
+    expect(alert.textContent).toBe("The re-evaluation couldn’t be started because the connection failed.Try again");
     expect(within(panel()).getByText("86")).toBeTruthy();
 
-    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
     expect(api.reEvaluate).toHaveBeenCalledTimes(2);
     expect(within(panel()).queryByRole("alert")).toBeNull();
@@ -336,7 +336,7 @@ describe("EvaluationPanel: Re-evaluate (S5-B11, S5-AC13, S5-AC17, design frames 
     renderPanel();
 
     fireEvent.click(reEvaluateButton());
-    expect((await within(panel()).findByRole("alert")).textContent).toBe("Something went wrong. Please try again.Retry");
+    expect((await within(panel()).findByRole("alert")).textContent).toBe("Something went wrong. Please try again.Try again");
   });
 
   it("shows nothing when the session expired (the user is sent to login)", async () => {

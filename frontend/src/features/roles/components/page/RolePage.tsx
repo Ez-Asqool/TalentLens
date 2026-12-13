@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
+import { RoleNotFound } from "@/components/NotFoundStates";
 import { useShellRefresh } from "@/components/ShellContext";
 import { useShowToast, type ToastRequest } from "@/components/ToastStack";
 import { SessionExpiredError, isNotFound } from "@/lib/api/errors";
@@ -12,7 +13,7 @@ import type { RoleDetail } from "../../types";
 import { DescriptionCard, CriteriaCard, RoleHeader } from "./RoleDetails";
 import { candidatesText, DeleteRoleDialog, RegenerateLinkDialog } from "./RoleDialogs";
 import { ApplicationsCard, PublicLinkCard } from "./PublicLinkCard";
-import { RolePageError, RolePageLoading, RolePageNotFound } from "./RolePageStates";
+import { RolePageError, RolePageLoading } from "./RolePageStates";
 import styles from "./RolePageView.module.css";
 
 type OpenDialog = "delete" | "regenerate" | null;
@@ -28,7 +29,7 @@ export function RolePage({ roleId }: { roleId: string }) {
     <div className={styles.page}>
       {state.kind === "loading" && <RolePageLoading />}
       {state.kind === "error" && <RolePageError onRetry={retry} />}
-      {state.kind === "notFound" && <RolePageNotFound />}
+      {state.kind === "notFound" && <RoleNotFound />}
       {state.kind === "loaded" && (
         <LoadedRolePage role={state.data} onRoleChanged={replaceData} onRoleMissing={markNotFound} />
       )}

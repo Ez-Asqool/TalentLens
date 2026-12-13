@@ -93,7 +93,7 @@ describe("EvaluationPage (screen 11, S6-B12, S6-B13)", () => {
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 
-  it("shows the error with Retry and announces the evaluation after Retry", async () => {
+  it("shows the error with Try again and announces the evaluation after Try again", async () => {
     api.getEvaluation.mockRejectedValueOnce(new ApiError("network")).mockResolvedValue(evaluationDetail());
     render(page());
 
@@ -105,7 +105,7 @@ describe("EvaluationPage (screen 11, S6-B12, S6-B13)", () => {
       callback(0);
       return 0;
     });
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await screen.findByRole("heading", { level: 1, name: "Priya Raman" });
     await act(async () => {});
     expect(screen.getByText("Evaluation loaded.")).toBeTruthy();

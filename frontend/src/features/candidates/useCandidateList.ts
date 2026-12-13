@@ -43,7 +43,7 @@ type CandidateList = {
   isAutoRefreshing: boolean;
   // Refresh now; resolves true when the list was updated.
   refresh: () => Promise<boolean>;
-  // "Retry" of the error state.
+  // "Try again" of the error state.
   retry: () => void;
 };
 

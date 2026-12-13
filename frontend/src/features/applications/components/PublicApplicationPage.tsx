@@ -119,7 +119,7 @@ function RoleText({ role, formId, onApplyNow }: RoleTextProps) {
   );
 }
 
-// "Role information couldn’t be loaded" where the title and description go, with Retry (design
+// "Role information couldn’t be loaded" where the title and description go, with Try again (design
 // frame A07): a left-aligned state card beside the locked form. No role title is shown; the card's
 // title is the page's h1.
 function RoleError({ headingId, onRetry }: { headingId: string; onRetry: () => void }) {
@@ -134,7 +134,7 @@ function RoleError({ headingId, onRetry }: { headingId: string; onRetry: () => v
       <p className={styles.roleErrorText}>{COPY.roleErrorText}</p>
       <div className={styles.roleErrorAction}>
         <Button variant="secondary" icon={RefreshCw} onClick={onRetry} hasTabletTouchTarget>
-          {COPY.retry}
+          {COPY.tryAgain}
         </Button>
       </div>
     </div>

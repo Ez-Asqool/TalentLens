@@ -1,13 +1,13 @@
 "use client";
 
-import { Funnel, Inbox, SearchX, TriangleAlert } from "lucide-react";
+import { Funnel, Inbox, RefreshCw, SearchX, TriangleAlert } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
-import { Button } from "@/components/Button";
 import { FILTER_APPLY_ID, FILTER_CLEAR_ID, FILTER_PANEL_ID, FilterPanel } from "@/components/FilterPanel";
 import { FiltersButton } from "@/components/FiltersButton";
 import { Pagination } from "@/components/Pagination";
 import { Skeleton } from "@/components/Skeleton";
+import { StateBlock } from "@/components/StateBlock";
 import table from "@/components/CandidateTable.module.css";
 import { candidatesText } from "@/lib/countText";
 import {
@@ -25,7 +25,6 @@ import { useScreenLayout } from "@/lib/useScreenLayout";
 import { SORT_WORDS, evaluatedCountText, versionTitle } from "../../labels";
 import type { VersionDetail, VersionSelection } from "../../types";
 import { useVersionCandidates, type VersionCandidatesData } from "../../useVersionCandidates";
-import { HistoryStateCard, RetryButton } from "../HistoryStates";
 import { VersionCandidateRows } from "./VersionCandidateRows";
 import styles from "./VersionDetails.module.css";
 
@@ -257,27 +256,25 @@ function LoadedCandidates({
             Fix the filters to see candidates.
           </p>
         )}
+        {/* Section-level blocks: the criteria above stay (D-87). */}
         {result !== null && result.totalCount === 0 && (
-          <HistoryStateCard
+          <StateBlock
+            level="section"
             icon={Inbox}
             tone="muted"
             title="No candidates were evaluated with this version yet"
-            headingLevel={3}
-            showRule
+            description="Candidates evaluated while this version is the current criteria are listed here."
           />
         )}
         {hasCandidates && !hasRows && (
-          <HistoryStateCard
+          <StateBlock
+            level="section"
             icon={SearchX}
             tone="muted"
             title="No candidates match"
             description={`None of the ${candidatesText(result.totalCount)} match these filters. Try wider ranges, or clear the filters.`}
-            headingLevel={3}
-          >
-            <Button variant="secondary" onClick={clearToFiltersButton} hasTabletTouchTarget>
-              Clear filters
-            </Button>
-          </HistoryStateCard>
+            action={{ label: "Clear filters", onClick: clearToFiltersButton }}
+          />
         )}
         {hasRows && (
           <div className={layout === "mobile" ? table.mobileList : table.tableCard}>
@@ -334,19 +331,18 @@ function FilterRow({ isOpen, activeCount, buttonRef, onToggle, onClear }: Filter
   );
 }
 
-// Error card with Retry and no partial list (S6-E14); the criteria stay.
+// A section-level error with Try again and no partial list (S6-E14); the criteria stay.
 function CandidatesLoadError({ onRetry }: { onRetry: () => void }) {
   return (
-    <HistoryStateCard
+    <StateBlock
+      level="section"
       icon={TriangleAlert}
       tone="error"
       title="Candidates couldn’t be loaded"
       description="The connection was interrupted before the list arrived. Nothing has been lost."
-      headingLevel={3}
       isAlert
-    >
-      <RetryButton onRetry={onRetry} />
-    </HistoryStateCard>
+      action={{ label: "Try again", icon: RefreshCw, onClick: onRetry }}
+    />
   );
 }
 

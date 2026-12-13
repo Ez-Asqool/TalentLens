@@ -1,44 +1,23 @@
-import { ArrowLeft, RefreshCw, SearchX, TriangleAlert } from "lucide-react";
-import { Button } from "@/components/Button";
+import { RefreshCw, TriangleAlert } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
 import styles from "./RolePage.module.css";
 import { useHideShellPlace } from "@/components/ShellContext";
 
-// "Role not found": the same page for a missing role and someone else's (S1-B6, S2-B11).
-export function RoleNotFound() {
-  useHideShellPlace();
-  return (
-    <StateBlock
-      icon={SearchX}
-      tone="muted"
-      title="Role not found"
-      description="This role doesn’t exist, or you don’t have access to it."
-      showRule
-      isPageHeading
-      isPlain
-    >
-      <Button variant="primary" icon={ArrowLeft} href="/roles">
-        Back to roles
-      </Button>
-    </StateBlock>
-  );
-}
-
+// Edit role's load error: under the page's hidden h1 "Edit role", so an area-level block with an
+// h2 (D-87). The role page has its own page-level one (RolePageStates.tsx).
 export function RoleLoadError({ onRetry }: { onRetry: () => void }) {
   useHideShellPlace();
   return (
     <StateBlock
+      level="area"
       icon={TriangleAlert}
       tone="error"
       title="This role couldn’t be loaded"
       description="The connection was interrupted before the role arrived. Nothing has been lost."
       isAlert
-    >
-      <Button variant="secondary" icon={RefreshCw} onClick={onRetry}>
-        Try again
-      </Button>
-    </StateBlock>
+      action={{ label: "Try again", icon: RefreshCw, onClick: onRetry }}
+    />
   );
 }
 

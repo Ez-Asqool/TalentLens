@@ -690,7 +690,7 @@ describe("ComparisonDialog: the rings play on every open (S7-B24, S7-AC29)", () 
 });
 
 describe("ComparisonDialog: error (S7-E5)", () => {
-  it("shows the error with Retry, which asks again with the same ids", async () => {
+  it("shows the error with Try again, which asks again with the same ids", async () => {
     const candidates = selectedCandidates(MIN_COMPARE_CANDIDATES);
     api.getComparison.mockRejectedValueOnce(new ApiError("network"));
     renderDialog(candidates);
@@ -700,7 +700,7 @@ describe("ComparisonDialog: error (S7-E5)", () => {
     expect(within(alert).getByText("The connection was interrupted before the comparison arrived. Nothing has been lost.")).toBeTruthy();
 
     api.getComparison.mockResolvedValueOnce(comparison(candidates.map((item) => comparisonColumn(item))));
-    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
 
     await screen.findByRole("region", { name: "Comparison" });
     expect(api.getComparison).toHaveBeenCalledTimes(2);

@@ -1,6 +1,7 @@
 import { Briefcase, Link as LinkIcon, Plus, RefreshCw, Sparkles, TriangleAlert, type LucideIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/Button";
+import { StateBlock } from "@/components/StateBlock";
 import { MAX_ROLES_PER_USER } from "@/lib/constants";
 import styles from "./RolesStates.module.css";
 
@@ -63,22 +64,18 @@ function EmptyStepItem({ step, index }: { step: EmptyStep; index: number }) {
   );
 }
 
-// "Dashboard error" (S2-B1): announced at once, with Try again. The list has no "not found" case.
+// "Dashboard error" (S2-B1): the greeting stays, so an area-level block (D-87), announced at once,
+// with Try again. The list has no "not found" case.
 export function RolesError({ onRetry }: { onRetry: () => void }) {
   return (
-    <section role="alert" className={`tl-enter ${styles.block}`}>
-      <span className={styles.errorIcon}>
-        <TriangleAlert aria-hidden="true" size={22} />
-      </span>
-      <h2 className={`${styles.title} ${styles.errorTitle}`}>Roles couldn’t be loaded</h2>
-      <p className={`${styles.description} ${styles.errorDescription}`}>
-        The connection was interrupted before your roles arrived. Nothing has been lost.
-      </p>
-      <div className={styles.actions}>
-        <Button variant="secondary" icon={RefreshCw} onClick={onRetry}>
-          Try again
-        </Button>
-      </div>
-    </section>
+    <StateBlock
+      level="area"
+      icon={TriangleAlert}
+      tone="error"
+      title="Roles couldn’t be loaded"
+      description="The connection was interrupted before your roles arrived. Nothing has been lost."
+      isAlert
+      action={{ label: "Try again", icon: RefreshCw, onClick: onRetry }}
+    />
   );
 }

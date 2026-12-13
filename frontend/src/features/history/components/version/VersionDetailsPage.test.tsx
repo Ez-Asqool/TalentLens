@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import buttonStyles from "@/components/Button.module.css";
+import stateStyles from "@/components/StateBlock.module.css";
 import { ApiError } from "@/lib/api/errors";
 import { formatDateTime, formatTime } from "@/lib/dates";
 import { DEFAULT_FILTERS } from "@/lib/listQuery";
@@ -171,7 +173,7 @@ describe("VersionDetailsPage: the version (S6-B2 to S6-B4)", () => {
     expect(document.querySelector("b, i, script")).toBeNull();
   });
 
-  it("shows the page error with Retry when the version cannot be loaded (S6-E14, S6-E15)", async () => {
+  it("shows the page error with Try again when the version cannot be loaded (S6-E14, S6-E15)", async () => {
     api.getVersion.mockRejectedValueOnce(new ApiError("network"));
     render(page());
 
@@ -179,7 +181,7 @@ describe("VersionDetailsPage: the version (S6-B2 to S6-B4)", () => {
     expect(within(alert).getByRole("heading", { level: 1, name: "Version couldn’t be loaded" })).toBeTruthy();
     expect(alert.textContent).toContain("The connection was interrupted before the version arrived. Nothing has been lost.");
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Version 2" })).toBeTruthy();
   });
 
@@ -364,7 +366,7 @@ describe("VersionDetailsPage: the candidates of the version (S6-B5 to S6-B10)", 
     expect(screen.getByText("Fix the filters to see candidates.")).toBeTruthy();
   });
 
-  it("keeps the criteria visible when the candidates fail, with Retry and no partial list (S6-E14)", async () => {
+  it("keeps the criteria visible when the candidates fail, with Try again and no partial list (S6-E14)", async () => {
     api.listVersionCandidates.mockRejectedValueOnce(new ApiError("network"));
     await renderVersion();
 
@@ -375,8 +377,61 @@ describe("VersionDetailsPage: the candidates of the version (S6-B5 to S6-B10)", 
     expect(screen.queryByRole("region", { name: "Filter and sort" })).toBeNull();
     expect(screen.queryByRole("table")).toBeNull();
 
-    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Tomás Herrera")).toBeTruthy();
+  });
+
+  it.each([
+    [
+      "the empty state, with its sentence and no button",
+      () => {
+        api.getVersion.mockResolvedValue(versionDetail({ versionNumber: 4, isCurrent: true, evaluatedCandidateCount: 0 }));
+        api.listVersionCandidates.mockResolvedValue(versionCandidatePage([]));
+      },
+      "4",
+      "",
+      "No candidates were evaluated with this version yet",
+      null,
+    ],
+    [
+      "No candidates match, with a Secondary Clear filters",
+      () => api.listVersionCandidates.mockResolvedValue(versionCandidatePage([], { matchingCount: 0, totalCount: 6 })),
+      "2",
+      "fit=strong",
+      "No candidates match",
+      "Clear filters",
+    ],
+    [
+      "the error, with a Secondary Try again",
+      () => api.listVersionCandidates.mockRejectedValueOnce(new ApiError("network")),
+      "2",
+      "",
+      "Candidates couldn’t be loaded",
+      "Try again",
+    ],
+  ])("draws %s as a section-level block with an h3 (D-87)", async (_, arrange, versionParam, search, title, action) => {
+    arrange();
+    await renderVersion(search, versionParam);
+
+    const heading = await screen.findByRole("heading", { level: 3, name: title });
+    const block = heading.closest("section")!;
+    expect(block.classList.contains(stateStyles.section)).toBe(true);
+    const buttons = within(block).queryAllByRole("button");
+    if (action === null) {
+      expect(buttons).toHaveLength(0);
+      return;
+    }
+    expect(buttons.map((button) => button.textContent)).toEqual([action]);
+    expect(buttons[0].classList.contains(buttonStyles.secondary)).toBe(true);
+  });
+
+  it("says where the candidates of an unused version will appear (D-87)", async () => {
+    api.getVersion.mockResolvedValue(versionDetail({ versionNumber: 4, isCurrent: true, evaluatedCandidateCount: 0 }));
+    api.listVersionCandidates.mockResolvedValue(versionCandidatePage([]));
+    await renderVersion("", "4");
+
+    const heading = await screen.findByRole("heading", { level: 3, name: "No candidates were evaluated with this version yet" });
+    expect(within(heading.closest("section")!).getByText("Candidates evaluated while this version is the current criteria are listed here.")).toBeTruthy();
   });
 
   it("shows Not found when the version disappears while its list loads", async () => {

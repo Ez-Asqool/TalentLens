@@ -3,6 +3,7 @@
 import { ChevronRight, Users } from "lucide-react";
 import Link from "next/link";
 import { useCallback } from "react";
+import { RoleNotFound } from "@/components/NotFoundStates";
 import { LoadingTitle, PageHeader } from "@/components/PageHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { useLoader } from "@/lib/useLoader";
@@ -13,7 +14,7 @@ import { dateAtTime, evaluatedCountText, versionTitle, versionsText } from "../.
 import type { VersionList, VersionSummary } from "../../types";
 import { useRetryAnnouncement } from "../../useRetryAnnouncement";
 import { HistoryMarker } from "../HistoryMarker";
-import { HistoryRoleNotFound, VersionsLoadError } from "../HistoryStates";
+import { VersionsLoadError } from "../HistoryStates";
 import styles from "./VersionsList.module.css";
 
 const SKELETON_CARDS = 4;
@@ -40,7 +41,7 @@ export function VersionsListPage({ roleId }: { roleId: string }) {
           <VersionsLoadError onRetry={retry} />
         </>
       )}
-      {state.kind === "notFound" && <HistoryRoleNotFound />}
+      {state.kind === "notFound" && <RoleNotFound />}
       {state.kind === "loaded" && <LoadedVersions roleId={roleId} list={state.data} />}
     </div>
   );

@@ -3,11 +3,11 @@
 import { ArrowLeft, FileMinus, RotateCcwClock, ListChecks, RefreshCw, SearchX, TriangleAlert, User, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, type ReactNode } from "react";
-import { Button } from "@/components/Button";
 import { EvaluationCards } from "@/components/EvaluationCards";
 import { LoadingTitle, PageHeader } from "@/components/PageHeader";
 import { useHideShellPlace } from "@/components/ShellContext";
 import { Skeleton } from "@/components/Skeleton";
+import { StateBlock } from "@/components/StateBlock";
 import { formatDate } from "@/lib/dates";
 import { initialsOf } from "@/lib/initials";
 import { useLoader } from "@/lib/useLoader";
@@ -133,45 +133,20 @@ function Note({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode 
   );
 }
 
-type StateCardProps = {
-  icon: LucideIcon;
-  tone: "error" | "muted";
-  title: string;
-  description: string;
-  isAlert?: boolean;
-  children: ReactNode;
-};
-
-// The design's state card, with its title as the page's one h1 (UI-B10). A local copy of the
-// Candidate details state card; the shared StateBlock and NotFoundStates are unchanged.
-function StateCard({ icon: Icon, tone, title, description, isAlert = false, children }: StateCardProps) {
-  return (
-    <section role={isAlert ? "alert" : undefined} className={`tl-enter ${styles.stateCard}`}>
-      <span className={`${styles.stateTile} ${styles[tone]}`}>
-        <Icon aria-hidden="true" size={22} />
-      </span>
-      <h1 className={styles.statePageTitle}>{title}</h1>
-      <p className={styles.stateDescription}>{description}</p>
-      <div className={styles.stateAction}>{children}</div>
-    </section>
-  );
-}
-
-// The error page marks nothing in the sidebar (UI-B5).
+// The error and not-found states replace the page: page-level blocks whose titles are the page's
+// one h1 (UI-B10, D-87). They mark nothing in the sidebar (UI-B5).
 function EvaluationLoadError({ onRetry }: { onRetry: () => void }) {
   useHideShellPlace();
   return (
-    <StateCard
+    <StateBlock
+      level="page"
       icon={TriangleAlert}
       tone="error"
       title="Evaluation couldn’t be loaded"
       description="The connection was interrupted before the evaluation arrived. Nothing has been lost."
       isAlert
-    >
-      <Button variant="secondary" icon={RefreshCw} onClick={onRetry} hasTabletTouchTarget>
-        Retry
-      </Button>
-    </StateCard>
+      action={{ label: "Try again", icon: RefreshCw, onClick: onRetry }}
+    />
   );
 }
 
@@ -179,16 +154,14 @@ function EvaluationLoadError({ onRetry }: { onRetry: () => void }) {
 function EvaluationNotFound({ backHref }: { backHref: string }) {
   useHideShellPlace();
   return (
-    <StateCard
+    <StateBlock
+      level="page"
       icon={SearchX}
-      tone="muted"
+      tone="accent"
       title="Evaluation not found"
       description="This evaluation doesn’t exist, or you don’t have access to it."
-    >
-      <Button variant="primary" icon={ArrowLeft} href={backHref} hasTabletTouchTarget>
-        {BACK_LABEL}
-      </Button>
-    </StateCard>
+      action={{ label: BACK_LABEL, icon: ArrowLeft, href: backHref }}
+    />
   );
 }
 

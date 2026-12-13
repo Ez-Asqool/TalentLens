@@ -1,21 +1,12 @@
 "use client";
 
-import {
-  ArrowLeft,
-  Check,
-  CirclePause,
-  Copy,
-  Inbox,
-  RefreshCw,
-  SearchX,
-  TriangleAlert,
-  type LucideIcon,
-} from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { Check, CirclePause, Copy, Inbox, RefreshCw, SearchX, TriangleAlert } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { LoadingTitle } from "@/components/PageHeader";
 import { useHideShellPlace } from "@/components/ShellContext";
 import { Skeleton } from "@/components/Skeleton";
+import { StateBlock } from "@/components/StateBlock";
 import { useShowToast } from "@/components/ToastStack";
 import { COPIED_FEEDBACK_MILLISECONDS } from "@/lib/constants";
 import { candidatesText } from "@/lib/countText";
@@ -26,7 +17,7 @@ import { ListHeader } from "./ListHeader";
 import styles from "./CandidateList.module.css";
 
 // The list's states (docs/design/Candidate List.dc.html). Each page state has exactly one h1
-// (UI-B10): the Page Header's, the hidden busy h1 while loading, or the Not found card's.
+// (UI-B10): the Page Header's, the hidden busy h1 while loading, or the shared RoleNotFound's.
 
 const SKELETON_ROWS = 6;
 const PUBLIC_LINK_ID = "candidates-public-link";
@@ -80,82 +71,24 @@ export function ListSkeleton({ layout }: { layout: ScreenLayout }) {
   );
 }
 
-type ListStateCardProps = {
-  icon: LucideIcon;
-  tone: "error" | "accent" | "muted";
-  title: string;
-  description: string;
-  // The Not found page has no Page Header, so the card's title is its h1 (UI-B10).
-  isPageHeading?: boolean;
-  isAlert?: boolean;
-  // A short brass hairline under the icon, as the empty state shows.
-  showRule?: boolean;
-  children: ReactNode;
-};
-
-// The design's state card: a white card with the icon tile, the title, the text, and one action.
-// A local copy in the role page's style (as RolePageStates.tsx); shared StateBlock is unchanged.
-function ListStateCard({
-  icon: Icon,
-  tone,
-  title,
-  description,
-  isPageHeading = false,
-  isAlert = false,
-  showRule = false,
-  children,
-}: ListStateCardProps) {
-  const Heading = isPageHeading ? "h1" : "h2";
-  return (
-    <section role={isAlert ? "alert" : undefined} className={`tl-enter ${styles.stateCard}`}>
-      <span className={`${styles.stateTile} ${styles[tone]}`}>
-        <Icon aria-hidden="true" size={24} />
-      </span>
-      {showRule && <span aria-hidden="true" className={styles.stateRule} />}
-      <Heading className={isPageHeading ? styles.statePageTitle : styles.stateTitle}>{title}</Heading>
-      <p className={styles.stateDescription}>{description}</p>
-      <div className={styles.stateAction}>{children}</div>
-    </section>
-  );
-}
-
 // "Candidates couldn’t be loaded": the Page Header stays, without the role title when it is not
-// known. The error page marks nothing in the sidebar (UI-B5).
+// known, so an area-level block (D-87). The error page marks nothing in the sidebar (UI-B5).
+// "Role not found" is the shared RoleNotFound.
 export function ListLoadError({ onRetry }: { onRetry: () => void }) {
   useHideShellPlace();
   return (
     <>
       <ListHeader />
-      <ListStateCard
+      <StateBlock
+        level="area"
         icon={TriangleAlert}
         tone="error"
         title="Candidates couldn’t be loaded"
         description="The connection was interrupted before the list arrived. Nothing has been lost."
         isAlert
-      >
-        <Button variant="secondary" icon={RefreshCw} onClick={onRetry} hasTabletTouchTarget>
-          Retry
-        </Button>
-      </ListStateCard>
+        action={{ label: "Try again", icon: RefreshCw, onClick: onRetry }}
+      />
     </>
-  );
-}
-
-// "Role not found" (S1-B6, S4-AC8): a card with its own h1 and no Page Header (design).
-export function ListRoleNotFound() {
-  useHideShellPlace();
-  return (
-    <ListStateCard
-      icon={SearchX}
-      tone="accent"
-      title="Role not found"
-      description="This role doesn’t exist, or you don’t have access to it."
-      isPageHeading
-    >
-      <Button variant="secondary" icon={ArrowLeft} href="/roles" hasTabletTouchTarget>
-        Back to roles
-      </Button>
-    </ListStateCard>
   );
 }
 
@@ -164,29 +97,26 @@ export function ListRoleNotFound() {
 export function EmptyList({ role }: { role: RoleContext }) {
   if (!role.acceptingApplications) {
     return (
-      <ListStateCard
+      <StateBlock
+        level="area"
         icon={Inbox}
         tone="muted"
         title="No candidates yet"
         description="Applications are turned off for this role, so no one can apply. Turn them on from the role page to start receiving candidates."
-        showRule
-      >
-        <Button variant="secondary" icon={CirclePause} href={`/roles/${role.id}`} hasTabletTouchTarget>
-          Go to role page
-        </Button>
-      </ListStateCard>
+        action={{ label: "Go to role page", icon: CirclePause, href: `/roles/${role.id}` }}
+      />
     );
   }
   return (
-    <ListStateCard
+    <StateBlock
+      level="area"
       icon={Inbox}
       tone="muted"
       title="No candidates yet"
       description="Share the public link to start receiving applications. Each candidate appears here as soon as they apply."
-      showRule
     >
       <PublicLinkCopy token={role.publicToken} />
-    </ListStateCard>
+    </StateBlock>
   );
 }
 
@@ -224,18 +154,17 @@ function PublicLinkCopy({ token }: { token: string }) {
   );
 }
 
-// "No candidates match" (S4-E14, S4-AC23): distinct from the empty role.
+// "No candidates match" (S4-E14, S4-AC23): distinct from the empty role. Clear filters is
+// Secondary because the filter row above already shows it (D-87).
 export function NoMatches({ totalCount, onClear }: { totalCount: number; onClear: () => void }) {
   return (
-    <ListStateCard
+    <StateBlock
+      level="area"
       icon={SearchX}
       tone="muted"
       title="No candidates match"
       description={`None of the ${candidatesText(totalCount)} match these filters. Try wider ranges, or clear the filters.`}
-    >
-      <Button variant="secondary" onClick={onClear} hasTabletTouchTarget>
-        Clear filters
-      </Button>
-    </ListStateCard>
+      action={{ label: "Clear filters", variant: "secondary", onClick: onClear }}
+    />
   );
 }

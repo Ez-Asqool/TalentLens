@@ -118,70 +118,6 @@
   align-items: center;
 }
 
-/* ── States ─────────────────────────────────── */
-.stateCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--tl-space-1_5);
-  max-width: var(--tl-width-form);
-  margin: var(--tl-space-4) auto 0;
-  padding: var(--tl-space-6) var(--tl-space-4);
-  text-align: center;
-  background: var(--tl-surface);
-  border: 1px solid var(--tl-card-edge);
-  border-radius: var(--tl-radius-card);
-  box-shadow: var(--tl-shadow-card);
-}
-
-.stateTile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--tl-space-6);
-  height: var(--tl-space-6);
-  border-radius: 50%;
-}
-
-.error {
-  background: var(--tl-error-tint);
-  color: var(--tl-error);
-}
-
-.muted {
-  background: var(--tl-canvas);
-  color: var(--tl-ink-muted);
-}
-
-/* The state's h1 (UI-B10): the title font in the accent colour, at the phone title size (the
-   design's 26 and 28px). */
-.statePageTitle {
-  margin: 0;
-  font-family: var(--tl-font-title);
-  font-size: var(--tl-title-size-sm);
-  line-height: var(--tl-title-lh-sm);
-  font-weight: 600;
-  color: var(--tl-accent);
-  overflow-wrap: break-word;
-}
-
-.stateDescription {
-  margin: 0;
-  max-width: 40ch;
-  font-size: var(--tl-body-size);
-  line-height: var(--tl-body-lh);
-  color: var(--tl-ink-muted);
-  text-wrap: pretty;
-}
-
-.stateAction {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  margin-top: var(--tl-space-1);
-}
-
 /* ── Loading ────────────────────────────────── */
 .skeletonHead {
   display: flex;
@@ -276,14 +212,6 @@
   .skeletonTile {
     width: calc(var(--tl-space-6) + var(--tl-space-0_5));
     height: calc(var(--tl-space-6) + var(--tl-space-0_5));
-  }
-
-  .stateCard {
-    padding: var(--tl-space-4) var(--tl-space-2);
-  }
-
-  .stateAction {
-    align-items: stretch;
   }
 
   .skeletonCard {

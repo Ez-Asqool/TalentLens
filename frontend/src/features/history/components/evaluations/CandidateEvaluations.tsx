@@ -111,7 +111,7 @@ function EvaluationsLoadError({ onRetry }: { onRetry: () => void }) {
       </span>
       <span className={styles.retry}>
         <Button variant="secondary" icon={RefreshCw} onClick={onRetry} isSmall hasTabletTouchTarget>
-          Retry
+          Try again
         </Button>
       </span>
     </div>

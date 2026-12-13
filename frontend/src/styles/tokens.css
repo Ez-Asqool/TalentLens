@@ -196,6 +196,16 @@
   --tl-select-sheet-max-h: 72%;   /* phone bottom sheet max height */
   --tl-select-dur: 120ms;         /* NFR-28 exception "select-open": panel fade + scale (sheet: fade + rise), chevron turn. Opening only; closing is instant */
   --tl-select-scale: 0.98;        /* panel start scale for select-open */
+
+  /* ── State blocks (v3.9 addition) — Not found, load error, empty, no results ── */
+  --tl-state-width: 640px;        /* max width of every page- and area-level state block, centred */
+  --tl-state-pad: 48px 24px;      /* page- and area-level block padding, every width */
+  --tl-state-pad-section: 32px 20px; /* section-level block (inside a section with other content), every width */
+  --tl-state-tile: 48px;          /* icon tile, rounded square (--tl-radius-xl), never a circle */
+  --tl-state-icon: 22px;          /* glyph inside the tile */
+  --tl-state-measure: 44ch;       /* max width of the one sentence */
+  --tl-state-btn-size: 14px;      /* button label, same as the shared Button */
+  --tl-state-title-section: 20px; /* h3 of a section-level block (line height 28px), smaller than the section title; page and area blocks use --tl-h2-size */
 }
 
 @media (prefers-reduced-motion: reduce) {

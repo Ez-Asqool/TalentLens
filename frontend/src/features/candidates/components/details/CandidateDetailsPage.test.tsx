@@ -168,7 +168,7 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
     expect(api.createCvLink).not.toHaveBeenCalled();
   });
 
-  it("shows the load error as the page heading with Retry (design frame C8)", async () => {
+  it("shows the load error as the page heading with Try again (design frame C8)", async () => {
     api.getCandidate.mockRejectedValueOnce(new ApiError("network")).mockResolvedValue(candidateDetail());
     render(
       <ToastStackProvider>
@@ -177,7 +177,7 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
     );
     expect(await screen.findByRole("heading", { level: 1, name: "Candidate couldn’t be loaded" })).toBeTruthy();
     expect(screen.queryByText("Candidate not found")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Mei Tanaka" })).toBeTruthy();
   });
 });
@@ -251,7 +251,7 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
     expect(document.activeElement).toBe(viewButton("Extracted text"));
   });
 
-  it("shows a generic error with Retry when storage cannot be reached, not File unavailable (S4-E22, S4-AC38)", async () => {
+  it("shows a generic error with Try again when storage cannot be reached, not File unavailable (S4-E22, S4-AC38)", async () => {
     api.createCvLink.mockRejectedValueOnce(new ApiError("service_unavailable"));
     await renderDetails(candidateDetail(), CV_TAB);
 
@@ -261,7 +261,7 @@ describe("CV viewer (S4-B23 to S4-B26, D-53)", () => {
     expect(screen.getByRole("region", { name: "Extracted CV text" })).toBeTruthy();
     fireEvent.click(viewButton("PDF"));
 
-    fireEvent.click(within(viewer()).getByRole("button", { name: "Retry" }));
+    fireEvent.click(within(viewer()).getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(frame()).toBeTruthy());
     expect(api.createCvLink).toHaveBeenCalledTimes(2);
   });
@@ -401,7 +401,7 @@ describe("Open in new tab and Download CV (S4-B5, S4-B23, S4-B24)", () => {
     expect(await screen.findByText("Download started")).toBeTruthy();
   });
 
-  it("shows a generic error with Retry when a download link fails, and retries (S4-E22)", async () => {
+  it("shows a generic error with Try again when a download link fails, and retries (S4-E22)", async () => {
     await renderLoadedViewer();
     api.createCvLink.mockRejectedValueOnce(new ApiError("service_unavailable"));
 
@@ -410,7 +410,7 @@ describe("Open in new tab and Download CV (S4-B5, S4-B23, S4-B24)", () => {
     expect(alert.textContent).toContain("The CV couldn’t be downloaded.");
     expect(screen.queryByText("File unavailable")).toBeNull();
 
-    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(browser.startDownload).toHaveBeenCalledTimes(1));
     expect(screen.queryByRole("alert")).toBeNull();
   });
@@ -420,7 +420,7 @@ describe("Open in new tab and Download CV (S4-B5, S4-B23, S4-B24)", () => {
     api.createCvLink.mockRejectedValueOnce(new ApiError("network"));
 
     fireEvent.click(toolbarButton("Open in new tab"));
-    expect((await screen.findByRole("alert")).textContent).toContain("The CV couldn’t be opened.Retry");
+    expect((await screen.findByRole("alert")).textContent).toContain("The CV couldn’t be opened.Try again");
     expect(fakeTab.close).toHaveBeenCalled();
     expect(browser.showInTab).not.toHaveBeenCalled();
   });
@@ -434,7 +434,7 @@ describe("Open in new tab and Download CV (S4-B5, S4-B23, S4-B24)", () => {
     expect(alert.textContent).toContain("The CV couldn’t be opened. Your browser may have blocked the new tab.");
     expect(api.createCvLink).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(browser.showInTab).toHaveBeenCalledWith(fakeTab, "https://storage.test/sign/view-2"));
   });
 

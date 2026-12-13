@@ -4,6 +4,7 @@ import { EyeOff, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { CriteriaList } from "@/components/CriteriaList";
+import { RoleNotFound } from "@/components/NotFoundStates";
 import { LoadingTitle, PageHeader } from "@/components/PageHeader";
 import { Select } from "@/components/Select";
 import { Skeleton } from "@/components/Skeleton";
@@ -14,7 +15,7 @@ import { getVersion, listVersions } from "../../api";
 import { dateAtTime, evaluatedCountText, versionTitle } from "../../labels";
 import type { VersionDetail, VersionSelection, VersionSummary } from "../../types";
 import { HistoryMarker } from "../HistoryMarker";
-import { HistoryRoleNotFound, VersionLoadError, VersionNotFound } from "../HistoryStates";
+import { VersionLoadError, VersionNotFound } from "../HistoryStates";
 import { VersionCandidates } from "./VersionCandidates";
 import styles from "./VersionDetails.module.css";
 
@@ -85,7 +86,7 @@ function VersionPage({ roleId, versionNumber, selection }: VersionPageProps) {
 
   if (state.kind === "loading") return <VersionSkeleton />;
   if (state.kind === "error") return <VersionLoadError onRetry={retry} />;
-  if (state.kind === "notFound") return <HistoryRoleNotFound />;
+  if (state.kind === "notFound") return <RoleNotFound />;
   if (state.data.kind === "versionMissing" || isGone) return <VersionNotFound roleId={roleId} />;
 
   const { version, versions } = state.data;

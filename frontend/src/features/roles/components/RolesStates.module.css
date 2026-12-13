@@ -125,27 +125,6 @@
   text-wrap: balance;
 }
 
-/* ── Error ── */
-
-.errorIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--tl-space-6);
-  height: var(--tl-space-6);
-  border-radius: var(--tl-radius-xl);
-  background: var(--tl-error-tint);
-  color: var(--tl-error);
-}
-
-.errorTitle {
-  margin-top: var(--tl-space-1);
-}
-
-.errorDescription {
-  max-width: 42ch;
-}
-
 @media (max-width: 599px) {
   .block {
     padding: var(--tl-space-4_5) var(--tl-space-2);

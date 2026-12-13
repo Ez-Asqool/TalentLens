@@ -103,7 +103,7 @@ export function CountRow({
           <CircleAlert aria-hidden="true" size={16} />
           <span>Could not refresh. The list may be out of date.</span>
           <button type="button" onClick={onRefresh} className={styles.inlineRetry}>
-            Retry
+            Try again
           </button>
         </div>
       )}

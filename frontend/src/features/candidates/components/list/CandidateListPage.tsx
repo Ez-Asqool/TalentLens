@@ -4,6 +4,7 @@ import { Funnel } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FILTER_APPLY_ID, FILTER_CLEAR_ID, FilterPanel } from "@/components/FilterPanel";
+import { RoleNotFound } from "@/components/NotFoundStates";
 import { Pagination } from "@/components/Pagination";
 import { candidatesText } from "@/lib/countText";
 import {
@@ -23,7 +24,7 @@ import { useCandidateList, type ListData } from "../../useCandidateList";
 import { useScreenLayout } from "@/lib/useScreenLayout";
 import { CandidateRows } from "./CandidateRows";
 import { CountRow, ListHeader } from "./ListHeader";
-import { EmptyList, ListLoadError, ListRoleNotFound, ListSkeleton, NoMatches } from "./ListStates";
+import { EmptyList, ListLoadError, ListSkeleton, NoMatches } from "./ListStates";
 import rowStyles from "./CandidateRows.module.css";
 import styles from "./CandidateList.module.css";
 
@@ -95,7 +96,7 @@ export function CandidateListPage({ roleId }: { roleId: string }) {
       </p>
       {list.view.kind === "loading" && <ListSkeleton layout={layout} />}
       {list.view.kind === "error" && <ListLoadError onRetry={list.retry} />}
-      {list.view.kind === "notFound" && <ListRoleNotFound />}
+      {list.view.kind === "notFound" && <RoleNotFound />}
       {loadedData && (
         <LoadedList
           data={loadedData}

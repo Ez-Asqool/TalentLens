@@ -87,6 +87,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-84 | The hardened marker removal keeps the prompt label `eval-v2` (byte-identical for a normal CV) | Maybe (fold into D-60) |
 | D-85 | One Copied feedback duration, 2400 ms, for every Copy link button | No |
 | D-86 | A shared custom Select replaces the native select | No |
+| D-87 | One state block with three levels; Secondary when the action is already next to it | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -798,6 +799,14 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: keep the native select (its open list cannot be styled to the design); a headless library (a new dependency for four fields); an anchored panel inside the page (cut off by the filter container).
 - Why: The design asks for the same look, icons, and states on every browser, and the existing labels must show inside the options.
 - Trade-off: More code to own than a native select, and the panel's position is computed in script.
+
+## D-87: One state block with three levels; Secondary when the action is already next to it
+- Day: Day 22 cleanup, batch B1 (design commit 603cb79, recorded 2026-12-13)
+- Status: Decided (owner decision, from the design's "State blocks" rules)
+- Decision: Every Not found, load error, empty, and no-results state of a recruiter page is one shared component, `frontend/src/components/StateBlock.tsx`, with a `level` of page, area, or section. Page: the block replaces the page; h1 in the page-title style (orange, `--tl-font-title`, 30 px at every width, UI-B10); Primary button. Area: the page header stays; h2, ink, Fira Sans, 30 px; Primary button. Section: the block sits inside a section with other content (Version details candidates); h3 at `--tl-state-title-section` (20 px), smaller than the section title; Secondary button. Exception: when the same action is already visible next to the block, its button is Secondary (the candidate list's "No candidates match": Clear filters is in the filter row). The icon is always in a 48 px rounded-square tile: map-pin-off orange for Page not found only, search-x orange for a role, candidate, version, or evaluation not found, triangle-alert red for errors, inbox grey for empty, search-x grey for no results. Every retry button says "Try again", never "Retry", in the blocks and in the inline rows alike. The values come from the `--tl-state-*` tokens and are the same on phone; only the button goes full width. The per-screen copies (`ListStateCard`, `RolePageStates`' block, `DetailsStateCard`, the evaluation page's card, `HistoryStateCard`) and three extra copies of Role not found are removed. Kept outside it, as the design says: the public page's Closed card, the Roles dashboard's first-run empty state, and inline rows inside a section. Live-region roles are unchanged (`role="alert"` on error blocks) until the Narrator pass.
+- Alternatives: keep a local card per screen (five copies that had drifted: circle and square tiles, 22 and 24 px glyphs, grey and orange Not found, Primary and Secondary for the same action); one level for every block (a block inside Version details' candidates section would be larger than the section's own title); always Primary (two filled buttons for one action on the candidate list).
+- Why: The same situation should look and read the same on every screen, and a reviewer can see the rule in one place. A second filled button for an action that is already on screen competes with it.
+- Trade-off: Edit role's load error, which no design board shows, stays an area block under its hidden h1 "Edit role", so it looks unlike the role page's page-level error. The section h3's 28 px line height has no token and uses `--tl-body-lg-lh`. The comparison dialog's blocks use the area style without the card (`isFrameless`, `headingLevel` 3), which is close to, but not exactly, the dialog board (24 px glyph and 42ch there; 22 px and 44ch here).
 
 ---
 

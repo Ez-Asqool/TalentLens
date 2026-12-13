@@ -1,26 +1,58 @@
+/* The design's state block ("State blocks", TalentLens Design System.dc.html, D-87): a white card
+   with a rounded-square icon tile, one heading, one sentence, and one way forward. The same values
+   at every width; only the button goes full width on phone (the shared Button does that). */
 .block {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--tl-space-1_5);
-  padding: var(--tl-space-8) var(--tl-space-4);
+  width: 100%;
   text-align: center;
   background: var(--tl-surface);
-  border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-md);
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
+  box-shadow: var(--tl-shadow-card);
 }
 
-.iconBox {
+/* Page and area: at most --tl-state-width, centred. */
+.page,
+.area {
+  max-width: var(--tl-state-width);
+  margin: 0 auto;
+  padding: var(--tl-state-pad);
+}
+
+/* Section: the full width of its section. */
+.section {
+  padding: var(--tl-state-pad-section);
+}
+
+/* Inside a dialog that pads the block itself (the comparison). */
+.frameless {
+  max-width: none;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.tile {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--tl-radius-md);
+  width: var(--tl-state-tile);
+  height: var(--tl-state-tile);
+  border-radius: var(--tl-radius-xl);
+}
+
+.tile svg {
+  width: var(--tl-state-icon);
+  height: var(--tl-state-icon);
 }
 
 .accent {
-  background: var(--tl-surface-alt);
+  background: var(--tl-accent-tint);
   color: var(--tl-accent);
 }
 
@@ -31,46 +63,47 @@
 
 .muted {
   background: var(--tl-surface-alt);
-  color: var(--tl-text-secondary);
-}
-
-.plain {
-  background: transparent;
-  border-color: transparent;
-}
-
-.rule {
-  width: 28px;
-  height: 1px;
-  margin: var(--tl-space-0_5) 0;
-  background: var(--tl-brass);
+  color: var(--tl-ink-muted);
 }
 
 .title {
-  font-family: var(--tl-font-serif);
-  font-size: var(--tl-h2-size);
-  line-height: var(--tl-h2-lh);
-  font-weight: var(--tl-h2-weight);
-  letter-spacing: var(--tl-h2-track);
-}
-
-/* The page's one h1 (the Not found pages, Something went wrong):the page-title style (UI-B10, D-73) at the state size of
-   System Pages.dc.html and the other state h1s, 30 px at every width (its 26 px phone size is not a token). */
-.pageTitle {
-  font-family: var(--tl-font-title);
-  font-size: var(--tl-title-size-sm);
-  line-height: var(--tl-title-lh-sm);
+  margin: var(--tl-space-1) 0 0;
   font-weight: 600;
-  letter-spacing: var(--tl-h2-track);
-  color: var(--tl-accent);
   overflow-wrap: break-word;
   text-wrap: balance;
 }
 
+/* The page's one h1, in the page-title style (UI-B10, D-73): 30 px at every width. */
+.page .title {
+  font-family: var(--tl-font-title);
+  font-size: var(--tl-title-size-sm);
+  line-height: var(--tl-title-lh-sm);
+  letter-spacing: var(--tl-h2-track);
+  color: var(--tl-accent);
+}
+
+.area .title {
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-h2-size);
+  line-height: var(--tl-h2-lh);
+  color: var(--tl-ink);
+}
+
+/* Smaller than the section's own title. The design's 28 px line height is --tl-body-lg-lh. */
+.section .title {
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-state-title-section);
+  line-height: var(--tl-body-lg-lh);
+  color: var(--tl-ink);
+}
+
 .description {
-  max-width: 44ch;
-  color: var(--tl-text-secondary);
-  text-wrap: pretty;
+  margin: 0;
+  max-width: var(--tl-state-measure);
+  font-size: var(--tl-body-size);
+  line-height: var(--tl-body-lh);
+  color: var(--tl-ink-muted);
+  text-wrap: balance;
 }
 
 .actions {
@@ -81,11 +114,12 @@
   margin-top: var(--tl-space-1);
 }
 
-@media (max-width: 599px) {
-  .block {
-    padding: var(--tl-space-5) var(--tl-space-2);
-  }
+/* The design's state buttons are 14 px; the shared Button's label is 15 px. */
+.block .actions :is(a, button) {
+  font-size: var(--tl-state-btn-size);
+}
 
+@media (max-width: 599px) {
   .actions {
     align-self: stretch;
   }

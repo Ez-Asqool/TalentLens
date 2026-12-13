@@ -218,7 +218,7 @@ function StartError({ failure, onRetry }: { failure: StartFailure; onRetry: () =
           : UNEXPECTED_ERROR_MESSAGE}
       </span>
       <button type="button" onClick={onRetry} className={styles.retryLink}>
-        Retry
+        Try again
       </button>
     </div>
   );

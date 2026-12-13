@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import buttonStyles from "@/components/Button.module.css";
+import stateStyles from "@/components/StateBlock.module.css";
 import { ToastStackProvider } from "@/components/ToastStack";
 import { ApiError } from "@/lib/api/errors";
 import {
@@ -85,6 +87,13 @@ async function flushWithFakeTimers() {
 // The filter container is closed when the page opens (S4-B32).
 function openFilters() {
   fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+}
+
+// The shared state block around a heading (D-87).
+function stateBlockOf(heading: HTMLElement): HTMLElement {
+  const block = heading.closest("section");
+  if (block === null) throw new Error("The heading is not inside a state block");
+  return block;
 }
 
 // Exactly one h1 in the state, with this name (UI-B10, UI-AC11).
@@ -186,13 +195,13 @@ describe("CandidateListPage states", () => {
     expect(navigation.router.push).toHaveBeenCalledWith(`${LIST_PATH}?sort=score_desc`, { scroll: false });
   });
 
-  it("shows the error state and loads again on Retry", async () => {
+  it("shows the error state and loads again on Try again", async () => {
     api.listCandidates.mockRejectedValueOnce(new ApiError("network"));
     renderList();
 
     expect(await screen.findByRole("heading", { name: "Candidates couldn’t be loaded" })).toBeTruthy();
     api.listCandidates.mockResolvedValue(candidatePage([candidateRow()]));
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("link", { name: "Mei Tanaka" })).toBeTruthy();
   });
 
@@ -203,6 +212,50 @@ describe("CandidateListPage states", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "Role not found" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Back to roles" }).getAttribute("href")).toBe("/roles");
+  });
+
+  it.each([
+    ["the error", () => api.listCandidates.mockRejectedValueOnce(new ApiError("network")), "Candidates couldn’t be loaded", "Try again", "button"],
+    ["the empty state", () => api.listCandidates.mockResolvedValue(candidatePage([])), "No candidates yet", "Copy link", "button"],
+    [
+      "the applications-off empty state",
+      () => {
+        api.getRoleContext.mockResolvedValue(roleContext({ acceptingApplications: false }));
+        api.listCandidates.mockResolvedValue(candidatePage([]));
+      },
+      "No candidates yet",
+      "Go to role page",
+      "link",
+    ],
+  ] as const)("draws %s as an area-level block: h2 and a Primary button (D-87)", async (_, arrange, title, action, role) => {
+    arrange();
+    renderList();
+
+    const heading = await screen.findByRole("heading", { level: 2, name: title });
+    const block = within(stateBlockOf(heading));
+    expect(stateBlockOf(heading).classList.contains(stateStyles.area)).toBe(true);
+    expect(block.getByRole(role, { name: action }).classList.contains(buttonStyles.primary)).toBe(true);
+  });
+
+  it("gives No candidates match a Secondary Clear filters, because the filter row already shows it (D-87)", async () => {
+    api.listCandidates.mockResolvedValue(candidatePage([], { totalCount: 12, matchingCount: 0 }));
+    renderList("fit=strong");
+
+    const heading = await screen.findByRole("heading", { level: 2, name: "No candidates match" });
+    expect(stateBlockOf(heading).classList.contains(stateStyles.area)).toBe(true);
+    const clear = within(stateBlockOf(heading)).getByRole("button", { name: "Clear filters" });
+    expect(clear.classList.contains(buttonStyles.secondary)).toBe(true);
+    expect(clear.classList.contains(buttonStyles.primary)).toBe(false);
+  });
+
+  it("draws Role not found as the page-level block with a Primary Back to roles (D-87)", async () => {
+    api.getRoleContext.mockRejectedValue(new ApiError("not_found"));
+    api.listCandidates.mockRejectedValue(new ApiError("not_found"));
+    renderList();
+
+    const heading = await screen.findByRole("heading", { level: 1, name: "Role not found" });
+    expect(stateBlockOf(heading).classList.contains(stateStyles.page)).toBe(true);
+    expect(screen.getByRole("link", { name: "Back to roles" }).classList.contains(buttonStyles.primary)).toBe(true);
   });
 
   it("shows cards and a Filters toggle on mobile (390)", async () => {
@@ -460,7 +513,7 @@ describe("automatic and manual refresh (S4-B6, S4-B19, S4-E13, S4-AC3, S4-AC4)",
     expect(screen.getByRole("alert").textContent).toContain("Could not refresh. The list may be out of date.");
     expect(screen.getByText("Jonah Whitfield")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await flushWithFakeTimers();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(within(screen.getByRole("table")).getByText("Failed")).toBeTruthy();

@@ -2,7 +2,6 @@
 
 import { Columns2, RefreshCw, Sparkles, TriangleAlert, UserX } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Button } from "@/components/Button";
 import { Dialog } from "@/components/Dialog";
 import { Skeleton } from "@/components/Skeleton";
 import { StateBlock } from "@/components/StateBlock";
@@ -262,23 +261,25 @@ function SkeletonCard() {
   );
 }
 
-// "Network error while loading the comparison": a message and Retry; the selection is kept (S7-E5).
+// The dialog's states are not one of the design's three levels: frameless area-style blocks under
+// the dialog's h2, so their titles are h3 (Comparison Dialog.dc.html, D-87).
+
+// "Network error while loading the comparison": a message and Try again; the selection is kept
+// (S7-E5). Secondary, as the design draws it.
 function ComparisonError({ onRetry }: { onRetry: () => void }) {
   return (
     <div className={styles.stateArea}>
       <StateBlock
+        level="area"
+        headingLevel={3}
         icon={TriangleAlert}
         tone="error"
         title="Comparison couldn’t be loaded"
         description="The connection was interrupted before the comparison arrived. Nothing has been lost."
         isAlert
-        isSectionHeading
-        isPlain
-      >
-        <Button variant="secondary" icon={RefreshCw} onClick={onRetry} hasTabletTouchTarget>
-          Retry
-        </Button>
-      </StateBlock>
+        isFrameless
+        action={{ label: "Try again", icon: RefreshCw, variant: "secondary", onClick: onRetry }}
+      />
     </div>
   );
 }
@@ -287,11 +288,15 @@ function ComparisonError({ onRetry }: { onRetry: () => void }) {
 function TooFewLeft({ onClose }: { onClose: () => void }) {
   return (
     <div role="status" className={styles.stateArea}>
-      <StateBlock icon={Columns2} tone="muted" title={TOO_FEW_LEFT_MESSAGE} isSectionHeading isPlain>
-        <Button variant="primary" onClick={onClose} hasTabletTouchTarget>
-          Close
-        </Button>
-      </StateBlock>
+      <StateBlock
+        level="area"
+        headingLevel={3}
+        icon={Columns2}
+        tone="muted"
+        title={TOO_FEW_LEFT_MESSAGE}
+        isFrameless
+        action={{ label: "Close", onClick: onClose }}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { CircleAlert } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import { CandidateNotFound } from "@/components/NotFoundStates";
 import { useShellRefresh } from "@/components/ShellContext";
 import { Tabs } from "@/components/Tabs";
 import { useShowToast } from "@/components/ToastStack";
@@ -19,7 +20,7 @@ import { CandidateTab } from "./CandidateTab";
 import { CvViewer } from "./CvViewer";
 import { DeleteCandidateDialog } from "./DeleteCandidateDialog";
 import { DetailsHeader } from "./DetailsHeader";
-import { CandidateLoadError, DetailsNotFound, DetailsSkeleton } from "./DetailsStates";
+import { CandidateLoadError, DetailsSkeleton } from "./DetailsStates";
 import { MobileFileCard } from "./MobileFileCard";
 import styles from "./CandidateDetails.module.css";
 
@@ -69,7 +70,7 @@ export function CandidateDetailsPage({ roleId, candidateId, renderEvaluation, re
     <div className={styles.page}>
       {state.kind === "loading" && <DetailsSkeleton />}
       {state.kind === "error" && <CandidateLoadError onRetry={retry} />}
-      {state.kind === "notFound" && <DetailsNotFound listHref={listHref} />}
+      {state.kind === "notFound" && <CandidateNotFound listHref={listHref} />}
       {state.kind === "loaded" && (
         <LoadedCandidate
           candidate={state.data}
@@ -237,7 +238,7 @@ function CvActionError({ failure, onRetry }: { failure: CvActionFailure; onRetry
       </span>
       <span className={styles.actionErrorText}>{CV_ACTION_ERRORS[failure]}</span>
       <button type="button" onClick={onRetry} className={styles.retryLink}>
-        Retry
+        Try again
       </button>
     </div>
   );

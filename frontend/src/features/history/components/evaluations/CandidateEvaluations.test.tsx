@@ -78,13 +78,13 @@ describe("CandidateEvaluations (S6-B11)", () => {
     expect(region().queryByText(/evaluations?$/)).toBeNull();
   });
 
-  it("shows the section error with Retry, inside the section only (design frame S5)", async () => {
+  it("shows the section error with Try again, inside the section only (design frame S5)", async () => {
     api.listCandidateEvaluations.mockRejectedValueOnce(new ApiError("network")).mockResolvedValue(five);
     render(section());
 
     const alert = await region().findByRole("alert");
     expect(alert.textContent).toContain("Evaluations couldn’t be loaded.");
-    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     expect(await region().findByText("5 evaluations")).toBeTruthy();
   });
 

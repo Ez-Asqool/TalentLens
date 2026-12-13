@@ -155,7 +155,7 @@ function PdfFrame({ fileName, viewerLink, isLoading, onLoaded, onReload }: PdfFr
           The CV couldn’t be loaded right now.
         </p>
         <Button variant="secondary" icon={RefreshCw} onClick={onReload} isSmall hasTabletTouchTarget>
-          Retry
+          Try again
         </Button>
       </div>
     );

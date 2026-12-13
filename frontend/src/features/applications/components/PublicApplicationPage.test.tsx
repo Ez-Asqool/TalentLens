@@ -162,7 +162,7 @@ describe("Page and role", () => {
     expect(screen.queryByRole("form")).toBeNull();
   });
 
-  it("shows the role information error with Retry and the form locked, and loads again (S3-B13, S3-AC29)", async () => {
+  it("shows the role information error with Try again and the form locked, and loads again (S3-B13, S3-AC29)", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     render(<PublicApplicationPage token={TOKEN} />);
 
@@ -184,7 +184,7 @@ describe("Page and role", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     fetchMock.mockResolvedValueOnce(jsonResponse(200, ROLE));
-    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
 
     await screen.findByRole("heading", { level: 1, name: ROLE.title });
     expect(screen.getByText("All fields are required.")).toBeTruthy();
@@ -492,7 +492,7 @@ describe("Submitting", () => {
     expect(Array.from(second.entries())).toEqual(Array.from(first.entries()));
   });
 
-  it("gives each notice its icon: a clock for the rate limit, an alert and Retry icon otherwise", async () => {
+  it("gives each notice its icon: a clock for the rate limit, an alert and Try again icon otherwise", async () => {
     await renderOpenRole();
     fillValidForm();
     fetchMock.mockResolvedValueOnce(errorResponse(429, "rate_limited"));
@@ -656,14 +656,14 @@ describe("Page frame and states", () => {
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 
-  it("role information error: one h1, the copy, Retry as a button, and no links", async () => {
+  it("role information error: one h1, the copy, Try again as a button, and no links", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     render(<PublicApplicationPage token={TOKEN} />);
 
     const alert = await screen.findByRole("alert");
     expectOneH1("Role information couldn’t be loaded");
     expect(within(alert).getByText("The connection was interrupted before the role arrived. Nothing has been lost.")).toBeTruthy();
-    expect(within(alert).getByRole("button", { name: "Retry" }).tagName).toBe("BUTTON");
+    expect(within(alert).getByRole("button", { name: "Try again" }).tagName).toBe("BUTTON");
     expectStaticLockup();
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });

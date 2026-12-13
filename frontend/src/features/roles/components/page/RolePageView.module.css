@@ -577,58 +577,6 @@
   gap: var(--tl-space-1_75);
 }
 
-.stateBlock {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--tl-space-1_5);
-  padding: var(--tl-space-8) var(--tl-space-4);
-  text-align: center;
-  background: var(--tl-surface);
-  border: 1px solid var(--tl-card-edge);
-  border-radius: var(--tl-radius-card);
-  box-shadow: var(--tl-shadow-card);
-}
-
-.stateTile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--tl-space-6);
-  height: var(--tl-space-6);
-  border-radius: var(--tl-radius-xl);
-}
-
-.stateError {
-  background: var(--tl-error-tint);
-  color: var(--tl-error);
-}
-
-/* The block's title is the state's one h1 (UI-B10): the title font in the accent colour, at the
-   h2 size of the design. */
-.stateTitle {
-  margin: var(--tl-space-1) 0 0;
-  font-family: var(--tl-font-title);
-  font-size: var(--tl-h2-size);
-  line-height: var(--tl-h2-lh);
-  font-weight: 600;
-  color: var(--tl-accent);
-  overflow-wrap: break-word;
-}
-
-.stateDescription {
-  margin: 0;
-  max-width: 44ch;
-  font-size: var(--tl-body-size);
-  line-height: var(--tl-body-lh);
-  color: var(--tl-ink-muted);
-  text-wrap: pretty;
-}
-
-.stateAction {
-  margin-top: var(--tl-space-1);
-}
-
 /* ── Tablet: one column, the link card first ── */
 @media (max-width: 959px) {
   .page {
@@ -687,18 +635,5 @@
 
   .linkActions > * {
     flex: 0 0 auto;
-  }
-
-  .stateBlock {
-    padding: var(--tl-space-5) var(--tl-gutter-sm);
-  }
-
-  .stateTitle {
-    font-size: var(--tl-h3-size);
-    line-height: var(--tl-h3-lh);
-  }
-
-  .stateAction {
-    align-self: stretch;
   }
 }

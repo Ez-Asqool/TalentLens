@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback } from "react";
+import { RoleNotFound } from "@/components/NotFoundStates";
 import { LoadingTitle } from "@/components/PageHeader";
 import { useLoader } from "@/lib/useLoader";
 import { getRole } from "../../api";
-import { RoleLoadError, RoleNotFound, RolePageSkeleton } from "../page/RoleStates";
+import { RoleLoadError, RolePageSkeleton } from "../page/RoleStates";
 import pageStyles from "../page/RolePage.module.css";
 import { RoleForm } from "./RoleForm";
 
