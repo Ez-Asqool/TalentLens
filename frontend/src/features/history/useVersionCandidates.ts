@@ -11,6 +11,7 @@ import {
   type FilterErrors,
   type ListQuery,
 } from "@/lib/listQuery";
+import type { LoadState } from "@/lib/useLoader";
 import { listVersionCandidates } from "./api";
 import type { VersionCandidatePage } from "./types";
 
@@ -22,11 +23,9 @@ export type VersionCandidatesData = {
   search: string;
 };
 
-export type VersionCandidatesView =
-  | { kind: "loading" }
-  | { kind: "error" }
-  | { kind: "notFound" }
-  | { kind: "loaded"; data: VersionCandidatesData };
+// The shared load states of a screen (lib/useLoader); this list keeps its own loader because of
+// its address and its page correction.
+export type VersionCandidatesView = LoadState<VersionCandidatesData>;
 
 type VersionCandidates = {
   view: VersionCandidatesView;

@@ -3,8 +3,8 @@ import { ChevronRight, Link as LinkIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import { roleMonogram } from "@/components/ShellSidebar";
 import { formatDate } from "@/lib/dates";
-import { applicationsFillRatio, ROLE_STATUS_WORDS } from "../roleStatus";
-import type { RoleStatus, RoleSummary } from "../types";
+import { applicationsBarTone, applicationsFillRatio, ROLE_STATUS_WORDS, type ApplicationsBarTone } from "../roleStatus";
+import type { RoleSummary } from "../types";
 import { RoleStatusLabel } from "./RoleStatusLabel";
 import styles from "./RoleRow.module.css";
 
@@ -19,11 +19,11 @@ type RoleRowProps = {
 const ROW_ENTER_STEP = 3;
 const BAR_ENTER_STEP = 7;
 
-function getFillClass(status: RoleStatus, applicationsLeft: number | null): string {
-  if (status === "disabled") return styles.fillMuted;
-  if (status === "full" || applicationsLeft !== null) return styles.fillBrass;
-  return styles.fillAccent;
-}
+const FILL_CLASSES: Record<ApplicationsBarTone, string> = {
+  muted: styles.fillMuted,
+  brass: styles.fillBrass,
+  accent: styles.fillAccent,
+};
 
 // The title link covers the whole row, so it carries the row's complete accessible name.
 function describeRole(role: RoleSummary, createdDate: string): string {
@@ -73,7 +73,7 @@ export function RoleRow({ role, index, onCopyLink }: RoleRowProps) {
           </span>
           <span aria-hidden="true" className={styles.track}>
             <span
-              className={`tl-grow-x ${styles.fill} ${getFillClass(status, applicationsLeft)}`}
+              className={`tl-grow-x ${styles.fill} ${FILL_CLASSES[applicationsBarTone(status, applicationsLeft)]}`}
               style={
                 {
                   "--fill-ratio": applicationsFillRatio(role.candidateCount, role.maxApplications),

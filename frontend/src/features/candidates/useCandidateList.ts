@@ -13,6 +13,7 @@ import {
   type FilterErrors,
   type ListQuery,
 } from "@/lib/listQuery";
+import type { LoadState } from "@/lib/useLoader";
 import type { CandidatePage, RoleContext } from "./types";
 
 export type ListData = {
@@ -25,11 +26,9 @@ export type ListData = {
   search: string;
 };
 
-export type ListView =
-  | { kind: "loading" }
-  | { kind: "notFound" }
-  | { kind: "error" }
-  | { kind: "loaded"; data: ListData };
+// The shared load states of a screen (lib/useLoader); this list keeps its own loader because of
+// its refresh, its address, and its page correction.
+export type ListView = LoadState<ListData>;
 
 type CandidateList = {
   view: ListView;

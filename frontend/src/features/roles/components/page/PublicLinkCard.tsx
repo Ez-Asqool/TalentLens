@@ -4,9 +4,15 @@ import { Check, Copy, Inbox, Link as LinkIcon, RefreshCw } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Button } from "@/components/Button";
 import { Switch } from "@/components/Switch";
-import { COPIED_FEEDBACK_MILLISECONDS, ROLE_NEARLY_FULL_REMAINING } from "@/lib/constants";
+import { COPIED_FEEDBACK_MILLISECONDS } from "@/lib/constants";
 import { publicLinkFor } from "@/lib/publicLink";
-import { applicationsFillRatio, isAtMaximum } from "../../roleStatus";
+import {
+  applicationsBarTone,
+  applicationsFillRatio,
+  isAtMaximum,
+  nearlyFullApplicationsLeft,
+  type ApplicationsBarTone,
+} from "../../roleStatus";
 import type { RoleDetail } from "../../types";
 import { RoleStatusLabel } from "../RoleStatusLabel";
 import styles from "./RolePageView.module.css";
@@ -37,12 +43,17 @@ function switchExplanation(role: RoleDetail): string {
     : "Turn off to stop new applications. The link stays the same.";
 }
 
-// The bar is brass when the role is full or near it (the dashboard's "N left" rule), neutral when
-// applications are off, accent otherwise.
-function barTone(role: RoleDetail): string {
-  if (role.status === "disabled") return styles.barMuted;
-  const left = role.maxApplications - role.candidateCount;
-  return left <= ROLE_NEARLY_FULL_REMAINING ? styles.barBrass : styles.barAccent;
+const BAR_CLASSES: Record<ApplicationsBarTone, string> = {
+  muted: styles.barMuted,
+  brass: styles.barBrass,
+  accent: styles.barAccent,
+};
+
+// The dashboard's bar rule (roleStatus.ts), with "N left" worked out here, because the role's
+// answer does not carry it.
+function barClass(role: RoleDetail): string {
+  const applicationsLeft = nearlyFullApplicationsLeft(role.status, role.candidateCount, role.maxApplications);
+  return BAR_CLASSES[applicationsBarTone(role.status, applicationsLeft)];
 }
 
 type PublicLinkCardProps = {
@@ -141,7 +152,7 @@ export function ApplicationsCard({ role, className, isSwitchBusy, onToggle }: Ap
         </p>
         <span aria-hidden="true" className={styles.track}>
           <span
-            className={`tl-grow-x ${styles.fill} ${barTone(role)}`}
+            className={`tl-grow-x ${styles.fill} ${barClass(role)}`}
             style={{ "--fill-ratio": applicationsFillRatio(role.candidateCount, role.maxApplications) } as CSSProperties}
           />
         </span>
