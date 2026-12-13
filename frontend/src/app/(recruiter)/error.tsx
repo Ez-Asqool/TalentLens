@@ -12,7 +12,7 @@ export default function RecruiterErrorPage({ retry }: RecruiterErrorPageProps) {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <UnexpectedErrorState onRetry={retry} />
+        <UnexpectedErrorState onRetry={retry} hasRolesLink />
       </div>
     </div>
   );

@@ -88,6 +88,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-85 | One Copied feedback duration, 2400 ms, for every Copy link button | No |
 | D-86 | A shared custom Select replaces the native select | No |
 | D-87 | One state block with three levels; Secondary when the action is already next to it | No |
+| D-88 | The error pages outside the shell offer only Try again; the global error page draws its own block | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -807,6 +808,16 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: keep a local card per screen (five copies that had drifted: circle and square tiles, 22 and 24 px glyphs, grey and orange Not found, Primary and Secondary for the same action); one level for every block (a block inside Version details' candidates section would be larger than the section's own title); always Primary (two filled buttons for one action on the candidate list).
 - Why: The same situation should look and read the same on every screen, and a reviewer can see the rule in one place. A second filled button for an action that is already on screen competes with it.
 - Trade-off: Edit role's load error, which no design board shows, stays an area block under its hidden h1 "Edit role", so it looks unlike the role page's page-level error. The section h3's 28 px line height has no token and uses `--tl-body-lg-lh`. The comparison dialog's blocks use the area style without the card (`isFrameless`, `headingLevel` 3), which is close to, but not exactly, the dialog board (24 px glyph and 42ch there; 22 px and 44ch here).
+
+---
+
+## D-88: The error pages outside the shell offer only Try again; the global error page draws its own block
+- Day: Day 22, batch E (before deployment), 2026-12-13
+- Status: Decided (owner decision of 2026-11-12, recorded with the build)
+- Decision: "Something went wrong" (NFR-26) has three error files. `app/(recruiter)/error.tsx`, inside the shell, keeps Try again and the Go to Roles text link. `app/error.tsx`, outside the shell (Log in, Sign up, the public page), shows Try again only. `app/global-error.tsx`, the last resort when the root layout itself fails, renders its own `html` and `body` with the same page-level block, Try again only, drawn from its own styles (`app/GlobalErrorState.tsx`) with the token values copied as literals, because the layout's token file, fonts, and CSS modules are not loaded then; its fonts fall back to the system fonts of `--tl-font-sans`. Try again calls Next.js `retry` on every error page (it asks the server again, then renders again), not `reset` (renders again only).
+- Alternatives: Go to Roles on every error page, as `System Pages.dc.html` draws it with and without the shell; Next.js's own global error page; `reset` on the global error page.
+- Why: Outside the shell the session or the shell may be what failed, and a candidate on a failing `/apply/…` page who chose Go to Roles would land on Log in. When the root layout fails, nothing it loads can be relied on, so the page brings everything it needs. `reset` alone renders the same failing server answer again.
+- Trade-off: The root and global error pages differ from the design board, which shows Go to Roles there too. The global page's literal values must be updated by hand if a token changes (its test checks that it uses no CSS variable and that every class it uses is styled). It shows the system font, not Fira Sans and Bricolage Grotesque.
 
 ---
 

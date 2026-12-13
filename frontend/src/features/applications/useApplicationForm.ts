@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { usePoliteAnnouncement } from "@/lib/usePoliteAnnouncement";
 import { submitApplication } from "./api";
 import { checkChosenFiles } from "./fileChecks";
@@ -56,6 +56,9 @@ export function useApplicationForm(token: string, onOutcome: (outcome: Outcome) 
   const [serverRules, setServerRules] = useState<ServerFieldRules>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+  // One request at a time, from the first Submit until the answer (S3-E15, CR-11). `isBusy` draws
+  // the busy form, but two Submits in one render both read it as false; the ref is set at once.
+  const isSendingRef = useRef(false);
   const [banner, setBanner] = useState<Banner>(null);
   // Raised to move focus to the error summary after a Submit that found errors.
   const [summaryFocusRequest, setSummaryFocusRequest] = useState(0);
@@ -119,7 +122,7 @@ export function useApplicationForm(token: string, onOutcome: (outcome: Outcome) 
 
   // `honeypot` is the value of the hidden honeypot input: empty for every person (S3-B2).
   const submit = (honeypot: string) => {
-    if (isBusy) return;
+    if (isSendingRef.current) return;
     setIsSubmitted(true);
     setBanner(null);
     const clientErrorCount = [ruleOfName, ruleOfEmail, cvProblem, ruleOfConsent].filter(Boolean).length;
@@ -128,6 +131,7 @@ export function useApplicationForm(token: string, onOutcome: (outcome: Outcome) 
       return;
     }
     const file = cv.file;
+    isSendingRef.current = true;
     setIsBusy(true);
     submitApplication(token, {
       name,
@@ -135,8 +139,10 @@ export function useApplicationForm(token: string, onOutcome: (outcome: Outcome) 
       cv: file,
       honeypot,
     }).then(
+      // The page shows the outcome; the form is not sent again.
       () => onOutcome("success"),
       (error: unknown) => {
+        isSendingRef.current = false;
         setIsBusy(false);
         showFailure(error, file);
       },
