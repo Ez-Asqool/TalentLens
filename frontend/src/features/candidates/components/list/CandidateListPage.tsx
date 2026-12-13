@@ -25,7 +25,7 @@ import { useScreenLayout } from "@/lib/useScreenLayout";
 import { CandidateRows } from "./CandidateRows";
 import { CountRow, ListHeader } from "./ListHeader";
 import { EmptyList, ListLoadError, ListSkeleton, NoMatches } from "./ListStates";
-import rowStyles from "./CandidateRows.module.css";
+import table from "@/components/CandidateTable.module.css";
 import styles from "./CandidateList.module.css";
 
 // What a finished action announces once its page has arrived (design copy).
@@ -241,7 +241,7 @@ function LoadedList({
         {result !== null && result.totalCount === 0 && <EmptyList role={role} />}
         {hasCandidates && !hasRows && <NoMatches totalCount={result.totalCount} onClear={clearToFiltersButton} />}
         {hasRows && (
-          <div className={layout === "mobile" ? rowStyles.mobileList : rowStyles.tableCard}>
+          <div className={layout === "mobile" ? table.mobileList : table.tableCard}>
             <CandidateRows
               rows={result.candidates}
               layout={layout}

@@ -1,8 +1,9 @@
-/* Candidate rows of a version's candidate list (docs/design/Version Details.dc.html), in the same
-   look as the candidate list's own copy (features/candidates/components/list/CandidateRows.module.css,
-   Day 22 cleanup list). Desktop and tablet: one white card holding separate soft white rows (14px
-   radius, hairline border); rows are 72px on desktop and 80px from tablet down. Mobile: cards.
-   The years classes are also used by the comparison (Spec 7). */
+/* The candidate rows of the candidate list and of a version's candidate list
+   (docs/design/Candidate List.dc.html, Version Details.dc.html). Desktop and tablet: one white card
+   holding separate soft white rows (14px radius, hairline border); rows are 72px on desktop and
+   80px from tablet down. Mobile: cards. What only the candidate list has (the row-wide link, its
+   mobile card) is in features/candidates/components/list/CandidateRows.module.css; the version
+   list's checkbox and card are in VersionDetails.module.css. */
 
 .tableCard {
   padding: 0 var(--tl-space-1_5);
@@ -67,6 +68,11 @@
 .table td:last-child {
   border-right: 1px solid var(--tl-border);
   border-radius: 0 var(--tl-radius-xl) var(--tl-radius-xl) 0;
+}
+
+.table th.firstColumn,
+.table td.firstColumn {
+  padding-left: var(--tl-space-3);
 }
 
 .table th.lastColumn,
@@ -152,7 +158,7 @@
   display: inline-flex;
   align-items: center;
   min-height: calc(var(--tl-space-2) + var(--tl-space-0_5));
-  padding: 0 var(--tl-space-0_5);
+  padding: 0 var(--tl-space-0_75);
   border-radius: var(--tl-radius-xs);
   background: var(--tl-surface-alt);
   font-size: var(--tl-caption-size);

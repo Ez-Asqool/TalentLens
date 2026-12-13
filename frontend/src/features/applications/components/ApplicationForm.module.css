@@ -239,8 +239,10 @@
   color: var(--tl-ink-muted);
 }
 
-/* Choose PDF: a local pill, because the CV field moves focus to it after Remove and the shared
-   Button takes no ref (Day 22 cleanup list). */
+/* Choose PDF: a local pill, not the shared Button. The design draws it with 16px sides, a
+   surface-alt hover with no border change, and the 17px text below 960px, where the secondary
+   Button has 18px sides, a surface-hover hover with a darker border, and 15px text; and the CV
+   field moves focus to it after Remove, while the Button takes no ref (Day 22 batch B2). */
 .secondaryButton,
 .chooseButton {
   display: inline-flex;

@@ -1,7 +1,8 @@
 /* Candidate list (docs/design/Candidate List.dc.html), inside the app shell. Desktop from 960px,
    tablet from 600px, mobile below. The page fills the content area with the 40 / 24 / 20px
    gutters (UI-B11). Controls are 40px on desktop and 48px from tablet down (touch target). The
-   rows and cards are in CandidateRows.module.css, the footer in components/Pagination. */
+   rows and cards are in components/CandidateTable.module.css (shared with a version's list) and
+   CandidateRows.module.css, the footer in components/Pagination. */
 
 .page {
   display: flex;

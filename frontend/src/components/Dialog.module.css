@@ -26,8 +26,9 @@
   overflow: auto;
   padding: var(--tl-space-4);
   background: var(--tl-surface);
-  border: 1px solid var(--tl-border);
-  border-radius: var(--tl-radius-lg);
+  /* The design's dialog card (Create Role.dc.html, Role Page.dc.html): the card outline and radius. */
+  border: 1px solid var(--tl-card-edge);
+  border-radius: var(--tl-radius-card);
   box-shadow: var(--tl-shadow-3);
   animation: dialog-enter var(--tl-dur-dialog) var(--tl-ease-out) both;
 }
@@ -72,9 +73,10 @@
   cursor: not-allowed;
 }
 
+/* A dialog title: Fira Sans, not the page-title font, which is for the h1 only (UI-B10, D-73). */
 .title {
   padding-right: var(--tl-space-4);
-  font-family: var(--tl-font-serif);
+  font-family: var(--tl-font-sans);
   font-size: var(--tl-h3-size);
   line-height: var(--tl-h3-lh);
   font-weight: var(--tl-h3-weight);

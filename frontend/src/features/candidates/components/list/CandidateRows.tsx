@@ -4,6 +4,7 @@ import type { CandidateRow } from "../../types";
 import type { ScreenLayout } from "@/lib/useScreenLayout";
 import { CandidateStatusLabel } from "../CandidateStatusLabel";
 import { FitLabel } from "@/components/FitLabel";
+import table from "@/components/CandidateTable.module.css";
 import styles from "./CandidateRows.module.css";
 import { yearsText } from "@/lib/countText";
 
@@ -22,7 +23,7 @@ type CandidateRowsProps = {
 export function CandidateRows({ rows, layout, caption, detailsHref }: CandidateRowsProps) {
   if (layout === "mobile") {
     return (
-      <ul aria-label="Candidates" className={styles.cards}>
+      <ul aria-label="Candidates" className={table.cards}>
         {rows.map((row) => (
           <li key={row.id}>
             <CandidateCard row={row} href={detailsHref(row.id)} />
@@ -34,22 +35,22 @@ export function CandidateRows({ rows, layout, caption, detailsHref }: CandidateR
 
   const isDesktop = layout === "desktop";
   return (
-    <table className={styles.table}>
+    <table className={table.table}>
       <caption className="visually-hidden">{caption}</caption>
       <thead>
         <tr>
-          <th scope="col" className={styles.firstColumn}>
+          <th scope="col" className={table.firstColumn}>
             Candidate
           </th>
           {isDesktop && <th scope="col">Applied</th>}
           <th scope="col">Status</th>
-          <th scope="col" className={styles.scoreColumn}>
+          <th scope="col" className={table.scoreColumn}>
             Score
           </th>
-          <th scope="col" className={styles.fitColumn}>
+          <th scope="col" className={table.fitColumn}>
             Fit
           </th>
-          <th scope="col" className={styles.lastColumn}>
+          <th scope="col" className={table.lastColumn}>
             Experience
           </th>
         </tr>
@@ -57,27 +58,27 @@ export function CandidateRows({ rows, layout, caption, detailsHref }: CandidateR
       <tbody>
         {rows.map((row) => (
           <tr key={row.id} className={styles.row}>
-            <td className={styles.firstColumn}>
-              <span className={styles.who}>
-                <Link href={detailsHref(row.id)} className={styles.nameLink}>
+            <td className={table.firstColumn}>
+              <span className={table.who}>
+                <Link href={detailsHref(row.id)} className={`${table.nameLink} ${styles.stretchedLink}`}>
                   {row.name}
                 </Link>
                 {/* Above the link's cover, so the email can be selected and copied. */}
-                <span className={`${styles.email} ${styles.selectable}`}>{row.email}</span>
-                {!isDesktop && <span className={styles.muted}>Applied {formatDate(row.appliedAt)}</span>}
+                <span className={`${table.email} ${styles.selectable}`}>{row.email}</span>
+                {!isDesktop && <span className={table.muted}>Applied {formatDate(row.appliedAt)}</span>}
               </span>
             </td>
-            {isDesktop && <td className={styles.date}>{formatDate(row.appliedAt)}</td>}
+            {isDesktop && <td className={table.date}>{formatDate(row.appliedAt)}</td>}
             <td>
               <CandidateStatusLabel status={row.status} />
             </td>
-            <td className={styles.scoreColumn}>
+            <td className={table.scoreColumn}>
               <ScoreValue row={row} />
             </td>
-            <td className={styles.fitColumn}>
+            <td className={table.fitColumn}>
               <FitValue row={row} />
             </td>
-            <td className={styles.lastColumn}>
+            <td className={table.lastColumn}>
               <ExperienceValue row={row} isMobile={false} />
             </td>
           </tr>
@@ -91,27 +92,27 @@ function CandidateCard({ row, href }: { row: CandidateRow; href: string }) {
   return (
     <Link href={href} className={`tl-press ${styles.card}`}>
       <span className={styles.cardTop}>
-        <span className={styles.who}>
+        <span className={table.who}>
           <span className={styles.cardName}>{row.name}</span>
-          <span className={styles.email}>{row.email}</span>
-          <span className={styles.muted}>Applied {formatDate(row.appliedAt)}</span>
+          <span className={table.email}>{row.email}</span>
+          <span className={table.muted}>Applied {formatDate(row.appliedAt)}</span>
         </span>
         <CandidateStatusLabel status={row.status} />
       </span>
       {row.status === "evaluated" && (
-        <span className={styles.cardResult}>
-          <span className={styles.cardScore}>
-            <span className={styles.cardOverline}>Score</span>
+        <span className={table.cardResult}>
+          <span className={table.cardScore}>
+            <span className={table.cardOverline}>Score</span>
             <ScoreValue row={row} />
           </span>
           <FitValue row={row} />
-          <span className={styles.spacer} />
+          <span className={table.spacer} />
           <ExperienceValue row={row} isMobile />
         </span>
       )}
       {row.status === "processing" && (
-        <span className={styles.cardResult}>
-          <span className={styles.cardOverline}>Score</span>
+        <span className={table.cardResult}>
+          <span className={table.cardOverline}>Score</span>
           <ScoreValue row={row} />
         </span>
       )}
@@ -123,7 +124,7 @@ function CandidateCard({ row, href }: { row: CandidateRow; href: string }) {
 function Missing({ label }: { label: string }) {
   return (
     <>
-      <span aria-hidden="true" className={styles.muted}>
+      <span aria-hidden="true" className={table.muted}>
         —
       </span>
       <span className="visually-hidden">{label}</span>
@@ -140,7 +141,7 @@ function ScoreValue({ row }: { row: CandidateRow }) {
     );
   }
   if (row.score === null) return <Missing label="No score" />;
-  return <span className={styles.score}>{row.score}</span>;
+  return <span className={table.score}>{row.score}</span>;
 }
 
 function FitValue({ row }: { row: CandidateRow }) {
@@ -153,12 +154,12 @@ function FitValue({ row }: { row: CandidateRow }) {
 function ExperienceValue({ row, isMobile }: { row: CandidateRow; isMobile: boolean }) {
   if (row.status !== "evaluated") return <Missing label="No estimate" />;
   if (row.estimatedYears === null) {
-    return <span className={styles.notEstimated}>{isMobile ? "Years not estimated" : "Not estimated"}</span>;
+    return <span className={table.notEstimated}>{isMobile ? "Years not estimated" : "Not estimated"}</span>;
   }
   return (
-    <span className={styles.years}>
-      <span className={styles.yearsValue}>{yearsText(row.estimatedYears)}</span>
-      <span className={styles.aiTag}>AI estimate</span>
+    <span className={table.years}>
+      <span className={table.yearsValue}>{yearsText(row.estimatedYears)}</span>
+      <span className={table.aiTag}>AI estimate</span>
     </span>
   );
 }
