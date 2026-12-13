@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import insert, select
+from sqlalchemy import func, insert, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -570,7 +570,9 @@ async def test_a_file_that_cannot_be_removed_is_left_for_the_cleaner(
                 await connection.execute(
                     select(FileCleanup.path).where(
                         FileCleanup.path == path,
-                        FileCleanup.delete_after <= datetime.now(UTC),
+                        # The database clock, as the cleaner uses: the PC clock
+                        # can differ from it by seconds.
+                        FileCleanup.delete_after <= func.now(),
                     )
                 )
             )
