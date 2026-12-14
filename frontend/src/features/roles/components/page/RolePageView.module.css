@@ -20,8 +20,11 @@
   align-items: start;
 }
 
+/* Stretched to the row, whose height the Public link card decides: the collapsed text region
+   adds no height (D-89). */
 .areaDescription {
   grid-area: desc;
+  align-self: stretch;
 }
 
 .areaCriteria {
@@ -180,6 +183,27 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
   text-wrap: pretty;
+}
+
+/* Collapsed (UI-B14, D-89). Side by side, `contain: size` makes the region add no height to the
+   card, so the row follows the Public link card; the region then fills what is left of the
+   stretched card and clips the rest. Clipped, not hidden: a screen reader reads all of it. */
+.descriptionClamp {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  contain: size;
+}
+
+/* A soft fade over the last visible line when text is cut off (the sidebar's mask pattern). */
+.descriptionClamp[data-clipped] {
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - var(--tl-body-lh)), transparent 100%);
+}
+
+/* The text-style button lines up with the text; its padding stays as the hover pill. */
+.descriptionToggle {
+  display: flex;
+  margin-left: calc(-1 * var(--tl-button-pad-x));
 }
 
 /* ── Criteria ───────────────────────────────── */
@@ -592,6 +616,14 @@
       "desc"
       "crit";
   }
+
+  /* Stacked, no card sits beside it: a fixed number of lines (ROLE_DESCRIPTION_STACKED_LINES,
+     set on the element as --description-lines). */
+  .descriptionClamp {
+    flex: none;
+    max-height: calc(var(--description-lines) * var(--tl-body-lh));
+    contain: none;
+  }
 }
 
 /* ── Phone ──────────────────────────────────── */
@@ -635,5 +667,10 @@
 
   .linkActions > * {
     flex: 0 0 auto;
+  }
+
+  /* The shared button is full width on phone; Show more keeps its size and the 48px height. */
+  .descriptionToggle > button {
+    width: auto;
   }
 }

@@ -1,14 +1,18 @@
+"use client";
+
 import Link from "next/link";
 import { Briefcase, EyeOff, FileText, Globe, RotateCcwClock, ListChecks, Pencil, Trash2, Users, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
 import { SkillChip, type SkillKind } from "@/components/SkillChip";
+import { ROLE_DESCRIPTION_STACKED_LINES } from "@/lib/constants";
 import { yearsText } from "@/lib/countText";
 import { formatDate } from "@/lib/dates";
 import type { CustomCriterion, RoleDetail } from "../../types";
 import { RoleStatusLabel } from "../RoleStatusLabel";
 import styles from "./RolePageView.module.css";
+import { useIsClipped } from "./useIsClipped";
 
 function countWord(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
@@ -92,10 +96,18 @@ function VisibilityBadge({ icon: Icon, word, phrase }: { icon: LucideIcon; word:
 }
 
 const DESCRIPTION_HEADING_ID = "role-description-heading";
+const DESCRIPTION_TEXT_ID = "role-description-text";
 const CRITERIA_HEADING_ID = "role-criteria-heading";
 
-// The description is public (S2-B13).
+// The description is public (S2-B13). Collapsed, the card is as tall as the Public link card
+// beside it, or ROLE_DESCRIPTION_STACKED_LINES lines when the cards are stacked; "Show more"
+// appears only when the text is cut off (UI-B14, D-89). The text is clipped, never hidden, so a
+// screen reader reads all of it.
 export function DescriptionCard({ description, className }: { description: string; className: string }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const { regionRef, isClipped } = useIsClipped<HTMLDivElement>(description, !isExpanded);
+  const clampClass = isExpanded ? "" : styles.descriptionClamp;
+
   return (
     <section aria-labelledby={DESCRIPTION_HEADING_ID} className={`${styles.card} ${className}`}>
       <CardHeading
@@ -105,8 +117,29 @@ export function DescriptionCard({ description, className }: { description: strin
         title="Description"
         badge={<VisibilityBadge icon={Globe} word="Public" phrase="Shown on the application page" />}
       />
-      {/* Plain text, never HTML (S6-AC19); line breaks as typed. */}
-      <p className={styles.description}>{description}</p>
+      <div
+        ref={regionRef}
+        id={DESCRIPTION_TEXT_ID}
+        className={clampClass}
+        data-clipped={!isExpanded && isClipped ? "" : undefined}
+        style={{ "--description-lines": ROLE_DESCRIPTION_STACKED_LINES } as CSSProperties}
+      >
+        {/* Plain text, never HTML (S6-AC19); line breaks as typed. */}
+        <p className={styles.description}>{description}</p>
+      </div>
+      {isClipped && (
+        <span className={styles.descriptionToggle}>
+          <Button
+            variant="text"
+            onClick={() => setIsExpanded((expanded) => !expanded)}
+            ariaExpanded={isExpanded}
+            ariaControls={DESCRIPTION_TEXT_ID}
+            isSmall
+          >
+            {isExpanded ? "Show less" : "Show more"}
+          </Button>
+        </span>
+      )}
     </section>
   );
 }

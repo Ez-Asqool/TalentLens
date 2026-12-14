@@ -40,6 +40,9 @@ type ButtonProps = {
   describedById?: string;
   // A pointer tooltip, for example the reason an unavailable button gives (S2-B21).
   title?: string;
+  // A button that shows and hides a region: its state and the id of that region (Show more, D-89).
+  ariaExpanded?: boolean;
+  ariaControls?: string;
 };
 
 export function Button({
@@ -61,6 +64,8 @@ export function Button({
   unavailableReasonId,
   describedById,
   title,
+  ariaExpanded,
+  ariaControls,
 }: ButtonProps) {
   const LeadingIcon = isBusy ? LoaderCircle : Icon;
   const content = (
@@ -108,6 +113,8 @@ export function Button({
       disabled={isBusy || isDisabled || isLocked}
       aria-describedby={describedById}
       aria-label={ariaLabel}
+      aria-expanded={ariaExpanded}
+      aria-controls={ariaControls}
       title={title}
       className={className}
       {...initialFocus}
