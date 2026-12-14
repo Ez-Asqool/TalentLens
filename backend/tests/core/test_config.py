@@ -2,7 +2,11 @@ from collections.abc import Iterator
 
 import pytest
 
-from app.core.config import SettingsError, get_settings
+from app.core.config import (
+    SettingsError,
+    evaluation_time_budget_seconds,
+    get_settings,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -72,3 +76,36 @@ def test_missing_database_url_stops_start_up(monkeypatch: pytest.MonkeyPatch) ->
 
     with pytest.raises(SettingsError, match="DATABASE_URL"):
         get_settings()
+
+
+def test_default_lease_and_retry_delay_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The suite sets the delay to 0; the code defaults are what production runs.
+    monkeypatch.delenv("AI_RETRY_DELAY_SECONDS")
+    monkeypatch.delenv("CLAIM_LEASE_SECONDS", raising=False)
+
+    settings = get_settings()
+
+    assert settings.ai_retry_delay_seconds == 2
+    assert settings.claim_lease_seconds == 150
+    assert evaluation_time_budget_seconds(settings.ai_retry_delay_seconds) == 122
+
+
+@pytest.mark.parametrize("lease_seconds", ["100", "122"])
+def test_lease_not_above_the_evaluation_budget_stops_start_up(
+    monkeypatch: pytest.MonkeyPatch, lease_seconds: str
+) -> None:
+    # 2 x 60 + 2 = 122 s: a lease of 122 s or less could expire mid-evaluation (CR-5).
+    monkeypatch.setenv("AI_RETRY_DELAY_SECONDS", "2")
+    monkeypatch.setenv("CLAIM_LEASE_SECONDS", lease_seconds)
+
+    with pytest.raises(SettingsError) as raised:
+        get_settings()
+
+    message = str(raised.value)
+    for name in (
+        "EVALUATION_MAX_ATTEMPTS",
+        "AI_CALL_TIMEOUT_SECONDS",
+        "AI_RETRY_DELAY_SECONDS",
+        "CLAIM_LEASE_SECONDS",
+    ):
+        assert name in message

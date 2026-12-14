@@ -29,6 +29,9 @@ dependencies = [
     "python-multipart==0.0.32",
     # The official OpenAI client for the evaluation (D-35, D-36); SDK retries off.
     "openai==3.37.0",
+    # The HTTP client of the openai package; app/integrations/ai/client.py imports it
+    # for the client's type, so it is pinned like a direct dependency.
+    "httpx2==2.16.0",
 ]
 
 [project.optional-dependencies]

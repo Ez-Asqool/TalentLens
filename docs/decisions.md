@@ -89,6 +89,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-86 | A shared custom Select replaces the native select | No |
 | D-87 | One state block with three levels; Secondary when the action is already next to it | No |
 | D-88 | The error pages outside the shell offer only Try again; the global error page draws its own block | No |
+| D-90 | Production: its own Supabase project, the development OpenAI key, Render free with a keep-warm ping; prepaid AI credit as the spending cap | Maybe (deployment trade-offs) |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -831,6 +832,16 @@ A running record of the key product and technical decisions for TalentLens: what
 - Trade-off: The design board no longer matches the page until it is updated (backlog). On a wide screen where an expanded text would now fit, "Show less" stays until it is pressed; after it, the button goes. The cut can fall inside a line; the fade covers it. The board's 70ch measure and 26 px line height stay as the code had them (`--tl-width-prose`, `--tl-body-lh`).
 ---
 
+## D-90: Production deployment: its own Supabase project, the development OpenAI key, Render free with a keep-warm ping
+- Day: Day 24, 2026-12-14
+- Status: Decided (owner decision; closes the open decision "Monthly spending cap on the AI account", D-11, NFR-19)
+- Decision: (1) **Supabase.** Production gets its own new Supabase project, as D-48 already says: the schema is applied there with `alembic upgrade head` only, the private `cvs` bucket and the Auth settings are created there again, and the backend tests never run against it. This changes nothing in D-48, `architecture.md` section 2 ("Production deployment"), or checklist item 15, which already say so. (2) **OpenAI.** Production uses the same OpenAI key as development. (3) **Spending cap.** The OpenAI account is prepaid, auto-reload is off, and the low-balance email is on; the credit balance is the hard limit on AI spending for development and production together. When it runs out, OpenAI answers with a quota error, which the backend does not retry: the evaluation fails with "AI service unavailable" (S5-E17) and is logged at error level as `quota_exhausted`; the recruiter presses Re-evaluate after a top-up. (4) **Render.** The backend runs on Render's free web service (D-14) with an external keep-warm ping: a monitor sends `GET /health` every 10 minutes, below the 15-minute idle limit, so the service does not spin down. `/health` answers GET and HEAD and does not touch the database. (5) **Upgrade to Starter** (Render's smallest paid instance) if any of these happens: a candidate ends "Timed out" because the free service restarted during its evaluation; a real CV of about 5 MB that passes locally is rejected as unreadable (`cv_unreadable`, the 10 s PDF limit) on Render; Render's terms do not allow the keep-warm ping. The upgrade is a plan change in the Render dashboard and needs no code change.
+- Alternatives: Production on the development Supabase project (one set of settings, but tests and real data in one database, and the production worker would claim the tests' `processing` candidates); a separate OpenAI key or project for production; Render Starter from the start (no spin-down, no free-tier restarts, more CPU, a monthly cost); free Render without a ping (a cold start of about a minute after 15 idle minutes, NFR-9).
+- Why: A separate project keeps test data, test accounts, and the tests' worker runs away from real applications, which is what D-48 planned. One prepaid OpenAI balance is one limit to watch, and it cannot be overspent. The free plan costs nothing, the worker design already survives restarts (D-29, S5-B9), and the ping removes the cold start; the upgrade conditions name the risks the free plan has not been measured against (`docs/deployment.md` section 2.4).
+- Trade-off: The Auth settings, the bucket, and its limits must be set again by hand in the new project and kept in step with development. Development and production usage share one OpenAI balance and one usage page, so a development run can use up the production credit. A free instance kept awake all month uses about 720 to 744 of the workspace's 750 free instance hours, so no other free service can run in the same workspace. The free instance may still restart at any time; a restart cancels running evaluations (probably still billed) and can push a candidate past the stuck window. The ping keeps the backend awake only: `/health` does not touch the database, so whether the free Supabase project stays active depends on the worker's database poll while the backend is awake (owner checks Supabase's pause rule).
+
+---
+
 ## Open decisions
 
-- Monthly spending cap on the AI account (before the public link is shared)
+- ~~Monthly spending cap on the AI account (before the public link is shared)~~ Closed by D-90 (2026-12-14): prepaid credit, auto-reload off, low-balance email on.

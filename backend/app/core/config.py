@@ -1,5 +1,5 @@
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
 from pydantic import (
     Field,
@@ -9,8 +9,11 @@ from pydantic import (
     PositiveInt,
     ValidationError,
     field_validator,
+    model_validator,
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.core.constants import AI_CALL_TIMEOUT_SECONDS, EVALUATION_MAX_ATTEMPTS
 
 
 class SettingsError(RuntimeError):
@@ -87,6 +90,22 @@ class Settings(BaseSettings):
             return value.strip().rstrip("/")
         return value
 
+    @model_validator(mode="after")
+    def evaluation_ends_before_the_lease(self) -> Self:
+        # A claim must not expire while its evaluation can still run, or the worker
+        # claims the candidate again and pays for a second request (architecture.md
+        # section 8, step 6 of "Request"; CR-5). Raised as SettingsError, not
+        # ValueError: a whole-settings error has no field for get_settings to name.
+        budget = evaluation_time_budget_seconds(self.ai_retry_delay_seconds)
+        if budget >= self.claim_lease_seconds:
+            raise SettingsError(
+                "Invalid settings: EVALUATION_MAX_ATTEMPTS x AI_CALL_TIMEOUT_SECONDS"
+                " + (EVALUATION_MAX_ATTEMPTS - 1) x AI_RETRY_DELAY_SECONDS"
+                f" ({budget:g} s) must be below CLAIM_LEASE_SECONDS"
+                f" ({self.claim_lease_seconds} s)"
+            )
+        return self
+
     @property
     def supabase_auth_url(self) -> str:
         """Base URL of Supabase Auth; also the expected `iss` claim of access tokens."""
@@ -95,6 +114,15 @@ class Settings(BaseSettings):
     @property
     def jwks_url(self) -> str:
         return f"{self.supabase_auth_url}/.well-known/jwks.json"
+
+
+def evaluation_time_budget_seconds(retry_delay_seconds: float) -> float:
+    """The longest one evaluation can last: every attempt at its full limit, with the
+    pause between attempts (122 s with the defaults)."""
+    return (
+        EVALUATION_MAX_ATTEMPTS * AI_CALL_TIMEOUT_SECONDS
+        + (EVALUATION_MAX_ATTEMPTS - 1) * retry_delay_seconds
+    )
 
 
 @lru_cache

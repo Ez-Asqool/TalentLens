@@ -101,9 +101,12 @@ app.include_router(compare_router)
 
 
 @app.get("/health")
+# HEAD too, which many uptime monitors send (D-90). Its own route, left out of the
+# OpenAPI schema: one route with both methods gives a duplicate operation id there.
+@app.head("/health", include_in_schema=False)
 async def health() -> dict[str, str]:
     # Does not touch the database: used for monitoring and the keep-warm ping
-    # (architecture.md section 2).
+    # (architecture.md section 2, D-90).
     return {"status": "ok"}
 
 
