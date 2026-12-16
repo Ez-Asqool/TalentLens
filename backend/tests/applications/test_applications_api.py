@@ -6,6 +6,7 @@ afterwards. Each application crosses the network several times, so requests are 
 """
 
 import asyncio
+import logging
 import re
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -240,6 +241,66 @@ async def test_filled_honeypot_looks_like_success_and_stores_nothing(
     assert spy.calls == 0
     assert await stored_candidates(database_engine, role["id"]) == []
     assert storage.files == {}
+
+
+async def test_filled_honeypot_logs_one_line_without_visitor_data(
+    public_client: AsyncClient,
+    auth_headers: Headers,
+    database_engine: AsyncEngine,
+    storage: FakeStorage,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """D-91, D-37: one INFO line, with no address, token, name, email, or field value;
+    the answer and "nothing stored" are unchanged (S3-B2)."""
+    role = await create_open_role(public_client, auth_headers)
+    token = role["public_token"]
+    address = "203.0.113.91"
+    name = "Honey Visitor"
+    email = "honey.visitor@example.com"
+    honeypot = "bot-filled-value"
+
+    with caplog.at_level(logging.INFO, logger="app.applications.service"):
+        response = await submit(
+            public_client,
+            token,
+            name=name,
+            email=email,
+            honeypot=honeypot,
+            headers={"X-Forwarded-For": address},
+        )
+
+    lines = [
+        record for record in caplog.records if record.name == "app.applications.service"
+    ]
+    assert [(line.levelno, line.getMessage()) for line in lines] == [
+        (logging.INFO, "application: honeypot filled, application discarded")
+    ]
+    log_text = "\n".join(record.getMessage() for record in caplog.records)
+    for value in [address, token, name, email, honeypot]:
+        assert value not in log_text
+    assert (response.status_code, response.json()) == (202, RECEIVED)
+    assert await stored_candidates(database_engine, role["id"]) == []
+    assert storage.files == {}
+
+
+async def test_a_filled_website_field_no_longer_discards_the_application(
+    public_client: AsyncClient,
+    auth_headers: Headers,
+    database_engine: AsyncEngine,
+    storage: FakeStorage,
+) -> None:
+    """D-91: autofill filled the old honeypot name; that field is now ignored."""
+    role = await create_open_role(public_client, auth_headers)
+
+    response = await submit(
+        public_client,
+        role["public_token"],
+        extra_fields={"website": "https://jane.example.com"},
+    )
+
+    assert (response.status_code, response.json()) == (202, RECEIVED)
+    assert len(await stored_candidates(database_engine, role["id"])) == 1
+    assert len(storage.files) == 1
 
 
 async def test_attempts_over_the_limit_are_refused_before_the_file_is_read(

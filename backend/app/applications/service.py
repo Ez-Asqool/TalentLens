@@ -63,8 +63,11 @@ logger = logging.getLogger(__name__)
 # The consent text the form shows; change this whenever that text changes (Terms,
 # "Consent text version"). Owned by the backend: the request never sets it.
 CONSENT_TEXT_VERSION = "2026-10-21"
-# The hidden field people never see or fill (S3-B2); a neutral name.
-HONEYPOT_FIELD = "website"
+# The hidden field people never see or fill (S3-B2). The name must stay neutral, with
+# no word that autofill recognizes (url, website, company, address, phone, name, email,
+# comment): browser autofill or a password manager filled the old name "website" for
+# real candidates in production (D-91). Same name as HONEYPOT_FIELD in the frontend.
+HONEYPOT_FIELD = "tl_ref_7"
 
 CV_ERRORS: dict[PdfProblem, type[CvError]] = {
     PdfProblem.NOT_PDF: CvNotPdfError,
@@ -98,6 +101,8 @@ async def submit_application(
     """Returns normally for every answer that looks like a success; raises the error
     of the first failing step otherwise."""
     if form.fields.get(HONEYPOT_FIELD, "").strip():
+        # Fixed text only: no address, token, or field value (D-37, D-91).
+        logger.info("application: honeypot filled, application discarded")
         return
     role = await find_open_role(session, token)
     if form.too_large:

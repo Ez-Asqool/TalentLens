@@ -46,6 +46,11 @@ async function renderOpenRole() {
   return view;
 }
 
+// The name is written out, not imported, so a rename of HONEYPOT_FIELD fails here (D-91).
+function honeypotInput(): HTMLInputElement {
+  return document.querySelector('input[name="tl_ref_7"]') as HTMLInputElement;
+}
+
 function fileInput(): HTMLInputElement {
   return document.querySelector('input[type="file"]') as HTMLInputElement;
 }
@@ -283,12 +288,29 @@ describe("Form rules", () => {
   it("has a honeypot that people and screen readers never reach", async () => {
     await renderOpenRole();
 
-    const honeypot = document.querySelector('input[name="website"]') as HTMLInputElement;
+    const honeypot = honeypotInput();
+    expect(honeypot.type).toBe("text");
     expect(honeypot.tabIndex).toBe(-1);
     expect(honeypot.getAttribute("aria-hidden")).toBe("true");
     expect(honeypot.getAttribute("autocomplete")).toBe("off");
     expect(honeypot.labels?.length ?? 0).toBe(0);
     expect(honeypot.value).toBe("");
+  });
+
+  it("gives the honeypot a neutral name and the password managers' opt-outs (D-91)", async () => {
+    await renderOpenRole();
+
+    const honeypot = honeypotInput();
+    expect(honeypot.name).toBe("tl_ref_7");
+    expect(document.querySelector('input[name="website"]')).toBeNull();
+    expect(honeypot.hasAttribute("data-1p-ignore")).toBe(true);
+    expect(honeypot.getAttribute("data-lpignore")).toBe("true");
+    expect(honeypot.hasAttribute("data-bwignore")).toBe(true);
+    expect(honeypot.getAttribute("data-form-type")).toBe("other");
+    // Still a trap for bots: in the form with the real fields, and not removed from the page.
+    expect(honeypot.form).toBe(screen.getByLabelText("Full name").closest("form"));
+    expect(honeypot.hidden).toBe(false);
+    expect(honeypot.style.display).not.toBe("none");
   });
 });
 
@@ -381,10 +403,10 @@ describe("Submitting", () => {
     expect(init.credentials).toBe("omit");
     expect(init.headers).toBeUndefined();
     const body = init.body as FormData;
-    expect(Array.from(body.keys())).toEqual(["name", "email", "consent", "website", "cv"]);
+    expect(Array.from(body.keys())).toEqual(["name", "email", "consent", "tl_ref_7", "cv"]);
     expect(body.get("name")).toBe(VALID_NAME);
     expect(body.get("consent")).toBe("true");
-    expect(body.get("website")).toBe("");
+    expect(body.get("tl_ref_7")).toBe("");
     expect((body.get("cv") as File).name).toBe("Maya_CV.pdf");
 
     await act(async () => answer.resolve(RECEIVED()));
@@ -396,6 +418,19 @@ describe("Submitting", () => {
     );
     // No score or evaluation, and the form is gone.
     expect(screen.queryByLabelText("Full name")).toBeNull();
+  });
+
+  it("sends a filled honeypot as the string it holds, so the server can catch the bot (S3-B2)", async () => {
+    await renderOpenRole();
+    fillValidForm();
+    honeypotInput().value = "https://spam.example";
+    fetchMock.mockResolvedValueOnce(RECEIVED());
+
+    fireEvent.click(submitButton());
+
+    const body = sentRequest().init.body as FormData;
+    expect(body.get("tl_ref_7")).toBe("https://spam.example");
+    await screen.findByRole("heading", { name: "Application received" });
   });
 
   it("shows the closed page when the role closed while filling the form (S3-E2)", async () => {

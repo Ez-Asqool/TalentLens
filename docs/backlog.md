@@ -95,6 +95,7 @@ Frontend code that works but is duplicated or stale. Nothing here changes behavi
 
 ## Day 25: after the first deploy
 
+- [ ] **Honeypot and autofill on a real phone** (added 2026-12-16, D-91): the honeypot was renamed to `tl_ref_7` with password-manager opt-outs after autofill filled the old name `website` and two real applicants were dropped. Checked in jsdom only. On the deployed app, apply from a real phone browser with autofill and a password manager enabled (for example Chrome on Android with Google Password Manager, Safari on iPhone with iCloud Keychain, and one of 1Password, Bitwarden, or LastPass), letting it fill the form: each must end as a stored candidate, with no `application: honeypot filled, application discarded` line in the Render log. Note each browser and manager tried here. `docs/deployment.md` section 9, step 9, row 13.
 - [ ] **Switch the CSP to enforcing** (added 2026-12-14, batch F): `lib/securityHeaders.ts` sends the policy as `Content-Security-Policy-Report-Only`. On the deployed app, open the browser console during sign up, log in, the role pages, the public application, the CV viewer, Open in new tab, Download CV, and log out, and note every CSP report. When there is none (or the policy is corrected), send it as `Content-Security-Policy`, add `upgrade-insecure-requests` (left out of the Report-Only policy, where browsers ignore it), update its test, and tick architecture checklist item 11.
 
 ## After deployment (owner decision, 2026-12-13, batch E)

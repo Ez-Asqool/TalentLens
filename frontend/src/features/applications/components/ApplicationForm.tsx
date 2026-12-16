@@ -124,8 +124,10 @@ export function ApplicationForm({ form, formId, headingRef, isLocked = false }: 
           onToggle={form.toggleConsent}
         />
 
-        {/* Honeypot (S3-B2): off-screen, hidden from screen readers, never focused, no label, and
-            not filled by autofill. A person always sends it empty. */}
+        {/* Honeypot (S3-B2): off-screen, hidden from screen readers, never focused, no label. Not
+            display:none, which many bots skip. Its name is neutral and the data-* attributes are
+            the opt-outs of 1Password, LastPass, Bitwarden, and Dashlane, because autofill filled
+            the old name "website" for real candidates (D-91). A person always sends it empty. */}
         <input
           ref={honeypotRef}
           type="text"
@@ -134,6 +136,10 @@ export function ApplicationForm({ form, formId, headingRef, isLocked = false }: 
           tabIndex={-1}
           aria-hidden="true"
           autoComplete="off"
+          data-1p-ignore=""
+          data-lpignore="true"
+          data-bwignore=""
+          data-form-type="other"
           className={styles.honeypot}
         />
 

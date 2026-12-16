@@ -560,6 +560,7 @@ Use a private browser window for the candidate side. Watch the Render log and th
 | 10 | Render metrics | Memory peak during row 3 noted against the 512 MB of the free instance (section 2.5) |
 | 11 | OpenAI usage page | The cost of rows 4 and 6 matches the logged token counts (section 6.4) |
 | 12 | Clean up | Delete the test role in the app, then the test account (production project, Authentication, Users) |
+| 13 | Honeypot and autofill (D-91; do it before row 12, on the test role of row 2): apply from a phone browser with autofill / a password manager enabled, letting it fill the form | Expect a stored candidate: it appears in the recruiter's list, and the Render log has no `application: honeypot filled, application discarded` line for it. If the line appears, autofill still reaches the honeypot: note the browser and password manager in the backlog item "Honeypot and autofill on a real phone" |
 
 *Rollback of the whole deployment:* Suspend the Render service (the frontend then shows its load errors, applications are refused with the generic error), and roll the Vercel project back or remove its production domain. The production database keeps its rows; nothing has to be restored. The development project is not touched by any step except the local tests of step 0.
 

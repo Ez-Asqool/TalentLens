@@ -47,14 +47,19 @@ async def submit(
     cv: bytes | None = None,
     file_name: str = DEFAULT_FILE_NAME,
     extra_files: int = 0,
+    extra_fields: dict[str, str] | None = None,
     headers: Headers | None = None,
 ) -> Response:
     """A multipart form like the page sends: text fields first, then the file. Without
-    `cv`, a valid English PDF is sent; pass b"" with file_name "" for no file. Each
+    `cv`, a valid English PDF is sent; pass b"" with file_name "" for no file.
+    `extra_fields` adds text fields the page does not send. Each
     request comes from a new random address unless `headers` sets one, so only the
     rate limit test meets the limit."""
-    fields = {"name": name, "email": email, "consent": consent, "website": honeypot}
+    # The honeypot name is written out, not imported, so a change of the backend
+    # constant fails these tests and is not missed in the frontend (D-91).
+    fields = {"name": name, "email": email, "consent": consent, "tl_ref_7": honeypot}
     data = {key: value for key, value in fields.items() if value is not None}
+    data.update(extra_fields or {})
     content = pdfs.english_pdf() if cv is None else cv
     files = [("cv", (file_name, content, "application/pdf"))]
     files += [

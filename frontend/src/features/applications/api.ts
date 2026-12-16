@@ -16,8 +16,11 @@ export type Application = {
 };
 
 // The honeypot field (S3-B2). People never see or fill it, so it is sent empty; a bot that fills
-// the page's inputs sends its value and gets a success answer that stores nothing.
-export const HONEYPOT_FIELD = "website";
+// the page's inputs sends its value and gets a success answer that stores nothing. The name must
+// stay neutral, with no word that autofill recognizes (url, website, company, address, phone,
+// name, email, comment): browser autofill or a password manager filled the old name "website"
+// for real candidates in production (D-91). Same name as HONEYPOT_FIELD in the backend service.
+export const HONEYPOT_FIELD = "tl_ref_7";
 // The backend accepts consent only as this exact value.
 const CONSENT_GIVEN = "true";
 
