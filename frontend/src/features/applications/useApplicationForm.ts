@@ -120,7 +120,7 @@ export function useApplicationForm(token: string, onOutcome: (outcome: Outcome) 
     announce(summaryText(fieldCount));
   };
 
-  // `honeypot` is the value of the hidden honeypot input: empty for every person (S3-B2).
+  // `honeypot` is the hidden honeypot checkbox as a string: "" for every person (S3-B2, D-92).
   const submit = (honeypot: string) => {
     if (isSendingRef.current) return;
     setIsSubmitted(true);

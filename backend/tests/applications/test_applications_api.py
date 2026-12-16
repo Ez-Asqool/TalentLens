@@ -219,21 +219,25 @@ async def test_same_email_again_looks_like_success_and_stores_nothing(
 # --- Protection --------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("honeypot", ["1", "https://spam"], ids=["ticked", "text"])
 async def test_filled_honeypot_looks_like_success_and_stores_nothing(
     public_client: AsyncClient,
     auth_headers: Headers,
     database_engine: AsyncEngine,
     storage: FakeStorage,
     monkeypatch: pytest.MonkeyPatch,
+    honeypot: str,
 ) -> None:
-    """S3-AC19, S3-E19: even with a file that is no PDF, nothing is checked."""
+    """S3-AC19, S3-E19: even with a file that is no PDF, nothing is checked. "1" is
+    what the page sends for a ticked honeypot checkbox (D-92); any other value that is
+    not blank is discarded too."""
     role = await create_open_role(public_client, auth_headers)
     spy = PdfSpy(monkeypatch)
 
     response = await submit(
         public_client,
         role["public_token"],
-        honeypot="https://spam",
+        honeypot=honeypot,
         cv=pdfs.renamed_png(),
     )
 
@@ -289,12 +293,14 @@ async def test_a_filled_website_field_no_longer_discards_the_application(
     database_engine: AsyncEngine,
     storage: FakeStorage,
 ) -> None:
-    """D-91: autofill filled the old honeypot name; that field is now ignored."""
+    """D-91: autofill filled the old honeypot name; that field is now ignored. The
+    honeypot itself is sent as "", as the page sends an unticked box (D-92)."""
     role = await create_open_role(public_client, auth_headers)
 
     response = await submit(
         public_client,
         role["public_token"],
+        honeypot="",
         extra_fields={"website": "https://jane.example.com"},
     )
 

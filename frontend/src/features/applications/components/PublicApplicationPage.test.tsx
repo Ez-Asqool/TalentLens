@@ -285,16 +285,20 @@ describe("Form rules", () => {
     expect(screen.getByText(/processed by an AI system/).textContent).not.toContain("kept until");
   });
 
-  it("has a honeypot that people and screen readers never reach", async () => {
+  it("has a honeypot checkbox, unticked, that people and screen readers never reach (D-92)", async () => {
     await renderOpenRole();
 
     const honeypot = honeypotInput();
-    expect(honeypot.type).toBe("text");
+    expect(honeypot.type).toBe("checkbox");
+    expect(honeypot.value).toBe("1");
+    expect(honeypot.checked).toBe(false);
     expect(honeypot.tabIndex).toBe(-1);
     expect(honeypot.getAttribute("aria-hidden")).toBe("true");
     expect(honeypot.getAttribute("autocomplete")).toBe("off");
     expect(honeypot.labels?.length ?? 0).toBe(0);
-    expect(honeypot.value).toBe("");
+    // The only checkbox in the accessibility tree is the consent box.
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    expect(screen.getByRole("checkbox")).not.toBe(honeypot);
   });
 
   it("gives the honeypot a neutral name and the password managers' opt-outs (D-91)", async () => {
@@ -302,6 +306,7 @@ describe("Form rules", () => {
 
     const honeypot = honeypotInput();
     expect(honeypot.name).toBe("tl_ref_7");
+    expect(document.querySelectorAll('input[name="tl_ref_7"]')).toHaveLength(1);
     expect(document.querySelector('input[name="website"]')).toBeNull();
     expect(honeypot.hasAttribute("data-1p-ignore")).toBe(true);
     expect(honeypot.getAttribute("data-lpignore")).toBe("true");
@@ -386,7 +391,7 @@ describe("CV choose-time checks", () => {
 });
 
 describe("Submitting", () => {
-  it("sends the text fields before the file, with an empty honeypot, and shows success (S3-AC2)", async () => {
+  it("sends the text fields before the file, with an unticked honeypot as \"\", and shows success (S3-AC2)", async () => {
     await renderOpenRole();
     fillValidForm();
     const answer = deferred<Response>();
@@ -420,16 +425,18 @@ describe("Submitting", () => {
     expect(screen.queryByLabelText("Full name")).toBeNull();
   });
 
-  it("sends a filled honeypot as the string it holds, so the server can catch the bot (S3-B2)", async () => {
+  it("sends a ticked honeypot as \"1\", so the server can catch the bot (S3-B2, D-92)", async () => {
     await renderOpenRole();
     fillValidForm();
-    honeypotInput().value = "https://spam.example";
+    fireEvent.click(honeypotInput());
+    expect(honeypotInput().checked).toBe(true);
     fetchMock.mockResolvedValueOnce(RECEIVED());
 
     fireEvent.click(submitButton());
 
     const body = sentRequest().init.body as FormData;
-    expect(body.get("tl_ref_7")).toBe("https://spam.example");
+    expect(Array.from(body.keys())).toEqual(["name", "email", "consent", "tl_ref_7", "cv"]);
+    expect(body.get("tl_ref_7")).toBe("1");
     await screen.findByRole("heading", { name: "Application received" });
   });
 

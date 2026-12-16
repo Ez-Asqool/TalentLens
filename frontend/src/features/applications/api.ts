@@ -11,16 +11,24 @@ export type Application = {
   name: string;
   email: string;
   cv: File;
-  // The value of the hidden honeypot input: empty for every person (S3-B2).
+  // The hidden honeypot checkbox as a string: "" for every person, who leaves it unticked (S3-B2).
   honeypot: string;
 };
 
-// The honeypot field (S3-B2). People never see or fill it, so it is sent empty; a bot that fills
-// the page's inputs sends its value and gets a success answer that stores nothing. The name must
-// stay neutral, with no word that autofill recognizes (url, website, company, address, phone,
-// name, email, comment): browser autofill or a password manager filled the old name "website"
-// for real candidates in production (D-91). Same name as HONEYPOT_FIELD in the backend service.
+// The honeypot field (S3-B2), a hidden checkbox. People never see or tick it, so it is sent as "";
+// a bot that ticks the page's boxes sends HONEYPOT_TICKED_VALUE and gets a success answer that
+// stores nothing. It is a checkbox because autofill filled the hidden text field in production,
+// first as "website", then still as "tl_ref_7" (D-91, D-92); autofill fills text, it does not tick
+// boxes. The name must stay neutral, with no word that autofill recognizes (url, website,
+// company, address, phone, name, email, comment). Same name as HONEYPOT_FIELD in the backend
+// service, which discards any value that is not blank.
 export const HONEYPOT_FIELD = "tl_ref_7";
+export const HONEYPOT_TICKED_VALUE = "1";
+
+// Always a string, so the field is always sent: "" when unticked.
+export function honeypotValue(isTicked: boolean): string {
+  return isTicked ? HONEYPOT_TICKED_VALUE : "";
+}
 // The backend accepts consent only as this exact value.
 const CONSENT_GIVEN = "true";
 

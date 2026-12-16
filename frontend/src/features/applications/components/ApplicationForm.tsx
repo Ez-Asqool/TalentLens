@@ -3,7 +3,7 @@
 import { CircleAlert, Clock, RefreshCw } from "lucide-react";
 import { useEffect, useId, useRef, type FormEvent, type Ref } from "react";
 import { Button } from "@/components/Button";
-import { HONEYPOT_FIELD } from "../api";
+import { HONEYPOT_FIELD, HONEYPOT_TICKED_VALUE, honeypotValue } from "../api";
 import { COPY, summaryText } from "../messages";
 import type { ApplicationFormState } from "../useApplicationForm";
 import styles from "./ApplicationForm.module.css";
@@ -37,7 +37,7 @@ export function ApplicationForm({ form, formId, headingRef, isLocked = false }: 
     if (form.summaryFocusRequest > 0) summaryRef.current?.focus();
   }, [form.summaryFocusRequest]);
 
-  const submitWithHoneypot = () => form.submit(honeypotRef.current?.value ?? "");
+  const submitWithHoneypot = () => form.submit(honeypotValue(honeypotRef.current?.checked ?? false));
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -124,15 +124,17 @@ export function ApplicationForm({ form, formId, headingRef, isLocked = false }: 
           onToggle={form.toggleConsent}
         />
 
-        {/* Honeypot (S3-B2): off-screen, hidden from screen readers, never focused, no label. Not
-            display:none, which many bots skip. Its name is neutral and the data-* attributes are
-            the opt-outs of 1Password, LastPass, Bitwarden, and Dashlane, because autofill filled
-            the old name "website" for real candidates (D-91). A person always sends it empty. */}
+        {/* Honeypot (S3-B2): a checkbox, because autofill still filled the hidden text field in
+            production even after its neutral name and the opt-outs (D-91); autofill and password
+            managers fill text inputs, they do not tick boxes (D-92). Off-screen, hidden from
+            screen readers, never focused, no label, unticked by default. Not display:none, which
+            many bots skip. The data-* attributes are the opt-outs of 1Password, LastPass,
+            Bitwarden, and Dashlane. A person always leaves it unticked. */}
         <input
           ref={honeypotRef}
-          type="text"
+          type="checkbox"
           name={HONEYPOT_FIELD}
-          defaultValue=""
+          value={HONEYPOT_TICKED_VALUE}
           tabIndex={-1}
           aria-hidden="true"
           autoComplete="off"
