@@ -1,7 +1,7 @@
 # Deployment: TalentLens
 
-- **Version:** 0.4 (Day 24-25, first production deployment and verification, 2026-12-16, D-93): the results of the first verification run (section 9, step 9, "Results of the first run"); a new step 3b, the hardening SQL for the production database; the keep-warm ping as run on cron-job.org and its first failure (sections 2.4 and 9, step 8); the D-90 conditions with their evidence (section 2.4); section 10 lists only what is still unverified, and what was confirmed moved to "Confirmed on 2026-12-16". Every result is **owner reported**: I could not check the live system. No code, test, or `.env` file was changed.
-- **Previous:** 0.3 (Day 24, batch F revised, 2026-12-14, D-90): production gets its own Supabase project (D-48 as written), the development OpenAI key, and Render free with a keep-warm ping. The shared-database gap and its two rules are removed; section 5 is the setup of the new project; section 2.6 says what `/health` does; section 8 is optional (development project only); section 9 follows the new order; section 7 marks what batch F fixed. 0.2 (batch F, first version, withdrawn by the owner: it recorded a shared Supabase project); 0.1 (Day 24, step 1, 2026-12-14): analysis and plan only. No code, config, or other document was changed to write it, and nothing was run against the database, Supabase, OpenAI, Render, or Vercel.
+- **Version:** 0.5 (2026-12-16, D-94): step 3b records the owner's check (all six public tables owned by `postgres`, 0 grant rows for `anon` and `authenticated`) and why the step stays manual; whether the default privileges must also cover `supabase_admin` stays unconfirmed.
+- **Previous:** 0.4 (Day 24-25, first production deployment and verification, 2026-12-16, D-93): the results of the first verification run (section 9, step 9, "Results of the first run"); a new step 3b, the hardening SQL for the production database; the keep-warm ping as run on cron-job.org and its first failure (sections 2.4 and 9, step 8); the D-90 conditions with their evidence (section 2.4); section 10 lists only what is still unverified, and what was confirmed moved to "Confirmed on 2026-12-16". Every result is **owner reported**: I could not check the live system. No code, test, or `.env` file was changed. 0.3 (Day 24, batch F revised, 2026-12-14, D-90): production gets its own Supabase project (D-48 as written), the development OpenAI key, and Render free with a keep-warm ping. The shared-database gap and its two rules are removed; section 5 is the setup of the new project; section 2.6 says what `/health` does; section 8 is optional (development project only); section 9 follows the new order; section 7 marks what batch F fixed. 0.2 (batch F, first version, withdrawn by the owner: it recorded a shared Supabase project); 0.1 (Day 24, step 1, 2026-12-14): analysis and plan only. No code, config, or other document was changed to write it, and nothing was run against the database, Supabase, OpenAI, Render, or Vercel.
 - **Read with:** `architecture.md` (sections 2 to 10 and the checklist at the end), `decisions.md`, `backlog.md` (Day 24).
 - **Marks:** **Owner checks** = needs a dashboard or a live service I could not reach. **Contradiction** = a document and the code (or two documents), or a document and an observation, disagree; reported, not fixed. **Owner reported** = observed by the owner on the live system, not checked by me. **Hypothesis** = a likely explanation that nobody has checked.
 
@@ -523,7 +523,7 @@ revoke all on all functions in schema public from anon, authenticated;
 
 -- 2. Future objects in public get no grants for anon and authenticated.
 --    "for role postgres": the role that creates the tables (Alembic connects with the
---    DATABASE_URL user; owner checks it is postgres). Repeat the three lines for any
+--    DATABASE_URL user; postgres, verified 2026-12-16). Repeat the three lines for any
 --    other role that creates objects in public (for example supabase_admin, if the
 --    SQL editor's role is allowed to alter its defaults; owner checks).
 alter default privileges for role postgres in schema public revoke all on tables    from anon, authenticated;
@@ -551,6 +551,10 @@ order by c.relname;
 ```
 
 Expected result: query A gives **0 rows**; query B gives `true` for all **6** public tables.
+
+*Verified on 2026-12-16 (owner reported):* all six public tables are owned by `postgres` (Alembic creates them as `postgres`), and a grants query for `anon` and `authenticated` on schema `public` returned 0 rows. **Still unconfirmed:** whether `alter default privileges` must also cover `supabase_admin`.
+
+*Why it stays manual (D-94):* new Supabase projects grant `anon` and `authenticated` full privileges on public tables by default; revoking that is project setup, not application schema, so it is a documented manual step and not an Alembic migration.
 
 Three layers keep the public key away from the data: (1) no grants for `anon` and `authenticated` (this step); (2) RLS with no policies on every public table (the migrations); (3) the Data API off (step 7, section 5 row 8).
 
@@ -685,7 +689,7 @@ Still unverified after the first run (2026-12-16):
 
 1. Render: Starter's price and size, the shutdown grace period, whether the free plan offers the health check setting and what a failing health check does to a running service, the keep-warm terms (Terms of Service and acceptable-use policy, D-90 condition (c), section 2.4), what blocked the keep-warm ping on 2026-12-16 (section 2.4, hypothesis only), what a plain HTTP request to `onrender.com` gets, and the free workspace holding no other free service (section 9, step 8, item 3).
 2. Render: memory use of this app on Linux (metrics are paid only), and the PDF job's time and memory limit on a real multi-page CV (D-90 condition (b); only a 1-page file was tried).
-3. Supabase: the dashboard values of section 5 not listed under "Confirmed" below (I had no dashboard access; for example email confirmation, the password rule, the token lifetime, the bucket settings, the Auth rate limits), the pooler client limit, whether Alembic ran through the transaction or the session pooler, IPv6-only direct connection, the inactivity pause rule and whether the worker's poll counts, deleting from `storage.objects`, the role that creates the tables and the exact text of step 3b (a reconstruction).
+3. Supabase: the dashboard values of section 5 not listed under "Confirmed" below (I had no dashboard access; for example email confirmation, the password rule, the token lifetime, the bucket settings, the Auth rate limits), the pooler client limit, whether Alembic ran through the transaction or the session pooler, IPv6-only direct connection, the inactivity pause rule and whether the worker's poll counts, deleting from `storage.objects`, the exact text of step 3b (a reconstruction), and whether its default privileges must also cover `supabase_admin`.
 4. Vercel: HSTS on `vercel.app`, the project's Node version.
 5. OpenAI: the model price (checklist item 8); billing of a cancelled non-streamed request (no official source, and the first comparison did not settle it, section 6.4); the ~3 requests not in the log window.
 6. Nothing was run against the development or a production database, Supabase, OpenAI, Render, or Vercel while writing this file.
@@ -694,6 +698,6 @@ Still unverified after the first run (2026-12-16):
 
 Each item was observed by the owner on the live system; I could not check it.
 
-- **Supabase:** the region was checked and the transaction pooler works from Render; the Data API has been off since the project was created and Auth (and Storage) still work; the JWKS shows ES256; `anon` and `authenticated` grants were revoked by hand (step 3b).
+- **Supabase:** the region was checked and the transaction pooler works from Render; the Data API has been off since the project was created and Auth (and Storage) still work; the JWKS shows ES256; `anon` and `authenticated` grants were revoked by hand (step 3b); the six public tables are owned by `postgres` and the grants query returns 0 rows.
 - **OpenAI:** the key has no expiry; auto-reload is off; the low-balance email is on; about $0.01 per evaluation on the day's test CVs.
 - **Render:** `PORT` is 10000; HTTPS on the `onrender.com` URL works; the build used the Python version pinned by `.python-version` with Root Directory `backend`; the dashboard shows 512 MB and 0.15 CPU for the free instance; the rate-limit test (section 9, step 9, row 7) shows that `FORWARDED_PROXY_HOPS=1` picks the real client address and ignores spoofed entries; data survived several restarts and spin-downs.

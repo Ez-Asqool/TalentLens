@@ -94,6 +94,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-91 | The honeypot gets a neutral name and password-manager opt-outs after autofill filled "website" in production; a filled honeypot is logged (the text field superseded by D-92) | Maybe (fold into D-11: a production bug from a spam defence) |
 | D-92 | The honeypot is a hidden checkbox, after autofill still filled the renamed text field in production (verified once with a real tester, 2026-12-16) | Maybe (fold into D-91) |
 | D-93 | The backend stays on Render free with the cron-job.org keep-warm ping after its first failure; Starter stays the exit | Maybe (fold into D-90: free-tier trade-offs measured in production) |
+| D-94 | Production hardening step 3b stays a documented manual step, not an Alembic migration | No |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -876,6 +877,16 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: Move to Starter now (no spin-down, more CPU, the ping not needed; a monthly cost the owner does not want for now); free without a ping (a cold start of about a minute after every 15 idle minutes, NFR-9).
 - Why: The owner does not want to pay for now. The failure was seen once, its cause is not known, and the core flows worked on the free plan: D-90 conditions (a) and (b) were not triggered, and (c) is open, not triggered. The plan change needs no code change, so the exit stays cheap.
 - Trade-off: While the service sleeps, the first visitor waits about a minute (NFR-9 gap), the in-memory rate-limit counters reset (D-37), and the file cleaner does not run; the worker's database poll stops too, so it does not keep the free Supabase project active (checklist item 13). Using the ping at all rests on Render's terms, which are not read yet, and a Render community reply discourages it; if Render objects, the service moves to Starter. Keeping one free service awake uses nearly all of the workspace's 750 free hours.
+
+---
+
+## D-94: Production hardening step 3b stays a documented manual step, not an Alembic migration
+- Day: Day 25, 2026-12-16
+- Status: Decided (owner decision)
+- Decision: Revoking the default privileges of `anon` and `authenticated` in the `public` schema (`docs/deployment.md` section 9, step 3b) stays a documented manual step, run once in the SQL editor of each new Supabase project after `alembic upgrade head`. It is not an Alembic migration. `architecture.md` section 10 (the Migrations row) names it as the one exception to "nothing is changed by hand in the Supabase dashboard".
+- Alternatives: An Alembic migration that runs the same statements (it would also run against the development project and the tests' database).
+- Why: New Supabase projects grant `anon` and `authenticated` full privileges on public tables by default; revoking that is project setup, not application schema. Checked on 2026-12-16 (owner reported): all six public tables are owned by `postgres` (Alembic creates them as `postgres`), and a grants query for `anon` and `authenticated` on schema `public` returned 0 rows.
+- Trade-off: The step must be remembered for every new project, and its default privileges must stay in force for tables that later migrations add (`docs/deployment.md` step 3b). Whether `alter default privileges` must also cover `supabase_admin` is still unconfirmed.
 
 ---
 
