@@ -49,12 +49,14 @@ What V1 deliberately leaves out (DOCX CVs, OCR, teams, ATS integrations, bulk ac
 
 | | |
 |---|---|
-| ![Roles list](docs/images/01-roles.png) | ![Role form with criteria](docs/images/02-create-role.png) |
-| The roles list, with each role's status and application count. | Creating a role: description, required and preferred skills, minimum years, and custom criteria. |
-| ![Candidates list](docs/images/03-candidates.png) | ![Candidate evaluation](docs/images/04-evaluation.png) |
-| A role's candidates with their status, score, and fit label. | The Evaluation tab: score ring, summary, strengths, gaps, and interview focus areas. |
-| ![CV viewer](docs/images/05-cv-viewer.png) | ![Public application page](docs/images/06-apply.png) |
-| The CV tab, with the candidate's PDF in the embedded viewer. | The public application page a candidate opens from the role's link. |
+| ![Roles list](docs/images/01-roles.png) | ![Create role form](docs/images/02-create-role.png) |
+| The roles list with each role's status (Accepting or Paused) and application count, with summary counts above it. | Creating a role: a three-step form (Basics, Criteria, Applications) with a live summary of how applications will be evaluated. |
+| ![Candidates list](docs/images/03-candidates.png) | ![Candidate Evaluation tab](docs/images/04-candidate-details.png) |
+| A role's candidates with filters and sorting; each row shows status, score, fit label, and the AI's years-of-experience estimate. | A candidate's Evaluation tab: score, fit label, the AI's years-of-experience estimate, and the AI-generated summary. |
+| ![Candidate Evaluations tab](docs/images/05-evaluations-history.png) | ![CV tab with the PDF viewer](docs/images/06-cv-viewer.png) |
+| The Evaluations tab: every evaluation of a candidate, newest first, each tied to the criteria version it used. | The CV tab: the candidate's PDF in the embedded viewer, with Open in new tab and Download. |
+| ![Public application page](docs/images/07-apply.png) | |
+| The public application page a candidate opens from the role's link. | |
 
 ## Architecture
 
@@ -241,7 +243,7 @@ The project was built spec-first and AI-assisted: Claude was used for specs, arc
 
 AGPL-3.0 ([`LICENSE`](LICENSE)), because the PDF library PyMuPDF is AGPL-3.0 and the public demo is a network service ([D-33](docs/decisions.md#d-33-pdfs-are-checked-and-read-with-pymupdf-in-a-separate-time-limited-process), [D-97](docs/decisions.md#d-97-the-project-is-licensed-agpl-30-because-of-pymupdf-commercial-pymupdf-licence-before-paying-customers)). A commercial PyMuPDF licence is planned before paying customers, at which point the project licence can be revisited by its copyright holder.
 
-Copyright (C) 2026 Ez-Asqool.
+Copyright (C) 2026 Ezaldeen-Asqool.
 
 ## Author
 
