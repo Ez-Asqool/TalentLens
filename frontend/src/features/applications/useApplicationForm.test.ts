@@ -12,7 +12,7 @@ function renderFilledForm() {
   const view = renderHook(() => useApplicationForm("k7Q2mX9pR4", onOutcome));
   act(() => {
     view.result.current.setName("Mei Tanaka");
-    view.result.current.setEmail("mei.tanaka@mail.com");
+    view.result.current.setEmail("mei.tanaka@example.com");
     view.result.current.toggleConsent();
     view.result.current.chooseFiles([new File(["%PDF-1.7"], "CV - Mei Tanaka.pdf", { type: "application/pdf" })]);
   });

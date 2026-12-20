@@ -128,7 +128,7 @@ describe("CandidateListPage states", () => {
     const [mei, jonah, sofia, amelie] = rows.map((row) => within(row));
 
     expect(mei.getByRole("link", { name: "Mei Tanaka" }).getAttribute("href")).toBe(`${LIST_PATH}/c-1`);
-    expect(mei.getByText("mei.tanaka@mail.com")).toBeTruthy();
+    expect(mei.getByText("mei.tanaka@example.com")).toBeTruthy();
     expect(mei.getByText("20 Oct 2026")).toBeTruthy();
     expect(mei.getByText("Evaluated")).toBeTruthy();
     expect(mei.getByText("86")).toBeTruthy();

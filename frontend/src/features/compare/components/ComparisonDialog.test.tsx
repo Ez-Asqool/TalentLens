@@ -313,7 +313,7 @@ describe("ComparisonDialog: the cards on desktop (S7-B19, S7-AC21, S7-AC23)", ()
     const [first, second] = selectedCandidates(MIN_COMPARE_CANDIDATES);
     const hostile = {
       name: "<b>Bold</b> Name",
-      email: "x@mail.com<img src=x onerror=alert(1)>",
+      email: "x@example.com<img src=x onerror=alert(1)>",
       summary: "<script>alert(1)</script>Summary",
       strengths: ["<img src=x onerror=alert(2)>"],
       gaps: ["<b>gap</b>: <i>detail</i>"],
@@ -571,7 +571,7 @@ describe("ComparisonDialog: tablet and phone, the score strip and stacked cards 
     const candidates = names.map((name, index) => ({
       candidateId: `c-${index + 1}`,
       name,
-      email: `${name.split(" ")[0].toLowerCase()}.${index + 1}@mail.com`,
+      email: `${name.split(" ")[0].toLowerCase()}.${index + 1}@example.com`,
     }));
     await renderLoaded(candidates);
 

@@ -11,7 +11,7 @@ export function selectedCandidate(index: number): SelectedCandidate {
   return {
     candidateId: `c-${index + 1}`,
     name,
-    email: `${name.split(" ")[0].toLowerCase()}.${index + 1}@mail.com`,
+    email: `${name.split(" ")[0].toLowerCase()}.${index + 1}@example.com`,
   };
 }
 

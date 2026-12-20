@@ -349,19 +349,19 @@ const V2_LONG = {
   ]
 };
 const ROWS_V2 = [
-  { id: 'c12', name: 'Ingrid Solberg', email: 'ingrid.solberg@mail.com', iso: '2026-10-18T10:15', dt: '18 Oct 2026, 10:15', score: 82, years: 9 },
-  { id: 'c08', name: 'Amélie Durand', email: 'amelie.durand@mail.com', iso: '2026-10-17T11:52', dt: '17 Oct 2026, 11:52', score: 63, years: null },
-  { id: 'c07', name: 'Tomás Herrera', email: 'tomas.herrera@mail.com', iso: '2026-10-16T09:20', dt: '16 Oct 2026, 09:20', score: 74, years: 7, newer: 4 },
-  { id: 'c06', name: 'Kwame Mensah', email: 'kwame.mensah@mail.com', iso: '2026-10-15T17:41', dt: '15 Oct 2026, 17:41', score: 58, years: 8 },
-  { id: 'c05', name: 'Ruth Abernathy', email: 'ruth.abernathy@mail.com', iso: '2026-10-14T10:03', dt: '14 Oct 2026, 10:03', score: 46, years: 3 },
-  { id: 'c04', name: 'Hannah Becker', email: 'hannah.becker@mail.com', iso: '2026-10-12T13:15', dt: '12 Oct 2026, 13:15', score: 52, years: 4 },
-  { id: 'c03', name: 'Daniel Okafor', email: 'daniel.okafor@mail.com', iso: '2026-10-10T16:20', dt: '10 Oct 2026, 16:20', score: 38, years: 2, newer: 3 }
+  { id: 'c12', name: 'Ingrid Solberg', email: 'ingrid.solberg@example.com', iso: '2026-10-18T10:15', dt: '18 Oct 2026, 10:15', score: 82, years: 9 },
+  { id: 'c08', name: 'Amélie Durand', email: 'amelie.durand@example.com', iso: '2026-10-17T11:52', dt: '17 Oct 2026, 11:52', score: 63, years: null },
+  { id: 'c07', name: 'Tomás Herrera', email: 'tomas.herrera@example.com', iso: '2026-10-16T09:20', dt: '16 Oct 2026, 09:20', score: 74, years: 7, newer: 4 },
+  { id: 'c06', name: 'Kwame Mensah', email: 'kwame.mensah@example.com', iso: '2026-10-15T17:41', dt: '15 Oct 2026, 17:41', score: 58, years: 8 },
+  { id: 'c05', name: 'Ruth Abernathy', email: 'ruth.abernathy@example.com', iso: '2026-10-14T10:03', dt: '14 Oct 2026, 10:03', score: 46, years: 3 },
+  { id: 'c04', name: 'Hannah Becker', email: 'hannah.becker@example.com', iso: '2026-10-12T13:15', dt: '12 Oct 2026, 13:15', score: 52, years: 4 },
+  { id: 'c03', name: 'Daniel Okafor', email: 'daniel.okafor@example.com', iso: '2026-10-10T16:20', dt: '10 Oct 2026, 16:20', score: 38, years: 2, newer: 3 }
 ];
 const ROWS_V4 = [
-  { id: 'c02', name: 'Łucja Wiśniewska', email: 'lucja.w@mail.com', iso: '2026-10-25T08:40', dt: '25 Oct 2026, 08:40', score: 81, years: 12 },
-  { id: 'c07', name: 'Tomás Herrera', email: 'tomas.herrera@mail.com', iso: '2026-10-24T11:30', dt: '24 Oct 2026, 11:30', score: 79, years: 7 },
-  { id: 'c09', name: 'Priya Raman', email: 'priya.raman@mail.com', iso: '2026-10-24T10:05', dt: '24 Oct 2026, 10:05', score: 72, years: 6 },
-  { id: 'c11', name: 'Mei Tanaka', email: 'mei.tanaka@mail.com', iso: '2026-10-24T09:41', dt: '24 Oct 2026, 09:41', score: 86, years: 10 }
+  { id: 'c02', name: 'Łucja Wiśniewska', email: 'lucja.w@example.com', iso: '2026-10-25T08:40', dt: '25 Oct 2026, 08:40', score: 81, years: 12 },
+  { id: 'c07', name: 'Tomás Herrera', email: 'tomas.herrera@example.com', iso: '2026-10-24T11:30', dt: '24 Oct 2026, 11:30', score: 79, years: 7 },
+  { id: 'c09', name: 'Priya Raman', email: 'priya.raman@example.com', iso: '2026-10-24T10:05', dt: '24 Oct 2026, 10:05', score: 72, years: 6 },
+  { id: 'c11', name: 'Mei Tanaka', email: 'mei.tanaka@example.com', iso: '2026-10-24T09:41', dt: '24 Oct 2026, 09:41', score: 86, years: 10 }
 ];
 const FIT = { strong: ['Strong match', 'circle-check', 'var(--tl-fit-strong-bg)', 'var(--tl-fit-strong-fg)'], possible: ['Possible match', 'circle-dot', 'var(--tl-fit-possible-bg)', 'var(--tl-fit-possible-fg)'], weak: ['Weak match', 'circle-minus', 'var(--tl-fit-weak-bg)', 'var(--tl-fit-weak-fg)'] };
 const fitKey = (s) => s >= 75 ? 'strong' : (s >= 50 ? 'possible' : 'weak');
@@ -378,15 +378,15 @@ const PD_V1 = { n: 1, created: '20 Oct 2026 at 11:05',
   desc: 'We’re looking for a product designer to shape how teams plan their week in our scheduling platform. You’ll work from early research to shipped screens, together with two engineers and a product manager.',
   req: ['Interaction design', 'Prototyping', 'Design systems'], pref: ['User research'], minYears: '4 years',
   crit: [{ name: 'Portfolio', desc: 'Shows at least two shipped projects with the reasoning behind the key decisions.' }] };
-const ROWS_PD = [{ id: 'p01', name: 'Sofia Lindqvist', email: 'sofia.lindqvist@mail.com', iso: '2026-10-22T14:10', dt: '22 Oct 2026, 14:10', score: 71, years: 6 }];
+const ROWS_PD = [{ id: 'p01', name: 'Sofia Lindqvist', email: 'sofia.lindqvist@example.com', iso: '2026-10-22T14:10', dt: '22 Oct 2026, 14:10', score: 71, years: 6 }];
 const DE_V1 = { n: 1, created: '14 Oct 2026 at 10:30',
   desc: 'We’re looking for a data engineer to build and run the pipelines that feed our reporting and planning features.',
   req: ['Python', 'SQL', 'Data pipelines'], pref: ['dbt', 'Airflow'], minYears: '3 years',
   crit: [{ name: 'Data quality', desc: 'Has added checks or monitoring that caught bad data before it reached users.' }] };
 const ROWS_DE = [
-  { id: 'd01', name: 'Jonas Berg', email: 'jonas.berg@mail.com', iso: '2026-10-20T09:15', dt: '20 Oct 2026, 09:15', score: 77, years: 9 },
-  { id: 'd02', name: 'Sara Ahmed', email: 'sara.ahmed@mail.com', iso: '2026-10-19T16:02', dt: '19 Oct 2026, 16:02', score: 68, years: 6 },
-  { id: 'd03', name: 'Sara Ahmed', email: 's.ahmed@northwind.io', iso: '2026-10-18T11:47', dt: '18 Oct 2026, 11:47', score: 55, years: 3 }
+  { id: 'd01', name: 'Jonas Berg', email: 'jonas.berg@example.com', iso: '2026-10-20T09:15', dt: '20 Oct 2026, 09:15', score: 77, years: 9 },
+  { id: 'd02', name: 'Sara Ahmed', email: 'sara.ahmed@example.com', iso: '2026-10-19T16:02', dt: '19 Oct 2026, 16:02', score: 68, years: 6 },
+  { id: 'd03', name: 'Sara Ahmed', email: 's.ahmed@example.com', iso: '2026-10-18T11:47', dt: '18 Oct 2026, 11:47', score: 55, years: 3 }
 ];
 const EV_TEXT = {
   c12: { summary: 'Nine years of backend work, the last five in Go at a logistics platform. She has designed public REST APIs, run a sharded PostgreSQL cluster and been on call for the services she owns. Every required skill is backed by a concrete project.',

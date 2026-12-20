@@ -28,11 +28,11 @@ describe("normalizeEmail (S1-E2)", () => {
 });
 
 describe("emailError", () => {
-  it.each(["recruiter@example.com", "a.b+tag@sub.example.co"])("accepts %s", (email) => {
+  it.each(["recruiter@example.com", "a.b+tag@sub.example.org"])("accepts %s", (email) => {
     expect(emailError(email)).toBeUndefined();
   });
 
-  it.each(["", "recruiter", "recruiter@example", "@example.com", "a b@example.com", "a@@b.com"])(
+  it.each(["", "recruiter", "recruiter@example", "@example.com", "a b@example.com", "a@@example.com"])(
     "rejects %j",
     (email) => {
       expect(emailError(email)).toBe("Enter a valid email address.");

@@ -282,18 +282,18 @@ select:focus-visible,input:focus-visible{outline:none}
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;empty&quot;,&quot;emptyDisabled&quot;,&quot;noMatch&quot;,&quot;error&quot;,&quot;notFound&quot;,&quot;refreshFailed&quot;,&quot;filterErrors&quot;,&quot;filterErrorsRange&quot;,&quot;filtersOpen&quot;,&quot;selectOpen&quot;,&quot;selectFitOpen&quot;,&quot;reevaluating&quot;,&quot;urlInvalid&quot;,&quot;filtered&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frame&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;natural&quot;,&quot;fixed&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
 const ICON = (n) => `url(https://unpkg.com/lucide-static@0.460.0/icons/${n}.svg) center/contain no-repeat`;
 const DATA = [
-  { id: 'c12', name: 'Jonah Whitfield', email: 'jonah.whitfield@mail.com', date: '2026-10-21', status: 'processing' },
-  { id: 'c11', name: 'Mei Tanaka', email: 'mei.tanaka@mail.com', date: '2026-10-20', status: 'evaluated', score: 86, fit: 'strong', years: 10 },
-  { id: 'c10', name: 'Sofia Lindqvist', email: 'sofia.lindqvist@mail.com', date: '2026-10-19', status: 'failed' },
-  { id: 'c09', name: 'Priya Raman', email: 'priya.raman@mail.com', date: '2026-10-18', status: 'evaluated', score: 72, fit: 'possible', years: 6 },
-  { id: 'c08', name: 'Amélie Durand', email: 'amelie.durand@mail.com', date: '2026-10-17', status: 'evaluated', score: 63, fit: 'possible', years: null },
-  { id: 'c07', name: 'Tomás Herrera', email: 'tomas.herrera@mail.com', date: '2026-10-16', status: 'evaluated', score: 79, fit: 'strong', years: 7 },
-  { id: 'c06', name: 'Kwame Mensah', email: 'kwame.mensah@mail.com', date: '2026-10-15', status: 'evaluated', score: 58, fit: 'possible', years: 8 },
-  { id: 'c05', name: 'Ruth Abernathy', email: 'ruth.abernathy@mail.com', date: '2026-10-14', status: 'evaluated', score: 46, fit: 'weak', years: 3 },
-  { id: 'c04', name: 'Hannah Becker', email: 'hannah.becker@mail.com', date: '2026-10-12', status: 'evaluated', score: 52, fit: 'possible', years: 4 },
-  { id: 'c03', name: 'Daniel Okafor', email: 'daniel.okafor@mail.com', date: '2026-10-10', status: 'evaluated', score: 41, fit: 'weak', years: 2 },
-  { id: 'c02', name: 'Łucja Wiśniewska', email: 'lucja.w@mail.com', date: '2026-10-08', status: 'evaluated', score: 81, fit: 'strong', years: 12 },
-  { id: 'c01', name: 'Oliver Grant', email: 'oliver.grant@mail.com', date: '2026-10-06', status: 'evaluated', score: 34, fit: 'weak', years: 1 }
+  { id: 'c12', name: 'Jonah Whitfield', email: 'jonah.whitfield@example.com', date: '2026-10-21', status: 'processing' },
+  { id: 'c11', name: 'Mei Tanaka', email: 'mei.tanaka@example.com', date: '2026-10-20', status: 'evaluated', score: 86, fit: 'strong', years: 10 },
+  { id: 'c10', name: 'Sofia Lindqvist', email: 'sofia.lindqvist@example.com', date: '2026-10-19', status: 'failed' },
+  { id: 'c09', name: 'Priya Raman', email: 'priya.raman@example.com', date: '2026-10-18', status: 'evaluated', score: 72, fit: 'possible', years: 6 },
+  { id: 'c08', name: 'Amélie Durand', email: 'amelie.durand@example.com', date: '2026-10-17', status: 'evaluated', score: 63, fit: 'possible', years: null },
+  { id: 'c07', name: 'Tomás Herrera', email: 'tomas.herrera@example.com', date: '2026-10-16', status: 'evaluated', score: 79, fit: 'strong', years: 7 },
+  { id: 'c06', name: 'Kwame Mensah', email: 'kwame.mensah@example.com', date: '2026-10-15', status: 'evaluated', score: 58, fit: 'possible', years: 8 },
+  { id: 'c05', name: 'Ruth Abernathy', email: 'ruth.abernathy@example.com', date: '2026-10-14', status: 'evaluated', score: 46, fit: 'weak', years: 3 },
+  { id: 'c04', name: 'Hannah Becker', email: 'hannah.becker@example.com', date: '2026-10-12', status: 'evaluated', score: 52, fit: 'possible', years: 4 },
+  { id: 'c03', name: 'Daniel Okafor', email: 'daniel.okafor@example.com', date: '2026-10-10', status: 'evaluated', score: 41, fit: 'weak', years: 2 },
+  { id: 'c02', name: 'Łucja Wiśniewska', email: 'lucja.w@example.com', date: '2026-10-08', status: 'evaluated', score: 81, fit: 'strong', years: 12 },
+  { id: 'c01', name: 'Oliver Grant', email: 'oliver.grant@example.com', date: '2026-10-06', status: 'evaluated', score: 34, fit: 'weak', years: 1 }
 ];
 const DEF = { status: 'all', fit: 'all', sMin: '', sMax: '', yMin: '', yMax: '', sort: 'newest' };
 const PAGE = 10;

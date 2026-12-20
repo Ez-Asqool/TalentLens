@@ -38,7 +38,7 @@ const twoRows = [
     candidateId: "c-8",
     evaluationId: "e-8",
     name: "Amélie Durand",
-    email: "amelie.durand@mail.com",
+    email: "amelie.durand@example.com",
     score: 63,
     estimatedYears: null,
     evaluatedAt: "2026-10-17T11:52:00Z",
@@ -234,7 +234,7 @@ describe("VersionDetailsPage: the candidates of the version (S6-B5 to S6-B10)", 
     expect(first.getByRole("link", { name: "Tomás Herrera" }).getAttribute("href")).toBe(
       "/roles/role-1/candidates/c-7/evaluations/e-7",
     );
-    expect(first.getByText("tomas.herrera@mail.com")).toBeTruthy();
+    expect(first.getByText("tomas.herrera@example.com")).toBeTruthy();
     expect(first.getByText("74")).toBeTruthy();
     expect(first.getByText("Possible match")).toBeTruthy();
     expect(first.getByText("7 years")).toBeTruthy();

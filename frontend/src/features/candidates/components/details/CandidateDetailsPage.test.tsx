@@ -128,7 +128,7 @@ describe("CandidateDetailsPage: page and candidate card (S4-B4)", () => {
     expect(screen.getByText(`Applied 20 Oct 2026 at ${localTime}`)).toBeTruthy();
     expect(screen.getAllByText("Evaluated").length).toBeGreaterThan(0);
     const card = within(screen.getByRole("tabpanel", { name: "Candidate" }));
-    expect(card.getByText("mei.tanaka@mail.com")).toBeTruthy();
+    expect(card.getByText("mei.tanaka@example.com")).toBeTruthy();
     expect(card.getAllByText(`20 Oct 2026, ${localTime}`)).toHaveLength(2);
     expect(card.getByText("Consent text version")).toBeTruthy();
     expect(card.getByText("2026-10-21")).toBeTruthy();
@@ -688,7 +688,7 @@ describe("Delete candidate (S4-B8 to S4-B10, S4-E3, S4-E6, NFR-22)", () => {
   it("asks for confirmation; Cancel has focus and deletes nothing (S4-AC9)", async () => {
     const dialog = await openDeleteDialog();
     expect(within(dialog).getByText("Mei Tanaka")).toBeTruthy();
-    expect(within(dialog).getByText("mei.tanaka@mail.com · Senior Backend Engineer")).toBeTruthy();
+    expect(within(dialog).getByText("mei.tanaka@example.com · Senior Backend Engineer")).toBeTruthy();
     expect(within(dialog).getByText(/permanently removes the candidate’s CV file and all evaluations/)).toBeTruthy();
     expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Cancel" }));
 

@@ -17,7 +17,7 @@ export function candidateRow(changes: Partial<CandidateRow> = {}): CandidateRow 
   return {
     id: "cand-1",
     name: "Mei Tanaka",
-    email: "mei.tanaka@mail.com",
+    email: "mei.tanaka@example.com",
     appliedAt: "2026-10-20T11:32:00Z",
     status: "evaluated",
     score: 86,
@@ -48,7 +48,7 @@ export function candidateDetail(changes: Partial<CandidateDetail> = {}): Candida
     id: "cand-1",
     roleTitle: "Senior Backend Engineer",
     name: "Mei Tanaka",
-    email: "mei.tanaka@mail.com",
+    email: "mei.tanaka@example.com",
     appliedAt: "2026-10-20T11:32:00Z",
     status: "evaluated",
     consentAt: "2026-10-20T11:32:00Z",

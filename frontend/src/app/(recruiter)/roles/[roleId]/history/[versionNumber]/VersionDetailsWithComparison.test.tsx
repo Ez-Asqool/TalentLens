@@ -35,7 +35,7 @@ const rows: VersionCandidateRow[] = Array.from({ length: MAX_COMPARE_CANDIDATES 
     candidateId: `c-${index + 1}`,
     evaluationId: `e-${index + 1}`,
     name: `Candidate ${String.fromCharCode(65 + index)}`,
-    email: `candidate.${index + 1}@mail.com`,
+    email: `candidate.${index + 1}@example.com`,
   }),
 );
 

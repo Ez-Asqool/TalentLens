@@ -289,7 +289,7 @@ a:hover{color:var(--tl-accent-hover)}
                             <div style="display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1.5px solid #2A2926">
                               <span style="font-size:26px;line-height:30px;letter-spacing:-0.01em">Mei Tanaka</span>
                               <span style="font-family:Arial,sans-serif;font-size:10.5px;line-height:15px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase">Backend engineer</span>
-                              <span style="font-family:Arial,sans-serif;font-size:9px;line-height:14px;color:#5F5A52">Osaka, Japan · mei.tanaka@mail.com · github.com/meitanaka-dev</span>
+                              <span style="font-family:Arial,sans-serif;font-size:9px;line-height:14px;color:#5F5A52">Osaka, Japan · mei.tanaka@example.com · github.com/meitanaka-dev</span>
                             </div>
                             <div style="display:flex;flex-direction:column;gap:4px;font-family:Arial,sans-serif">
                               <span style="font-size:8.5px;line-height:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase">Summary</span>
@@ -485,7 +485,7 @@ a:hover{color:var(--tl-accent-hover)}
       <div id="{{ ids.dlgDesc }}" style="display:flex;flex-direction:column;gap:var(--tl-space-1_5)">
         <div style="display:flex;flex-direction:column;gap:2px;padding:var(--tl-space-1_5) var(--tl-space-2);border-radius:var(--tl-radius-xl);background:var(--tl-band)">
           <span style="font-size:var(--tl-body-size);line-height:var(--tl-body-lh);font-weight:var(--tl-h4-weight)">Mei Tanaka</span>
-          <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);overflow-wrap:anywhere">mei.tanaka@mail.com · Senior Backend Engineer</span>
+          <span style="font-size:var(--tl-small-size);line-height:var(--tl-small-lh);color:var(--tl-ink-muted);overflow-wrap:anywhere">mei.tanaka@example.com · Senior Backend Engineer</span>
         </div>
         <p style="margin:0;font-size:var(--tl-body-size);line-height:var(--tl-body-lh);text-wrap:pretty">This permanently removes the candidate’s CV file and all evaluations of this candidate. This can’t be undone.</p>
       </div>
@@ -512,7 +512,7 @@ const LT = String.fromCharCode(60);
 const NAME = 'Mei Tanaka';
 const CV = `Mei Tanaka
 Backend engineer
-Osaka, Japan · mei.tanaka@mail.com · github.com/meitanaka-dev
+Osaka, Japan · mei.tanaka@example.com · github.com/meitanaka-dev
 
 SUMMARY
 Backend engineer with 10 years of experience building and running high-traffic services in Go and PostgreSQL. I like owning a service end to end, from design to on-call.
@@ -544,7 +544,7 @@ LANGUAGES
 Japanese (native), English (fluent)`;
 const CV_HTML = `Mei Tanaka
 Backend engineer
-Osaka, Japan · mei.tanaka@mail.com
+Osaka, Japan · mei.tanaka@example.com
 
 SUMMARY
 §script>alert(1)§/script>
@@ -880,7 +880,7 @@ class Component extends DCLogic {
       cvJobs: JOBS,
       pdfSkel: [L('48%', '22px'), L('30%', '10px'), L('70%', '8px'), L('22%', '8px', '14px'), L('100%', '8px'), L('92%', '8px'), L('22%', '8px', '14px'), L('60%', '10px'), L('96%', '8px'), L('88%', '8px'), L('90%', '8px'), L('55%', '10px', '8px'), L('94%', '8px'), L('80%', '8px')],
       mIconBg: fileOk ? 'var(--tl-accent-tint)' : 'var(--tl-error-tint)', mIconFg: fileOk ? 'var(--tl-accent)' : 'var(--tl-error)', mIcon: ICON(fileOk ? 'file-text' : 'file-x'),
-      info: [{ k: 'Name', v: 'Mei Tanaka' }, { k: 'Email', v: 'mei.tanaka@mail.com' }, { k: 'Applied', v: '20 Oct 2026, 14:32' }],
+      info: [{ k: 'Name', v: 'Mei Tanaka' }, { k: 'Email', v: 'mei.tanaka@example.com' }, { k: 'Applied', v: '20 Oct 2026, 14:32' }],
       consent: [{ k: 'Consent given', v: '20 Oct 2026, 14:32' }, { k: 'Consent text version', v: '2026-10-01' }],
       cvTextBody: S.html ? CV_HTML : CV,
       dlBusy: S.dl === 'busy', dlIdle: S.dl !== 'busy', dlCursor: S.dl === 'busy' ? 'progress' : 'pointer',

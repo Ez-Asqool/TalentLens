@@ -61,7 +61,7 @@ export function versionCandidateRow(changes: Partial<VersionCandidateRow> = {}):
     candidateId: "cand-1",
     evaluationId: "eval-1",
     name: "Tomás Herrera",
-    email: "tomas.herrera@mail.com",
+    email: "tomas.herrera@example.com",
     score: 74,
     fitLabel: "possible",
     estimatedYears: 7,

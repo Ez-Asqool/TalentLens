@@ -4,6 +4,14 @@
 !.env.example
 !*.env.example
 *.pem
+*.key
+*.p12
+*.pfx
+
+# ---- Database dumps and uploaded files (personal data) ----
+*.sql
+*.dump
+uploads/
 
 # ---- OS / editor ----
 .DS_Store
@@ -59,3 +67,6 @@ docs/design/uploads/
 docs/design/Canvas.dc.html
 docs/design/Comparison Options.dc.html
 docs/design/Title Font Options.dc.html
+
+# ---- Local working drafts (never published) ----
+docs/drafts/

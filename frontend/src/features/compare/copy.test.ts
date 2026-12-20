@@ -36,14 +36,14 @@ describe("stripNames (S7-B20, S7-AC22)", () => {
   const candidate = (name: string, email: string) => ({ name, email });
 
   it("uses the first name when every first name differs", () => {
-    expect(stripNames([candidate("Anna Kowalski", "a@mail.com"), candidate("Omar Haddad", "o@mail.com")])).toEqual([
+    expect(stripNames([candidate("Anna Kowalski", "a@example.com"), candidate("Omar Haddad", "o@example.com")])).toEqual([
       "Anna",
       "Omar",
     ]);
   });
 
   it("adds the last name's initial when a first name is shared", () => {
-    expect(stripNames([candidate("Anna Kowalski", "a@mail.com"), candidate("Anna Lee", "l@mail.com")])).toEqual([
+    expect(stripNames([candidate("Anna Kowalski", "a@example.com"), candidate("Anna Lee", "l@example.com")])).toEqual([
       "Anna K.",
       "Anna L.",
     ]);
@@ -51,15 +51,15 @@ describe("stripNames (S7-B20, S7-AC22)", () => {
 
   it("adds the email name when the initial is also shared, and leaves the others short", () => {
     const names = stripNames([
-      candidate("Anna Kowalski", "anna.k@mail.com"),
-      candidate("Anna Kim", "anna.kim@mail.com"),
-      candidate("Omar Haddad", "omar@mail.com"),
+      candidate("Anna Kowalski", "anna.k@example.com"),
+      candidate("Anna Kim", "anna.kim@example.com"),
+      candidate("Omar Haddad", "omar@example.com"),
     ]);
     expect(names).toEqual(["Anna K. · anna.k", "Anna K. · anna.kim", "Omar"]);
   });
 
   it("keeps a one-word name as it is when the first name is shared", () => {
-    expect(stripNames([candidate("Cher", "c@mail.com"), candidate("Cher O’Neil", "o@mail.com")])).toEqual([
+    expect(stripNames([candidate("Cher", "c@example.com"), candidate("Cher O’Neil", "o@example.com")])).toEqual([
       "Cher",
       "Cher O.",
     ]);
