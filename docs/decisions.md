@@ -97,6 +97,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-94 | Production hardening step 3b stays a documented manual step, not an Alembic migration | No |
 | D-95 | The backend stays on Render free without the keep-warm ping; cold starts are accepted; Starter is the upgrade path before real customers | Maybe (fold into D-90: reading a host's acceptable-use policy conservatively) |
 | D-96 | CSP is enforced in production (was report-only); development stays Report-Only | Maybe (security hardening after a clean report-only period) |
+| D-97 | The project is licensed AGPL-3.0 because of PyMuPDF; commercial PyMuPDF licence before paying customers | Maybe (fold into D-33: a dependency's licence decides the project's) |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -919,7 +920,18 @@ A running record of the key product and technical decisions for TalentLens: what
 - Why: The policy reported nothing on the pages that matter, so enforcing it costs no flow and turns the policy into a real defence against injected scripts, frames, and connections to other hosts.
 - Trade-off: Known limit: `script-src` and `style-src` keep `'unsafe-inline'`, which Next.js needs without nonces, so the policy does not stop an injected inline script; a nonce-based policy is a backlog item. Development does not show what production blocks (it only reports), so a new source must be checked in a production build or after deploy. The console check covered the pages above in one browser; the backlog item "After deploy: re-check the console" repeats it after the switch, with the CV viewer (the PDF in the iframe, Open in new tab, both Download buttons).
 - Rollback: revert the commit and redeploy (Vercel). Instant Rollback to the earlier deployment in Vercel also works.
-- Verified (2026-12-20, owner reported, after the deploy of commit 25326ab): on the live site, in Chrome with the console open, the response carries `Content-Security-Policy` (enforcing) and no Report-Only copy. Log in and the workspace after it, the roles list, the role page, the candidates list, the candidate page with its CV tab (the PDF in the iframe), "Download CV", the "Download" button above the viewer (both save "CV - <name>.pdf"), "Open in new tab", and the public application page showed no CSP violation; the console only had Next.js link-preload warnings. Not covered by this check: Sign up, Create and Edit role, History, the comparison, and the error and Not found pages. "Open in new tab" is blocked by an ad blocker or popup blocker (seen with Adblock Plus; it works with the extension off): not a CSP block, backlog.
+- Verified (2026-12-20, owner reported, after the deploy of commit 25326ab): on the live site, in Chrome with the console open, the response carries `Content-Security-Policy` (enforcing) and no Report-Only copy. Log in and the workspace after it, the roles list, the role page, the candidates list, the candidate page with its CV tab (the PDF in the iframe), "Download CV", the "Download" button above the viewer (both save "CV - <name>.pdf"), "Open in new tab", and the public application page showed no CSP violation; the console only had Next.js link-preload warnings. Not covered by this check: Sign up, Create and Edit role, History, the comparison, and the error and Not found pages (all but the error pages checked later the same day, see the next line). "Open in new tab" is blocked by an ad blocker or popup blocker (seen with Adblock Plus; it works with the extension off): not a CSP block, backlog.
+- Verified, remaining pages (2026-12-20, owner reported): with the enforced policy live, Sign up, Create role, Edit role, History, the comparison, and the Not found page showed no CSP violation. Still not covered by a console check: the error pages.
+
+---
+
+## D-97: The project is licensed AGPL-3.0 because of PyMuPDF; commercial PyMuPDF licence before paying customers
+- Day: Day 26, 2026-12-20
+- Status: Decided (owner decision)
+- Decision: The repository is licensed under the GNU Affero General Public License, version 3 (`LICENSE` at the repository root, the official text from gnu.org, unmodified). The copyright line is in `README.md`, not in the licence text. A commercial PyMuPDF licence is bought (or the library replaced) before the first paying customer; at that point the copyright holder can revisit the project licence.
+- Alternatives: A permissive licence such as MIT, or no licence (rejected: the backend uses PyMuPDF, which is AGPL-3.0, D-33, and the public demo is a network service); buy the commercial PyMuPDF licence now (rejected: a cost before there is a paying customer); replace PyMuPDF now (rejected: D-33 chose it, and a replacement is a new decision with its own checks).
+- Why: D-33 already recorded that AGPL-3.0 "fits a public demo with open source, but a closed or commercial product would need the commercial license or a replacement". Licensing the project the same way keeps the public repository and the public demo consistent with the library's licence until a commercial licence is in place.
+- Trade-off: Anyone may reuse the code under AGPL-3.0, including in a network service, as long as they offer the corresponding source to its users. Changing the licence later is the copyright holder's decision and does not withdraw AGPL-3.0 from copies already received under it.
 
 ---
 
