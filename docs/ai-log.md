@@ -416,9 +416,9 @@ Each entry in the log follows this format:
 - **Tool:** Claude chat, Claude Code (read-only), Claude Design
 - **Goal:** the plan's Day 18 (UX improvement) and Day 23 (UI polish) merged into one block: redesign all pages in the "Peach & Orange" look, review page by page, then build
 - **Prompt:** not archived (the prompts for the audit, the impact checks, Batches A to C, the toast round and the first sidebar round are not in any chat I can reach)
-- **AI produced:** [fill: what the audit found, what Batches A to C produced]
-- **I checked:** [fill]
-- **I changed or rejected:** [fill]
+- **AI produced:** Not recorded: the audit result and Batches A to C are not in any chat I can reach.
+- **I checked:** Not recorded.
+- **I changed or rejected:** Not recorded.
 - **Result:** the first version of the design in Claude Design
 - **Lesson:** Keep every prompt in a file as I send it. Two chats later, the first prompts could not be found
 
@@ -746,14 +746,15 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 
 ## Open questions and follow-ups
 
+This list was kept during Days 1 to 18 and is no longer maintained; the current open items are in `docs/backlog.md`. Items marked Superseded were overtaken by later decisions.
+
 - Frontend libraries: all decided (forms and tests in D-45, data fetching in D-49)
-- Items to verify when the services are set up: `architecture.md`, last section (among them the Render region next to Supabase in Sydney, the Supabase pooler mode for production, and the production deployment steps in item 15)
-- Fill in Days 1 and 2
+- Items to verify when the services are set up: `architecture.md`, last section (among them the Render region next to Supabase in Sydney, the Supabase pooler mode for production, and the production deployment steps in item 15) (Superseded: production has its own Supabase project, and the Render region was chosen near its region, `docs/deployment.md` section 2.1)
 - Add to the prompt archive the verbatim Spec 1 prompt and my nine answers to Claude Code's Stage A plan (the later prompts are archived below)
 - Uvicorn's access log: done in Spec 3 (turned off in code and with `--no-access-log` in the start command)
 - Not done yet: turning the Supabase Data API off completely, and a review of the Auth rate-limit settings
 - Check the Sign up checklist with a screen reader (the automated tests cover the logic only)
-- Delete the test accounts in the Supabase dashboard when they are no longer needed (the three smoke-test users of Day 12 were deleted on 2026-10-22)
+- Delete the test accounts in the Supabase dashboard when they are no longer needed (the three smoke-test users of Day 12 were deleted on 2026-10-22) (Superseded: owner decision of 2026-12-21, the test role, account and fictional data stay in production as the public demo)
 - Criteria still open after Spec 4: S4-AC10, S4-AC12, S4-AC20 and S2-AC8, S2-AC18, S3-B10, S3-E17, S3-E18 (they need Spec 5); S4-AC15 (needs more than 10 candidates; the rate limit allows 5 per hour); S4-AC16 to AC19, AC24 to AC27, AC29 to AC31 (the meaning of filters and sort is proven by the backend tests; a final check with real evaluations after Spec 5); S1-AC13 (a signed-in user's token)
 - Ask Claude Design for a frame of the state "the role information could not be loaded" and to change its prototype so a bullet line must start with "- " or "• " with no leading spaces (S3-B11)
 - Done in the Spec 5 design round (commit `98de7f6`): ask Claude Design for the Spec 4 states that have no frame: the browser without a PDF viewer (notice on the CV tab), the viewer's storage error with Retry, the CV action error, the details load error, and filters from the page address that are invalid. Also update the Spec 4 design to the spec (no "Page x of y", "PDF" only on the mobile card, local time, consent version as stored, after a delete the page goes to the list)
@@ -773,7 +774,7 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Make a CV for the "Possible match" band (the medium CV scored 42)
 - Done in the Spec 6 design round (commit `d59949a`): update the design files: the limit of 10 in `Candidate Details.dc.html` and `Candidates Screens.dc.html` (now 5, and without "Delete the candidate to start over."), the indicator text "Updating automatically" in the list design, and the values that are not tokens (800 ms, 5 px, 52 ch)
 - A Spec 3 test ("closed page") failed once under load and passed on re-runs; find the timing cause
-- Before sharing the public link: the OpenAI key without a 7-day expiry, a spending limit in OpenAI Billing, and a check of the model name and prices; the worker is on in production (`WORKER_ENABLED`); the list refresh asks the server every 30 seconds per open tab (it also keeps a free host awake)
+- Before sharing the public link: the OpenAI key without a 7-day expiry, a spending limit in OpenAI Billing, and a check of the model name and prices; the worker is on in production (`WORKER_ENABLED`); the list refresh asks the server every 30 seconds per open tab (it also keeps a free host awake) (Superseded: D-98, no monthly cap, the prepaid credit is the limit) (Superseded: the keep-warm idea was dropped, D-95)
 - Try the limit of 5 by hand (S5-AC18 was seen by hand; the real run to the limit with the new text is optional)
 - Done 2026-10-25: delete the throwaway Supabase user of the Spec 5 smoke test (emails only: the one named in the report)
 - Spec 6 and Spec 7 go together: the selection checkbox of Spec 6 works since Spec 7 (built and recorded on 2026-10-26, specs v2.13), so the pair can be deployed
@@ -794,7 +795,7 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Pre-deployment item 18 in architecture.md: unexpected server errors have no request id (NFR-27); add one, or change NFR-27
 - The full backend suite ran on 2026-10-29 at `622fd15`: 535 passed in 58 min 49 s, without the 2 real OpenAI tests (`test_real_openai.py`); run the suite again after Day 18 to Day 22 and before deployment
 - Case study: use the Corrections table as its "human corrections" section
-- Find the prompts that are missing from the archive (read-only audit, impact checks, Batches A to C, toast round, file inventory, first sidebar round); add them as part 3 if they exist, and fill the two `[fill]` entries
+- Find the prompts that are missing from the archive (read-only audit, impact checks, Batches A to C, toast round, file inventory, first sidebar round); add them as part 3 if they exist
 - Stage A: `public_token` in the roles list item with a test (D-68); then Stage B in the order of the brief
 - Verify that the Supabase access token carries `user_metadata` (architecture checklist item 19)
 - The past-evaluation page needs the candidate link, the criteria version link and the Latest marker at the build (S6-B12, S6-B13)

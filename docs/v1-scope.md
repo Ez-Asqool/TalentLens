@@ -1,5 +1,7 @@
 # V1 Scope
 
+Original V1 scope, written 2026-10-04. Later changes are recorded in `docs/decisions.md` and `docs/specs.md`; where they differ, those win.
+
 ## Must-have (in scope)
 
 ### Auth
