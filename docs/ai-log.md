@@ -1,19 +1,12 @@
 # AI Log: TalentLens
 
-How AI was used to build this project, and where human judgment changed the result. This file is the evidence for the case study (Day 27) and for the claim "disciplined AI-assisted engineering". It is written by the owner, during the work, not reconstructed later.
-
-## How to use this file
-
-1. After every AI session, add **one entry** to the log (template below). Five to eight lines. Write it the same day.
-2. Every time you **correct, reject, or fix** something the AI produced, add a row to the **Corrections** table. These rows are the most valuable part of the log.
-3. Keep the full text of prompts in the **Prompt archive** at the end, and refer to them from the entries. Do not paste long prompts into entries.
-4. Never write secrets (API keys, connection strings) or candidate data in this file.
+How AI was used to build this project, and where human judgment changed the result. It is the evidence behind the case study and the claim "disciplined AI-assisted engineering". Entries for Days 1 to 8 were written afterwards from the work history and checked by the owner; later entries were written during the work.
 
 **Tools used:** Claude (chat) for specs, architecture, and review; Claude Code for building; Claude Design for the design system and screens.
 
----
+## Entry format
 
-## Entry template
+Each entry in the log follows this format:
 
 ```markdown
 ### Day N: short title (YYYY-MM-DD)
@@ -29,15 +22,17 @@ How AI was used to build this project, and where human judgment changed the resu
 
 ---
 
-## Log
-
-> Entries for Days 3 to 8 are first drafts from the work history. Check them against your own memory and correct anything that does not match what happened.
-
 ### Day 1: product brief
-- _To fill in (what AI helped with, what I decided myself)._
+- **Tool:** Claude chat
+- **Goal:** Write the product brief: the problem, the user, and why AI
+- **AI produced:** Helped me phrase the product brief
+- **Result:** `docs/product-brief.md`
 
 ### Day 2: V1 scope
-- _To fill in._
+- **Tool:** Claude chat
+- **Goal:** Set a realistic scope for V1
+- **AI produced:** Helped me define a realistic V1 scope
+- **Result:** `docs/v1-scope.md`
 
 ### Day 3: feature specs (2026-10-04)
 - **Tool:** Claude chat
@@ -798,7 +793,7 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 - Day 22 (code cleanup), from the Day 17 audit: F1 `isNotFound()` in `lib/api/errors.ts` (the same check is written 10 times), F2 the list views reuse `LoadState`, F3 the list-address code copied between the candidate list and the version candidates (decide on the three-times rule), F4 a `useRoleSave` hook out of `RoleForm`. Not F5 (the refresh timers: S4-B6, S4-B19, S4-B27, S4-E24, D-56). Redo the measurement after Day 18, because the screens will have changed
 - Pre-deployment item 18 in architecture.md: unexpected server errors have no request id (NFR-27); add one, or change NFR-27
 - The full backend suite ran on 2026-10-29 at `622fd15`: 535 passed in 58 min 49 s, without the 2 real OpenAI tests (`test_real_openai.py`); run the suite again after Day 18 to Day 22 and before deployment
-- Case study (Day 27): use the Corrections table as its "human corrections" section
+- Case study: use the Corrections table as its "human corrections" section
 - Find the prompts that are missing from the archive (read-only audit, impact checks, Batches A to C, toast round, file inventory, first sidebar round); add them as part 3 if they exist, and fill the two `[fill]` entries
 - Stage A: `public_token` in the roles list item with a test (D-68); then Stage B in the order of the brief
 - Verify that the Supabase access token carries `user_metadata` (architecture checklist item 19)

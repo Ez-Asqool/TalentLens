@@ -63,6 +63,7 @@ The owner reviews every change. Write code that is easy to review: small functio
 - Never use `session.get(...)` for an owner-scoped read. Write the query with the ownership condition.
 - Do not store or log candidate IP addresses (D-37). The in-memory limiter keeps no IP in logs.
 - Do not log CV text, candidate emails, or names. Log IDs only.
+- Never write secrets or candidate data in `docs/ai-log.md`.
 
 **Data**
 - Criteria versions are immutable. An edit creates a new `role_versions` row. An evaluation always points to the `role_version_id` it used (D-09, D-31).
