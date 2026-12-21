@@ -135,7 +135,7 @@ The rest of batch E waits until after deployment. Each item stays where it is de
 - [ ] Error page button row: "Error page, button row" (Day 22).
 - [ ] Top bar with the lockup on the system pages without the shell: "System pages without the shell, top bar" (Day 22). It would apply to `app/error.tsx` and `app/global-error.tsx` too.
 - [ ] Session check lockup: "Session check design" (Day 22).
-- [ ] CR-6 (the score ring's played record), CR-7 (the "Evaluating…" score card's heading), CR-8 (nested live regions in the toasts): `docs/code-review.md`. CR-8 goes with the Narrator decisions of "Load-error states still use `role="alert"`" (Day 21).
+- [ ] CR-6 (the score ring's played record), CR-7 (the "Evaluating…" score card's heading), CR-8 (nested live regions in the toasts) (from the Day 20 code review, which is kept locally and is not in the repository). CR-8 goes with the Narrator decisions of "Load-error states still use `role="alert"`" (Day 21).
 
 ## Other open items
 
