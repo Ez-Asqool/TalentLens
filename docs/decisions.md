@@ -98,6 +98,7 @@ A running record of the key product and technical decisions for TalentLens: what
 | D-95 | The backend stays on Render free without the keep-warm ping; cold starts are accepted; Starter is the upgrade path before real customers | Maybe (fold into D-90: reading a host's acceptable-use policy conservatively) |
 | D-96 | CSP is enforced in production (was report-only); development stays Report-Only | Maybe (security hardening after a clean report-only period) |
 | D-97 | The project is licensed AGPL-3.0 because of PyMuPDF; commercial PyMuPDF licence before paying customers | Maybe (fold into D-33: a dependency's licence decides the project's) |
+| D-98 | No monthly OpenAI spending cap; the prepaid credit is the limit (supersedes D-11's planned monthly cap) | Maybe (fold into D-90: cost control with a prepaid balance) |
 | D-01..D-05 | Setup and process decisions | No |
 
 **Entry format**
@@ -200,7 +201,7 @@ A running record of the key product and technical decisions for TalentLens: what
 - Decision: Treat CV text as untrusted data (clearly separated from instructions in the prompt, and model output validated against a JSON schema). CV files are stored privately and only the owning recruiter can access them. The form has a consent checkbox stating that applications are processed with AI. Recruiters can delete a candidate together with their CV file, and requests from candidates to delete their data are handled manually by the recruiter in V1. The public form is protected by a per-IP rate limit, a honeypot field, and a cap on applications per role.
 - Alternatives: Ship the public form without these safeguards and add them later.
 - Why: With a public form, applicants have an incentive to manipulate the AI (for example hidden instructions in a CV), and the form collects personal data from strangers. It is also a real cost risk, since every submission triggers a paid AI call.
-- Trade-off: Extra work in V1. Also plan a monthly spending cap on the AI account as a last line of defense.
+- Trade-off: Extra work in V1. Also plan a monthly spending cap on the AI account as a last line of defense. (Superseded by D-98, 2026-12-21: there is no monthly cap; the prepaid OpenAI credit is the limit.)
 
 ## D-12: Deliberate exclusions from V1
 - Day: 2
@@ -255,7 +256,7 @@ A running record of the key product and technical decisions for TalentLens: what
 - Status: Decided
 - Decision: Email and password only. No email confirmation, password reset, social login, or account deletion. Signing up with an existing email shows a clear message, even though it reveals that the account exists.
 - Alternatives: Email confirmation and password reset; generic messages that hide whether an account exists.
-- Why: Confirmation and reset need email sending, which is a large setup surface for little value in a demo. Email confirmation does not stop determined abuse, since temporary emails work. Real protection comes from limits: login rate limits from Supabase, `MAX_ROLES_PER_USER`, the per-role application cap, and a spending limit on the AI account. A clear message on duplicate sign up gives a better experience.
+- Why: Confirmation and reset need email sending, which is a large setup surface for little value in a demo. Email confirmation does not stop determined abuse, since temporary emails work. Real protection comes from limits: login rate limits from Supabase, `MAX_ROLES_PER_USER`, the per-role application cap, and the prepaid credit on the AI account (D-98). A clear message on duplicate sign up gives a better experience.
 - Trade-off: A user who forgets the password creates a new account. Anyone can probe whether an email has an account.
 
 ## D-19: Application cap is a per-role setting with a system-wide hard limit
@@ -407,7 +408,7 @@ A running record of the key product and technical decisions for TalentLens: what
 - Status: Decided
 - Decision: The limit of `APPLICATIONS_PER_IP_PER_HOUR` is counted in memory, per IP, over a sliding hour, with a cap on the number of tracked addresses. No IP address is saved in the database or in logs. The other protections follow the order of Spec 3: honeypot, closed page, validation, then the atomic database step.
 - Alternatives: A database table of attempts with hashed IPs and times, cleaned up regularly (considered, not chosen).
-- Why: No extra table or write per attempt, and no visitor data at rest (NFR-11). The V1 backend is a single process, and the real backstops (the cap per role and the monthly AI spending cap) do not depend on the limiter.
+- Why: No extra table or write per attempt, and no visitor data at rest (NFR-11). The V1 backend is a single process, and the real backstops (the cap per role and the prepaid OpenAI credit, D-98) do not depend on the limiter.
 - Trade-off: The counters reset on restart, deploy, or sleep of the free host, so the limit is weaker on a quiet site, and it breaks if more than one process is run. If abuse appears, the limiter moves to the database without changing anything else. Details in `architecture.md`, section 9.
 
 ## D-38: One repository; the backend is organized by feature with shared `core/` and `integrations/`
@@ -866,7 +867,7 @@ A running record of the key product and technical decisions for TalentLens: what
 - Decision: The honeypot of the public form (S3-B2) is a hidden checkbox: `<input type="checkbox" name="tl_ref_7" value="1">`, unticked by default, inside the same `<form>` as the real fields, with `tabIndex={-1}`, `aria-hidden="true"`, `autoComplete="off"`, the opt-outs `data-1p-ignore`, `data-lpignore="true"`, `data-bwignore`, `data-form-type="other"`, no label, and the same off-screen CSS (not `display:none`, not `hidden`). The page reads it from its ref at submit time and always sends the field as a string: `""` when unticked, `"1"` when ticked (`honeypotValue` in `features/applications/api.ts`). The backend is unchanged: any value that is not blank after trimming is a filled honeypot (discarded, 202 `{"status": "received"}`, one INFO line `application: honeypot filled, application discarded`); `""` or a missing field is empty. The specs wording says the honeypot "stays unticked / empty" (specs v2.28); the IDs and their meaning are unchanged.
 - Alternatives: Log only, without discarding (a filled honeypot would be stored like any application and only logged; kept as the fallback if a tool ticks the checkbox too, backlog); move the input outside the `<form>` (rejected: bots that read or fill the form's own fields would miss it); hide it with `display:none` or `hidden` (rejected: many bots skip such fields); keep the text field and add more opt-outs (rejected: the opt-outs of D-91 did not stop the fill).
 - Why: On 2026-12-16, after D-91 was deployed (commit a356018), a real tester's browser autofill still filled the hidden text field: the production log showed `application: honeypot filled, application discarded` at 14:37:55, and the application was lost. Filling the fields by hand stored the application normally. Which tool filled it (browser autofill, a password manager, or the phone keyboard) is unknown. Autofill and password managers fill text inputs; they do not tick checkboxes, so a checkbox keeps the trap for bots that tick every box on a page while staying out of autofill's reach.
-- Trade-off: A bot that fills only text inputs is no longer caught by the honeypot; the rate limit, the cap per role, and the AI spending cap still bound it (D-37, D-19, D-90). That autofill never ticks a hidden checkbox is the owner's reading of how these tools work, not checked against each tool; the real-device check (`docs/deployment.md` section 9, step 9, row 13) is what confirms it. If a tool ticks it too, the fallback is log-only.
+- Trade-off: A bot that fills only text inputs is no longer caught by the honeypot; the rate limit, the cap per role, and the prepaid OpenAI credit still bound it (D-37, D-19, D-90, D-98). That autofill never ticks a hidden checkbox is the owner's reading of how these tools work, not checked against each tool; the real-device check (`docs/deployment.md` section 9, step 9, row 13) is what confirms it. If a tool ticks it too, the fallback is log-only.
 - Verified (2026-12-16, owner reported): after the checkbox was deployed, a real tester using Chrome autofill (device and password manager unknown) applied; the candidate was stored and evaluated, and the Render log had no `honeypot filled` line after the fix. Before the fix, with the renamed text field of D-91, the same kind of autofill still filled the field, and the log showed the discard line at 14:37:55. One tester and one browser: the real-device check with password managers stays open (backlog), and so does the log-only fallback item.
 - Lesson: the problem was found only because a tester's application silently vanished. The silent success of S3-B2 (the normal confirmation, nothing stored) hides the loss from the candidate and from the recruiter alike; the INFO line `application: honeypot filled, application discarded` (D-91) is the only signal, so the Render log has to be read for it after a change to the public form.
 
@@ -932,6 +933,17 @@ A running record of the key product and technical decisions for TalentLens: what
 - Alternatives: A permissive licence such as MIT, or no licence (rejected: the backend uses PyMuPDF, which is AGPL-3.0, D-33, and the public demo is a network service); buy the commercial PyMuPDF licence now (rejected: a cost before there is a paying customer); replace PyMuPDF now (rejected: D-33 chose it, and a replacement is a new decision with its own checks).
 - Why: D-33 already recorded that AGPL-3.0 "fits a public demo with open source, but a closed or commercial product would need the commercial license or a replacement". Licensing the project the same way keeps the public repository and the public demo consistent with the library's licence until a commercial licence is in place.
 - Trade-off: Anyone may reuse the code under AGPL-3.0, including in a network service, as long as they offer the corresponding source to its users. Changing the licence later is the copyright holder's decision and does not withdraw AGPL-3.0 from copies already received under it.
+
+---
+
+## D-98: No monthly OpenAI spending cap; the prepaid credit is the limit
+- Day: 2026-12-21
+- Status: Decided (owner decision; supersedes the monthly spending cap that D-11 planned; NFR-19 reworded in specs v2.29)
+- Context: D-11 planned a monthly spending cap on the AI account as a last line of defense, and NFR-19 asked for a monthly spending limit. D-90 point 3 already made the prepaid credit the hard limit (auto-reload off, low-balance email on; `docs/deployment.md`), but the wording of D-11, NFR-19, and `architecture.md` still named a monthly cap.
+- Decision: There is no monthly spending cap on the OpenAI account. The limit on AI spending is the prepaid credit: auto-reload is off and the low-balance email is on, as D-90 point 3 describes. When the balance runs out, evaluations fail with "AI service unavailable" (S5-E17) until the owner tops up.
+- Alternatives: A monthly cap on the account (D-11's plan); prepaid credit only (chosen).
+- Why: With auto-reload off, the prepaid balance is already a hard ceiling that cannot be overspent, and it covers development and production together (D-90). A second, monthly limit adds a setting to keep in step without adding protection beyond the balance.
+- Trade-off: There is no automatic monthly ceiling: a burst of evaluations can use the whole balance at once, and production then stops evaluating until a top-up. Mitigations: the per-IP rate limit (D-37), the cap per role (D-19), the low cost of one evaluation (about $0.01, from the usage of 2026-12-16, `docs/deployment.md` section 6.4), and the low-balance email.
 
 ---
 
