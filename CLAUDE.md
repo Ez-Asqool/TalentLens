@@ -19,8 +19,8 @@ The documents in `docs/` are the source of truth. Code follows them, not the oth
 | `docs/specs.md` | Exact behavior: Specs 1 to 7, behaviors (B), acceptance criteria (AC), edge cases (E), non-functional requirements (NFR), constants |
 | `docs/decisions.md` | Why each technical choice was made (D-01 and up) |
 | `docs/architecture.md` | How it is built: hosting, auth, tables, storage, queue, PDF, AI, structure, screens, flows, components |
-| `docs/ai-log.md` | Log of AI-assisted work (the human maintains it) |
-| `docs/backlog.md` | Open work by plan day (Day 21 testing and fixes, Day 22 cleanup) and other open items |
+| `docs/ai-log.md` | Log of AI-assisted work, with the corrections and what changed |
+| `docs/backlog.md` | Open work by plan day and other open items |
 | `docs/design/` | How it looks: the design system page, screen designs, and the tokens in `tokens/` (D-42) |
 | `docs/case-study.md` | Skeleton of the case study, written at the end of the build |
 
@@ -63,7 +63,8 @@ The owner reviews every change. Write code that is easy to review: small functio
 - Never use `session.get(...)` for an owner-scoped read. Write the query with the ownership condition.
 - Do not store or log candidate IP addresses (D-37). The in-memory limiter keeps no IP in logs.
 - Do not log CV text, candidate emails, or names. Log IDs only.
-- Never write secrets or candidate data in `docs/ai-log.md`.
+- Never write secrets, connection strings, API keys, Supabase project references, candidate data, or real email addresses in any file of this repository, docs included. Test and example addresses use example.com.
+- Do not edit, create, or print the contents of any `.env` file; the owner sets those values.
 
 **Data**
 - Criteria versions are immutable. An edit creates a new `role_versions` row. An evaluation always points to the `role_version_id` it used (D-09, D-31).
@@ -174,7 +175,7 @@ npm run build
 - **Spec is silent or ambiguous:** pick the simplest reading, say which one you picked, and continue. If the choice is expensive to undo (schema, public API shape, a new constant), stop and ask first.
 - **Documents contradict each other, or code would need to break a document:** stop. Report the contradiction with the IDs and file names. Do not "fix" it silently in code. The owner decides, and the document is updated first.
 - **A "To verify" item in `architecture.md` comes up** (for example the Render memory limit or the Supabase signing keys): say so, check it when the service is available, and report what you found. Do not assume.
-- **A needed library is not in the decisions:** propose it with one line of reason and the alternative. Do not add it without a yes. Data fetching, form, and test libraries for the frontend are still open decisions. Styling (CSS Modules with the design tokens) and icons (`lucide-react`) are decided in D-43.
+- **A needed library is not in the decisions:** propose it with one line of reason and the alternative. Do not add it without a yes. For the frontend, data fetching uses plain effects through `lib/api` with no data-fetching library (D-49), forms use no form library and tests use Vitest with Testing Library (D-45). Styling (CSS Modules with the design tokens) and icons (`lucide-react`) are decided in D-43.
 - **Never invent facts** about pricing, limits, or library behavior. Look it up or say you do not know.
 
 When a decision changes, update `docs/decisions.md` (new entry, never rewrite history) and the affected spec or architecture section in the same change.
