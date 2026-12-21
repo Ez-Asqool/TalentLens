@@ -590,7 +590,7 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 17 | Claude Code | The audit table named `test_roles_api.py` as the test of `version_comparison_key`; the test that calls it directly is `test_status_rules.py` | wrong fact | I asked which test reaches it | It ran the right test and corrected its table |
 | 17 | Claude Code | It said the committed backend files had CRLF line endings (a count of carriage returns) | wrong fact | I asked for a read-only `git ls-files --eol` check | The committed files are all LF; Windows converts the checkout; no change |
 | 17 | Claude Code | The architecture tree listed a `logging.py` that does not exist, and the NFR-27 request id is not built for unexpected server errors | spec mismatch | Its comparison of the tree with the files, before any edit | Line removed, and the gap recorded as pre-deployment item 18 |
-| 18 | Chat | My first dashboard prompt said "Pause or delete a role" to make room; a paused role still counts toward the limit (I asked for the hint "Paused roles still count toward your limit" in the same prompt) | wrong fact | I read the copy against the limit rule | Fixed in the design copy [check the final wording in the design] |
+| 18 | Chat | My first dashboard prompt said "Pause or delete a role" to make room; a paused role still counts toward the limit (I asked for the hint "Paused roles still count toward your limit" in the same prompt) | wrong fact | I read the copy against the limit rule | Fixed in the design copy |
 | 18 | Chat | My Part 2A prompt said the past-evaluation page keeps "Back to candidates"; the design correctly kept "Back to evaluations" | wrong fact | Claude Design's check report | I accepted the design |
 | 18 | Claude Design | Bricolage Grotesque did not load on any page: `styles.css` never imported `fonts.css`, and the Fira `@import` came after `@font-face` | wrong fact | The Part 2A checks round | Both fixed by Claude Design |
 | 18 | Claude Design | In the Role page Paused and Full frames the sidebar showed the wrong status mark | design | My screenshot review | Fixed in the final corrections round |
@@ -599,13 +599,13 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 18 | Chat | The chat told me the old decisions draft might still exist; it was lost with the work container | process | I looked for the file | Wrote `day18-design-brief.md` |
 | 18 | Chat | My brief said the sidebar state is stored per user (the design stores it per browser) | wrong fact | Claude Code read the design | NFR-14 amended |
 | 18 | Chat | My brief said the full name is never sent to the backend; it travels inside the Supabase token | wrong fact | Claude Code read the architecture | D-66 Amendment; S1-B17 and S1-AC28 reworded |
-| 18 | Chat | My brief said not-found pages sit outside the shell, and gave an 86 px bar figure | wrong fact | Claude Code's plan | Corrected in the specs [check the final wording] |
+| 18 | Chat | My brief said not-found pages sit outside the shell, and gave an 86 px bar figure | wrong fact | Claude Code's plan | Corrected in the specs |
 | 18 | Chat | I proposed a different "done" rule for the Applications section, against the approved design | my own mistake | I reminded myself that the approved design wins | Withdrawn before sending; the specs keep the design's behaviour |
 | 18 | Claude Design | The past-evaluation page has no candidate link, criteria version link or Latest marker, which S6-B12 and S6-B13 require | spec mismatch | Claude Code's plan for the specs | Kept in the specs; added at the build |
 | 18 | Claude Design | The shell stored the sidebar state in the browser, which NFR-14 forbade | spec mismatch | Claude Code's plan | NFR-14 amended |
 | 18 | Claude Design | The full-name rule accepts any script, against D-28 | spec mismatch | Claude Code's plan | An exception in D-66 |
 | 18 | Chat | My D-70 text claimed WCAG 2.2.1 conformance | wrong fact | I read what the toast does | Sentence removed |
-| 18 | Claude Design | It did not pick up my attached screenshots in some rounds | process | Its reply did not mention them | I check the attachments before sending [confirm the day] |
+| 18 | Claude Design | It did not pick up my attached screenshots in some rounds | process | Its reply did not mention them | I check the attachments before sending |
 
 ---
 
@@ -741,7 +741,7 @@ Things the AI got wrong, or where I overruled it. One row each. Category: `spec 
 | 23 | A large faint lens behind the login card | Rejected | It adds noise behind the fields |
 | 23 | A lens that animates in a loop | Rejected (one 900 ms play) | A loop distracts on a page where people type |
 | 23 | The comparison as a matrix (1b) | Rejected in favour of column cards (1a) | My choice: the cards look better; the matrix was recommended |
-| 18 | The toast at the top on phone | Moved to the bottom | [check the reason in D-70] |
+| 18 | The toast at the top on phone | Moved to the bottom | The first version covered primary buttons on phone (D-70) |
 | 22 | Frontend refactors F1 to F4 | Still on Day 22 | Measure again after the screens settle |
 
 ## Open questions and follow-ups

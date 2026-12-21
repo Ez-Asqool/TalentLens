@@ -1,144 +1,115 @@
 # TalentLens: Case Study
 
-> **Status:** skeleton. Written for Day 27 of the 30-day plan.
-> **Target length:** 2-4 pages. Every `TODO` line is a prompt to answer, then delete before publishing.
-> **Rule:** show judgment, not just features. Decisions, trade-offs, mistakes, and what changed as a result.
-
-**Live demo:** TODO link
-**Repository:** TODO link
-**Stack:** Next.js (Vercel), FastAPI (Render, D-14), Supabase, OpenAI
-**Timeline:** 30 days, solo
+**Live demo:** <https://talent-lens-self-beta.vercel.app> (the backend runs on a free plan, so after a quiet period the first request can take up to about a minute while the server wakes up)
+**Repository:** <https://github.com/Ez-Asqool/TalentLens>
+**Stack:** Next.js on Vercel, FastAPI on Render, Supabase (Postgres, Auth, Storage), OpenAI
 
 ---
 
 ## 1. Summary
 
-> TODO: 3-4 sentences. What TalentLens is, who it is for, and the single most interesting thing about how it was built. Write this last.
+TalentLens helps a recruiter review candidates. The recruiter creates a role with clear criteria and shares a public link. Candidates apply with a PDF CV, and the AI evaluates each CV against the criteria. The AI helps, but the recruiter decides. The system never rejects, contacts, or ranks anyone on its own.
 
----
+I built it alone. AI agents wrote most of the code, and I made the decisions and checked the work. It has been live since 2026-12-16, and the repository is public under AGPL-3.0.
 
-## 2. Problem and users
+## 2. Goal
 
-> TODO: Who reviews candidates today and what goes wrong (slow, inconsistent criteria, hard to compare). Keep it concrete, one short paragraph.
+I wanted to practise AI-native product engineering: one person building a whole product with AI agents. I used Claude chat to plan and write specs and prompts. Claude Code built, audited, and reviewed the code. Claude Design made the design system and screens. My job was to own the decisions, keep the documents true, and check the work.
 
-**Target user:** recruiters and hiring managers who review multiple candidates for a role.
+## 3. The product
 
-**What success looked like on Day 30:** TODO (deployed app, apply through a link, automatic evaluation, comparison, history).
+Reviewing CVs is slow and inconsistent. Two people read the same CV and reach different conclusions. They rarely write down why.
 
----
+This is the core workflow:
 
-## 3. Product decisions
+1. A recruiter creates a role with required and preferred skills, minimum years, and custom criteria.
+2. Candidates apply through the public link, with no account. They send a name, an email, and a PDF CV.
+3. The AI evaluates the CV in the background. It gives a score from 0 to 100, a summary, strengths, gaps, interview topics, and relevant years. The system turns the score into a fit label.
+4. The recruiter reviews, edits the criteria, re-evaluates, and compares 2 to 4 candidates.
 
-> TODO: Explain how the scope was shaped. Include what was deliberately left out and why. Source: `decisions.md` (D-05, D-12).
+I kept V1 small on purpose: English PDF CVs only, one recruiter per role, no OCR, no billing (`v1-scope.md`).
 
-**In scope:** TODO one line.
-**Deliberately out of scope:** TODO 3-4 items with a one-line reason each.
+## 4. How I worked
 
----
+I wrote the documents before any code, in this order:
 
-## 4. Architecture
+- a one-page product brief: why;
+- a V1 scope: what is in and out;
+- feature specs 1 to 7, with numbered behaviours, acceptance criteria, and edge cases;
+- an architecture document, from hosting to screens;
+- a decision log with options and trade-offs, now 98 entries.
 
-> TODO: One diagram (frontend, backend, database, storage, AI) and a short walkthrough of a single application from submission to evaluation. Source: `architecture.md`.
+A `CLAUDE.md` file turned these documents into rules for the coding agent. Read the documents first. Build only what the spec says. Test against the acceptance criteria. Report what is covered and what is not. Commit only when asked.
 
-```
-TODO diagram
-```
-
-**Data model highlights:** TODO (roles, role_versions, candidates, evaluations).
-
----
+I built each feature in two stages: the backend with its tests, then the frontend with component tests. After each stage I read the diff and ran the manual checks myself with real data.
 
 ## 5. Key technical decisions
 
-> TODO: Pick 4-6 from `decisions.md`. Use the same structure each time. Keep each under ~150 words. Choose from the decisions marked "Yes" in the "Case study candidates" table of `decisions.md`.
+**The queue is a status column with a lease (D-29).** A candidate in `processing` is a waiting job. A worker inside the FastAPI process claims the oldest one with a lock and a token, and saves the result only if it still holds the claim. It survives restarts and needs no queue service. But the worker runs only while the server is awake.
 
-### 5.1 TODO decision title (D-XX)
-- **Options considered:** TODO
-- **Decision:** TODO
-- **Why:** TODO
-- **Cost / trade-off:** TODO
-- **What happened during implementation:** TODO (this line is what turns a log entry into a story)
+**The AI output is never trusted (D-35, D-11).** A strict JSON schema shapes the answer, and the backend checks every rule again. The system derives the fit label from the score. The CV text is marked as untrusted data, and a test CV with hidden instructions was ignored (D-61). This reduces prompt injection but does not remove it. A CV can only affect its own evaluation, which a person reads.
 
-### 5.2 TODO decision title (D-XX)
-- **Options considered:** TODO
-- **Decision:** TODO
-- **Why:** TODO
-- **Cost / trade-off:** TODO
-- **What happened during implementation:** TODO
+**An in-memory rate limiter (D-37).** The public form allows 5 attempts per hour from one address, counted in memory, with no IP stored. The AI suggested a database table. I kept memory because it is simpler and stores no visitor data. But the counts reset on restart, and it only works with one process.
 
-### 5.3 TODO decision title (D-XX)
-- **Options considered:** TODO
-- **Decision:** TODO
-- **Why:** TODO
-- **Cost / trade-off:** TODO
-- **What happened during implementation:** TODO
+**Criteria versions never change (D-09, D-31, D-24).** Each criteria edit creates a new row in `role_versions`. Each evaluation stores the version it used, so an old score stays explainable. Comparison only works within one version. The cost is an extra table. To compare candidates from different versions, the recruiter re-evaluates them first.
 
----
+**One door to the data (D-17, D-30, D-32, D-27).** The browser talks to Supabase only to sign up and log in. All data goes through the backend, which checks the user's token and filters every query by that user. A missing record and someone else's get the same answer. The Supabase Data API is off in production. CVs sit in a private bucket, reached only through links that expire within minutes. The trade-off: a copied token stays valid for about 30 minutes.
 
-## 6. How AI was used in development
+**Files and rows stay in step (D-31, D-32).** A database transaction cannot undo a file upload, and deleting a row does not delete the file. So before a CV upload, the backend adds a row to a small `file_cleanup` list. The transaction that creates the candidate removes that row. If the server stops in between, a cleaner deletes the unused file later. Deleting works the other way: the same transaction copies the file path to the list, the file is deleted after the commit, and the cleaner retries if that fails. The cleaner only runs while the server is awake, so a leftover file can wait.
 
-> TODO: Describe the workflow honestly: specs first, small scoped prompts, review, test, commit. Which tools (Claude Code, Claude Design) were used for what.
+## 6. Where I corrected the AI
 
-- **Where AI helped most:** TODO (examples: scaffolding, refactors, test cases, UI states)
-- **How I kept control:** TODO (specs as the contract, acceptance criteria as the checklist, code review pass on Day 20)
-- **What I would not delegate:** TODO
+The Corrections table in `ai-log.md` has about a hundred rows. Five of them:
 
----
+- **A claim that was not true (Day 6).** Claude Design said it used "no new colors or fonts". I searched the file and found four raw colours and one font. On Day 15 it said "done", but its files had not changed. Now I check every export.
+- **Over-engineering (Day 9).** The chat suggested tests that wipe the tables on every run, which would delete my own roles. I asked why. Now each test deletes only its own rows, and a guard stops the tests outside development (D-48).
+- **The reviewer was wrong, the model was right (Day 12).** Claude Code doubted a 12-year estimate, counting from 2011. I read the CV: 2011 to 2015 was study.
+- **A spec that contradicted itself (Day 15).** Spec 7, written with the chat, gave a deleted candidate a message and another user's candidate Not found. But Spec 1 says both must get the same answer. I saw this when I reviewed Claude Code's plan, before any code. It gave three options, and I chose one (D-57, S7-B18).
+- **A worker that was not running (Days 14 and 15).** On Day 14 the dev servers stopped with Claude Code's session, and my re-evaluation waited about 17 minutes. On Day 15 it started the backend with the worker switched off, and I did not notice. Four applications stayed on Processing for over half an hour. After a restart they became "Timed out", with no AI call. A start-servers prompt should report whether the worker is on.
 
-## 7. Where AI was wrong, and how I fixed it
+## 7. Results
 
-> TODO: The most valuable section. 3-5 real examples from `ai-log.md`. For each: what the AI produced, how the problem was found, the fix, and the lesson.
+The verification run of 2026-12-16 passed in production (`deployment.md`, section 9). It covered every main flow, from sign up to deleting a candidate, and the rate limit. Each test application was evaluated in about a minute. Every AI call was valid on the first try.
 
-| Situation | What went wrong | How I found it | Fix |
-|---|---|---|---|
-| TODO | TODO | TODO | TODO |
-| TODO | TODO | TODO | TODO |
-| TODO | TODO | TODO | TODO |
+Real testers found a bug no test had found. Browser autofill filled the hidden spam-trap field, so real applications were silently dropped. I changed the trap to a hidden checkbox and logged each discard. A real tester confirmed the fix (D-91, D-92).
 
----
+- **Cost:** about $0.01 per evaluation, below the $0.02 to $0.04 estimate (`deployment.md`, section 6.4). The OpenAI account is prepaid with auto-reload off, so the balance is the limit (D-98).
+- **Tests:** the last recorded full runs passed 535 backend tests in 58 min 49 s and 1,300 frontend tests. I ran the full backend suite again before deployment and it passed. I did not record the numbers.
+- **Security:** the Content-Security-Policy, which tells the browser what a page may load, is enforced after a clean check of the live pages (D-96).
+- **Phone:** I checked all pages on a phone.
 
-## 8. AI inside the product
+## 8. Lessons
 
-> TODO: How the evaluation works. Prompt structure, the JSON schema for results, validation, model choice and cost per evaluation, consistency problems and how they were addressed (for example scores clustering in one range).
+- AI is very good at building web products. But I must review what it produces, or I stop knowing my own project.
+- The deeper I know the stack, the more control I keep over decisions, architecture, and the flow of the work.
+- Backend or frontend knowledge alone is not enough. I need the basics of system design, architecture, database design, UI design, and user experience. Without them I build nice screens, not an effective product. I must keep widening this knowledge and keep up with good practice for working with AI.
+- The AI proposes many decisions I did not know existed. I take them slowly. I ask it to explain the options, why it recommends one, and what each does to the product. It also suggests things for performance and security that I would not have thought of. But I do not let it over-engineer or take steps the product does not need.
+- After each development cycle, I ask the agent to review the code against sound standards. It reports what can be refactored and checks that it stayed inside my architecture.
+- Tests and the agent's own smoke tests are not enough. After each feature I run the app and test the flow by hand. After deployment I check the whole workflow again.
+- A sound start makes the work easier for me and for the agent. That means features, a V1 scope, detailed specs with acceptance criteria and edge cases, and a detailed architecture. With it, one person can do work that normally needs a team. I believe the end-to-end software engineer is one of the roles of the future.
+- Tracking the work is hard at first. With practice and consistency it became enjoyable, and it made me more productive.
 
-**Limitations:** TODO (what the evaluation cannot do; why the recruiter always makes the final decision).
+## 9. What I would do differently, and what is not done
 
----
+**Differently:**
 
-## 9. Risks and safeguards
+- I would use a separate Claude Code agent just for planning and writing instructions for the coding agent. Planning in the chat mostly worked, but a dedicated agent is better. Next time I will work with a team of agents and split the tasks between them.
+- I would make the AI's evaluation text shorter and more specific to the role's skills and criteria.
 
-> TODO: Source: D-10, D-11. Cover the public endpoint (rate limiting, application cap, spam protection), prompt injection through CV content, private file storage, consent, and spending limits.
+**Future ideas,** outside V1, where billing is out of scope: a home page with plans and a way to contact the team, and an admin dashboard for users, usage, and subscriptions.
 
-- **Prompt injection:** TODO what was tried, what the mitigation is, what remains
-- **Abuse and cost:** TODO
-- **Privacy:** TODO
+**Not done yet** (`backlog.md`, `deployment.md`):
+
+- Checks in Firefox, Safari, and Edge, a full screen-reader pass, and the spam trap with password managers on real phones.
+- A real multi-page CV close to 5 MB on Render. I only tried a one-page 4.55 MB file.
+- A request id in the error logs (NFR-27), and a stricter policy without `'unsafe-inline'`.
+- Before the first paying customer: a paid Render server, a commercial PyMuPDF licence or a replacement, and a check of Vercel's terms for commercial use. The project is AGPL-3.0 because PyMuPDF is (D-97).
+- Known limits: cold starts, since I removed the keep-warm ping (D-95), and scores that can differ by a few points between two runs.
 
 ---
 
-## 10. Results
+## Links
 
-> TODO: Concrete and honest. What works end to end, what was tested (strong, weak, incomplete CVs, invalid files), known bugs left, rough numbers (evaluation time, cost per evaluation).
-
-**Screenshots:** TODO
-
----
-
-## 11. What I would do differently
-
-> TODO: 3-5 items. Mix of technical and process lessons. Then "next steps" if the project continued (for example DOCX support, OCR, custom application questions, email notifications, evaluation diffing).
-
-**Next steps:** TODO
-
----
-
-## Sources to draw from
-
-| Source file | Feeds section |
-|---|---|
-| `docs/product-brief.md` | 2 |
-| `docs/v1-scope.md` | 3 |
-| `docs/decisions.md` | 3, 5, 9 |
-| `docs/architecture.md` | 4 |
-| `docs/specs.md` | 5, 8 |
-| `docs/ai-log.md` (start on the first build day) | 6, 7 |
-| Commit history | 5, 10 |
+- Live demo: <https://talent-lens-self-beta.vercel.app>
+- Repository: <https://github.com/Ez-Asqool/TalentLens>
+- Screenshots: [the candidates list](images/03-candidates.png), [a candidate's evaluation](images/04-candidate-details.png), [the public application page](images/07-apply.png)
