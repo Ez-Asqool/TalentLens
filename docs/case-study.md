@@ -53,19 +53,19 @@ I built each feature in two stages: the backend with its tests, then the fronten
 
 **Criteria versions never change (D-09, D-31, D-24).** Each criteria edit creates a new row in `role_versions`. Each evaluation stores the version it used, so an old score stays explainable. Comparison only works within one version. The cost is an extra table. To compare candidates from different versions, the recruiter re-evaluates them first.
 
-**One door to the data (D-17, D-30, D-32, D-27).** The browser talks to Supabase only to sign up and log in. All data goes through the backend, which checks the user's token and filters every query by that user. A missing record and someone else's get the same answer. The Supabase Data API is off in production. CVs sit in a private bucket, reached only through links that expire within minutes. The trade-off: a copied token stays valid for about 30 minutes.
+**One door to the data (D-17, D-30, D-32, D-27).** The browser talks to Supabase only to sign up and log in. All data goes through the backend, which checks the user's token and filters every query by that user. A missing record and a record owned by someone else get the same answer. The Supabase Data API is off in production. CVs sit in a private bucket, reached only through links that expire within minutes. The trade-off: a copied token stays valid for about 30 minutes.
 
 **Files and rows stay in step (D-31, D-32).** A database transaction cannot undo a file upload, and deleting a row does not delete the file. So before a CV upload, the backend adds a row to a small `file_cleanup` list. The transaction that creates the candidate removes that row. If the server stops in between, a cleaner deletes the unused file later. Deleting works the other way: the same transaction copies the file path to the list, the file is deleted after the commit, and the cleaner retries if that fails. The cleaner only runs while the server is awake, so a leftover file can wait.
 
 ## 6. Where I corrected the AI
 
-The Corrections table in `ai-log.md` has about a hundred rows. Five of them:
+The Corrections table in `ai-log.md` has about a hundred rows. Here are five:
 
 - **A claim that was not true (Day 6).** Claude Design said it used "no new colors or fonts". I searched the file and found four raw colours and one font. On Day 15 it said "done", but its files had not changed. Now I check every export.
 - **Over-engineering (Day 9).** The chat suggested tests that wipe the tables on every run, which would delete my own roles. I asked why. Now each test deletes only its own rows, and a guard stops the tests outside development (D-48).
 - **The reviewer was wrong, the model was right (Day 12).** Claude Code doubted a 12-year estimate, counting from 2011. I read the CV: 2011 to 2015 was study.
-- **A spec that contradicted itself (Day 15).** Spec 7, written with the chat, gave a deleted candidate a message and another user's candidate Not found. But Spec 1 says both must get the same answer. I saw this when I reviewed Claude Code's plan, before any code. It gave three options, and I chose one (D-57, S7-B18).
-- **A worker that was not running (Days 14 and 15).** On Day 14 the dev servers stopped with Claude Code's session, and my re-evaluation waited about 17 minutes. On Day 15 it started the backend with the worker switched off, and I did not notice. Four applications stayed on Processing for over half an hour. After a restart they became "Timed out", with no AI call. A start-servers prompt should report whether the worker is on.
+- **A spec that contradicted itself (Day 15).** Spec 7, written with the chat, said a deleted candidate gets a message, but another user's candidate gets Not found. Spec 1 says both must get the same answer. I saw this when I reviewed Claude Code's plan, before any code. Claude Code gave three options, and I chose one (D-57, S7-B18).
+- **A worker that was not running (Days 14 and 15).** On Day 14 the dev servers stopped with Claude Code's session, and my re-evaluation waited about 17 minutes. On Day 15 Claude Code started the backend with the worker switched off, and I did not notice. Four applications stayed on Processing for over half an hour. After a restart they became "Timed out", with no AI call. A start-servers prompt should report whether the worker is on.
 
 ## 7. Results
 
@@ -80,14 +80,14 @@ Real testers found a bug no test had found. Browser autofill filled the hidden s
 
 ## 8. Lessons
 
-- AI is very good at building web products. But I must review what it produces, or I stop knowing my own project.
-- The deeper I know the stack, the more control I keep over decisions, architecture, and the flow of the work.
-- Backend or frontend knowledge alone is not enough. I need the basics of system design, architecture, database design, UI design, and user experience. Without them I build nice screens, not an effective product. I must keep widening this knowledge and keep up with good practice for working with AI.
-- The AI proposes many decisions I did not know existed. I take them slowly. I ask it to explain the options, why it recommends one, and what each does to the product. It also suggests things for performance and security that I would not have thought of. But I do not let it over-engineer or take steps the product does not need.
-- After each development cycle, I ask the agent to review the code against sound standards. It reports what can be refactored and checks that it stayed inside my architecture.
-- Tests and the agent's own smoke tests are not enough. After each feature I run the app and test the flow by hand. After deployment I check the whole workflow again.
-- A sound start makes the work easier for me and for the agent. That means features, a V1 scope, detailed specs with acceptance criteria and edge cases, and a detailed architecture. With it, one person can do work that normally needs a team. I believe the end-to-end software engineer is one of the roles of the future.
-- Tracking the work is hard at first. With practice and consistency it became enjoyable, and it made me more productive.
+- AI is very good at building web products, but review what it produces. If you stop reviewing, you stop knowing your own project.
+- The deeper you know your stack, the more control you keep over decisions, architecture, and the flow of the work with an AI agent.
+- Backend or frontend knowledge alone is not enough. Learn the basics of system design, architecture, database design, UI design, and user experience. Without them you build nice screens, not an effective product. Keep widening your knowledge, and keep up with good practice for working with AI.
+- The AI proposes many decisions you did not know existed. Take them slowly. Ask it to explain the options, why it recommends one, and what each does to the product. It also suggests things for performance and security that you might not think of. But do not let it over-engineer or take steps the product does not need.
+- After each development cycle, ask the agent to review the code against sound standards, to report what can be refactored, and to check that it stayed inside the architecture you defined.
+- Tests and the agent's own smoke tests are not enough. After each feature, run the app and test the flow by hand. After deployment, check the whole workflow again.
+- A sound start makes the work easier for you and for the agent: features, a V1 scope, detailed specs with acceptance criteria and edge cases, and a detailed architecture. With it, one person can do work that normally needs a team. I believe the end-to-end software engineer is one of the roles of the future.
+- Tracking the work is hard at first. With practice and consistency it becomes enjoyable, and it makes you more productive.
 
 ## 9. What I would do differently, and what is not done
 
@@ -96,12 +96,12 @@ Real testers found a bug no test had found. Browser autofill filled the hidden s
 - I would use a separate Claude Code agent just for planning and writing instructions for the coding agent. Planning in the chat mostly worked, but a dedicated agent is better. Next time I will work with a team of agents and split the tasks between them.
 - I would make the AI's evaluation text shorter and more specific to the role's skills and criteria.
 
-**Future ideas,** outside V1, where billing is out of scope: a home page with plans and a way to contact the team, and an admin dashboard for users, usage, and subscriptions.
+**Future ideas** (outside V1, where billing is out of scope): a home page with plans and a way to contact the team, and an admin dashboard for users, usage, and subscriptions.
 
 **Not done yet** (`backlog.md`, `deployment.md`):
 
 - Checks in Firefox, Safari, and Edge, a full screen-reader pass, and the spam trap with password managers on real phones.
-- A real multi-page CV close to 5 MB on Render. I only tried a one-page 4.55 MB file.
+- A test with a real multi-page CV close to 5 MB on Render. I only tried a one-page 4.55 MB file.
 - A request id in the error logs (NFR-27), and a stricter policy without `'unsafe-inline'`.
 - Before the first paying customer: a paid Render server, a commercial PyMuPDF licence or a replacement, and a check of Vercel's terms for commercial use. The project is AGPL-3.0 because PyMuPDF is (D-97).
 - Known limits: cold starts, since I removed the keep-warm ping (D-95), and scores that can differ by a few points between two runs.
